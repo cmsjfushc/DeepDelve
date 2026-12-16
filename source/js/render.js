@@ -125,7 +125,7 @@ function render(al){
   // heroes: every hero in co-op (others first, the viewed hero on top), just pl in single-player
   let px,py;{const me=pl;for(const q of PLAYERS.length?PLAYERS.filter(q=>!q.gone&&q!==me).concat(me):[me]){pl=q;const r=drawPl(g,al);if(q===me){px=r[0];py=r[1]}}pl=me}
   // blast rings
-  for(const r of rings){const q=r.t/18;g.strokeStyle=`rgba(${r.c},${(1-q)*.8})`;g.lineWidth=3*(1-q)+.5;g.beginPath();g.arc(r.x,r.y,r.r*eOut(q),0,6.283);g.stroke()}
+  for(const r of rings){if(r.t<0)continue;const q=r.t/18;g.strokeStyle=`rgba(${r.c},${(1-q)*.8})`;g.lineWidth=3*(1-q)+.5;g.beginPath();g.arc(r.x,r.y,r.r*eOut(q),0,6.283);g.stroke()}
   drawFxq(g);
   // particles
   for(const q of parts){if(q.x<ox-5||q.x>ox+VW+5||q.y<oy-5||q.y>oy+VH+5)continue;
@@ -145,7 +145,7 @@ function render(al){
   for(const a of proj)if((a.k==='wave'&&!a.dust)||a.k==='bolt')hole(a.x-ox,a.y-oy,48,.7);
   if(ARN){for(const c of ARN.candles)if(c.lit)hole(c.x-ox,ARN.fy*TS-12-oy,46,.75);if(bi||(boss&&!boss.dead&&boss.aggro))hole(boss.x+boss.w/2-ox,boss.y+boss.h/2-oy,96,.45)}
   hazLights(hole,ox,oy);
-  for(const r of rings)hole(r.x-ox,r.y-oy,r.r*1.4,.8*(1-r.t/18));
+  for(const r of rings)if(r.t>=0)hole(r.x-ox,r.y-oy,r.r*1.4,.8*(1-r.t/18));
   X.setTransform(1,0,0,1,0,0);X.drawImage(lc,0,0,VW*K,VH*K);
   X.setTransform(K,0,0,K,0,0);X.globalCompositeOperation='lighter';
   const glow=(x,y,rad,c,a)=>{const gr=X.createRadialGradient(x,y,0,x,y,rad);gr.addColorStop(0,`rgba(${c},${a})`);gr.addColorStop(1,`rgba(${c},0)`);X.fillStyle=gr;X.fillRect(x-rad,y-rad,rad*2,rad*2)};

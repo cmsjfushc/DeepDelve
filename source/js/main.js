@@ -44,11 +44,15 @@ function tick(){
 if(location.hash==='#dbg')window.DD={get pl(){return pl},get boss(){return boss},get ARN(){return ARN},get bi(){return bi},get vq(){return vq},get depth(){return depth},set depth(v){depth=v},startRun,genLevel,startIntro,killEnemy,damageEnemy,spawn,get enemies(){return enemies},get door(){return door}};
 /* ---------- fixed-timestep loop: 60 game steps per second on every screen ---------- */
 let acc=0,last=performance.now();
+// One bad frame must never stop the game: the next frame is always asked for first.
+let loopErr=0;
 function loop(now){
-  acc+=Math.min(250,now-last)*(slowT>0&&fxOn.slow()?.38:1);last=now;
-  while(acc>=STEP){tick();acc-=STEP}
-  render(acc/STEP);hud();
-  if(!$('ov').hidden)drawPreviews();
   requestAnimationFrame(loop);
+  try{
+    acc+=Math.min(250,now-last)*(slowT>0&&fxOn.slow()?.38:1);last=now;
+    while(acc>=STEP){tick();acc-=STEP}
+    render(acc/STEP);hud();
+    if(!$('ov').hidden)drawPreviews();
+  }catch(e){acc=0;if(loopErr++<5)console.error(e)}
 }
 requestAnimationFrame(loop);

@@ -11,6 +11,8 @@
 - A new achievement: Chief of the Cave.
 
 ### Fixed
+- The game no longer freezes during the boss entrance on floors 6 to 15.
+- If something ever goes wrong while drawing a frame, the game keeps running instead of freezing.
 - Weapon rack and weapon swap messages show the right button on a controller.
 
 Everyone in an online game needs this version.
