@@ -10,6 +10,9 @@
 - Three new boons: Bigger Rock, Mammoth Heart and Sky Fall Down.
 - A new achievement: Chief of the Cave.
 
+### Save files
+- **Download** a save slot as a file, and **Load file** to put it into any slot. Your progress can move between the website and itch.io, or to another computer. Find both under Saves in camp.
+
 ### Fixed
 - The game no longer freezes during the boss entrance on floors 6 to 15.
 - If something ever goes wrong while drawing a frame, the game keeps running instead of freezing.
