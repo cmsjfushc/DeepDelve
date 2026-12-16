@@ -4,7 +4,7 @@ Side-scrolling medieval action roguelite on an HTML canvas. Plain classic script
 
 ## This repository
 - `source/` is the game project. Edit the game there, never the root `index.html` by hand.
-- The root `index.html` is the built test website: the whole game in one file. GitHub Pages serves it at https://cmsjfushc.github.io/DeepDelve/ from branch main, root. `_config.yml` keeps `source/` and these notes off the site.
+- The root `index.html` is the built official website: the whole game in one file. GitHub Pages serves it at https://cmsjfushc.github.io/DeepDelve/ from branch main, root. `_config.yml` keeps `source/` and these notes off the site.
 - After every game change: run `node source/tools/build-site.js source index.html`, commit both, and push straight to main (the user asked for this). Then check the live site shows the new version (it can take a few minutes).
 - Then build the itch.io zip with `sh source/tools/build-release.sh source release/deepdelve-v<version>-itch.zip` and send it to the user. `release/` is git-ignored.
 - Paths below are inside `source/`.
@@ -16,7 +16,7 @@ Side-scrolling medieval action roguelite on an HTML canvas. Plain classic script
 - On-screen prompts use `kp()`, `padName()`, `live()`; never hard-code key names.
 
 ## Releases
-- Test website: GitHub Pages for this repository (branch main, root). It must stay off the world leaderboard: `window.TEST_NS` has to be set right after `js/net/ns.js` loads. Do not ship that line in the itch.io version.
+- Official website: GitHub Pages for this repository (branch main, root). Like itch.io, it sends scores to the world leaderboard and search engines may list it.
 - itch.io: a zip with `index.html` at the top level and `js/` beside it. The user uploads it. Give them a new zip with every update.
 - `tools/build-release.ps1` and `tools/build-site.ps1` are PowerShell versions of both builds. `tools/build-site.js` is the Node version of the site build.
 
