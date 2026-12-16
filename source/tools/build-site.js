@@ -8,5 +8,7 @@ html=html.replace(/<script src="(js\/[^"]+)"><\/script>/g,(m,p)=>{
   n++; return `<script>/* ${p} */\n${js}\n</script>`;
 });
 if(html.includes('<script src=')) throw new Error('a script was left out');
+// the official address, so search engines know which copy is the real one
+html=html.replace('<meta property="og:type"','<link rel="canonical" href="https://cmsjfushc.github.io/DeepDelve/"><meta property="og:url" content="https://cmsjfushc.github.io/DeepDelve/"><meta property="og:type"');
 fs.writeFileSync(out,html);
 console.log(`Built ${out} (${n} scripts, ${Math.round(fs.statSync(out).size/1024)} KB)`);
