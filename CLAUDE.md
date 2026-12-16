@@ -6,7 +6,7 @@ Side-scrolling medieval action roguelite on an HTML canvas. Plain classic script
 - `source/` is the game project. Edit the game there, never the root `index.html` by hand.
 - The root `index.html` is the built official website: the whole game in one file. GitHub Pages serves it at https://cmsjfushc.github.io/DeepDelve/ from branch main, root. `_config.yml` keeps `source/` and these notes off the site.
 - After every game change: run `node source/tools/build-site.js source index.html`, commit both, and push straight to main (the user asked for this). Then check the live site shows the new version (it can take a few minutes).
-- Then build the itch.io zip with `sh source/tools/build-release.sh source release/deepdelve-v<version>-itch.zip` and send it to the user. `release/` is git-ignored.
+- itch.io updates by itself: `.github/workflows/itch.yml` builds the zip and uploads it with butler to https://rougeofmodor12321.itch.io/deepdelv (channel `html5`) whenever `source/index.html` or `source/js/` changes on main. It needs the repository secret `BUTLER_API_KEY`; never ask for the key in chat. After pushing, check the workflow run passed (`gh api repos/cmsjfushc/DeepDelve/actions/runs`). If it can't run, build the zip with `sh source/tools/build-release.sh source release/deepdelve-v<version>-itch.zip` and send it to the user instead. `release/` is git-ignored.
 - `googlec3975b194fcc4c2d.html` proves to Google Search Console that the user owns the site. Never remove it.
 - Paths below are inside `source/`.
 
@@ -18,7 +18,7 @@ Side-scrolling medieval action roguelite on an HTML canvas. Plain classic script
 
 ## Releases
 - Official website: GitHub Pages for this repository (branch main, root). Like itch.io, it sends scores to the world leaderboard and search engines may list it.
-- itch.io: a zip with `index.html` at the top level and `js/` beside it. The user uploads it. Give them a new zip with every update.
+- itch.io: a zip with `index.html` at the top level and `js/` beside it, uploaded by the GitHub workflow above.
 - `tools/build-release.ps1` and `tools/build-site.ps1` are PowerShell versions of both builds. `tools/build-site.js` is the Node version of the site build.
 
 ## Leaderboard

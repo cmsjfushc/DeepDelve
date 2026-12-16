@@ -1,0 +1,54 @@
+# Uploads the game to itch.io with butler every time the game changes on main.
+# Needs the repository secret BUTLER_API_KEY (an itch.io API key: itch.io > Settings > API keys).
+name: Upload to itch.io
+
+on:
+  push:
+    branches: [main]
+    paths: ['source/index.html', 'source/js/**']
+  workflow_dispatch:
+
+concurrency:
+  group: itch-upload
+  cancel-in-progress: false
+
+env:
+  ITCH_TARGET: rougeofmodor12321/deepdelv:html5
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check for the itch.io key
+        id: key
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+        run: |
+          if [ -z "$BUTLER_API_KEY" ]; then
+            echo "::warning::BUTLER_API_KEY is not set, so nothing was uploaded to itch.io."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build the itch.io zip
+        if: steps.key.outputs.ok == 'true'
+        run: sh source/tools/build-release.sh source release/deepdelve-itch.zip
+
+      - name: Install butler
+        if: steps.key.outputs.ok == 'true'
+        run: |
+          curl -sSfL -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+          unzip -q butler.zip -d butler
+          chmod +x butler/butler
+          ./butler/butler -V
+
+      - name: Upload to itch.io
+        if: steps.key.outputs.ok == 'true'
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+        run: |
+          VER=$(grep -o "DD_VERSION='[^']*'" source/js/title.js | cut -d"'" -f2)
+          ./butler/butler push release/deepdelve-itch.zip "$ITCH_TARGET" --userversion "$VER-$(git rev-parse --short HEAD)"
