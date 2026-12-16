@@ -51,14 +51,16 @@ async function csStart(){LB.cloud=1;lbSave();const now=Date.now();
 const csUser=()=>csOn()&&typeof LB.user==='string'?LB.user:'';
 const csErr={bad_name:'Usernames are 3 to 16 letters, numbers, - or _.',bad_pass:'Passwords need at least 6 characters.',taken:'That username is taken. Try another.',
   has_account:'This device is already part of an account. Sign in instead.',wrong:'Wrong username or password.',busy:'Too many tries right now. Wait a few minutes and try again.',
-  denied:'This device\'s player can\'t make an account. Sign in instead.',invalid:'Something went wrong. Try again.'};
-const csFail=k=>{CS.view='form';CS.msg=csErr[k]||'Couldn\'t reach the server. Check your internet and try again.';openSaves()};
+  denied:'This device\'s player can\'t make an account. Sign in instead.',invalid:'Something went wrong. Try again.',
+  wrong_code:'That username and recovery code don\'t match. Check both and try again. (A code works only once.)'};
+const csFail=k=>{CS.view=CS.recover?'recover':'form';CS.recover=0;CS.msg=csErr[k]||'Couldn\'t reach the server. Check your internet and try again.';openSaves()};
 async function csCreate(user,pass){CS.view='busy';openSaves();let a;
   try{a=await csCall('account_create',{p_user:user,p_pass:pass,p_id:LB.id,p_secret:LB.sec})}catch(e){return csFail('')}
   if(a!=='ok')return csFail(a);
   LB.user=String(user).trim().toLowerCase();setMpName(LB.user);lbSave();await csStart().catch(()=>{});
   if(LB.all[LB.id]){LB.due=(LB.due||0)+1;lbSave();glSend()}
-  CS.view='';CS.msg='';toast('Account made','You\'re signed in as '+LB.user+'. Sign in on your other devices to share your saves.');openSaves()}
+  toast('Account made','You\'re signed in as '+LB.user+'. Sign in on your other devices to share your saves.');CS.msg='';
+  if(!await csNewCode(LB.id,LB.sec)){CS.view='';openSaves()}}
 /* sign in: take the account's id and secret, bring its saves here, and keep a backup of what was here */
 /* how far a save has got, and whether two saves are the same game (one carried on from the other) */
 function csProg(s){if(!s||!s.cls)return 0;const lv=Object.values(s.cls).reduce((t,c)=>t+((c&&c.lvl)||1),0);return(s.runs||0)*1e6+lv*1e3+Math.min(999,(s.gold||0)/100)}
@@ -66,6 +68,18 @@ function csSameRun(a,b){const k=x=>Object.keys(x.cls||{}).sort().join(',');retur
 async function csSignIn(user,pass){CS.view='busy';openSaves();let a;
   try{a=await csCall('account_login',{p_user:user,p_pass:pass})}catch(e){return csFail('')}
   if(!a||typeof a!=='object'||typeof a.id!=='string'||typeof a.sec!=='string')return csFail(typeof a==='string'?a:'');
+  return csJoin(a)}
+/* forgot password: the recovery code resets it and signs in. The code is used up, so a new one is shown first */
+async function csRecover(user,code,pass){CS.view='busy';openSaves();let a;
+  try{a=await csCall('account_recover',{p_user:user,p_code:code,p_pass:pass})}catch(e){CS.recover=1;return csFail('')}
+  if(!a||typeof a!=='object'||typeof a.id!=='string'||typeof a.sec!=='string'){CS.recover=1;return csFail(typeof a==='string'?a:'')}
+  CS.after=()=>csJoin(a);if(!await csNewCode(a.id,a.sec)){CS.after=null;csJoin(a)}}
+/* a new recovery code for the account (replaces the old one) and the screen that shows it */
+async function csNewCode(id,sec){let c;try{c=await csCall('account_new_code',{p_id:id,p_secret:sec})}catch(e){c=null}
+  if(typeof c!=='string'||!/^[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(c)){toast('Couldn\'t make a recovery code','Check your internet, then make one in Saves.');return false}
+  CS.code=c;CS.view='code';CS.copied=0;openSaves();return true}
+function csCodeDone(){CS.code='';CS.view='';const f=CS.after;CS.after=null;if(f){CS.view='busy';openSaves();f()}else openSaves()}
+async function csJoin(a){
   let got;try{got=await csCall('cloud_get',{p_id:a.id,p_secret:a.sec})}catch(e){got=null}
   if(!Array.isArray(got))return csFail('');
   const backup={};for(const n of[1,2,3]){const l=csLocal(n);if(l.save)backup[n]=l}
@@ -104,8 +118,26 @@ function csBox(){const b=cEl('div','cloudbox');b.append(cEl('h3','',csUser()?'Ac
   const p=t=>b.append(cEl('p','cmsg',t)),row=cEl('div','sbtns');
   if(!glOn()){p(window.TEST_NS?'Accounts are off in test windows.':'Accounts aren\'t available in this copy of the game.');return b}
   if(CS.view==='busy'){p('Working…');return b}
+  if(CS.view==='code'&&CS.code){b.querySelector('h3').textContent='Your recovery code';
+    p('If you ever forget your password, this code lets you choose a new one. Write it down or take a screenshot now: it won\'t be shown again.');
+    b.append(cEl('p','rcode',CS.code));
+    p('Each code works once. Making a new code (in Saves, while signed in) replaces this one.');
+    const cp=mkBtn(CS.copied?'Copied':'Copy','go alt',()=>{try{navigator.clipboard.writeText(CS.code).then(()=>{CS.copied=1;cp.textContent='Copied'},()=>{})}catch(e){}});
+    row.append(mkBtn('I saved it','go',csCodeDone),cp);b.append(row);return b}
+  if(CS.view==='recover'&&!csUser()){b.querySelector('h3').textContent='Forgot your password?';
+    p('Enter your username, your recovery code and a new password.');
+    const mk=(type,ph,lab,ac,max)=>{const i=document.createElement('input');i.type=type;i.maxLength=max;i.placeholder=ph;i.className='cfield';i.autocomplete=ac;i.spellcheck=false;i.autocapitalize='off';i.setAttribute('aria-label',lab);noTypeThrough(i);return i};
+    const u=mk('text','Username','Username','username',16),c=mk('text','Recovery code (like ABCD-EFGH-JKLM)','Recovery code','off',20),pw=mk('password','New password','New password','new-password',64);
+    const go=mkBtn('Reset password','go',()=>csRecover(u.value,c.value,pw.value));
+    u.addEventListener('keydown',e=>{if(e.key==='Enter')c.focus()});c.addEventListener('keydown',e=>{if(e.key==='Enter')pw.focus()});pw.addEventListener('keydown',e=>{if(e.key==='Enter')go.click()});
+    b.append(u,c,pw);if(CS.msg)b.append(cEl('p','cerr',CS.msg));
+    row.append(go,mkBtn('Back','go alt',()=>{CS.view='form';CS.msg='';openSaves()}));b.append(row);
+    p('No recovery code? Then the password can\'t be reset. You can still make a new account: your saves on this device go into it.');
+    setTimeout(()=>u.focus(),0);return b}
   if(csUser()){p('Signed in as '+csUser()+'. Your save slots sync by themselves on the website, itch.io and every device you sign in on.');
-    row.append(mkBtn('Sign out','go alt',csSignOut));b.append(row);return b}
+    const nc=mkBtn('New recovery code','go alt',()=>{if(!CS.armCode){CS.armCode=1;nc.textContent='Replace your old code? Press again';return}CS.armCode=0;CS.view='busy';openSaves();csNewCode(LB.id,LB.sec).then(ok=>{if(!ok){CS.view='';openSaves()}})});CS.armCode=0;
+    row.append(mkBtn('Sign out','go alt',csSignOut),nc);b.append(row);
+    p('Lost your recovery code? Make a new one here. You need it to reset your password if you forget it.');return b}
   if(CS.view==='form'){
     p('Sign in on the website, itch.io and any other device, and your save slots and leaderboard score stay the same on all of them.');
     const mk=(type,ph,lab,ac)=>{const i=document.createElement('input');i.type=type;i.maxLength=type==='password'?64:16;i.placeholder=ph;i.className='cfield';i.autocomplete=ac;i.spellcheck=false;i.autocapitalize='off';i.setAttribute('aria-label',lab);noTypeThrough(i);return i};
@@ -114,11 +146,12 @@ function csBox(){const b=cEl('div','cloudbox');b.append(cEl('h3','',csUser()?'Ac
     pw.addEventListener('keydown',e=>{if(e.key==='Enter')si.click()});u.addEventListener('keydown',e=>{if(e.key==='Enter')pw.focus()});
     b.append(u,pw);if(CS.msg)b.append(cEl('p','cerr',CS.msg));
     row.append(si,cr,mkBtn('Cancel','go alt',()=>{CS.view='';CS.msg='';openSaves()}));b.append(row);
-    p('Your progress here is kept either way: Create account puts your saves into the new account, and Sign in adds them to your account, using a free slot if one is taken. There is no email, so remember your password.');
+    const fg=cEl('div','sbtns');fg.append(mkBtn('Forgot password?','go alt',()=>{CS.view='recover';CS.msg='';openSaves()}));b.append(fg);
+    p('Your progress here is kept either way: Create account puts your saves into the new account, and Sign in adds them to your account, using a free slot if one is taken. New accounts get a recovery code for a forgotten password.');
     setTimeout(()=>u.focus(),0);return b}
   p('Sign in, and your save slots and leaderboard score stay the same on the website, itch.io and every other device.');
   row.append(mkBtn('Sign in or create account','go',()=>{CS.msg='';CS.view='form';openSaves()}));b.append(row);return b}
-{const _o=openSaves;openSaves=function(){_o();const box=$('achs').querySelector('.abox');if(box)box.append(csBox())}}
+{const _o=openSaves;openSaves=function(){_o();const box=$('achs').querySelector('.abox');if(box){const c=csBox();box.append(c);if(['code','recover','form','busy'].includes(CS.view))setTimeout(()=>{try{c.scrollIntoView({block:'nearest'})}catch(e){}},0)}}}
 
 /* sync when the game opens, when the player comes back to this tab, and send changes when they leave it */
 if(csOn())csSync();

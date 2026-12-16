@@ -13,6 +13,7 @@
 ### Accounts
 - **Sign in on every device:** in Saves, make an account with a username and password, then sign in with it on the website, itch.io or any other device. Your save slots stay the same everywhere by themselves, and you keep one leaderboard entry under your username.
 - Signing in keeps the progress on that device too: each save goes into its own slot or a free one. If all three slots are full, each keeps the save with more progress, and the other is kept in a backup on the device.
+- **Recovery code:** a new account shows a one-time code to write down. If you forget your password, tap **Forgot password?** in Saves and use the code to choose a new one. You get a fresh code afterwards. Already have an account? Make a code in Saves while signed in.
 
 ### Phones
 - Menus such as Saves and Settings now open over the whole screen on a phone, so nothing is cut off and they scroll properly.
