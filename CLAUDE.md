@@ -22,7 +22,7 @@ Side-scrolling medieval action roguelite on an HTML canvas. Plain classic script
 - `tools/build-release.ps1` and `tools/build-site.ps1` are PowerShell versions of both builds. `tools/build-site.js` is the Node version of the site build.
 
 ## Leaderboard
-- Supabase project configured in `js/mp/globalscores.js` with the public publishable key only. Never ask for or commit the secret/service_role key or database password. The database already accepts the Caveman (`cave`) and floors 1 to 15.
+- Supabase project `deepdelve` (`rvpzlcvoclxebkdpsnhj`, organization DeepDIVE), configured in `js/mp/globalscores.js` with the public publishable key only. It is reachable through the Supabase connector, so database changes can be applied with it (keep `tools/*.sql` in step). It replaced an older project the user lost access to, in December 2026; the world leaderboard started empty then. Never ask for or commit the secret/service_role key or database password. The database accepts the Caveman (`cave`) and floors 1 to 15, and has cloud saves.
 - Adding a hero means updating the hero list in `tools/global-scores.sql` and having the user run the new function.
 - Cloud saves (`js/mp/cloudsave.js`, `tools/cloud-saves.sql`): linked devices share the leaderboard id and secret and sync all three slots through the same project; the newest copy of a slot wins by `save.t`. Off until the player links, and off in test windows. Test them with a local Postgres and an RPC stand-in, never the real project.
 

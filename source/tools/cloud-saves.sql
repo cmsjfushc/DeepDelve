@@ -110,3 +110,7 @@ grant execute on function public.cloud_put(text, text, integer, jsonb, integer, 
 grant execute on function public.cloud_get(text, text) to anon;
 grant execute on function public.cloud_link_make(text, text) to anon;
 grant execute on function public.cloud_link_use(text) to anon;
+revoke execute on function public.cloud_put(text, text, integer, jsonb, integer, bigint) from authenticated;
+revoke execute on function public.cloud_get(text, text) from authenticated;
+revoke execute on function public.cloud_link_make(text, text) from authenticated;
+revoke execute on function public.cloud_link_use(text) from authenticated;

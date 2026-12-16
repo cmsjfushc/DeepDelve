@@ -93,5 +93,9 @@ revoke all on function public.remove_score(text, text) from public;
 grant execute on function public.submit_score(text, text, text, integer, text, integer, boolean, integer, integer, integer, integer, integer) to anon;
 grant execute on function public.top_scores(text) to anon;
 grant execute on function public.remove_score(text, text) to anon;
+-- Supabase gives signed-in users these too by default; the game never signs in
+revoke execute on function public.submit_score(text, text, text, integer, text, integer, boolean, integer, integer, integer, integer, integer) from authenticated;
+revoke execute on function public.top_scores(text) from authenticated;
+revoke execute on function public.remove_score(text, text) from authenticated;
 
 -- To remove a bad entry later: Table Editor > scores > select the row > delete.

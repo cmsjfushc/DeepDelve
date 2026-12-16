@@ -1,7 +1,7 @@
 /* Deepdelve: worldwide leaderboard. Talks to a Supabase project set up with tools/global-scores.sql.
    The key here is the PUBLIC one (anon / publishable): it can only call the three functions in that script.
    With url or key empty the game has no worldwide board and behaves exactly as before. */
-const GLB={url:'https://oedxiihopaoclweammma.supabase.co',key:'sb_publishable_kC6RQWWfm3CJt-6uVj0mlA_zaPLKB3g'};
+const GLB={url:'https://rvpzlcvoclxebkdpsnhj.supabase.co',key:'sb_publishable_rT6eoYwSQJbEqY05fi3N3Q_Jw_J-xlq'};
 const GLS={rows:[],rank:0,total:0,at:0,st:''};// st: '' | 'load' | 'ok' | 'err'
 const glOn=()=>!!(GLB.url&&GLB.key)&&!window.TEST_NS;// test windows (?ns=) never touch the real board
 const glShare=()=>glOn()&&!LB.noShare;
