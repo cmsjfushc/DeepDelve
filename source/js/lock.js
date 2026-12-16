@@ -18,7 +18,7 @@ function lockedDiff(){return save.lock?save.lock.diff:save.diff??1}
     for(const el of h.querySelectorAll('.shop,.hbtns,.dly,.hstat'))el.style.display='none';
     h.append(box);return}
   if(save.lock){for(const b of h.querySelectorAll('.dbtn')){if(!b.classList.contains('sel'))b.disabled=true;b.title='Difficulty is locked for this save'}
-    const n=document.createElement('p');n.className='ddesc';n.textContent=`This save is locked to the ${CLS[save.lock.cls].name} on ${DIFFS[save.lock.diff].n}. Use Saves to start another.`;h.querySelector('.htop')?.after(n)}
+    const n=document.createElement('p');n.className='ddesc';n.textContent=`This save is locked to the ${CLS[save.lock.cls].name} on ${DIFFS[save.lock.diff].n}. To play another, reset it in Save.`;h.querySelector('.htop')?.after(n)}
 }}
 {const _sr=startRun;startRun=function(...a){if(choosing){toast('Choose your hero and difficulty first');return}if(save.lock)a[0]=save.lock.cls;return _sr(...a)}}
 if(typeof atCamp==='function'&&atCamp())buildHub();

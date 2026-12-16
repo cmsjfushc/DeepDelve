@@ -50,9 +50,13 @@ function restat(){const old=pl.max;pl.st=stats(pl);pl.max=pl.st.hp;if(pl.max>old
 /* ---------- persistent progress: gold, gear, levels and skills survive death ---------- */
 const WDMG=[0,3,7,12,18,26],WPRICE=[0,80,180,320,500,750],BELT=[150,350];
 const ARM=[{n:'Rags',a:0,hp:0,c:0},{n:'Padded gambeson',a:1,hp:10,c:100},{n:'Chainmail',a:2,hp:20,c:220},{n:'Scale hauberk',a:4,hp:30,c:380},{n:'Blackened plate',a:6,hp:45,c:600}];
-/* save slots: slot 1 keeps the original key, so older saves load as slot 1 */
+/* one save per player (it keeps the original key). There used to be three slots: a player who was on slot 2 or 3
+   has that save swapped into place once, so they carry on where they were; the others stay in the browser, unused */
 const slotKey=n=>n===1?'deepdelve4-save':'deepdelve4-save-'+n,bestKey=n=>n===1?'deepdelve3-best':'deepdelve3-best-'+n;
-let SLOT=1;try{SLOT=+localStorage.getItem('deepdelve-slot')||1}catch(e){}if(![1,2,3].includes(SLOT))SLOT=1;
+const SLOT=1;try{const o=+localStorage.getItem('deepdelve-slot')||1;
+  if(o===2||o===3)for(const k of[slotKey,bestKey]){const a=localStorage.getItem(k(1)),b=localStorage.getItem(k(o));
+    if(b===null)localStorage.removeItem(k(1));else localStorage.setItem(k(1),b);if(a===null)localStorage.removeItem(k(o));else localStorage.setItem(k(o),a)}
+  localStorage.removeItem('deepdelve-slot')}catch(e){}
 let save=null;try{save=JSON.parse(localStorage.getItem(slotKey(SLOT)))}catch(e){}
 if(!save||typeof save!=='object'||!save.cls)save={gold:0,armor:0,belt:0,runs:0,cls:{}};
 for(const k of Object.keys(CLS))if(!save.cls[k])save.cls[k]={cls:k,lvl:1,xp:0,pts:0,ranks:{},wep:0};

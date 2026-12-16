@@ -10,6 +10,10 @@
 - Three new boons: Bigger Rock, Mammoth Heart and Sky Fall Down.
 - A new achievement: Chief of the Cave.
 
+### One save
+- Save slots are gone: each player has one save. If you were playing on slot 2 or 3, that save is now your save. The camp button is now just **Save**.
+- Signing in replaces the save on that device with your account's save (it asks first if the device has progress). Make an account on the device with the progress you want to keep.
+
 ### Accounts
 - **Sign in on every device:** in Saves, make an account with a username and password, then sign in with it on the website, itch.io or any other device. Your save slots stay the same everywhere by themselves, and you keep one leaderboard entry under your username.
 - Signing in keeps the progress on that device too: each save goes into its own slot or a free one. If all three slots are full, each keeps the save with more progress, and the other is kept in a backup on the device.

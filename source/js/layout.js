@@ -31,7 +31,7 @@ function layCamp(){
   const coin=(n,v,cl)=>{const s=cEl('span',cl);s.append(cEl('b','',v),' '+n);return s};
   purse.append(coin('gold',save.gold,'pg'),coin('ember shards',save.shards||0,'ps'));
   const links=cEl('nav','clinks');
-  for(const b of [find(/^Settings/),find(/^Saves/),find(/^Title/)])if(b){b.className='lnk'+(b.classList.contains('ttl')?' ttl':'');b.textContent=b.textContent.replace(/\s*·\s*/,' ');links.append(b)}
+  for(const b of [find(/^Settings/),find(/^Save$/),find(/^Title/)])if(b){b.className='lnk'+(b.classList.contains('ttl')?' ttl':'');b.textContent=b.textContent.replace(/\s*·\s*/,' ');links.append(b)}
   top.append(purse,links);
   /* hero column */
   const hero=cEl('section','chero');
