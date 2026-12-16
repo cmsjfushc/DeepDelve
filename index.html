@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Deepdelve">
 <title>Deepdelve: a dark medieval roguelite you can play free in your browser</title>
 <meta name="description" content="Deepdelve is a free dark medieval action roguelite you play in your browser. Pick a hero, fight down 15 floors of a ruined castle, beat the bosses and climb the world leaderboard. Online co-op and duels.">
 <meta property="og:title" content="Deepdelve">
@@ -10050,6 +10051,28 @@ setTimeout(()=>{if(touchSeen&&inputMode==='kb'&&!matchMedia('(any-pointer:fine)'
     if(note)r.title=note;at.after(r);at=r};
   if(navigator.vibrate)row('Vibration','vib');
   if(document.fullscreenEnabled)row('Full screen in runs','tfull')}}
+
+/* ---------- a full-screen button: top row in a run, and a link in camp. iPhones have no full screen for web
+   pages, so there it explains Add to Home Screen, which opens the game without the browser bars ---------- */
+TICON.X='<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>';TICON.Xo='<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>';
+const fsCan=()=>!!(document.fullscreenEnabled&&document.documentElement.requestFullscreen);
+const fsOn=()=>!!document.fullscreenElement||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches||navigator.standalone===true;
+function mobileFullscreen(){
+  if(document.fullscreenElement){try{document.exitFullscreen().catch(()=>{})}catch(e){}return}
+  if(fsCan()){try{document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>toast('Full screen didn\'t start','Your browser blocked it. Try again.'))}catch(e){}return}
+  if(fsOn())return toast('Already full screen','You opened Deepdelve from your home screen.');
+  toast('Full screen on iPhone','Tap Share (the square with an arrow), then Add to Home Screen. Open Deepdelve from there.')}
+const fsLabel=()=>document.fullscreenElement?'Exit full screen':'Full screen';
+{const b=document.createElement('button');b.dataset.k='X';b.className='tb top tk-x';TB.X=b;
+  const draw=()=>{b.innerHTML=tIcon(document.fullscreenElement?'Xo':'X')+'<span class="tl"></span>';b.setAttribute('aria-label',fsLabel())};draw();
+  b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();tapBuzz();mobileFullscreen()});
+  TOV.querySelector('.ttop').insertBefore(b,TB.P);
+  document.addEventListener('fullscreenchange',()=>{draw();if(typeof atCamp==='function'&&atCamp()&&!treeOpen)buildHub()})}
+// hide it where it can't help (already full screen from the home screen)
+{const _l=tovLive;tovLive=function(){_l();if(TB.X)TB.X.hidden=fsOn()&&!document.fullscreenElement}}
+{const _bh=buildHub;buildHub=function(){_bh();const l=$('hub')&&$('hub').querySelector('.clinks');
+  if(!l||!onTouch()||l.querySelector('.lfs')||(fsOn()&&!document.fullscreenElement))return;
+  const b=mkBtn(fsLabel(),'lnk lfs',mobileFullscreen);l.insertBefore(b,l.firstChild)}}
 
 </script><script>/* js/padfirst.js */
 /* Deepdelve: read the controller before anything else in the step. Loaded last, so every screen and feature
