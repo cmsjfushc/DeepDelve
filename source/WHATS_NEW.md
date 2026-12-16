@@ -14,6 +14,7 @@
 - **Download** a save slot as a file, and **Load file** to put it into any slot. Your progress can move between the website and itch.io, or to another computer. Find both under Saves in camp.
 
 ### Fixed
+- Floor 4 (The Ember Vault) no longer lags: its heat haze now costs a tenth of what it did.
 - The game no longer freezes during the boss entrance on floors 6 to 15.
 - If something ever goes wrong while drawing a frame, the game keeps running instead of freezing.
 - Weapon rack and weapon swap messages show the right button on a controller.

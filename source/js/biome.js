@@ -126,7 +126,14 @@ function drawFloorCard(){
 }
 {const _toast=toast;toast=function(t,sub){if(/^Floor \d+$/.test(t))return;return _toast(t,sub)}}
 /* heat shimmer in the vault: wobble horizontal strips of the finished frame */
-function shimmer(){const h=cv.height,w=cv.width,st=6*K;for(let y=Math.floor(h*.35);y<h;y+=st){const dx=Math.sin(tk*.12+y*.05)*K*.6*((y/h)-.3);if(Math.abs(dx)<.3)continue;X.drawImage(cv,0,y,w,st,dx,y,w,st)}}
+// One copy of the lower screen per frame, then the strips come from that copy: drawing the screen onto
+// itself strip by strip made the browser copy the whole screen ~90 times a frame (floor 4 ran at half speed).
+const shimBuf=document.createElement('canvas'),shimX=shimBuf.getContext('2d');
+function shimmer(){const h=cv.height,w=cv.width,st=6*K,y0=Math.floor(h*.35),bh=h-y0;
+  if(shimBuf.width!==w||shimBuf.height!==bh){shimBuf.width=w;shimBuf.height=bh}
+  X.setTransform(1,0,0,1,0,0);X.globalAlpha=1;X.globalCompositeOperation='source-over';
+  shimX.clearRect(0,0,w,bh);shimX.drawImage(cv,0,y0,w,bh,0,0,w,bh);
+  for(let y=y0;y<h;y+=st){const dx=Math.sin(tk*.12+y*.05)*K*.6*((y/h)-.3);if(Math.abs(dx)<.3)continue;const sh=Math.min(st,h-y);X.drawImage(shimBuf,0,y-y0,w,sh,dx,y,w,sh)}}
 {const _r=render;render=function(al){_r(al);if(titleOn||introOn||!pl||typeof training!=='undefined'&&training)return;if(depth===4&&!RM&&mode==='play')shimmer();drawFloorCard()}}
 {const _t=tick;tick=function(){const r=_t();if(!titleOn&&!introOn&&pl&&(mode==='play'||mode==='dead')&&!paused&&!(typeof training!=='undefined'&&training)){ambTick();ambStep();if(floorCard){if(floorCard.t<0&&fade<.4)floorCard.t=0;if(floorCard.t>=0)floorCard.t++;if(floorCard.t>220)floorCard=null}}return r}}
 /* ---------- each floor has its own music ---------- */
