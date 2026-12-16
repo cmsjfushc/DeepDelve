@@ -39,7 +39,9 @@ function readSaveFile(txt){let f;try{f=JSON.parse(txt)}catch(e){return'That isn\
   if(!(+f.format<=1))return'That save is from a newer version of Deepdelve. Update the game first.';
   const b=Math.max(0,Math.min(99,Math.floor(+f.best||0)));return{save:s,best:b}}
 function loadSaveInto(n,txt){const r=readSaveFile(txt);if(typeof r==='string'){toast('Couldn\'t load the save',r);return false}
+  r.save.t=Date.now();// a loaded file counts as the newest copy of this slot (cloud saves)
   try{localStorage.setItem(slotKey(n),JSON.stringify(r.save));localStorage.setItem(bestKey(n),r.best)}catch(e){toast('Couldn\'t load the save','There is no room to store it in this browser.');return false}
+  if(typeof csDirty==='function')csDirty(n);
   if(n===SLOT){location.reload();return true}
   toast('Save loaded into slot '+n,'Press Load on that slot to play it.');openSaves();return true}
 function pickSaveFile(n){const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.style.display='none';

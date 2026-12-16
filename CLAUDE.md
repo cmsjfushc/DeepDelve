@@ -24,6 +24,7 @@ Side-scrolling medieval action roguelite on an HTML canvas. Plain classic script
 ## Leaderboard
 - Supabase project configured in `js/mp/globalscores.js` with the public publishable key only. Never ask for or commit the secret/service_role key or database password. The database already accepts the Caveman (`cave`) and floors 1 to 15.
 - Adding a hero means updating the hero list in `tools/global-scores.sql` and having the user run the new function.
+- Cloud saves (`js/mp/cloudsave.js`, `tools/cloud-saves.sql`): linked devices share the leaderboard id and secret and sync all three slots through the same project; the newest copy of a slot wins by `save.t`. Off until the player links, and off in test windows. Test them with a local Postgres and an RPC stand-in, never the real project.
 
 ## Testing
 - Add `?ns=<1-8 letters or digits>` to the address: separate save, and nothing reaches the real leaderboard. Never overwrite a real save (`deepdelve4-save`, `deepdelve-settings`).

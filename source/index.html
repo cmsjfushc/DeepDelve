@@ -252,6 +252,12 @@ button.chip i{font-style:normal;margin-left:6px;color:var(--dim)}button.chip i:h
 .slot.cur{border-color:var(--acc)}
 .slot b{display:block;font:500 18px/1.2 var(--ui);color:var(--ink)}.slot small{display:block;font-size:14px;color:var(--mute)}
 .sbtns{display:flex;gap:6px;flex:none}
+/* cloud saves: link devices */
+.cloudbox{margin-top:14px;padding:12px;background:var(--p2);border:1px solid var(--ln);border-radius:2px}.cloudbox h3{margin:0 0 4px;font:500 18px/1.2 var(--ui);color:var(--ink)}
+.cloudbox .cmsg{margin:0 0 10px;font-size:14px;color:var(--mute)}.cloudbox .cerr{margin:0 0 10px;font-size:14px;color:var(--acc2)}.cloudbox .sbtns{flex-wrap:wrap}
+.ccode{font:700 36px/1.2 Rubik,sans-serif;letter-spacing:.14em;color:var(--gold);text-align:center;margin:4px 0 10px;user-select:all;-webkit-user-select:all}
+.ccin{display:block;width:min(320px,100%);margin:0 auto 10px;background:var(--p1);border:1px solid var(--ln2);color:var(--ink);padding:6px;font:600 28px/1.2 Rubik,sans-serif;letter-spacing:.14em;text-align:center;text-transform:uppercase}
+.cloudbox .sbtns{justify-content:center}
 @media(max-width:700px){.slot{flex-direction:column;align-items:stretch}.sbtns{flex-wrap:wrap}}
 /* ---------- boon cards, shop, events ---------- */
 #pick{background:rgba(10,8,7,.88);z-index:3}
@@ -487,7 +493,7 @@ input.jcode{font:400 34px var(--disp);letter-spacing:.3em;text-align:center;text
 <script src="js/main.js"></script>
 <script src="js/title.js"></script><script src="js/biome.js"></script><script src="js/rooms.js"></script><script src="js/secrets.js"></script><script src="js/merchant.js"></script><script src="js/relics.js"></script><script src="js/weapons.js"></script><script src="js/elites.js"></script><script src="js/crypt.js"></script><script src="js/minis.js"></script><script src="js/events.js"></script><script src="js/heat.js"></script><script src="js/camp.js"></script><script src="js/bestiary.js"></script><script src="js/ending.js"></script><script src="js/cosmetics.js"></script><script src="js/touch.js"></script><script src="js/rush.js"></script><script src="js/allies.js"></script><script src="js/hollow.js"></script><script src="js/layout.js"></script><script src="js/tidy.js"></script>
 <script src="js/goldfix.js"></script><script src="js/depths.js"></script><script src="js/deeprules.js"></script><script src="js/deepbosses.js"></script><script src="js/balance.js"></script>
-<script src="js/net/dev.js"></script><script src="js/mp/mpfeel.js"></script><script src="js/net/ids.js"></script><script src="js/vendor/peerjs.min.js"></script><script src="js/net/transport.js"></script><script src="js/net/protocol.js"></script><script src="js/mp/players.js"></script><script src="js/mp/couch.js"></script><script src="js/mp/lobby.js"></script><script src="js/mp/online.js"></script><script src="js/mp/coop.js"></script><script src="js/mp/coopprog.js"></script><script src="js/mp/duel.js"></script><script src="js/mp/awake.js"></script><script src="js/mp/rejoin.js"></script><script src="js/mp/access.js"></script><script src="js/mp/howto.js"></script><script src="js/mp/leaderboard.js"></script><script src="js/mp/globalscores.js"></script><script src="js/padfirst.js"></script>
+<script src="js/net/dev.js"></script><script src="js/mp/mpfeel.js"></script><script src="js/net/ids.js"></script><script src="js/vendor/peerjs.min.js"></script><script src="js/net/transport.js"></script><script src="js/net/protocol.js"></script><script src="js/mp/players.js"></script><script src="js/mp/couch.js"></script><script src="js/mp/lobby.js"></script><script src="js/mp/online.js"></script><script src="js/mp/coop.js"></script><script src="js/mp/coopprog.js"></script><script src="js/mp/duel.js"></script><script src="js/mp/awake.js"></script><script src="js/mp/rejoin.js"></script><script src="js/mp/access.js"></script><script src="js/mp/howto.js"></script><script src="js/mp/leaderboard.js"></script><script src="js/mp/globalscores.js"></script><script src="js/mp/cloudsave.js"></script><script src="js/padfirst.js"></script>
 <script>{const fr=document.querySelector('.frame');fr&&fr.addEventListener('scroll',()=>{fr.scrollLeft=0;fr.scrollTop=0})}</script>
 </body>
 </html>
