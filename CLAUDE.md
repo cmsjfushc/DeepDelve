@@ -1,0 +1,36 @@
+# Deepdelve: notes for Claude
+
+Side-scrolling medieval action roguelite on an HTML canvas. Plain classic scripts, no build step. Current version: v2.5 (The Caveman). History is in WHATS_NEW.md.
+
+## This repository
+- `source/` is the game project. Edit the game there, never the root `index.html` by hand.
+- The root `index.html` is the built test website: the whole game in one file. GitHub Pages serves it at https://cmsjfushc.github.io/DeepDelve/ from branch main, root. `_config.yml` keeps `source/` and these notes off the site.
+- After every game change: run `node source/tools/build-site.js source index.html`, commit both, and push straight to main (the user asked for this). Then check the live site shows the new version (it can take a few minutes).
+- Paths below are inside `source/`.
+
+## Layout
+- `index.html` loads the scripts in `js/` in a fixed order. Scripts share one global scope; later files wrap earlier functions (`{const _x=fn;fn=function(){...}}`). `js/padfirst.js` must stay the last game script.
+- `js/net`, `js/mp`: online co-op, duels, leaderboard. `js/depths.js`, `js/deeprules.js`, `js/deepbosses.js`: floors 6 to 15. `js/caveman.js`, `js/rogue.js`: model files for a hero.
+- The version number is in two places that must match: `DD_VERSION` in `js/title.js` and `version` in `js/mp/mpfeel.js`. Different versions can't play together.
+- On-screen prompts use `kp()`, `padName()`, `live()`; never hard-code key names.
+
+## Releases
+- Test website: GitHub Pages for this repository (branch main, root). It must stay off the world leaderboard: `window.TEST_NS` has to be set right after `js/net/ns.js` loads. Do not ship that line in the itch.io version.
+- itch.io: a zip with `index.html` at the top level and `js/` beside it. The user uploads it. Give them a new zip with every update.
+- `tools/build-release.ps1` and `tools/build-site.ps1` are PowerShell versions of both builds. `tools/build-site.js` is the Node version of the site build.
+
+## Leaderboard
+- Supabase project configured in `js/mp/globalscores.js` with the public publishable key only. Never ask for or commit the secret/service_role key or database password. The database already accepts the Caveman (`cave`) and floors 1 to 15.
+- Adding a hero means updating the hero list in `tools/global-scores.sql` and having the user run the new function.
+
+## Testing
+- Add `?ns=<1-8 letters or digits>` to the address: separate save, and nothing reaches the real leaderboard. Never overwrite a real save (`deepdelve4-save`, `deepdelve-settings`).
+- A save is locked to one hero: `delete save.lock` before comparing heroes. A fresh save needs `choosing=false;save.introSeen=1;goCamp()` before `startRun(cls,floor)`.
+- Helpers in `tools/`: `deeptest.js` (DT), `bot.js` (BAL, DPS), `cavetest.js` (CAVET), `wallscan.js` (WALLS), `duelbot.js` (DUELSIM), `padtest.js` (PAD), `mptest.html?n=2&net=local` (two players).
+
+## Decisions
+- No couch co-op: it was removed on request.
+- Keep the user updated in short, plain language. They are often on a phone or Chromebook.
+
+## Not tested yet
+- A real online game between two homes, and a real PS5 controller.

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Deepdelve multiplayer test</title>
+<style>body{margin:0;background:#111;color:#ccc;font:13px system-ui}#bar{padding:6px 10px}.w{display:grid;grid-template-columns:repeat(auto-fit,minmax(480px,1fr));gap:6px;padding:6px}iframe{width:100%;aspect-ratio:4/3;border:1px solid #333;background:#000}</style></head>
+<body><div id="bar">Test page: each frame is a separate player with its own storage (?ns=). Host = first frame.</div>
+<div class="w" id="w"></div>
+<script>
+const n=+(new URLSearchParams(location.search).get('n')||2);const names=['h','c1','c2','c3'];const W=document.getElementById('w');
+window.F=[];for(let i=0;i<n;i++){const f=document.createElement('iframe');f.src='/index.html?ns='+names[i]+(new URLSearchParams(location.search).get('net')==='local'?'&net=local':'')+'#dbg';f.name=names[i];W.append(f);F.push(f)}
+window.G=i=>F[i].contentWindow;
+window.E=(i,s)=>G(i).eval(s);window.Wt=ms=>new Promise(r=>setTimeout(r,ms));
+window.ERRS=[];
+// drive every frame by hand (works in a background tab): n game steps, rendering every few, yielding so messages arrive
+const _mc=new MessageChannel();let _mq=[];_mc.port1.onmessage=()=>{const q=_mq;_mq=[];q.forEach(f=>f())};const yieldNow=()=>new Promise(r=>{_mq.push(r);_mc.port2.postMessage(0)});
+window.step=async(n,every=4)=>{for(let k=0;k<n;k++){for(let i=0;i<F.length;i++){const g=G(i);try{g.eval('tick()');if(k%every===0)g.eval('render(1);hud()')}catch(e){ERRS.push(i+': '+e.message+' @'+(e.stack||'').split('\n')[1])}}
+  // ~16 ms of wall time per step so pings, timeouts and interpolation see real time
+  const t=performance.now();while(performance.now()-t<4){}await yieldNow();if(k%8===0)await Wt(8)}};
+window.stepMs=async ms=>{const n=Math.round(ms/16.7);await step(n)};
+// when the preview pane is covered, requestAnimationFrame never fires: drive every frame's loop with timers instead
+window.timerLoops=()=>{for(let i=0;i<F.length;i++){const g=G(i);if(g.__tl)continue;g.__tl=1;g.requestAnimationFrame=cb=>g.setTimeout(()=>cb(g.performance.now()),16);g.eval('requestAnimationFrame(loop)')}};
+// host a lobby in frame 0 and join every other frame to it; returns the code
+window.setupLobby=async(kind='coop',classes=[])=>{await Wt(300);for(let i=0;i<F.length;i++){G(i).addEventListener('error',e=>ERRS.push(i+': '+e.message+' @'+(e.filename||'').split('/').pop()+':'+e.lineno));E(i,"choosing=false;titleSub='';buildTitle()")}
+  E(0,`openHost('${kind}')`);for(let k=0;k<40&&!E(0,'LOBBY.code');k++)await Wt(100);const code=E(0,'LOBBY.code');
+  for(let i=1;i<F.length;i++){E(i,"showJoin()");const d=G(i).document,ci=d.querySelector('.jcode');ci.value=code;d.querySelector('.jname').value='Guest'+i;d.querySelector('.jname').dispatchEvent(new (G(i).Event)('change'));d.querySelector('.mpjoin .descend').click();
+    for(let k=0;k<40&&E(i,'LOBBY&&LOBBY.me')==null;k++)await Wt(100);
+    if(classes[i])E(i,`sendUp({cls:'${classes[i]}',lv:myHeroInfo('${classes[i]}').lv,cos:myHeroInfo('${classes[i]}').cos})`);E(i,'sendUp({ready:true})')}
+  if(classes[0])E(0,`sendUp({cls:'${classes[0]}'})`);await Wt(400);return code};
+</script></body></html>

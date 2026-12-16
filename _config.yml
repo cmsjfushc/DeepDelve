@@ -1,0 +1,5 @@
+# GitHub Pages: publish only the built game (index.html), not the source or notes.
+exclude:
+  - source
+  - CLAUDE.md
+  - README.md
