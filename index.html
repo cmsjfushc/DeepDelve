@@ -365,6 +365,9 @@ button.tbtn:disabled{color:#5e584f;cursor:default}
 .touch button.big{min-width:74px;border-color:var(--acc)}
 @media(pointer:coarse),(max-width:700px){.touch{display:flex}}
 .tov-on .touch{display:none!important}
+/* phones: held upright the game picture is only a strip, and sideways it is taller than the screen, so menus open over the whole screen instead of inside it */
+@media(max-width:700px) and (orientation:portrait),(max-height:500px) and (orientation:landscape){.frame{z-index:30}.frame .over:not(#title){position:fixed;inset:0;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));background:var(--bg)}
+  .ctop{flex-wrap:wrap;padding:8px 10px}.clinks{flex-wrap:wrap;gap:6px 16px}.clinks .lnk{white-space:nowrap}}
 #tov{position:absolute;inset:0;pointer-events:none;z-index:20;--ts:1;--to:.55;--tl:0%;user-select:none;-webkit-user-select:none;touch-action:none}
 #tov[hidden]{display:none}
 #tov button,#tov .tstick{pointer-events:auto;touch-action:none;opacity:var(--to);-webkit-tap-highlight-color:transparent}
@@ -9793,6 +9796,9 @@ async function csCreate(user,pass){CS.view='busy';openSaves();let a;
   if(LB.all[LB.id]){LB.due=(LB.due||0)+1;lbSave();glSend()}
   CS.view='';CS.msg='';toast('Account made','You\'re signed in as '+LB.user+'. Sign in on your other devices to share your saves.');openSaves()}
 /* sign in: take the account's id and secret, bring its saves here, and keep a backup of what was here */
+/* how far a save has got, and whether two saves are the same game (one carried on from the other) */
+function csProg(s){if(!s||!s.cls)return 0;const lv=Object.values(s.cls).reduce((t,c)=>t+((c&&c.lvl)||1),0);return(s.runs||0)*1e6+lv*1e3+Math.min(999,(s.gold||0)/100)}
+function csSameRun(a,b){const k=x=>Object.keys(x.cls||{}).sort().join(',');return k(a)===k(b)&&JSON.stringify(a.lock||0)===JSON.stringify(b.lock||0)}
 async function csSignIn(user,pass){CS.view='busy';openSaves();let a;
   try{a=await csCall('account_login',{p_user:user,p_pass:pass})}catch(e){return csFail('')}
   if(!a||typeof a!=='object'||typeof a.id!=='string'||typeof a.sec!=='string')return csFail(typeof a==='string'?a:'');
@@ -9805,9 +9811,21 @@ async function csSignIn(user,pass){CS.view='busy';openSaves();let a;
   if(oldId!==a.id){LB.id=a.id;LB.sec=a.sec;if(mine){const o=LB.all[a.id];if(!o||mine.s>o.s){LB.all[a.id]={...mine,id:a.id,r:Math.max(mine.r||1,o?o.r||1:1)};LB.due=(LB.due||0)+1}delete LB.all[oldId]}
     if(mine&&glShare())csCall('remove_score',{p_id:oldId,p_secret:oldSec},true).catch(()=>{})}
   LB.cloud=1;LB.user=a.user;setMpName(a.user);lbSave();
-  // the account's saves replace the ones here; a slot that is empty there keeps what was here and is sent up
-  const has={};for(const r of got)if(r&&[1,2,3].includes(r.slot)&&r.data&&r.data.cls){has[r.slot]=1;csWrite(r.slot,{...r.data,t:+r.at||Date.now()},r.best)}
-  for(const n of[1,2,3])if(!has[n]&&backup[n]){const s={...backup[n].save,t:Date.now()};csWrite(n,s,backup[n].best);CS.dirty.add(n)}
+  // nothing made on this device is thrown away: the account's saves come down, and each save from here goes into
+  // its own slot, or an empty one; only when all three are full does the one with less progress stay in the backup
+  const acc={};for(const r of got)if(r&&[1,2,3].includes(r.slot)&&r.data&&r.data.cls)acc[r.slot]={save:{...r.data,t:+r.at||Date.now()},best:+r.best||0};
+  const place=(n,l)=>{acc[n]={save:{...l.save,t:Date.now()},best:l.best||0};CS.dirty.add(n)},clash=[];let left=0;
+  for(const n of[1,2,3]){const l=backup[n];if(!l)continue;
+    if(!acc[n])place(n,l);                                                   // empty there: this save goes up as it is
+    else if(!csSameRun(l.save,acc[n].save))clash.push(n);                   // two different games
+    else if(csProg(l.save)>csProg(acc[n].save)){backup['account'+n]=acc[n];place(n,l)}} // same game, further on here
+                                                                             // (an older copy of the same game is just dropped)
+  for(const n of clash){const l=backup[n],free=[1,2,3].find(k=>!acc[k]);
+    if(free)place(free,l);                                                   // both kept: this one moves to a free slot
+    else if(csProg(l.save)>csProg(acc[n].save)){backup['account'+n]=acc[n];place(n,l);left++}  // all full: more progress wins,
+    else left++}                                                             // the other stays in the backup
+  try{localStorage.setItem('deepdelve-prelink-backup',JSON.stringify({at:Date.now(),slots:backup}));if(left)sessionStorage.setItem('deepdelve-merge-note','1')}catch(e){}
+  for(const n of[1,2,3])csWrite(n,acc[n]?acc[n].save:null,acc[n]?acc[n].best:0);
   if(LB.due)await glSend().catch(()=>{});
   if(CS.dirty.size)await csPush(true);
   try{sessionStorage.setItem('deepdelve-linked',a.user)}catch(e){}
@@ -9832,7 +9850,7 @@ function csBox(){const b=cEl('div','cloudbox');b.append(cEl('h3','',csUser()?'Ac
     pw.addEventListener('keydown',e=>{if(e.key==='Enter')si.click()});u.addEventListener('keydown',e=>{if(e.key==='Enter')pw.focus()});
     b.append(u,pw);if(CS.msg)b.append(cEl('p','cerr',CS.msg));
     row.append(si,cr,mkBtn('Cancel','go alt',()=>{CS.view='';CS.msg='';openSaves()}));b.append(row);
-    p('Signing in brings that account\'s saves to this device (a copy of the ones here is kept). Create account keeps the saves you have here. There is no email, so remember your password.');
+    p('Your progress here is kept either way: Create account puts your saves into the new account, and Sign in adds them to your account, using a free slot if one is taken. There is no email, so remember your password.');
     setTimeout(()=>u.focus(),0);return b}
   p('Sign in, and your save slots and leaderboard score stay the same on the website, itch.io and every other device.');
   row.append(mkBtn('Sign in or create account','go',()=>{CS.msg='';CS.view='form';openSaves()}));b.append(row);return b}
@@ -9841,7 +9859,7 @@ function csBox(){const b=cEl('div','cloudbox');b.append(cEl('h3','',csUser()?'Ac
 /* sync when the game opens, when the player comes back to this tab, and send changes when they leave it */
 if(csOn())csSync();
 document.addEventListener('visibilitychange',()=>{if(!csOn())return;if(document.hidden){clearTimeout(CS.timer);csPush(true)}else if(Date.now()-CS.lastSync>30000&&mode!=='play')csSync()});
-try{const u=sessionStorage.getItem('deepdelve-linked');if(u){sessionStorage.removeItem('deepdelve-linked');setTimeout(()=>toast('Signed in as '+u,'Your saves now sync with your other devices.'),800)}}catch(e){}
+try{const u=sessionStorage.getItem('deepdelve-linked');if(u){sessionStorage.removeItem('deepdelve-linked');const m=sessionStorage.getItem('deepdelve-merge-note');sessionStorage.removeItem('deepdelve-merge-note');setTimeout(()=>toast('Signed in as '+u,m?'All 3 slots were full, so each slot kept the save with more progress. The other is kept in a backup on this device.':'Your saves here were added to your account and now sync with your other devices.'),800)}}catch(e){}
 
 </script><script>/* js/padfirst.js */
 /* Deepdelve: read the controller before anything else in the step. Loaded last, so every screen and feature

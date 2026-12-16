@@ -12,6 +12,10 @@
 
 ### Accounts
 - **Sign in on every device:** in Saves, make an account with a username and password, then sign in with it on the website, itch.io or any other device. Your save slots stay the same everywhere by themselves, and you keep one leaderboard entry under your username.
+- Signing in keeps the progress on that device too: each save goes into its own slot or a free one. If all three slots are full, each keeps the save with more progress, and the other is kept in a backup on the device.
+
+### Phones
+- Menus such as Saves and Settings now open over the whole screen on a phone, so nothing is cut off and they scroll properly.
 
 ### Save files
 - **Download** a save slot as a file, and **Load file** to put it into any slot. Your progress can move between the website and itch.io, or to another computer. Find both under Saves in camp.

@@ -365,6 +365,9 @@ button.tbtn:disabled{color:#5e584f;cursor:default}
 .touch button.big{min-width:74px;border-color:var(--acc)}
 @media(pointer:coarse),(max-width:700px){.touch{display:flex}}
 .tov-on .touch{display:none!important}
+/* phones: held upright the game picture is only a strip, and sideways it is taller than the screen, so menus open over the whole screen instead of inside it */
+@media(max-width:700px) and (orientation:portrait),(max-height:500px) and (orientation:landscape){.frame{z-index:30}.frame .over:not(#title){position:fixed;inset:0;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));background:var(--bg)}
+  .ctop{flex-wrap:wrap;padding:8px 10px}.clinks{flex-wrap:wrap;gap:6px 16px}.clinks .lnk{white-space:nowrap}}
 #tov{position:absolute;inset:0;pointer-events:none;z-index:20;--ts:1;--to:.55;--tl:0%;user-select:none;-webkit-user-select:none;touch-action:none}
 #tov[hidden]{display:none}
 #tov button,#tov .tstick{pointer-events:auto;touch-action:none;opacity:var(--to);-webkit-tap-highlight-color:transparent}
