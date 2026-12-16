@@ -7,6 +7,7 @@ Side-scrolling medieval action roguelite on an HTML canvas. Plain classic script
 - The root `index.html` is the built official website: the whole game in one file. GitHub Pages serves it at https://cmsjfushc.github.io/DeepDelve/ from branch main, root. `_config.yml` keeps `source/` and these notes off the site.
 - After every game change: run `node source/tools/build-site.js source index.html`, commit both, and push straight to main (the user asked for this). Then check the live site shows the new version (it can take a few minutes).
 - Then build the itch.io zip with `sh source/tools/build-release.sh source release/deepdelve-v<version>-itch.zip` and send it to the user. `release/` is git-ignored.
+- `googlec3975b194fcc4c2d.html` proves to Google Search Console that the user owns the site. Never remove it.
 - Paths below are inside `source/`.
 
 ## Layout
