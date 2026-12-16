@@ -39,7 +39,7 @@ function buildPause(){
   const h=document.createElement('h2');h.textContent='Paused';
   const sub=document.createElement('p');sub.className='psub';sub.textContent=pl?`${CLS[pl.cls].name} · Floor ${depth}, ${FLOORS[depth-1]} · ${DIF.n}`:'';
   const col=document.createElement('div');col.className='pcol';
-  col.append(mkBtn(`Resume (${kp('P')})`,'go',()=>setPaused(false)),mkBtn('Settings','go alt',openSettings),mkBtn(`Skill tree (${kp('T')})`,'go alt',()=>{setPaused(false);openTree()}),
+  col.append(mkBtn('Resume'+kx(kp('P')),'go',()=>setPaused(false)),mkBtn('Settings','go alt',openSettings),mkBtn('Skill tree'+kx(kp('T')),'go alt',()=>{setPaused(false);openTree()}),
     mkBtn(abandonArm?'Really abandon this run?':'Abandon run','go alt danger',()=>{if(!abandonArm){abandonArm=true;buildPause();pm.querySelector('.danger')?.focus();return}setPaused(false);if(pl&&pl.state!=='dead'){pl.hp=0;pl.state='dead';pl.t=79;pl.cause='Abandoned the descent'}}));
   box.append(h,sub,col);
   if(typeof pauseExtras==='function')box.append(...pauseExtras());
@@ -52,7 +52,7 @@ function closeSettings(){setOpen=false;rebind=null;$('settings').hidden=true;if(
 function buildSettings(){
   const st=$('settings'),box=document.createElement('div');box.className='sbox';
   const head=document.createElement('div');head.className='thead';const h=document.createElement('h2');h.textContent='Settings';
-  head.append(h,mkBtn(`Done (${onPad()?backKey():kp('P')})`,'go',closeSettings));
+  head.append(h,mkBtn('Done'+kx(onPad()?backKey():kp('P')),'go',closeSettings));
   const sec=(t)=>{const s=document.createElement('h3');s.textContent=t;return s};
   const slider=(key,label)=>{const row=document.createElement('label');row.className='srow';const n=document.createElement('span');n.textContent=label;
     const r=document.createElement('input');r.type='range';r.min=0;r.max=100;r.step=5;r.value=SET[key];const v=document.createElement('b');v.textContent=SET[key]+'%';
@@ -70,7 +70,7 @@ function buildSettings(){
   combat.append(cyc('Hit freeze (hitstop)','hitstop',['off','low','full'],['Off','Low','Full']),tg('Screen flashes','flash'),tg('Slow motion','slowmo'),tg('Damage numbers','nums'),tg('Enemy health bars','hpbars'),
     cyc('Aim assist (bow, fire)','aim',['off','low','full'],['Off','Low','Full']));
   if(RM){const m=document.createElement('p');m.className='snote';m.textContent='Your device asks for reduced motion, so shake, flashes and slow motion stay off.';combat.append(m)}
-  if(muted){const m=document.createElement('p');m.className='snote';m.textContent='Sound is muted.'+(onPad()?'':` Press ${kp('M')} to turn it back on.`);audio.append(m,mkBtn('Turn sound on','tog',()=>{toggleMute();buildSettings()}))}
+  if(muted){const m=document.createElement('p');m.className='snote';m.textContent='Sound is muted.'+(onPad()||onTouch()?'':` Press ${kp('M')} to turn it back on.`);audio.append(m,mkBtn('Turn sound on','tog',()=>{toggleMute();buildSettings()}))}
   if(onPad()){box.append(head,sec('Controller'),...padSettings(cyc),sec('Sound and screen'),audio,sec('Combat'),combat);const y=st.scrollTop;st.replaceChildren(box);st.scrollTop=y;return}
   const keys=document.createElement('div');keys.className='kgrid';const b=bindsNow();
   for(const[a,label]of ACTIONS){const row=document.createElement('div');row.className='krow';const n=document.createElement('span');n.textContent=label;const chips=document.createElement('div');chips.className='chips';

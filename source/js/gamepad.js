@@ -2,13 +2,13 @@
    PlayStation, Xbox and generic pads each show their own button names; buttons can be changed in Settings. */
 /* ---------- which device is in use: prompts follow it ---------- */
 let inputMode='kb',padBind=null;const kbHeld={};
-function setInput(m){if(m===inputMode)return;inputMode=m;padBind=null;document.body.classList.toggle('pad',m==='pad');refreshPrompts()}
+function setInput(m){if(m===inputMode)return;inputMode=m;padBind=null;document.body.classList.toggle('pad',m==='pad');document.body.classList.toggle('tmode',m==='touch');refreshPrompts()}
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=KM[e.key.toLowerCase()];if(!k)return;kbHeld[k]=true;setInput('kb')},true);
 addEventListener('keyup',e=>{const k=KM[e.key.toLowerCase()];if(k)kbHeld[k]=false},true);
 // a real mouse move or click switches back. The click waits a moment, so redrawing the prompts can't swallow it
 {let far=0,at=0;
   addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||inputMode!=='pad')return;const n=performance.now();if(n-at>400)far=0;at=n;far+=Math.abs(e.movementX)+Math.abs(e.movementY);if(far>40){far=0;setInput('kb')}},true);
-  addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&inputMode==='pad')setTimeout(()=>setInput('kb'),250)},true)}
+  addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&inputMode!=='kb')setTimeout(()=>setInput('kb'),250);else if(e.pointerType==='touch'&&inputMode!=='touch')setInput('touch')},true)}
 
 /* ---------- button names: by position, so 0 is always the bottom face button ---------- */
 const PADNAMES={
@@ -35,14 +35,21 @@ const keyName=k=>KEYNAME[k]||(k.length===1?k.toUpperCase():k[0].toUpperCase()+k.
 function keyFor(a){const ks=Object.keys(KM).filter(k=>KM[k]===a);if(!ks.length)return'—';if(a==='J'&&ks.includes(' '))return'Space';return keyName(ks[0])}
 function padFor(a){if(a==='En')return padName(0);if(a==='D')return'Down';if(a==='L')return'Left';if(a==='R')return'Right';const b=padBtnsFor(a);return b.length?padName(b[0]):'—'}
 const onPad=()=>inputMode==='pad';
-function kp(a){return onPad()?padFor(a):keyFor(a)}
-const backKey=()=>onPad()?padName(1):'Esc';        // closes a menu
-const pickKey=i=>onPad()?padName(0):String(i+1);    // chooses option i
+/* on a touch screen, prompts name the on-screen buttons instead of keys */
+const TOUCHNAME={J:'Jump',A:'Attack',O:'Roll',S:'Special',W:'Swap',F:'Flask',B:'Parry',D:'↓',L:'←',R:'→',P:'Pause',T:'Skills',H:'Hire',En:'Tap',M:'',Rs:'Reroll'};
+const onTouch=()=>inputMode==='touch';
+function kp(a){return onPad()?padFor(a):onTouch()?(TOUCHNAME[a]??''):keyFor(a)}
+const backKey=()=>onPad()?padName(1):onTouch()?'':'Esc';        // closes a menu
+const pickKey=i=>onPad()?padName(0):onTouch()?'':String(i+1);    // chooses option i
+/* " (K)" after a button's name; nothing on a touch screen, where you just tap the button */
+const kx=k=>onTouch()||!k?'':' ('+k+')';
+/* "Press T" / "Tap Skills" */
+const kpress=a=>(onTouch()?'Tap ':'Press ')+kp(a);
 /* a label that rewrites itself when the player picks up another device */
 function live(el,fn){el._kp=fn;el.dataset.kp='';el.textContent=fn();return el}
 function refreshPrompts(){
   hudKey='';
-  const ck=$('campKeys');if(ck)ck.textContent=onPad()?`D-pad: move · ${padName(0)}: choose · ${kp('T')}: skills · ${kp('P')}: descend`:`1-5: choose hero · ${kp('T')}: skills · ${kp('En')}: descend`;
+  const ck=$('campKeys');if(ck)ck.textContent=onTouch()?'Tap a hero, then tap Descend':onPad()?`D-pad: move · ${padName(0)}: choose · ${kp('T')}: skills · ${kp('P')}: descend`:`1-5: choose hero · ${kp('T')}: skills · ${kp('En')}: descend`;
   if(typeof atCamp==='function'&&atCamp()&&!treeOpen)buildHub();
   if(treeOpen)buildTree();
   if(typeof buildPause==='function'&&paused)buildPause();
@@ -83,6 +90,7 @@ function activePad(){
 /* ---------- rumble ---------- */
 let rumEnd=0,rumS=0;
 function padRumble(s,ms,weak=s*.6){
+  if(onTouch()){if(typeof buzz==='function')buzz(s,ms);return}
   if(!onPad()||SET.rumble==='off')return;const m=SET.rumble==='low'?.45:1,n=performance.now();s=Math.min(1,s*m);weak=Math.min(1,weak*m);
   const p=Math.max(s,weak);if(n<rumEnd&&p<rumS)return;rumEnd=n+ms;rumS=p;// a light tap never cuts a big hit short
   try{const g=activePad(),v=g&&g.vibrationActuator;

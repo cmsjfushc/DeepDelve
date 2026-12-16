@@ -14,7 +14,8 @@ Side-scrolling medieval action roguelite on an HTML canvas. Plain classic script
 - `index.html` loads the scripts in `js/` in a fixed order. Scripts share one global scope; later files wrap earlier functions (`{const _x=fn;fn=function(){...}}`). `js/padfirst.js` must stay the last game script.
 - `js/net`, `js/mp`: online co-op, duels, leaderboard. `js/depths.js`, `js/deeprules.js`, `js/deepbosses.js`: floors 6 to 15. `js/caveman.js`, `js/rogue.js`: model files for a hero.
 - The version number is in two places that must match: `DD_VERSION` in `js/title.js` and `version` in `js/mp/mpfeel.js`. Different versions can't play together.
-- On-screen prompts use `kp()`, `padName()`, `live()`; never hard-code key names.
+- On-screen prompts use `kp()`, `padName()`, `live()`; never hard-code key names. There are three input modes (`inputMode`: kb, pad, touch). On a touch screen `kp()` names the on-screen buttons, and a key in brackets after a button's name goes through `kx()` ("Close" + kx(key)), which adds nothing on touch; sentences use `kpress()` ("Press T" / "Tap Skills").
+- `js/touch.js` makes the on-screen controls; `js/mobile.js` (loaded just before `js/padfirst.js`) restyles them and adds the touch layout: the game fills the screen in a run (class `mplay`), a floating stick, icon buttons with cooldown rings, a Use button (shown when `useHint` was set this frame), vibration through `padRumble()`, and tap to skip boss entrances. Test it with Playwright phone devices and CDP touch events.
 
 ## Releases
 - Official website: GitHub Pages for this repository (branch main, root). Like itch.io, it sends scores to the world leaderboard and search engines may list it.

@@ -10,6 +10,13 @@
 - Three new boons: Bigger Rock, Mammoth Heart and Sky Fall Down.
 - A new achievement: Chief of the Cave.
 
+### Phones and tablets
+- **The game fills the screen** while you play. Held upright, the picture sits at the top, your stats under it, and the controls below where your thumbs are. Android goes full screen when a run starts.
+- **Prompts name the buttons on your screen**, not keyboard keys: "Tap Skills to spend it", "Hold ↓ to revive", and no more "(E)" or "(Esc)".
+- **A move stick that appears wherever your left thumb lands**, and follows it if you slide far.
+- **New buttons:** icons, a press bounce, cooldown rings on Roll and Special (Special glows when it's ready), a flask count, a **Use** button that pops up next to things you can use, a **Skills** button when you have points, and **Hire** with its price.
+- **Vibration** on hits, parries and big moments, on phones that support it (Settings, Touch controls). Tap the screen to skip a boss entrance.
+
 ### One save
 - Save slots are gone: each player has one save. If you were playing on slot 2 or 3, that save is now your save. The camp button is now just **Save**.
 - Signing in replaces the save on that device with your account's save (it asks first if the device has progress). Make an account on the device with the progress you want to keep.

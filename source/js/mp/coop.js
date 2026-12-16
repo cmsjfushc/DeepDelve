@@ -85,7 +85,7 @@ if(typeof SYNC_ARR!=='undefined')SYNC_ARR.push('crocks','dsh');
     if(p.rev){X.strokeStyle='#9ae4ff';X.beginPath();X.arc(sx,sy,5.4*S,-1.571,-1.571+6.283*clamp(p.rev/MPF.reviveTime,0,1));X.stroke()}
     X.font=`700 ${6*S}px Rubik,sans-serif`;X.textAlign='center';X.fillStyle=p.col||'#fff';X.fillText(Math.ceil(p.bleed/60)+'',sx,sy+2.2*S);
     const near=me&&me!==p&&!me.down&&me.state!=='dead'&&Math.abs(me.x-p.x)<40&&Math.abs(me.y-p.y)<40;
-    if(near){X.font=`600 ${6*S}px Rubik,sans-serif`;X.fillStyle='#ebe3d4';X.fillText('Hold '+kp('D')+' to revive '+p.name,sx,sy-12*S)}}
+    if(near){X.font=`600 ${6*S}px Rubik,sans-serif`;X.fillStyle='#ebe3d4';X.fillText('Hold '+kp('D')+' to revive '+p.name,sx,sy-12*S);useHint=tk}}
   if(me&&me.down){X.font=`600 ${8*S}px Rubik,sans-serif`;X.textAlign='center';X.fillStyle='#ebe3d4';X.fillText('You are down. A teammate can revive you ('+Math.ceil(me.bleed/60)+' s)',VW*S/2,VH*S*.3)}
   // the hero the boss is about to hit
   if(boss&&!boss.dead&&!boss.sleep&&boss.tgtP!=null&&typeof BIGATK!=='undefined'&&/W$/.test(boss.st||'')&&PLAYERS[boss.tgtP]){const t=PLAYERS[boss.tgtP],sx=(t.x+5-cam.x)*S,sy=(t.y-14-cam.y)*S;

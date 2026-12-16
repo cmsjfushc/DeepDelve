@@ -28,7 +28,7 @@ function buildTree(){
   const head=document.createElement('div');head.className='thead';
   const h=document.createElement('h2');h.textContent=CLS[tt.cls].name+' skills';
   const sp=document.createElement('span');sp.append('Level '+tt.lvl+' · ');const b=document.createElement('b');b.textContent=tt.pts;sp.append(b,tt.pts===1?' point':' points');
-  const cl=document.createElement('button');cl.className='go';live(cl,()=>'Close ('+(onPad()?backKey():kp('T'))+')');cl.onclick=closeTree;
+  const cl=document.createElement('button');cl.className='go';live(cl,()=>'Close'+kx(onPad()?backKey():kp('T')));cl.onclick=closeTree;
   head.append(h,sp,cl);
   const cols=document.createElement('div');cols.className='tcols';
   T.forEach(br=>{const s=document.createElement('section');s.style.setProperty('--c',br.c);
@@ -68,9 +68,9 @@ function buildHub(){
     else{b.textContent=`Buy · ${it.p} gold`;b.disabled=save.gold<it.p;b.onclick=()=>{if(save.gold<it.p)return;save.gold-=it.p;it.buy();saveGame();buildHub()}}
     d.append(s,n,ds,b);shop.append(d)}
   const row=document.createElement('div');row.className='hbtns';
-  const sk=document.createElement('button');sk.className='go alt';sk.textContent='Skills ('+kp('T')+')'+(r.pts?` · ${r.pts} to spend`:'');sk.onclick=openTree;
+  const sk=document.createElement('button');sk.className='go alt';sk.textContent='Skills'+kx(kp('T'))+(r.pts?` · ${r.pts} to spend`:'');sk.onclick=openTree;
   const cp=(save.cp&&save.cp[selCls])||1;
-  const go=document.createElement('button');go.className='go';go.textContent=cp>1?`Descend to floor ${cp} · checkpoint (${kp(inputMode==='pad'?'P':'En')})`:`Descend as ${c.name} (${kp(inputMode==='pad'?'P':'En')})`;go.onclick=()=>startRun(selCls,cp);
+  const go=document.createElement('button');go.className='go';go.textContent=cp>1?`Descend to floor ${cp} · checkpoint${kx(kp(inputMode==='pad'?'P':'En'))}`:`Descend as ${c.name}${kx(kp(inputMode==='pad'?'P':'En'))}`;go.onclick=()=>startRun(selCls,cp);
   const dr=document.createElement('div');dr.className='diffs';const di=save.diff??1;
   DIFFS.forEach((D,i)=>{const b=document.createElement('button');b.className='dbtn'+(i===di?' sel':'');const n=document.createElement('b');n.textContent=D.n;const sm=document.createElement('small');sm.textContent=`Gold ×${D.gold}`;b.append(n,sm);b.title=D.d;b.setAttribute('aria-label',D.n+'. '+D.d);b.onclick=()=>{save.diff=i;saveGame();buildHub()};dr.append(b)});
   const dd=document.createElement('p');dd.className='ddesc';dd.textContent=DIFFS[di].d;

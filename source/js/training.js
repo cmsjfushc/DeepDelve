@@ -35,7 +35,7 @@ const MOVES={
  pyro:['Tap attack: firebolt (burns)','Hold attack: flamethrower','Attack with a foe in your face: fire burst','{S}: Flame Nova'],
  cave:['Tap attack: club, club, overhead smash','Hold attack: throw a boulder that bursts','Every hit you give or take builds Rage: more damage','A perfect dodge makes you angry too','{S}: Primal Roar (scatters and stuns foes)'],
  rogue:['Tap attack: fast dagger combo (bleeds)','Hold attack: lunge','Hit a foe from behind: backstab','{S}: Smoke Bomb (vanish)']};
-function signText(cls){const all=[...MOVES[cls],'{D} + attack in the air: down-strike, bounce off foes','{O} in the air: air dodge','Roll just as a blow lands: perfect dodge',(onPad()?'{P}':'Esc')+': leave the yard'];
+function signText(cls){const all=[...MOVES[cls],'{D} + attack in the air: down-strike, bounce off foes','{O} in the air: air dodge','Roll just as a blow lands: perfect dodge',(onPad()||onTouch()?'{P}':'Esc')+': leave the yard'];
   return all.map(s=>s.replace(/\{(\w)\}/g,(_,k)=>kp(k)))}
 function showSign(on){let el=$('tsign');if(!on){if(el)el.remove();return}if(!el){el=document.createElement('div');el.id='tsign';$('frame').append(el)}
   const h=document.createElement('b');h.textContent='Training yard · '+CLS[pl.cls].name;el.replaceChildren(h,...signText(pl.cls).map(s=>{const d=document.createElement('span');d.textContent=s;return d}))}

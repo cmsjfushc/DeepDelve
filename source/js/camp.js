@@ -47,7 +47,7 @@ function openFolk(k){const F=FOLK.find(f=>f.k===k)||FOLK[0];folkOpen=F.k;const e
     b.onclick=()=>{if(has||lock)return;if((save.shards||0)<u.cost){sfx('deny');return}save.shards-=u.cost;u.buy();saveGame();sfx('level');sfx('coin');openFolk(F.k)};list.append(b)}
   const tabs=document.createElement('div');tabs.className='folktabs';for(const G of FOLK){const t=mkBtn(G.role,'go alt'+(G.k===F.k?' sel':''),()=>openFolk(G.k));tabs.append(t)}
   const extra=[];if(F.k==='lib'&&typeof openBestiary==='function')extra.push(mkBtn('Open the Bestiary','go',()=>{closeFolk();openBestiary()}));
-  box.append(tabs,top,sh,list,...extra,live(mkBtn('','go',closeFolk),()=>'Back to camp ('+backKey()+')'));el.replaceChildren(box);el.hidden=false;if(inputMode==='pad')list.querySelector('button:not(.dim)')?.focus()||box.querySelector('button')?.focus()}
+  box.append(tabs,top,sh,list,...extra,live(mkBtn('','go',closeFolk),()=>'Back to camp'+kx(backKey())));el.replaceChildren(box);el.hidden=false;if(inputMode==='pad')list.querySelector('button:not(.dim)')?.focus()||box.querySelector('button')?.focus()}
 function closeFolk(){if(!folkOpen)return;folkOpen=false;$('pick').hidden=true;buildHub()}
 addEventListener('keydown',e=>{if(folkOpen&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();closeFolk()}},true);
 {const _pm=padMenu;padMenu=function(){if(folkOpen)return $('pick');return _pm()}}

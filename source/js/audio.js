@@ -98,7 +98,7 @@ const SFX={
  swoop(){nz(.35,'bandpass',1800,500,2.5,.22);tn('sine',600,250,.3,.05)}
 };
 function sfx(n,x){if(!AC||muted||AC.state!=='running')return;SV=1;if(x!=null&&pl){SV=clamp(1-Math.abs(x-pl.x)/320,0,1);if(SV<=.02)return}try{SFX[n]()}catch(e){}}
-function toggleMute(){muted=!muted;try{localStorage.setItem('deepdelve-mute',muted?'1':'0')}catch(e){}applyAudio();toast(muted?'Sound off':'Sound on',onPad()?'':'Press '+kp('M')+' to toggle')}
+function toggleMute(){muted=!muted;try{localStorage.setItem('deepdelve-mute',muted?'1':'0')}catch(e){}applyAudio();toast(muted?'Sound off':'Sound on',onPad()||onTouch()?'':'Press '+kp('M')+' to toggle')}
 addEventListener('blur',()=>{for(const k in held)held[k]=false;if(mode==='play'&&!paused)setPaused(true)});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 // cursor position in screen units (0..VW, 0..VH); used to aim ranged shots

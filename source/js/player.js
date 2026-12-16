@@ -221,7 +221,7 @@ function killEnemy(e){
 function gainXp(n){
   const p=pl;p.xp+=n;
   while(p.xp>=need(p.lvl)){p.xp-=need(p.lvl);p.lvl++;p.pts++;achLevel(p);p.hp=Math.min(p.max,p.hp+Math.round(p.max*.2));
-    sfx('level');toast('Level '+p.lvl,'Skill point gained. Press '+kp('T')+' to spend it');burst(p.x+5,p.y+13,'#9ae4ff',36,{sp:2.6,g:-.06,glow:1,life:44});rings.push({x:p.x+5,y:p.y+13,r:40,t:0,c:'150,220,255'})}
+    sfx('level');toast('Level '+p.lvl,'Skill point gained. '+kpress('T')+' to spend it');burst(p.x+5,p.y+13,'#9ae4ff',36,{sp:2.6,g:-.06,glow:1,life:44});rings.push({x:p.x+5,y:p.y+13,r:40,t:0,c:'150,220,255'})}
   syncPl();
 }
 function openChest(c){

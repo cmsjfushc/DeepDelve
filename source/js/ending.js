@@ -43,7 +43,7 @@ function drawEnding(E){const g=E.g,W=960,H=540,t=E.t,K2=W/320;g.setTransform(1,0
         else if(k==='s'){g.font='600 15px Rubik,sans-serif';g.fillStyle='#a89c8c';g.fillText(s.toUpperCase(),W/2,y)}else if(k==='b'){g.font='34px "Pirata One",serif';g.fillStyle='#f0e6d0';g.fillText(s,W/2,y)}else if(k==='n'){g.font='18px Rubik,sans-serif';g.fillStyle='#d8ccbc';g.fillText(s,W/2,y)}}
       y+=k==='t'?70:k==='b'?44:k==='s'?38:k===''?24:28}
     if(y<H*.45)E.len=Math.min(E.len,t+120)}
-  g.font='600 13px Rubik,sans-serif';g.textAlign='right';g.fillStyle='rgba(200,190,170,.55)';g.fillText((onPad()?padName(9):'Esc')+': skip',W-16,H-14)}
+  g.font='600 13px Rubik,sans-serif';g.textAlign='right';g.fillStyle='rgba(200,190,170,.55)';g.fillText((onPad()?padName(9):onTouch()?'Tap':'Esc')+': skip',W-16,H-14)}
 function endHero(g,x,y,cls,t,light){const step=Math.sin(t*.18),cape=(typeof capeCol==='function'?capeCol(cls):null)||'#7a1c22';g.save();g.translate(x,y);g.scale(2.6,2.6);g.lineCap='round';
   g.fillStyle=cape;g.beginPath();g.moveTo(-2,-22);g.quadraticCurveTo(-12-Math.sin(t*.1)*2,-12,-14-Math.sin(t*.13)*3,-2);g.lineTo(-4,-6);g.closePath();g.fill();
   const c=`rgb(${lerp(8,30,light)|0},${lerp(6,24,light)|0},${lerp(8,26,light)|0})`;g.strokeStyle=c;g.fillStyle=c;g.lineWidth=3;

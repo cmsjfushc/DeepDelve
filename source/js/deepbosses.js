@@ -394,4 +394,4 @@ CAPES.push({id:'firstk',n:"First King's black and gold",c:['#e0a82a','#1c1014'],
   const L=END_TXT.deep,seg=E.creditsAt/(L.length+.5);L.forEach((s,i)=>{const lt=t-i*seg-30,a=clamp(lt/40,0,1)*clamp((seg*1.6-lt)/40,0,1);if(a<=0)return;g.globalAlpha=a;g.font='italic 26px Rubik,sans-serif';g.textAlign='center';g.fillStyle='#000';g.fillText(s,W/2+2,80+i*40+2);g.fillStyle='#fff4dc';g.fillText(s,W/2,80+i*40);g.globalAlpha=1});
   if(E.unlocks.length&&t>E.creditsAt*.6){g.globalAlpha=clamp((t-E.creditsAt*.6)/30,0,1);g.font='600 18px Rubik,sans-serif';g.fillStyle='#ffe49a';g.textAlign='center';E.unlocks.forEach((u,i)=>g.fillText('Unlocked: '+u,W/2,H-60+i*24));g.globalAlpha=1}
   if(fin>0){g.fillStyle=`rgba(0,0,0,${fin})`;g.fillRect(0,0,W,H)}
-  g.font='600 13px Rubik,sans-serif';g.textAlign='right';g.fillStyle='rgba(255,240,210,.6)';g.fillText((onPad()?padName(9):'Esc')+': skip',W-16,H-14)}}
+  g.font='600 13px Rubik,sans-serif';g.textAlign='right';g.fillStyle='rgba(255,240,210,.6)';g.fillText((onPad()?padName(9):onTouch()?'Tap':'Esc')+': skip',W-16,H-14)}}

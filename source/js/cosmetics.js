@@ -44,7 +44,7 @@ function openWardrobe(){wardOpen=true;const cls=selCls,el=$('pick'),box=document
     w.append(t,r);return w};
   const side=document.createElement('div');side.className='wardside';side.append(mkRow('Cape',CAPES,'cape'),mkRow('Weapon glow',GLOWS,'glow'));
   const wrap=document.createElement('div');wrap.className='wardwrap';wrap.append(cv2,side);
-  box.append(h,wrap,live(mkBtn('','go',closeWardrobe),()=>'Done ('+backKey()+')'));el.replaceChildren(box);el.hidden=false;
+  box.append(h,wrap,live(mkBtn('','go',closeWardrobe),()=>'Done'+kx(backKey())));el.replaceChildren(box);el.hidden=false;
   cancelAnimationFrame(wardRaf);const g=cv2.getContext('2d');const loop=()=>{if(!wardOpen)return;const pe=wardPe;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,260,260);
     const gr=g.createRadialGradient(130,150,10,130,150,130);gr.addColorStop(0,'rgba(255,170,90,.14)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,260,260);g.fillStyle='rgba(0,0,0,.5)';g.beginPath();g.ellipse(130,222,40,6,0,0,6.283);g.fill();
     pe.t++;const P=heroPose(pe,0),J=rig(RIG[pe.cls],P);updChain(pe.cape,J.sB[0]-.6,J.sB[1]+1,-.05+Math.sin(tk*.03)*.04,.24,0);if(pe.cls==='knight')updChain(pe.plume,J.head[0]-1.6,J.head[1]-4,-.12,.12,0);

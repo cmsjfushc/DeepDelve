@@ -251,7 +251,7 @@ function drawHollow(g){const H=HOL;if(!H)return;const x=H.ax,fy=H.fy;
   if(H.woke&&!H.unsealed)for(const c of[H.a-15,H.a+15]){const sx=c*TS,top=(H.top+1)*TS,h=fy-top;const gr=g.createLinearGradient(sx,0,sx+TS,0);gr.addColorStop(0,'rgba(150,110,255,0)');gr.addColorStop(.5,`rgba(200,175,255,${.35+.1*Math.sin(tk*.2+c)})`);gr.addColorStop(1,'rgba(150,110,255,0)');g.fillStyle=gr;g.fillRect(sx,top,TS,h);
     g.strokeStyle='rgba(235,220,255,.5)';g.lineWidth=.6;for(let i=0;i<4;i++){const yy=top+((tk*.8+i*h/4)%h);g.beginPath();g.moveTo(sx+3,yy);g.lineTo(sx+TS-3,yy-6);g.stroke()}}
   g.restore();
-  if(!H.woke&&pl&&Math.abs(pl.x+5-x)<30&&Math.abs(pl.y+pl.h-fy)<20){g.save();g.font='600 6px Rubik,sans-serif';g.textAlign='center';g.lineWidth=2.4;g.strokeStyle='#07050a';const s=kp('D')+': offer the sigils';g.strokeText(s,x,fy-48);g.fillStyle='#d8c8ff';g.fillText(s,x,fy-48);g.restore()}}
+  if(!H.woke&&pl&&Math.abs(pl.x+5-x)<30&&Math.abs(pl.y+pl.h-fy)<20){g.save();g.font='600 6px Rubik,sans-serif';g.textAlign='center';g.lineWidth=2.4;g.strokeStyle='#07050a';const s=kp('D')+': offer the sigils';useHint=tk;g.strokeText(s,x,fy-48);g.fillStyle='#d8c8ff';g.fillText(s,x,fy-48);g.restore()}}
 const t3=i=>i/3*6.283+tk*.015;
 {const _f=drawFxq;drawFxq=function(g){drawHollow(g);const r=_f(g);if(hproj.length)drawHproj(g);return r}}
 {const _hl=hazLights;hazLights=function(hole,ox,oy){_hl(hole,ox,oy);if(!HOL)return;hole(HOL.ax-ox,HOL.fy-30-oy,HOL.woke&&!HOL.intro?50:80,.75);const e=HOL.e;if(e&&!e.dead)hole(e.x+e.w/2-ox,e.y+e.h/2-oy,110,.75);for(const o of hproj)if(o.k!=='shard'||!o.warn)hole(o.x-ox,(o.y||HOL.fy-30)-oy,o.k==='pillar'?40:24,.6)}}

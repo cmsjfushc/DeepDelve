@@ -317,7 +317,7 @@ function drawCinema(){
   if(lb>0){const h=eOut(lb)*30*K;X.fillStyle='#000';X.fillRect(0,0,cv.width,h);X.fillRect(0,cv.height-h,cv.width,h)}
   if(bi&&bi.t>=150)drawCard(bi.t-150,bi.def.name,bi.def.title,bi.def.col,false);
   if(vq&&vq.t>=20)drawCard(vq.t-20,'VANQUISHED',vq.name,vq.col,true);
-  if(bi&&bi.t<215){X.globalAlpha=.55;X.font=`600 ${7*K}px Rubik,sans-serif`;X.textAlign='right';X.fillStyle='#8f887c';X.fillText(kp('En')+': skip',cv.width-12*K,cv.height-10*K);X.globalAlpha=1}
+  if(bi&&bi.t<215){X.globalAlpha=.55;X.font=`600 ${7*K}px Rubik,sans-serif`;X.textAlign='right';X.fillStyle='#8f887c';X.fillText((onTouch()?'Tap':kp('En'))+': skip',cv.width-12*K,cv.height-10*K);X.globalAlpha=1}
   if(flashW>0&&fxOn.flash()){X.setTransform(1,0,0,1,0,0);X.fillStyle=`rgba(255,248,235,${flashW/22})`;X.fillRect(0,0,cv.width,cv.height)}
 }
 

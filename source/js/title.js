@@ -116,7 +116,7 @@ function renderIntro(){
   const tb=X.createLinearGradient(0,VH-86,0,VH);tb.addColorStop(0,'rgba(0,0,0,0)');tb.addColorStop(.35,'rgba(0,0,0,.78)');tb.addColorStop(1,'rgba(0,0,0,.92)');X.fillStyle=tb;X.fillRect(0,VH-86,VW,86);
   const n=Math.floor(it.t*.9),txt=P.t.slice(0,n);X.font='500 11px Rubik, sans-serif';X.textAlign='left';X.fillStyle='#e6dccb';wrapText(X,txt,40,VH-52,VW-80,14);
   X.font='400 14px "Pirata One", serif';X.fillStyle='#c9a24a';X.fillText(['I','II','III','IV'][it.i],40,VH-66);
-  X.font='500 7px Rubik, sans-serif';X.textAlign='right';X.fillStyle='rgba(200,190,170,.7)';X.fillText(`${kp('En')}${onPad()?'':' / click'}: next   ·   ${kp('P')}: skip`,VW-12,VH-8);
+  X.font='500 7px Rubik, sans-serif';X.textAlign='right';X.fillStyle='rgba(200,190,170,.7)';X.fillText(onTouch()?'Tap: next   ·   Skip: top right':`${kp('En')}${onPad()?'':' / click'}: next   ·   ${kp('P')}: skip`,VW-12,VH-8);
   grade();X.setTransform(1,0,0,1,0,0);X.drawImage(vig,0,0);
   const fo=it.i===STORY.length-1?0:0;X.fillStyle=`rgba(0,0,0,${1-fi+fo})`;X.fillRect(0,0,cv.width,cv.height);
 }
@@ -161,7 +161,7 @@ $('ov').hidden=true;buildTitle();
 {const _cs=closeSettings;closeSettings=function(){_cs();if(titleOn)$('title').querySelector('button')?.focus()}}
 {const _ca=closeAch;closeAch=function(){_ca();if(titleOn)$('title').querySelector('button')?.focus()}}
 $('frame').addEventListener('pointerdown',e=>{if(introOn&&!e.target.closest('button'))introNext()});
-{const _bh=buildHub;buildHub=function(){_bh();const r=$('hub').querySelector('.hbtns');if(r&&!r.querySelector('.ttl')){const b=mkBtn('Title ('+(onPad()?padName(1):kp('P'))+')','go alt ttl',showTitle);r.prepend(b)}}}
+{const _bh=buildHub;buildHub=function(){_bh();const r=$('hub').querySelector('.hbtns');if(r&&!r.querySelector('.ttl')){const b=mkBtn('Title'+kx(onPad()?padName(1):kp('P')),'go alt ttl',showTitle);r.prepend(b)}}}
 /* ---------- title music: a slow bell over a low drone ---------- */
 const TMOTIF=[74,0,72,69,65,0,67,69,70,0,69,65,62,0,0,0,74,0,76,77,76,0,74,72,69,0,67,65,62,0,0,0];
 function bell(m,t,v){const o=AC.createOscillator(),o2=AC.createOscillator(),g=AC.createGain(),g2=AC.createGain();o.type='sine';o2.type='sine';o.frequency.value=mf(m);o2.frequency.value=mf(m)*2.76;g2.gain.value=.25;

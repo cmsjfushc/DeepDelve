@@ -24,6 +24,7 @@ const ownerOf=a=>a&&a.pid!=null&&PLAYERS[a.pid]||null;
 function hr(x,y,s=0){let h=(x*374761393+y*668265263+s*982451653)|0;h=Math.imul(h^(h>>>13),1274126177);h^=h>>>16;return(h>>>0)/4294967296}
 
 /* ---------- input: held keys + edge-triggered presses (key repeat ignored) ---------- */
+let useHint=-99;// the tick a "↓ to use" prompt was last drawn (touch shows a Use button)
 const KM={arrowleft:'L',a:'L',arrowright:'R',d:'R',arrowup:'J',' ':'J',z:'J',arrowdown:'D',s:'D',j:'A',x:'A',k:'O',c:'O',shift:'O',l:'O',e:'S',u:'S',q:'F',g:'W',v:'W',t:'T',tab:'T',escape:'P',p:'P',r:'Rs',m:'M',enter:'En','1':'c1','2':'c2','3':'c3'};
 const held={},pressed=new Set();
 const press=k=>{if(!held[k])pressed.add(k);held[k]=true};

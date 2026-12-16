@@ -1,0 +1,111 @@
+/* Deepdelve: the phone and tablet layer. Builds on touch.js (the on-screen controls) and makes playing on a
+   touch screen feel good:
+   - the game fills the screen while you play; held upright, the picture sits on top and the controls below it
+   - a move stick that appears wherever the left thumb lands
+   - buttons with icons, a press bounce, cooldown rings on Roll and Special, a flask count, and a Use button
+     that pops up next to things you can use (events, the sigil altar, a downed friend)
+   - Skills and Hire buttons that show when they matter, and a skill-point badge you can tap
+   - a short buzz on hits and big moments where the phone supports it (Settings, Touch controls)
+   - tap to skip boss entrances; full screen on Android when a run starts
+   Prompts name these buttons on a touch screen (see kp() and kx() in gamepad.js). */
+Object.assign(SET_DEF,{vib:true,tfull:true});for(const k of['vib','tfull'])if(SET[k]===undefined)SET[k]=SET_DEF[k];
+
+/* ---------- vibration: the same calls that rumble a controller ---------- */
+let buzzAt=0;
+function buzz(s,ms){if(!SET.vib||!navigator.vibrate||!onTouch()||s<.08)return;const n=performance.now();if(n-buzzAt<70)return;buzzAt=n;
+  try{navigator.vibrate(Math.round(Math.max(8,Math.min(70,ms*s*.6))))}catch(e){}}
+const tapBuzz=()=>{if(SET.vib&&navigator.vibrate&&onTouch())try{navigator.vibrate(6)}catch(e){}};
+
+/* ---------- icons ---------- */
+const TICON={
+  A:'<path d="M5 19 17 7M14 4h6v6M7 14l3 3M4 20l2-2"/>',
+  J:'<path d="M6 14l6-6 6 6M6 20l6-6 6 6"/>',
+  O:'<path d="M19 12a7 7 0 1 1-2.1-5M19 4v4h-4"/>',
+  S:'<path d="M12 3l2.2 5.6L20 9l-4.5 3.8L17 19l-5-3.2L7 19l1.5-6.2L4 9l5.8-.4z"/>',
+  W:'<path d="M4 8h13l-3-3M20 16H7l3 3"/>',
+  F:'<path d="M10 3h4M10 3v5L6 15a4 4 0 0 0 3.5 6h5A4 4 0 0 0 18 15l-4-7V3M8 15h8"/>',
+  B:'<path d="M12 3 5 6v5c0 5 3.2 8 7 10 3.8-2 7-5 7-10V6z"/>',
+  D:'<path d="M12 4v12M7 11l5 5 5-5M6 20h12"/>',
+  T:'<path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="9"/>',
+  H:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-4 3.6-6 7-6s6.2 2 7 6"/>',
+  P:'<path d="M9 5v14M15 5v14"/>'};
+const tIcon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${TICON[k]||''}</svg>`;
+
+/* ---------- rebuild the buttons: a cluster for the right thumb, a few at the top ---------- */
+const TB={};// action -> button
+{const cl=document.createElement('div');cl.className='tcl';const top=TOV.querySelector('.ttop');
+  const mk=(k,label,cls)=>{let b=TOV.querySelector(`button[data-k="${k}"]`);if(!b){b=document.createElement('button');b.dataset.k=k;wire(b)}
+    b.className='tb '+cls;b.innerHTML=tIcon(k)+`<span class="tl">${label}</span><i class="tcd"></i>`;b.setAttribute('aria-label',label);TB[k]=b;return b};
+  function wire(b){const k=b.dataset.k,up=()=>{held[k]=false;b.classList.remove('on')};
+    b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();try{b.setPointerCapture(e.pointerId)}catch(_){}press(k);b.classList.add('on')});
+    b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up)}
+  cl.append(mk('A','Attack','tk-a big'),mk('J','Jump','tk-j big'),mk('O','Roll','tk-o'),mk('S','Special','tk-s'),mk('W','Swap','tk-w sm'),mk('F','Flask','tk-f sm'),mk('B','Parry','tk-b sm'),mk('D','Use','tk-u'));
+  const fb=document.createElement('b');fb.className='tbadge';TB.F.append(fb);
+  top.replaceChildren(mk('H','Hire','tk-h top'),mk('T','Skills','tk-t top'),mk('P','Pause','tk-p top'));
+  TOV.querySelector('.tbtns').replaceWith(cl);
+  for(const b of TOV.querySelectorAll('button'))b.addEventListener('pointerdown',tapBuzz)}
+// Pause opens the pause menu; Skills opens the tree straight away (touch.js wired Pause; the others press keys)
+TB.T.addEventListener('pointerdown',e=>{e.stopImmediatePropagation();e.preventDefault();if(mode==='play'&&!paused)openTree()},true);
+
+/* ---------- the stick: appears where the left thumb lands ---------- */
+{const st=TOV.querySelector('.tstick'),kn=st.querySelector('.tknob'),zone=document.createElement('div');zone.className='tzone';TOV.prepend(zone);
+  let id=null,ox=0,oy=0;
+  const set=(dx,dy)=>{const r=st.clientWidth*.42,l=Math.hypot(dx,dy),m=l>r?r/l:1;dx*=m;dy*=m;kn.style.transform=`translate(${dx}px,${dy}px)`;const nx=dx/r,ny=dy/r;
+    held.L=nx<-.28;held.R=nx>.28;const d=ny>.62&&Math.abs(nx)<.7;if(d&&!held.D)press('D');held.D=d};
+  const home=()=>{st.style.left=st.style.top='';st.classList.remove('on','float')};
+  zone.addEventListener('pointerdown',e=>{if(bi){bi.skip=1;return}e.preventDefault();if(id!==null)return;id=e.pointerId;try{zone.setPointerCapture(id)}catch(_){}
+    const f=TOV.getBoundingClientRect(),w=st.offsetWidth;ox=e.clientX;oy=e.clientY;
+    st.style.left=(ox-f.left-w/2)+'px';st.style.top=(oy-f.top-w/2)+'px';st.classList.add('on','float');set(0,0)});
+  zone.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;let dx=e.clientX-ox,dy=e.clientY-oy;
+    // the base follows a thumb that slides far, so turning around never needs a long reach
+    const r=st.clientWidth*.42,l=Math.hypot(dx,dy);if(l>r*1.6){const k=(l-r*1.6)/l;ox+=dx*k;oy+=dy*k;dx-=dx*k;dy-=dy*k;const f=TOV.getBoundingClientRect(),w=st.offsetWidth;st.style.left=(ox-f.left-w/2)+'px';st.style.top=(oy-f.top-w/2)+'px'}
+    set(dx,dy)});
+  const end=e=>{if(e.pointerId!==id)return;id=null;kn.style.transform='';held.L=held.R=held.D=false;home()};
+  zone.addEventListener('pointerup',end);zone.addEventListener('pointercancel',end);zone.addEventListener('lostpointercapture',end)}
+TOV.addEventListener('contextmenu',e=>e.preventDefault());
+
+/* ---------- the controls live in the frame, so held upright they can sit below the picture ---------- */
+$('frame').append(TOV);
+
+/* ---------- each moment: what to show, cooldowns, counts ---------- */
+let mReady=false,mTip=false;
+function tovLive(){if(!pl||TOV.hidden)return;const p=pl,show=(b,v)=>{if(b.hidden===!v)return;b.hidden=!v};
+  const cd=(b,f)=>b.style.setProperty('--cd',Math.max(0,Math.min(1,f)).toFixed(3));
+  cd(TB.O,p.rcd>0?p.rcd/p.st.rollCd:0);const sc=p.scd>0?p.scd/p.st.spCd:0;cd(TB.S,sc);
+  const ready=sc<=0;if(ready&&!mReady&&tk>60)buzz(.3,60);TB.S.classList.toggle('ready',ready);mReady=ready;
+  TB.F.querySelector('.tbadge').textContent=p.pot;TB.F.classList.toggle('dim',p.pot<1);
+  show(TB.W,p.wpns&&p.wpns.length>1);show(TB.B,p.cls==='knight');
+  show(TB.D,tk-useHint<8);
+  const duel=typeof DUEL!=='undefined'&&DUEL&&DUEL.on,yard=typeof training!=='undefined'&&training;
+  show(TB.H,!duel&&!yard&&typeof hireCost==='function');
+  if(!TB.H.hidden){const c=hireCost(),full=allies.filter(a=>a.state!=='dead').length>=HIRE_MAX;TB.H.querySelector('.tl').textContent=full?'Full':'Hire '+c+'g';TB.H.classList.toggle('dim',full||p.gold<c)}
+  show(TB.T,p.pts>0);
+  if(!mTip&&document.body.classList.contains('mplay')&&innerHeight>innerWidth){mTip=true;setTimeout(()=>{if(pl&&mode==='play')toast('Tip','Turn your phone sideways for a bigger view')},2500)}}
+{const _t=tick;tick=function(){const r=_t();if(tk%3===0&&!TOV.hidden)tovLive();return r}}
+
+/* ---------- full-screen layout while playing on a touch screen ---------- */
+{const _s=tovSync;tovSync=function(force){_s(force);const on=!TOV.hidden&&touchSeen;
+  if(document.body.classList.contains('mplay')!==on){document.body.classList.toggle('mplay',on);if(on)tovLive()}}}
+// the skill-point badge in the HUD opens the tree
+$('pts').addEventListener('click',()=>{if(onTouch()&&mode==='play'&&!paused)openTree()});
+// tap the picture to skip a boss entrance
+$('frame').addEventListener('pointerdown',e=>{if(onTouch()&&bi&&!e.target.closest('button'))bi.skip=1},true);
+// Android: go full screen when a run starts from a tap (hides the browser bars). iPhones can't, and don't need to
+{const _r=startRun;startRun=function(){if(onTouch()&&SET.tfull&&document.fullscreenEnabled&&!document.fullscreenElement&&navigator.userActivation?.isActive)
+    try{document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}catch(e){}
+  return _r.apply(this,arguments)}}
+
+/* ---------- a touch screen starts in touch mode, and the controls list describes the touch controls ---------- */
+setTimeout(()=>{if(touchSeen&&inputMode==='kb'&&!matchMedia('(any-pointer:fine)').matches)setInput('touch')},0);
+{const k=document.querySelector('.info .keys');if(k){const t=document.createElement('div');t.className='tkeys';
+  t.innerHTML='<span><b>Left thumb</b>: put it down anywhere on the left to move; push down to drop or use</span><span><b>Attack</b>: tap for a combo, hold to charge</span><span><b>Jump</b>: tap again in the air to double-jump</span><span><b>Roll</b>: dodge through attacks (just as a blow lands: perfect dodge)</span><span><b>Special</b>: glows when ready</span><span><b>Use</b>: pops up next to things you can use</span><span><b>Flask</b>: heal · <b>Swap</b>: change weapon · <b>Skills</b>: shows when you have points</span>';
+  k.after(t)}}
+
+/* ---------- settings: vibration and full screen ---------- */
+{const _bs=buildSettings;buildSettings=function(){_bs();const box=$('settings').querySelector('.sbox');if(!box)return;
+  const after=[...box.querySelectorAll('h3')].find(h=>h.textContent==='Touch controls');if(!after)return;let at=after.nextElementSibling;
+  const row=(label,key,note)=>{const r=document.createElement('div');r.className='srow tmodes';const l=document.createElement('span');l.textContent=label;r.append(l);
+    for(const[v,t]of[[true,'On'],[false,'Off']])r.append(mkBtn(t,'go alt'+(SET[key]===v?' sel':''),()=>{SET[key]=v;saveSettings();if(key==='vib'&&v)buzz(1,80);buildSettings()}));
+    if(note)r.title=note;at.after(r);at=r};
+  if(navigator.vibrate)row('Vibration','vib');
+  if(document.fullscreenEnabled)row('Full screen in runs','tfull')}}

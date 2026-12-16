@@ -64,7 +64,7 @@ function buildEv(msg){const D=EVT[EV.k],el=$('pick'),box=document.createElement(
   const cv2=document.createElement('canvas');cv2.width=480;cv2.height=200;cv2.className='evscene';drawScene(cv2.getContext('2d'),EV.k,480,200);
   const h=document.createElement('h2');h.textContent=D.n;const p=document.createElement('p');p.className='psub';p.textContent=msg||D.d;
   box.append(cv2,h,p);
-  if(msg){const g=document.createElement('p');g.className='sgold';g.textContent='Gold: '+pl.gold+' · Health: '+pl.hp+'/'+pl.max;box.append(g,live(mkBtn('','go',closeEv),()=>'Continue ('+(onPad()?padName(0):'Esc')+')'))}
+  if(msg){const g=document.createElement('p');g.className='sgold';g.textContent='Gold: '+pl.gold+' · Health: '+pl.hp+'/'+pl.max;box.append(g,live(mkBtn('','go',closeEv),()=>'Continue'+kx(onPad()?padName(0):'Esc')))}
   else{const row=document.createElement('div');row.className='evrow';D.ch.forEach((c,i)=>{const b=document.createElement('button');b.className='evch';
       const pr=c.price?c.price():c.need||0;const n=document.createElement('b');n.textContent=c.n+(c.price?` (${pr} gold)`:'');const d=document.createElement('span');d.textContent=c.d;
       const k=document.createElement('kbd');live(k,()=>pickKey(i));if(pr>pl.gold||c.needPot&&pl.pot<1)b.classList.add('dim');
@@ -117,7 +117,7 @@ function drawScene(g,k,W,H){const D=EVT[k],gr=g.createLinearGradient(0,0,0,H);gr
   const s=5.6;g.save();g.translate(W/2,H*.82);g.scale(s,s);g.lineJoin='round';g.lineCap='round';drawEvProp(g,k,tk,false);g.restore();
   const v=g.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,W*.62);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.75)');g.fillStyle=v;g.fillRect(0,0,W,H)}
 function drawEvents(g){for(const E of EVS){if(E.x<cam.x-60||E.x>cam.x+VW+60)continue;g.save();g.translate(E.x,E.y);drawEvProp(g,E.k,E.t,E.done);g.restore();
-  if(!E.done&&pl&&Math.abs(pl.x+5-E.x)<40&&Math.abs(pl.y+pl.h-E.y)<30){const a=.6+Math.sin(tk*.15)*.3;g.save();g.font='600 6px Rubik,sans-serif';g.textAlign='center';g.fillStyle=`rgba(236,226,204,${a})`;g.fillText((inputMode==='pad'?'↓':kp('D'))+'  '+EVT[E.k].n,E.x,E.y-46);g.restore()}
+  if(!E.done&&pl&&Math.abs(pl.x+5-E.x)<40&&Math.abs(pl.y+pl.h-E.y)<30){const a=.6+Math.sin(tk*.15)*.3;g.save();g.font='600 6px Rubik,sans-serif';g.textAlign='center';g.fillStyle=`rgba(236,226,204,${a})`;g.fillText((inputMode!=='kb'?'↓':kp('D'))+'  '+EVT[E.k].n,E.x,E.y-46);useHint=tk;g.restore()}
   else if(!E.done&&!TINT&&tk%20===0)parts.push({x:E.x+rf(-6,6),y:E.y-rf(4,20),vx:0,vy:-.3,g:0,life:30,max:30,c:`rgb(${EVT[E.k].col})`,s:.7,glow:1,fric:1})}}
 {const _f=drawFxq;drawFxq=function(g){drawEvents(g);return _f(g)}}
 {const _hl=hazLights;hazLights=function(hole,ox,oy){_hl(hole,ox,oy);for(const E of EVS)if(!E.done)hole(E.x-ox,E.y-14-oy,46,.6)}}

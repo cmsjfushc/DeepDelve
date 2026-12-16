@@ -34,7 +34,7 @@ function takeW(id,x,y){const p=pl;let dropped=null;
   if(p.wpns.includes(id))return null;
   if(p.wpns.length<2){p.wpns.push(id);equipW(p,p.wpns.length-1)}
   else{dropped=p.wpns[p.wi];p.wpns[p.wi]=id;equipW(p,p.wi)}
-  sfx('relic');burst(x,y,'#e0d8c0',18,{sp:2,glow:1,g:-.04,life:30});toast(AW[id].n,AW[id].d+' · Swap with '+kp('W'));return dropped}
+  sfx('relic');burst(x,y,'#e0d8c0',18,{sp:2,glow:1,g:-.04,life:30});toast(AW[id].n,AW[id].d+(onTouch()?' · Tap Swap to use it':' · Swap with '+kp('W')));return dropped}
 const altOk=(cls,id)=>ALTW[cls][0].id===id||!!(save&&save.altU&&save.altU[id]);
 const altFor=p=>ALTW[p.cls].map(w=>w.id).filter(id=>!p.wpns.includes(id)&&altOk(p.cls,id));
 /* pickups and chests */
@@ -133,7 +133,7 @@ function drawWproj(g){
 /* ---------- HUD: what you're holding ---------- */
 let wKey='';
 function updWKey(){if(!pl)return;const k=pl.wpns.join()+pl.wi+pl.wep+kp('W');if(k===wKey)return;wKey=k;let el=$('wpnT');if(!el){el=document.createElement('div');el.id='wpnT';el.className='hudrow';$('hud').append(el)}
-  const cur=wName(pl,pl.wpns[pl.wi]),oth=pl.wpns.length>1?wName(pl,pl.wpns[1-pl.wi]):null;el.textContent='⚔ '+cur+(oth?'   ⇄ '+oth+' ('+kp('W')+')':'')}
+  const cur=wName(pl,pl.wpns[pl.wi]),oth=pl.wpns.length>1?wName(pl,pl.wpns[1-pl.wi]):null;el.textContent='⚔ '+cur+(oth?'   ⇄ '+oth+kx(kp('W')):'')}
 Object.assign(SFX,{swap(){nz(.12,'bandpass',1800,600,2,.25);tn('triangle',520,780,.08,.05,.05)},
   ice(){nz(.18,'highpass',5000,2500,2,.3);tn('sine',1400,900,.12,.06)},
   zap(){nz(.2,'bandpass',3000,600,6,.35);tn('square',900,180,.12,.06);tn('sawtooth',1600,300,.08,.04,.03)},

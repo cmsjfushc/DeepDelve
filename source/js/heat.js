@@ -15,7 +15,7 @@ const hasCurse=f=>pl&&(pl.curses||[]).some(id=>CURSE[id]?.flag===f);
 function offerCurse(box){if(!pl||depth<2||(pl.curses||[]).length>=3||Math.random()>.65)return;const L=CURSES.filter(c=>!(pl.curses||[]).includes(c.id));if(!L.length)return;const C=pick(L);
   const w=document.createElement('div');w.className='curseoff';const t=document.createElement('small');t.textContent='Or embrace a curse (it does not use your pick)';
   const b=document.createElement('button');b.className='mcard curse';const n=document.createElement('b');n.textContent=C.n;const p1=document.createElement('span');p1.className='cpen';p1.textContent='✖ '+C.pen;const p2=document.createElement('span');p2.className='crew';p2.textContent='✦ '+C.rew;
-  const k=document.createElement('span');k.className='ckey';live(k,()=>onPad()?padName(3):'C');b.append(n,p1,p2,k);
+  const k=document.createElement('span');k.className='ckey';live(k,()=>onPad()?padName(3):onTouch()?'':'C');b.append(n,p1,p2,k);
   b.onclick=()=>{if(b.disabled)return;b.disabled=true;w.classList.add('taken');(pl.curses||(pl.curses=[])).push(C.id);C.now?.();restat();sfx('hex');toast('Cursed: '+C.n,C.rew);t.textContent='The curse takes hold.';if(RS)RS.curses=(RS.curses||0)+1};
   w.append(t,b);box.append(w)}
 {const _sc=showCards;showCards=function(done){_sc(done);if(!picking)return;const box=$('pick').querySelector('.pbox');if(box)seeded('curse'+depth,()=>offerCurse(box))}}

@@ -49,9 +49,9 @@ function buildShop(){
     const tag=document.createElement('span');tag.className='ctag';tag.textContent=it.cursed?'Cursed bargain':it.k==='boon'?'Boon':it.k==='fate'?'Fate':it.k==='whet'?'Weapon':'Potion';
     const ic=document.createElement('canvas');ic.width=ic.height=96;ic.className='wicon';drawWare(ic.getContext('2d'),it);
     const n=document.createElement('b');n.textContent=it.n;const d=document.createElement('span');d.className='cdesc';d.textContent=it.d;
-    const k=document.createElement('span');k.className='ckey';live(k,()=>it.sold?'Sold':it.p+' gold · '+pickKey(i));
+    const k=document.createElement('span');k.className='ckey';live(k,()=>it.sold?'Sold':it.p+' gold'+(pickKey(i)?' · '+pickKey(i):''));
     if(it.sold||pl.gold<it.p)b.classList.add('dim');b.append(tag,ic,n,d,k);b.onclick=()=>buyWare(i);row.append(b)});
-  const x=live(mkBtn('','go',closeShop),()=>'Leave ('+backKey()+')');box.append(h,sub,g,row,x);el.replaceChildren(box);el.hidden=false;
+  const x=live(mkBtn('','go',closeShop),()=>'Leave'+kx(backKey()));box.append(h,sub,g,row,x);el.replaceChildren(box);el.hidden=false;
   if(inputMode==='pad')row.querySelector('button')?.focus();
 }
 function buyWare(i){
@@ -67,7 +67,7 @@ function buyWare(i){
 /* reroll button on the next boon offer */
 {const _sc=showCards;showCards=function(done){_sc(done);if(!picking||!pl.reroll)return;
   const box=$('pick').querySelector('.pbox');const b=live(mkBtn('','go',()=>{if(!picking||!pl.reroll)return;pl.reroll--;const d=picking.done;picking=null;$('pick').hidden=true;
-    const real=seeded;seeded=(t,f)=>f();try{showCards(d)}finally{seeded=real}sfx('legend')}),()=>'Twist of Fate: reroll ('+(onPad()?padName(2):'R')+')');b.id='rerollB';box.append(b)}}
+    const real=seeded;seeded=(t,f)=>f();try{showCards(d)}finally{seeded=real}sfx('legend')}),()=>'Twist of Fate: reroll'+kx(onPad()?padName(2):'R'));b.id='rerollB';box.append(b)}}
 addEventListener('keydown',e=>{if(e.key.toLowerCase()==='r'&&picking&&$('rerollB')){e.preventDefault();e.stopImmediatePropagation();$('rerollB').click()}},true);
 addEventListener('keydown',e=>{if(!shopOpen)return;const i=['1','2','3','4','5'].indexOf(e.key);if(i>=0){e.preventDefault();e.stopImmediatePropagation();buyWare(i)}},true);
 {const _pm=padMenu;padMenu=function(){if(shopOpen)return $('pick');return _pm()}}

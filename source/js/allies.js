@@ -127,7 +127,7 @@ function allyCape(a){const J=rig(RIG[a.cls],heroPose(a,0)),f=a.face,bx=a.x+5,by=
   return r}}
 /* a new run starts alone; a new floor brings your company down the stairs with you, a little rested */
 {const _sr=startRun;startRun=function(...a){allies=[];hireRun=0;hireRot=0;const r=_sr(...a);
-  if(pl&&!save.hireTip&&!daily){save.hireTip=1;saveGame();setTimeout(()=>{if(pl&&mode==='play')toast('New: hirelings','Press '+kp('H')+' to spend gold on a sellsword, bowman or hedge-witch')},3200)}return r}}
+  if(pl&&!save.hireTip&&!daily){save.hireTip=1;saveGame();setTimeout(()=>{if(pl&&mode==='play')toast('New: hirelings',kpress('H')+' to spend gold on a sellsword, bowman or hedge-witch')},3200)}return r}}
 {const _gl=genLevel;genLevel=function(){const r=_gl.apply(this,arguments);allies=allies.filter(a=>a.state!=='dead');
   for(const a of allies){a.x=allySpot();a.y=pl.y-4;a.px=a.x;a.py=a.y;a.vx=a.vy=0;a.state='normal';a.t=0;a.lost=a.wait=a.stuck=a.ign=0;a.near=1e9;a.hp=Math.min(a.max,a.hp+Math.round(a.max*.4));a.cape=mkChain(7,a.x,a.y+6,3.1)}return r}}
 /* ---------- drawing: the heroes' own rigs in company colours ---------- */
@@ -143,7 +143,7 @@ function drawAlly(g,a,al){const x=lerp(a.px,a.x,al)+5,y=lerp(a.py,a.y,al)+a.h;if
   g.globalAlpha=1}
 {const _f=drawIntroFx;drawIntroFx=function(g){const r=_f(g);if(allies.length&&pl&&mode!=='camp'){const al=0;for(const a of allies)drawAlly(g,a,al)}return r}}
 /* HUD: cost and company size */
-{const _r=render;render=function(al){_r(al);if(!pl||titleOn||introOn||(typeof atCamp==='function'&&atCamp())||mode!=='play'||$('hud').style.opacity==='0'||$('hud').hidden||(typeof DUEL!=='undefined'&&DUEL&&DUEL.on))return;
+{const _r=render;render=function(al){_r(al);if(!pl||(typeof TOV!=='undefined'&&!TOV.hidden&&onTouch())||titleOn||introOn||(typeof atCamp==='function'&&atCamp())||mode!=='play'||$('hud').style.opacity==='0'||$('hud').hidden||(typeof DUEL!=='undefined'&&DUEL&&DUEL.on))return;
   const n=allies.filter(a=>a.state!=='dead').length,c=hireCost();X.setTransform(1,0,0,1,0,0);X.font=`600 ${6.5*K}px Rubik,sans-serif`;X.textAlign='right';
-  X.fillStyle=pl.gold>=c&&n<HIRE_MAX?'rgba(170,195,255,.9)':'rgba(150,150,165,.6)';X.fillText(`Hire (${kp('H')}) ${c}g · ${n}/${HIRE_MAX}`,cv.width-10*K,(pl.shards?28:18)*K)}}
+  X.fillStyle=pl.gold>=c&&n<HIRE_MAX?'rgba(170,195,255,.9)':'rgba(150,150,165,.6)';X.fillText(`Hire${kx(kp('H'))} ${c}g · ${n}/${HIRE_MAX}`,cv.width-10*K,(pl.shards?28:18)*K)}}
 /* the hedge-witch's heal sound exists already (shaman); keep the bell for arrivals */

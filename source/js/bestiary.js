@@ -65,7 +65,7 @@ function openBestiary(sel){bestOpen=true;const el=$('pick'),box=document.createE
       const c=document.createElement('canvas');c.width=c.height=64;bt.append(c);bt.title=seen?b[1]:'???';bt.onclick=()=>show(k);bt.onfocus=()=>show(k);grid.append(bt);requestAnimationFrame(()=>beastPortrait(c,k,!seen))}
     wrap.append(grid,det);box.append(wrap);setTimeout(()=>show(sel||BEAST.find(b=>save.seen&&save.seen[b[0]])?.[0]||'rat'),0)}
   else{const L=document.createElement('div');L.className='lorelist';for(const l of LORE){const f=save.lore&&save.lore[l.id],d=document.createElement('div');d.className='lorei'+(f?'':' locked');const b=document.createElement('b');b.textContent=f?l.t:'A missing page';const p=document.createElement('p');p.textContent=f?l.x:'Somewhere in the keep. Look for cracked walls.';d.append(b,p);L.append(d)}box.append(L)}
-  box.append(live(mkBtn('','go',closeBestiary),()=>'Close ('+backKey()+')'));el.replaceChildren(box);el.hidden=false;if(inputMode==='pad')box.querySelector('.bcell,button')?.focus()}
+  box.append(live(mkBtn('','go',closeBestiary),()=>'Close'+kx(backKey())));el.replaceChildren(box);el.hidden=false;if(inputMode==='pad')box.querySelector('.bcell,button')?.focus()}
 function closeBestiary(){if(!bestOpen)return;bestOpen=false;$('pick').hidden=true;if(typeof atCamp==='function'&&atCamp())buildHub()}
 addEventListener('keydown',e=>{if(bestOpen&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();closeBestiary()}},true);
 {const _pm=padMenu;padMenu=function(){if(bestOpen)return $('pick');return _pm()}}
