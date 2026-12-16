@@ -1,8 +1,9 @@
-/* Deepdelve: cloud saves. Link the website, itch.io and other devices with a short code, and all three save slots
-   stay the same everywhere. Goes through the leaderboard's Supabase project (tools/cloud-saves.sql) and uses the
-   leaderboard id and secret, so linked devices also share one leaderboard entry. Off until the player links a
-   device, and never on in test windows (?ns=). The newest copy of each slot wins, by the time it was saved. */
-const CS={busy:false,dirty:new Set(),timer:0,code:'',codeAt:0,view:'',msg:'',lastSync:0};
+/* Deepdelve: accounts and cloud saves. Sign in with a username and password on the website, itch.io or any device,
+   and all three save slots stay the same everywhere. Goes through the leaderboard's Supabase project
+   (tools/cloud-saves.sql, tools/accounts.sql) and uses the leaderboard id and secret, so signed-in devices also
+   share one leaderboard entry. Off until the player signs in, and never on in test windows (?ns=).
+   The newest copy of each slot wins, by the time it was saved. */
+const CS={busy:false,dirty:new Set(),timer:0,view:'',msg:'',lastSync:0};
 const csOn=()=>glOn()&&!!LB.cloud;
 async function csCall(fn,body,keep){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),10000);
   try{const r=await fetch(GLB.url.replace(/\/+$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:GLB.key,'Content-Type':'application/json'},body:JSON.stringify(body),signal:ac.signal,keepalive:!!keep});
@@ -23,7 +24,7 @@ async function csPush(keep){if(!csOn()||!CS.dirty.size)return;if(CS.busy){clearT
       const a=await csCall('cloud_put',{p_id:LB.id,p_secret:LB.sec,p_slot:n,p_data:l.save,p_best:l.best||0,p_at:l.save.t||0},keep);
       if(a==='denied'){csLost();return}}}
   catch(e){for(const n of todo)CS.dirty.add(n)}finally{CS.busy=false}}
-function csLost(){LB.cloud=0;lbSave();toast('Cloud saves stopped','This device\'s link no longer works. Link it again from Saves.')}
+function csLost(){LB.cloud=0;delete LB.user;lbSave();toast('Signed out','Sign in again from Saves to keep syncing.')}
 
 /* compare every slot with the cloud: the newer copy wins in each direction */
 async function csSync(){if(!csOn()||CS.busy)return;CS.lastSync=Date.now();let a;
@@ -46,59 +47,65 @@ async function csSync(){if(!csOn()||CS.busy)return;CS.lastSync=Date.now();let a;
 async function csStart(){LB.cloud=1;lbSave();const now=Date.now();
   for(const n of[1,2,3]){const l=csLocal(n);if(!l.save)continue;if(!l.save.t){l.save.t=now;if(n===SLOT)saveGame();else csWrite(n,l.save,l.best)}CS.dirty.add(n)}
   await csPush()}
-async function csMakeCode(){CS.view='busy';openSaves();
-  try{await csStart();const c=await csCall('cloud_link_make',{p_id:LB.id,p_secret:LB.sec});
-    if(c==='denied'){csLost();CS.view='';}else if(typeof c==='string'&&/^[A-Z0-9]{8}$/.test(c)){CS.code=c;CS.codeAt=Date.now();CS.view='code'}else{CS.view='';CS.msg='The server is busy. Try again in a minute.'}}
-  catch(e){CS.view='';CS.msg='Couldn\'t reach the server. Check your internet and try again.'}
-  openSaves()}
-/* use a code from another device: take its id and secret, bring its saves here, and keep a backup of what was here */
-async function csUseCode(raw){const code=String(raw||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
-  if(code.length!==8){CS.msg='A link code has 8 letters and numbers.';openSaves();return}
-  CS.view='busy';openSaves();let a;
-  try{a=await csCall('cloud_link_use',{p_code:code})}catch(e){CS.view='enter';CS.msg='Couldn\'t reach the server. Check your internet and try again.';openSaves();return}
-  if(!a||typeof a!=='object'||typeof a.id!=='string'||typeof a.sec!=='string'){CS.view='enter';CS.msg=a==='busy'?'Too many tries right now. Wait a minute and try again.':'That code didn\'t work. Codes last 10 minutes and work once: get a new one on your other device.';openSaves();return}
+/* accounts: a username and password carry the player id and secret to every device (tools/accounts.sql) */
+const csUser=()=>csOn()&&typeof LB.user==='string'?LB.user:'';
+const csErr={bad_name:'Usernames are 3 to 16 letters, numbers, - or _.',bad_pass:'Passwords need at least 6 characters.',taken:'That username is taken. Try another.',
+  has_account:'This device is already part of an account. Sign in instead.',wrong:'Wrong username or password.',busy:'Too many tries right now. Wait a few minutes and try again.',
+  denied:'This device\'s player can\'t make an account. Sign in instead.',invalid:'Something went wrong. Try again.'};
+const csFail=k=>{CS.view='form';CS.msg=csErr[k]||'Couldn\'t reach the server. Check your internet and try again.';openSaves()};
+async function csCreate(user,pass){CS.view='busy';openSaves();let a;
+  try{a=await csCall('account_create',{p_user:user,p_pass:pass,p_id:LB.id,p_secret:LB.sec})}catch(e){return csFail('')}
+  if(a!=='ok')return csFail(a);
+  LB.user=String(user).trim().toLowerCase();setMpName(LB.user);lbSave();await csStart().catch(()=>{});
+  if(LB.all[LB.id]){LB.due=(LB.due||0)+1;lbSave();glSend()}
+  CS.view='';CS.msg='';toast('Account made','You\'re signed in as '+LB.user+'. Sign in on your other devices to share your saves.');openSaves()}
+/* sign in: take the account's id and secret, bring its saves here, and keep a backup of what was here */
+async function csSignIn(user,pass){CS.view='busy';openSaves();let a;
+  try{a=await csCall('account_login',{p_user:user,p_pass:pass})}catch(e){return csFail('')}
+  if(!a||typeof a!=='object'||typeof a.id!=='string'||typeof a.sec!=='string')return csFail(typeof a==='string'?a:'');
   let got;try{got=await csCall('cloud_get',{p_id:a.id,p_secret:a.sec})}catch(e){got=null}
-  if(!Array.isArray(got)){CS.view='enter';CS.msg='Couldn\'t fetch your saves. Get a new code and try again.';openSaves();return}
+  if(!Array.isArray(got))return csFail('');
   const backup={};for(const n of[1,2,3]){const l=csLocal(n);if(l.save)backup[n]=l}
   try{localStorage.setItem('deepdelve-prelink-backup',JSON.stringify({at:Date.now(),slots:backup}))}catch(e){}
-  // one leaderboard entry: carry this device's best run over to the linked id, and take the old entry off the board
+  // one leaderboard entry: carry this device's best run over to the account, and take the old entry off the board
   const oldId=LB.id,oldSec=LB.sec,mine=LB.all[oldId];
   if(oldId!==a.id){LB.id=a.id;LB.sec=a.sec;if(mine){const o=LB.all[a.id];if(!o||mine.s>o.s){LB.all[a.id]={...mine,id:a.id,r:Math.max(mine.r||1,o?o.r||1:1)};LB.due=(LB.due||0)+1}delete LB.all[oldId]}
     if(mine&&glShare())csCall('remove_score',{p_id:oldId,p_secret:oldSec},true).catch(()=>{})}
-  LB.cloud=1;lbSave();
-  // the linked saves replace the ones here; a slot that is empty there keeps what was here and is sent up
+  LB.cloud=1;LB.user=a.user;setMpName(a.user);lbSave();
+  // the account's saves replace the ones here; a slot that is empty there keeps what was here and is sent up
   const has={};for(const r of got)if(r&&[1,2,3].includes(r.slot)&&r.data&&r.data.cls){has[r.slot]=1;csWrite(r.slot,{...r.data,t:+r.at||Date.now()},r.best)}
   for(const n of[1,2,3])if(!has[n]&&backup[n]){const s={...backup[n].save,t:Date.now()};csWrite(n,s,backup[n].best);CS.dirty.add(n)}
   if(LB.due)await glSend().catch(()=>{});
-  if(CS.dirty.size)await csPush(true)
-  try{sessionStorage.setItem('deepdelve-linked','1')}catch(e){}
+  if(CS.dirty.size)await csPush(true);
+  try{sessionStorage.setItem('deepdelve-linked',a.user)}catch(e){}
   location.reload()}
-function csStop(){LB.cloud=0;lbSave();CS.view='';CS.code='';openSaves()}
+/* sign out: this device keeps its saves but becomes a new player, so the account is untouched */
+function csSignOut(){clearTimeout(CS.timer);CS.dirty.clear();LB.cloud=0;delete LB.user;
+  LB.id='u'+Math.random().toString(36).slice(2,12);LB.sec=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+  lbSave();CS.view='';CS.msg='';toast('Signed out','Your saves stay on this device, but stop syncing.');openSaves()}
 
-/* the box at the bottom of the Saves screen */
-function csBox(){const b=cEl('div','cloudbox');b.append(cEl('h3','','Play on another device'));
+/* the account box at the bottom of the Saves screen */
+function csBox(){const b=cEl('div','cloudbox');b.append(cEl('h3','',csUser()?'Account':'Play on every device'));
   const p=t=>b.append(cEl('p','cmsg',t)),row=cEl('div','sbtns');
-  if(!glOn()){p(window.TEST_NS?'Cloud saves are off in test windows.':'Cloud saves aren\'t available in this copy of the game.');return b}
+  if(!glOn()){p(window.TEST_NS?'Accounts are off in test windows.':'Accounts aren\'t available in this copy of the game.');return b}
   if(CS.view==='busy'){p('Working…');return b}
-  if(CS.view==='code'&&Date.now()-CS.codeAt<6e5){
-    p('On your other device or site, open Saves, press Enter a code, and type:');
-    const c=cEl('div','ccode',CS.code.slice(0,4)+'-'+CS.code.slice(4));b.append(c);
-    p('The code works once, for 10 minutes. Anyone who has it can use your saves, so keep it to yourself.');
-    row.append(mkBtn('Done','go alt',()=>{CS.view='';openSaves()}));b.append(row);return b}
-  if(CS.view==='enter'){
-    p('Type the code from your other device. The saves from that device will replace the ones here (a copy of these is kept). Your leaderboard score is joined to theirs.');
-    const inp=document.createElement('input');inp.type='text';inp.maxLength=9;inp.placeholder='ABCD-2345';inp.className='ccin';inp.autocomplete='off';inp.spellcheck=false;inp.setAttribute('aria-label','Link code');noTypeThrough(inp);
-    const go=mkBtn('Link','go',()=>csUseCode(inp.value));inp.addEventListener('keydown',e=>{if(e.key==='Enter')go.click()});
-    b.append(inp);if(CS.msg)b.append(cEl('p','cerr',CS.msg));row.append(go,mkBtn('Cancel','go alt',()=>{CS.view='';CS.msg='';openSaves()}));b.append(row);setTimeout(()=>inp.focus(),0);return b}
-  if(csOn())p('Cloud saves are on: your save slots stay the same on every device you\'ve linked.');
-  else p('Link the website, itch.io, or another computer or phone, and your save slots stay the same on all of them. Your leaderboard score is shared too.');
-  if(CS.msg)b.append(cEl('p','cerr',CS.msg));
-  row.append(mkBtn(csOn()?'Get a code for another device':'Get a link code','go',()=>{CS.msg='';csMakeCode()}),mkBtn('Enter a code','go alt',()=>{CS.msg='';CS.view='enter';openSaves()}));
-  if(csOn())row.append(mkBtn('Turn off','go alt',csStop));
-  b.append(row);return b}
+  if(csUser()){p('Signed in as '+csUser()+'. Your save slots sync by themselves on the website, itch.io and every device you sign in on.');
+    row.append(mkBtn('Sign out','go alt',csSignOut));b.append(row);return b}
+  if(CS.view==='form'){
+    p('Sign in on the website, itch.io and any other device, and your save slots and leaderboard score stay the same on all of them.');
+    const mk=(type,ph,lab,ac)=>{const i=document.createElement('input');i.type=type;i.maxLength=type==='password'?64:16;i.placeholder=ph;i.className='cfield';i.autocomplete=ac;i.spellcheck=false;i.autocapitalize='off';i.setAttribute('aria-label',lab);noTypeThrough(i);return i};
+    const u=mk('text','Username','Username','username'),pw=mk('password','Password','Password','current-password');
+    const si=mkBtn('Sign in','go',()=>csSignIn(u.value,pw.value)),cr=mkBtn('Create account','go alt',()=>csCreate(u.value,pw.value));
+    pw.addEventListener('keydown',e=>{if(e.key==='Enter')si.click()});u.addEventListener('keydown',e=>{if(e.key==='Enter')pw.focus()});
+    b.append(u,pw);if(CS.msg)b.append(cEl('p','cerr',CS.msg));
+    row.append(si,cr,mkBtn('Cancel','go alt',()=>{CS.view='';CS.msg='';openSaves()}));b.append(row);
+    p('Signing in brings that account\'s saves to this device (a copy of the ones here is kept). Create account keeps the saves you have here. There is no email, so remember your password.');
+    setTimeout(()=>u.focus(),0);return b}
+  p('Sign in, and your save slots and leaderboard score stay the same on the website, itch.io and every other device.');
+  row.append(mkBtn('Sign in or create account','go',()=>{CS.msg='';CS.view='form';openSaves()}));b.append(row);return b}
 {const _o=openSaves;openSaves=function(){_o();const box=$('achs').querySelector('.abox');if(box)box.append(csBox())}}
 
 /* sync when the game opens, when the player comes back to this tab, and send changes when they leave it */
 if(csOn())csSync();
 document.addEventListener('visibilitychange',()=>{if(!csOn())return;if(document.hidden){clearTimeout(CS.timer);csPush(true)}else if(Date.now()-CS.lastSync>30000&&mode!=='play')csSync()});
-try{if(sessionStorage.getItem('deepdelve-linked')){sessionStorage.removeItem('deepdelve-linked');setTimeout(()=>toast('Device linked','Your saves now sync with your other devices.'),800)}}catch(e){}
+try{const u=sessionStorage.getItem('deepdelve-linked');if(u){sessionStorage.removeItem('deepdelve-linked');setTimeout(()=>toast('Signed in as '+u,'Your saves now sync with your other devices.'),800)}}catch(e){}

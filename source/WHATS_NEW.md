@@ -10,8 +10,8 @@
 - Three new boons: Bigger Rock, Mammoth Heart and Sky Fall Down.
 - A new achievement: Chief of the Cave.
 
-### Cloud saves
-- **Play on another device:** in Saves, press **Get a link code** on one device and **Enter a code** on the other (website, itch.io, another computer or phone). From then on your save slots stay the same everywhere, and both devices share one leaderboard entry.
+### Accounts
+- **Sign in on every device:** in Saves, make an account with a username and password, then sign in with it on the website, itch.io or any other device. Your save slots stay the same everywhere by themselves, and you keep one leaderboard entry under your username.
 
 ### Save files
 - **Download** a save slot as a file, and **Load file** to put it into any slot. Your progress can move between the website and itch.io, or to another computer. Find both under Saves in camp.

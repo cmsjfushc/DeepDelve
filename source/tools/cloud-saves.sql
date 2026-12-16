@@ -1,7 +1,7 @@
--- Deepdelve cloud saves: the same saves on the website, itch.io and any other device.
+-- Deepdelve cloud saves: the same saves on the website, itch.io and any other device (accounts.sql signs players in).
 -- Paste all of this into Supabase > SQL Editor and press Run. Safe to run again. Needs global-scores.sql first.
 -- A player is the same id and secret as on the leaderboard. Players can't touch the tables directly:
--- they can only call the four functions below.
+-- they can only call the functions below.
 
 create table if not exists public.cloud_saves (
   id          text not null,
@@ -15,22 +15,6 @@ create table if not exists public.cloud_saves (
 );
 alter table public.cloud_saves enable row level security;
 revoke all on public.cloud_saves from anon, authenticated;
-
--- short codes that carry a player's id and secret to another device for 10 minutes
-create table if not exists public.cloud_links (
-  code       text primary key,
-  id         text not null,
-  secret     text not null,
-  expires_at timestamptz not null
-);
-alter table public.cloud_links enable row level security;
-revoke all on public.cloud_links from anon, authenticated;
-
--- every attempt to use a code, so codes can't be guessed
-create table if not exists public.cloud_link_tries (at timestamptz not null default now());
-create index if not exists cloud_link_tries_at on public.cloud_link_tries (at);
-alter table public.cloud_link_tries enable row level security;
-revoke all on public.cloud_link_tries from anon, authenticated;
 
 -- is this the owner of this id? The leaderboard row decides first, then any cloud save.
 create or replace function public.cloud_owner(p_id text, p_secret text) returns text
@@ -72,45 +56,9 @@ begin
     from public.cloud_saves where id = p_id), '[]'::jsonb);
 end $$;
 
--- make a code for another device (8 letters and digits, no look-alikes, lasts 10 minutes)
-create or replace function public.cloud_link_make(p_id text, p_secret text)
-returns text language plpgsql security definer set search_path = '' as $$
-declare own text := public.cloud_owner(p_id, p_secret); abc text := 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; c text; i integer;
-begin
-  if own in ('invalid', 'denied') then return own; end if;
-  delete from public.cloud_links where expires_at < now() or id = p_id;
-  if (select count(*) from public.cloud_links) >= 500 then return 'busy'; end if;
-  loop
-    c := '';
-    for i in 1..8 loop c := c || substr(abc, 1 + floor(random() * length(abc))::integer, 1); end loop;
-    exit when not exists (select 1 from public.cloud_links where code = c);
-  end loop;
-  insert into public.cloud_links (code, id, secret, expires_at) values (c, p_id, p_secret, now() + interval '10 minutes');
-  return c;
-end $$;
-
--- use a code once: gives back the id and secret it carries
-create or replace function public.cloud_link_use(p_code text)
-returns jsonb language plpgsql security definer set search_path = '' as $$
-declare c text := upper(regexp_replace(coalesce(p_code, ''), '[^A-Za-z0-9]', '', 'g')); r public.cloud_links%rowtype;
-begin
-  delete from public.cloud_link_tries where at < now() - interval '1 minute';
-  if (select count(*) from public.cloud_link_tries) >= 60 then return to_jsonb('busy'::text); end if;
-  insert into public.cloud_link_tries default values;
-  delete from public.cloud_links where code = c and expires_at >= now() returning * into r;
-  if r.code is null then return to_jsonb('unknown'::text); end if;
-  return jsonb_build_object('id', r.id, 'sec', r.secret);
-end $$;
-
 revoke all on function public.cloud_put(text, text, integer, jsonb, integer, bigint) from public;
 revoke all on function public.cloud_get(text, text) from public;
-revoke all on function public.cloud_link_make(text, text) from public;
-revoke all on function public.cloud_link_use(text) from public;
 grant execute on function public.cloud_put(text, text, integer, jsonb, integer, bigint) to anon;
 grant execute on function public.cloud_get(text, text) to anon;
-grant execute on function public.cloud_link_make(text, text) to anon;
-grant execute on function public.cloud_link_use(text) to anon;
 revoke execute on function public.cloud_put(text, text, integer, jsonb, integer, bigint) from authenticated;
 revoke execute on function public.cloud_get(text, text) from authenticated;
-revoke execute on function public.cloud_link_make(text, text) from authenticated;
-revoke execute on function public.cloud_link_use(text) from authenticated;
