@@ -9,6 +9,9 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-17 Santa more common (live)
+- Frost and Santa now turn up in 85% of runs (was half), 3 to 6 minutes in (was 5 to 10). Same rules as before: Christmas only, not daily, weekly, Rush, duels or online.
+
 ## 2026-12-17 Floors 17-50: own tiles and lights (live)
 - deepart.js: every floor from 17 to 50 repaints its stone with its own material (brick, glass, bone, roots, brass plate, ice, coral, paper, sand, obsidian, flesh, gold), darker the deeper it goes, with its own edge (snow, moss, crystals, embers, salt, rot, ink...).
 - Torches there are swapped for the floor's own light (lantern, crystal, candles, brazier, mushroom, jellyfish, gear lamp, skull candle, bell, wisp) through the `drawLampX` hook in render.js. Lighting still uses the torch spots.

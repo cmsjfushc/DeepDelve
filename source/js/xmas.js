@@ -1,4 +1,4 @@
-/* Deepdelve: Christmas (1 December to 10 January). In half of all runs, at a random moment 5 to 10 minutes in, Frost
+/* Deepdelve: Christmas (1 December to 10 January). In most runs (85%), at a random moment 3 to 6 minutes in, Frost
    the snowman turns up and offers to take you to Santa. If you go, you fight a giant Santa Claus in a snowy hall. Win,
    and you get full health, a sack of gold, a Legendary boon pick and a Warrior Snowman who fights beside you for the
    rest of the run (it doesn't count as one of your two hirelings, and it rebuilds itself on each new floor). Then the
@@ -6,7 +6,7 @@
    While the fight is on, BOSSES[depth-1] is swapped for Santa's entry, so the usual boss intro and bar show him. */
 const XMAS_ON=()=>{const d=new Date(),m=d.getMonth();return m===11||(m===0&&d.getDate()<=10)};
 let XM=null;
-{const _sr=startRun;startRun=function(){const r=_sr.apply(this,arguments);XM={at:Math.round((5+Math.random()*5)*3600),roll:Math.random()<.5,done:false,active:false,snow:false};return r}}
+{const _sr=startRun;startRun=function(){const r=_sr.apply(this,arguments);XM={at:Math.round((3+Math.random()*3)*3600),roll:Math.random()<.85,done:false,active:false,snow:false};return r}}
 function xmasCan(){return XM&&!XM.done&&XM.roll&&XMAS_ON()&&mode==='play'&&!paused&&pl&&pl.state==='normal'&&RS&&RS.t>=XM.at&&boss&&boss.sleep&&!bi&&!daily
   &&!(typeof training!=='undefined'&&training)&&!(typeof RUSH!=='undefined'&&RUSH)&&!(typeof duelOn==='function'&&duelOn())&&!(typeof NET!=='undefined'&&NET.role)
   &&!(typeof picking!=='undefined'&&picking)&&!(typeof shopOpen!=='undefined'&&shopOpen)&&!achOpen}
