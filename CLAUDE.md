@@ -46,4 +46,5 @@ Side-scrolling medieval action roguelite on an HTML canvas. Plain classic script
 
 ## Custom commands
 - `/up`: are the website and itch.io up and current. `/12`: progress of the current update. `/report`: summary of player suggestions.
+- `find-skills` (`.claude/skills/find-skills`, from vercel-labs/skills, recorded in `skills-lock.json`): searches the public skills directory at skills.sh (`npx skills find <words>`). Ask the user before installing any skill it finds, and read a skill before committing it.
 - The plan-progress status bar plugin is turned on in `.claude/settings.json`.
