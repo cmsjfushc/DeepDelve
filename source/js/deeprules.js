@@ -20,7 +20,7 @@ const DEEPPOOL={
  13:['revenant','revenant','burrower','burrower','skeleton','golem','drowned','hound','shield'],
  14:['wraith','wisp','banshee','banshee','drowned','golem','imp','revenant','xbow'],
  15:['golem','golem','drowned','drowned','revenant','banshee','shield','xbow','ogre','wisp']};
-const deepPool=()=>DEEPPOOL[Math.min(depth,RUNLEN)];
+const deepPool=()=>DEEPPOOL[depth]||DEEPPOOL[Math.min(depth,RUNLEN)];
 
 /* ---------- traps ---------- */
 /* icicle: hangs, shakes when you walk under it, drops · press: slams from the ceiling on a beat
@@ -38,8 +38,8 @@ function deepTrap(k,s,x){const g=gnd[x],top=(ceil[x]+1)*TS,gy=g*TS;
   if(k==='crumble')for(let i=x-1;i<=x+1;i++){if(gnd[i]!==g)continue;for(let y=g;y<LH;y++)tl[y*LW+i]=0;tl[(LH-2)*LW+i]=3;tl[(LH-1)*LW+i]=1;tl[g*LW+i]=5;crumb.set(g*LW+i,{tx:i,ty:g,st:0,t:0});gnd[i]=-1}}
 const trapFits=(k,x)=>flatAt(x,k==='crumble'?4:k==='blade'?3:2)&&gnd[x]-ceil[x]>=(k==='blade'?8:k==='spur'||k==='crumble'?5:6);
 {const _gh=genHazards;genHazards=function(arena){_gh(arena);if(!deepOn())return;const used=[];
-  for(const[k,n,s]of DEEPTRAP[Math.min(depth,RUNLEN)]){let c=0;for(let t=0;t<500&&c<n;t++){const x=ri(26,arena-9);if(!trapFits(k,x)||used.some(o=>Math.abs(o-x)<9))continue;used.push(x);deepTrap(k,s,x);c++}}}}
-{const _rh=roomHazards;roomHazards=function(){if(!deepOn())return _rh();if(!RM_MARK)return;const L=DEEPTRAP[Math.min(depth,RUNLEN)];
+  for(const[k,n,s]of (DEEPTRAP[depth]||DEEPTRAP[Math.min(depth,RUNLEN)])){let c=0;for(let t=0;t<500&&c<n;t++){const x=ri(26,arena-9);if(!trapFits(k,x)||used.some(o=>Math.abs(o-x)<9))continue;used.push(x);deepTrap(k,s,x);c++}}}}
+{const _rh=roomHazards;roomHazards=function(){if(!deepOn())return _rh();if(!RM_MARK)return;const L=(DEEPTRAP[depth]||DEEPTRAP[Math.min(depth,RUNLEN)]);
   for(const m of RM_MARK.h){if(gnd[m.x]!==m.y||hazards.some(h=>Math.abs(h.x-m.x*TS)<6*TS))continue;const[k,,s]=pick(L);if(trapFits(k,m.x))deepTrap(k,s,m.x)}}}
 {const _uh=updHazards;updHazards=function(){_uh();if(depth<DEEP0)return;
   const foes=(h,hb,f)=>{for(const e of enemies)if(!e.dead&&!e.sleep&&!ET[e.k].isBoss&&!(e.vhit>tk)&&ov(hb,e)){e.vhit=tk+30;trapFoe(e,f,0,0,{env:1})}},hit=(h,hb,f)=>{let r=false;eachP(q=>{if(ov(hb,q)&&q.state!=='dead'){const hp=q.hp;trapHit({k:h.s},f,hb.x+hb.w/2);if(q.hp<hp)r=true}});return r};
