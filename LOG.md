@@ -9,6 +9,13 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-17 Weekly challenge, past runs, mastery, sound (live)
+- js/weekly.js: a seeded weekly keep with a twist (an Abyss rule via weekRule/ruleNow), unlimited tries, best counts. World board: public.weekly_scores with submit_weekly/top_weekly (tools/weekly-scores.sql, applied to the project).
+- js/history.js: last 30 runs in save.hist; Camp > Records > Past runs.
+- js/mastery.js: per-hero mastery points (save.mast), 10 ranks with titles; ranks 3/5/7/9 give capes, 10 a glow. Shown in camp, not on the world board.
+- js/sound2.js: Boss voices and Pickups and menus sliders, low-health heartbeat (toggle), boss bell, weekly horn, rank chime, menu click.
+- Not yet seen by a real player; the weekly world board was tested on a local Postgres only.
+
 ## 2026-12-17 Guide for new players (live)
 - js/guide.js: on a new save's first run, a card walks through move, jump, attack, roll and the special; one-time tips for the flask, the glow before a blow, the first boss, the first boon pick and camp.
 - First two runs: foes on floors 1-5 hit 25% softer. Old saves (3+ runs) see none of it. Settings > Tips for new players turns it off; turning it on again replays the tips.

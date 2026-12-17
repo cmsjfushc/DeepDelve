@@ -565,6 +565,30 @@ body.mplay #hud{background:none;border:0;padding:0}
 .mplay #guide{bottom:3%;max-width:42%;padding:6px 12px}
 p.gnote{max-width:560px;margin:6px auto 10px;padding:7px 12px;border-left:2px solid var(--acc);background:rgba(191,154,74,.08);color:var(--ink);font-size:14px;line-height:1.4;text-align:left}
 p.gnote.camp{margin:0 0 10px}
+
+/* weekly challenge, past runs, mastery */
+.wk small{display:block;margin-top:3px;color:var(--dim);line-height:1.4}
+.wkmine{margin:8px 0 0;color:var(--ink);font-size:14px}
+.wkboard{margin-top:8px}
+.wkmsg{margin:6px 0 0;color:var(--dim);font-size:13px}
+ol.wklist{list-style:none;margin:0;padding:0;counter-reset:wk}
+ol.wklist li{display:grid;grid-template-columns:2em 1fr auto auto;gap:10px;align-items:baseline;padding:4px 6px;border-bottom:1px solid rgba(236,226,203,.08);font-size:13px;counter-increment:wk}
+ol.wklist li::before{content:counter(wk);color:var(--dim);text-align:right}
+ol.wklist li.me{background:rgba(191,154,74,.12)}
+ol.wklist .wkn{color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ol.wklist li span:not(.wkn){color:var(--dim)}
+ol.wklist b{color:var(--acc);font-variant-numeric:tabular-nums}
+.hlist{display:flex;flex-direction:column;gap:8px;max-height:min(62vh,560px);overflow:auto;padding-right:4px}
+.hrow{text-align:left;padding:9px 12px;background:var(--p1,#1d222c);border:1px solid rgba(236,226,203,.1);border-left:3px solid rgba(207,79,44,.55);border-radius:4px}
+.hrow.won{border-left-color:var(--acc)}
+.htop{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.htop b{color:var(--ink)}
+.htop .hres{color:var(--ink);opacity:.9;flex:1}
+.htop em{color:var(--dim);font-style:normal;font-size:13px}
+.hstat,.hboons{margin:3px 0 0;font-size:13px;color:var(--dim);line-height:1.4}
+.mlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;margin-top:10px;max-height:min(38vh,330px);overflow:auto;text-align:left}
+.cid p.cmast{color:var(--acc);margin-top:2px}
+.mgain{color:var(--acc)}
 </style></head>
 <body>
 <div class="wrap">
@@ -849,7 +873,7 @@ const aimMul=()=>fxOn.aim();
 const ACTIONS=[['L','Move left'],['R','Move right'],['J','Jump'],['D','Down / drop'],['A','Attack'],['O','Dodge roll'],['B','Parry (Knight)'],['S','Special'],['F','Flask'],['W','Swap weapon'],['T','Skill tree'],['P','Pause'],['M','Sound on/off']];
 const DEFBIND={L:['arrowleft','a'],R:['arrowright','d'],J:[' ','arrowup','z'],D:['arrowdown','s'],A:['j','x'],O:['k','shift','c','l'],B:['f','i'],S:['e','u'],F:['q'],W:['g','v'],T:['t'],P:['p'],M:['m']};
 const FIXED={escape:'P',enter:'En','1':'c1','2':'c2','3':'c3','4':'c4','5':'c5','6':'c6','7':'c7','8':'c8',r:'Rs'};
-const SET_DEF={master:100,music:100,sfx:100,shake:true,binds:null,hitstop:'full',flash:true,slowmo:true,nums:true,hpbars:true,aim:'full',padIcons:'auto',rumble:'full',padBinds:null,minis:'off',attackDir:'face'};
+const SET_DEF={master:100,music:100,sfx:100,voice:100,ui:100,heart:true,shake:true,binds:null,hitstop:'full',flash:true,slowmo:true,nums:true,hpbars:true,aim:'full',padIcons:'auto',rumble:'full',padBinds:null,minis:'off',attackDir:'face'};
 let SET={...SET_DEF};
 try{const s=JSON.parse(localStorage.getItem('deepdelve-settings'));if(s&&typeof s==='object')SET={...SET_DEF,...s}}catch(e){}
 function bindsNow(){const b={};for(const[a]of ACTIONS)b[a]=[...(SET.binds&&Array.isArray(SET.binds[a])?SET.binds[a]:DEFBIND[a])];return b}
@@ -902,11 +926,12 @@ function buildSettings(){
   const sec=(t)=>{const s=document.createElement('h3');s.textContent=t;return s};
   const slider=(key,label)=>{const row=document.createElement('label');row.className='srow';const n=document.createElement('span');n.textContent=label;
     const r=document.createElement('input');r.type='range';r.min=0;r.max=100;r.step=5;r.value=SET[key];const v=document.createElement('b');v.textContent=SET[key]+'%';
-    r.oninput=()=>{SET[key]=+r.value;v.textContent=r.value+'%';applyAudio();saveSettings()};r.onchange=()=>{if(key==='sfx')sfx('hit');if(key==='master')sfx('coin')};
+    r.oninput=()=>{SET[key]=+r.value;v.textContent=r.value+'%';applyAudio();saveSettings()};r.onchange=()=>{if(key==='sfx')sfx('hit');if(key==='master'||key==='ui')sfx('coin');if(key==='voice'&&typeof voiceTest==='function')voiceTest()};
     row.append(n,r,v);return row};
   const toggle=(label,on,fn)=>{const row=document.createElement('div');row.className='srow';const n=document.createElement('span');n.textContent=label;const b=mkBtn(on?'On':'Off','tog'+(on?' on':''),fn);row.append(n,b);return row};
   const audio=document.createElement('div');audio.className='sgrid';
-  audio.append(slider('master','Master volume'),slider('music','Music'),slider('sfx','Sound effects'),
+  audio.append(slider('master','Master volume'),slider('music','Music'),slider('sfx','Sound effects'),slider('voice','Boss voices'),slider('ui','Pickups and menus'),
+    toggle('Heartbeat when low on health',SET.heart!==false,()=>{SET.heart=SET.heart===false;saveSettings();buildSettings()}),
     toggle('Screen shake',SET.shake,()=>{SET.shake=!SET.shake;saveSettings();buildSettings();st.querySelector('.tog')?.focus()}),
     toggle('Fullscreen',!!document.fullscreenElement,toggleFullscreen));
   const combat=document.createElement('div');combat.className='sgrid';
@@ -2430,7 +2455,7 @@ const dailyDone=()=>save.daily.today===todayKey()&&save.daily.done;
 function startDaily(){
   if(dailyDone())return;
   save.daily.today=todayKey();save.daily.done=true;saveGame();// the attempt counts from the moment it starts
-  startRun(selCls,1,true);toast('Daily Run',save.daily.today+' · one attempt');
+  startRun(selCls,1,true);toast('Daily run',save.daily.today+', one attempt');
 }
 function dailyScore(won){return depth*1000+pl.kills*15+pl.gold+(won?5000+Math.max(0,3000-Math.floor(RS.t/60)*5):0)}
 function recordDaily(won){
@@ -2440,7 +2465,7 @@ function dailyPanel(){
   const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
   const box=el('div','dly'),head=el('div','dly-h');
   const done=dailyDone(),mine=save.daily.scores.find(s=>s.date===todayKey());
-  const tx=el('div');tx.append(el('b','','Daily Run · '+new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'})),
+  const tx=el('div');tx.append(el('b','',new Date().toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})),
     el('small','',done?(mine?`Today's score: ${mine.score}. A new keep opens tomorrow.`:'Today\'s attempt is under way.'):'The same keep for everyone today. Sellsword difficulty, one attempt.'));
   const b=el('button','go'+(done?' alt':''),done?'Done for today':`Start daily as ${CLS[selCls].name}`);b.disabled=done;b.onclick=startDaily;
   head.append(tx,b);box.append(head);
@@ -10807,7 +10832,7 @@ const RULEDESC={slip:'The floor is slick: you slide when you stop.',ember:'Ember
   gold:'Foes drop twice the gold.',dark:'It is darker here. Keep to the light.',rock:'Loose rocks fall from the ceiling.',quake:'The ground shakes, and stones come down.',bloodmoon:'Foes slowly heal their wounds.',
   fog:'A thick fog hides what lies ahead.',lowgrav:'You float: jumps go higher and fall slower.',wind:'Strong winds push everything sideways.',swarm:'More foes than usual.',vampire:'Every kill heals you.',
   star:'Lightning strikes from above. Watch for the marks.',frenzy:'Foes hit 25% harder but have 25% less health.',hail:'Hail falls from the ceiling.'};
-const ruleNow=()=>inAbyss()&&ABYF(depth)?ABYF(depth).rule:null;
+const ruleNow=()=>(typeof weekRule==='function'&&weekRule())||(inAbyss()&&ABYF(depth)?ABYF(depth).rule:null);
 
 // floor names, lights, stone and torch colours: the src floor's, turned
 if(BIO.length!==ABYSS0||FLOORS.length!==ABYSS0-1)console.warn('Abyss: floor tables are not where they should be',BIO.length,FLOORS.length);
@@ -11189,6 +11214,150 @@ function gentle(){return guideFree()&&(save.runs||0)<2&&depth<=5}
   if(SET.tips!==false&&(save.runs||0)>=1&&(save.runs||0)<=2&&h&&!h.querySelector('.gnote')){
     const n=cEl('p','gnote camp',`Gold you bring back buys upgrades at the Forge. Levels give skill points. ${kpress('T')} to spend them.`);
     h.prepend(n)}}catch(e){}return r}}
+
+</script><script>/* js/weekly.js */
+/* Deepdelve: the weekly challenge. One seeded keep per week (ISO week, UTC, Monday to Sunday) with a twist
+   taken from the Abyss rules (weekRule feeds ruleNow in abyss.js). Sellsword difficulty, as many tries as you like,
+   your best score counts. It runs as a daily-style run (daily=true, so nothing is kept and the floors are
+   seeded) with weekly=true. Scores go to public.weekly_scores (tools/weekly-scores.sql) and save.week. */
+let weekly=false,weekGo=false,WK={key:'',rule:''},WKB={st:'',key:'',rows:[],rank:null,total:0};
+function weekKey(d=new Date()){const t=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()));const day=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-day);
+  const y=t.getUTCFullYear(),w=Math.ceil(((t-Date.UTC(y,0,1))/864e5+1)/7);return y+'-W'+String(w).padStart(2,'0')}
+const WTWISTS=['vampire','glass','haste','wind','lowgrav','gold','bloodmoon','fog','star','ember','hail','slip','rock','quake'];
+const WNAME={vampire:'Blood price',glass:'Glass bones',haste:'Quick foes',wind:'Gales',lowgrav:'Feather fall',gold:'Gold rush',bloodmoon:'Blood moon',
+  fog:'Fog',star:'Lightning',ember:'Ember rain',hail:'Hailstorm',slip:'Black ice',rock:'Falling rocks',quake:'Earthquakes'};
+const weekTwist=k=>WTWISTS[strSeed('deepdelve-week|'+k)%WTWISTS.length];
+function weekRule(){return weekly&&WK.rule&&mode!=='camp'?WK.rule:null}
+function weekSave(){const k=weekKey();if(!save.week||typeof save.week!=='object')save.week={};const W=save.week;if(W.key!==k){W.key=k;W.best=null;W.tries=0}return W}
+function weekLeft(){const now=new Date(),day=now.getUTCDay()||7,end=Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()+8-day);const h=Math.max(1,Math.ceil((end-now)/36e5));
+  return h>48?Math.ceil(h/24)+' days left':h+' hours left'}
+function startWeekly(){const W=weekSave();W.tries=(W.tries||0)+1;saveGame();WK={key:W.key,rule:weekTwist(W.key)};
+  weekGo=true;weekly=true;try{startRun(selCls,1,true)}finally{weekGo=false}
+  sfx('horn');toast('Weekly challenge: '+WNAME[WK.rule],RULEDESC[WK.rule]||'')}
+{const _sr=startRun;startRun=function(){if(!weekGo)weekly=false;return _sr.apply(this,arguments)}}
+/* the week's own seed instead of the day's */
+{const _s=seeded;seeded=function(tag,fn){if(!weekly)return _s(tag,fn);const real=Math.random;Math.random=mulberry(strSeed('deepdelve-week|'+WK.key+'|'+tag));
+  try{return fn()}finally{Math.random=real}}}
+/* the score: kept as this week's best here, sent to the world board */
+{const _rd=recordDaily;recordDaily=function(won){if(!weekly)return _rd.apply(this,arguments);
+  const sc=dailyScore(won),W=weekSave();if(W.key===WK.key&&(!W.best||sc>W.best.score))W.best={score:sc,floor:depth,cls:pl.cls,won:!!won,kills:pl.kills};
+  W.due={week:WK.key,score:sc,floor:depth,cls:pl.cls,won:!!won,kills:pl.kills};saveGame();weekSend();return sc}}
+{const _er=endRun;endRun=function(won){const wk=weekly,r=_er.apply(this,arguments);if(wk){const p=$('ovp');if(p)p.textContent=p.textContent.replace('Daily score','Weekly score')}return r}}
+{const _h=hud;hud=function(){const r=_h.apply(this,arguments);if(weekly){const f=$('floorT');if(f&&f.textContent.startsWith('Daily run'))f.textContent=f.textContent.replace('Daily run','Weekly')}return r}}
+let weekBusy=false;
+async function weekSend(){const W=save.week,d=W&&W.due;if(!d||weekBusy||typeof glShare!=='function'||!glShare()||!LB.id||!LB.sec)return;weekBusy=true;
+  try{const a=await glCall('submit_weekly',{p_id:LB.id,p_secret:LB.sec,p_name:mpName(),p_week:d.week,p_score:d.score,p_hero:d.cls,p_floor:Math.min(16,d.floor),p_won:d.won,p_kills:d.kills});
+    if(a==='ok'||a==='invalid'||a==='denied'){if(W.due===d){delete W.due;saveGame()}WKB.key='';weekLoad()}}catch(e){}finally{weekBusy=false}}
+async function weekLoad(){const k=weekKey();if(typeof glOn!=='function'||!glOn()){WKB.st='off';return}if(WKB.key===k&&WKB.st==='ok')return;WKB.key=k;WKB.st='load';
+  try{const a=await glCall('top_weekly',{p_week:k,p_id:LB.id||null});if(a&&Array.isArray(a.top)){WKB.rows=a.top;WKB.rank=a.rank;WKB.total=a.total;WKB.st='ok'}else WKB.st='err'}catch(e){WKB.st='err'}
+  const box=document.querySelector('.wkboard');if(box)fillWeekBoard(box)}
+function fillWeekBoard(box){
+  if(WKB.st==='off'){box.replaceChildren(cEl('p','wkmsg','The world board is off in test windows.'));return}
+  if(WKB.st==='load'||!WKB.st){box.replaceChildren(cEl('p','wkmsg','Loading the world board...'));return}
+  if(WKB.st==='err'){box.replaceChildren(cEl('p','wkmsg','Can\'t reach the world board right now.'));return}
+  if(!WKB.rows.length){box.replaceChildren(cEl('p','wkmsg','Nobody has a score this week yet. Be the first.'));return}
+  const ol=cEl('ol','wklist');WKB.rows.slice(0,10).forEach(r=>{const li=cEl('li',r.id===LB.id?'me':'');li.append(cEl('span','wkn',r.n),cEl('span','',(CLS[r.c]?.name||r.c)+', '+(r.w?'won':'floor '+r.f)),cEl('b','',String(r.s)));ol.append(li)});
+  const foot=cEl('p','wkmsg',WKB.total+(WKB.total===1?' player':' players')+' this week'+(WKB.rank?'. You are number '+WKB.rank+'.':'.'));box.replaceChildren(ol,foot)}
+function weekPanel(){const W=weekSave(),rule=weekTwist(W.key),box=cEl('div','wk');
+  const head=cEl('div','dly-h'),tx=cEl('div');tx.append(cEl('b','',WNAME[rule]),cEl('small','',(RULEDESC[rule]||'')+' The same floors for everyone this week, Sellsword difficulty. Try as often as you like; your best counts. '+weekLeft()+'.'));
+  const b=mkBtn('Start the weekly as '+CLS[selCls].name,'go',startWeekly);head.append(tx,b);box.append(head);
+  if(W.best)box.append(cEl('p','wkmine','Your best this week: '+W.best.score+' ('+(W.best.won?'won':'floor '+W.best.floor)+'), in '+W.tries+(W.tries===1?' try.':' tries.')));
+  const wb=cEl('div','wkboard');box.append(wb);fillWeekBoard(wb);weekLoad();return box}
+{const _bh=buildHub;buildHub=function(){const r=_bh.apply(this,arguments);try{const pg=$('ov').querySelector('.cpage[data-p=trials]');
+  if(pg&&!pg.querySelector('.wk')){const d=cEl('div','pblock');d.append(cEl('h4','','Weekly challenge'),weekPanel());const first=pg.querySelector('.pblock');pg.insertBefore(d,first?first.nextSibling:null)}
+  if(save.week&&save.week.due)weekSend()}catch(e){}return r}}
+
+</script><script>/* js/history.js */
+/* Deepdelve: past runs. Every finished run (not the training yard or duels) is kept in save.hist, newest
+   first, up to 30: hero, kind of run, floor reached, what ended it, time, kills, gold and the boons taken.
+   Camp > Records > Past runs lists them in the #achs panel (achOpen, like Achievements). */
+const HIST_MAX=30;
+function histKind(){return typeof weekly!=='undefined'&&weekly?'Weekly':daily?'Daily':typeof RUSH!=='undefined'&&RUSH?'Boss Rush':''}
+{const _er=endRun;endRun=function(won){let e=null;
+  try{if(pl&&!training&&!(typeof duelOn==='function'&&duelOn())&&(mode==='play'||mode==='trans')){
+    const boons=(pl.cards||[]).map(id=>CARD[id]).filter(c=>c&&c.t!=='curse');
+    e={at:Date.now(),cls:pl.cls,fl:depth,won:!!won,kind:histKind(),cause:won?'':(pl.cause||''),t:RS?RS.t:0,kills:pl.kills||0,gold:pl.gold||0,lvl:pl.lvl||1,
+      diff:DIF&&DIF.n||'',boons:boons.map(c=>c.n).slice(0,12),nb:boons.length}}}catch(err){}
+  const r=_er.apply(this,arguments);
+  if(e){if(!Array.isArray(save.hist))save.hist=[];save.hist.unshift(e);save.hist.length=Math.min(save.hist.length,HIST_MAX);saveGame()}
+  return r}}
+const histTime=t=>{const s=Math.floor(t/60);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function openHist(){achOpen=true;const L=Array.isArray(save.hist)?save.hist:[];const box=cEl('div','abox hbox');
+  const h=cEl('div','thead'),cl=cEl('button','go');live(cl,()=>'Close'+kx(onPad()?backKey():kp('P')));cl.onclick=closeAch;
+  const wins=L.filter(e=>e.won).length,deep=L.reduce((m,e)=>Math.max(m,e.fl),0);
+  h.append(cEl('h2','','Past runs'),cEl('span','',L.length?`${L.length} ${L.length===1?'run':'runs'}, ${wins} won, deepest floor ${deep}`:'No runs yet'),cl);box.append(h);
+  if(!L.length)box.append(cEl('p','thint','Your runs will be listed here: how far you got, what ended it and the boons you took.'));
+  const list=cEl('div','hlist');
+  for(const e of L){const r=cEl('div','hrow'+(e.won?' won':''));
+    const top=cEl('div','htop');top.append(cEl('b','',(CLS[e.cls]?.name||e.cls)+(e.kind?', '+e.kind:'')),cEl('span','hres',e.won?'Won on floor '+e.fl:'Floor '+e.fl+(e.cause?': '+e.cause:'')),
+      cEl('em','',new Date(e.at).toLocaleDateString(undefined,{month:'short',day:'numeric'})));
+    const st=cEl('p','hstat',`${histTime(e.t)} long, level ${e.lvl}, ${e.kills} ${e.kills===1?'foe':'foes'} slain, ${e.gold} gold${e.diff?', '+e.diff:''}`);
+    const bn=cEl('p','hboons',e.nb?'Boons: '+e.boons.join(', ')+(e.nb>e.boons.length?` and ${e.nb-e.boons.length} more`:''):'No boons');
+    r.append(top,st,bn);list.append(r)}
+  box.append(list);$('achs').replaceChildren(box);$('achs').hidden=false;cl.focus()}
+{const _bh=buildHub;buildHub=function(){const r=_bh.apply(this,arguments);try{const rl=$('ov').querySelector('.cpage[data-p=records] .rlist');
+  if(rl&&!rl.querySelector('.histb')){const b=cEl('button','rrow histb');b.dataset.k='Past runs';b.append(cEl('b','','Past runs'),cEl('span','','Your last '+HIST_MAX+' runs, and what ended them'),cEl('em','',String((save.hist||[]).length)));b.onclick=openHist;rl.append(b)}}catch(e){}return r}}
+
+</script><script>/* js/mastery.js */
+/* Deepdelve: hero mastery. Each hero earns mastery points from its runs (one per floor reached, ten more for a
+   win; not the training yard or duels), kept in save.mast. Ten ranks, each with a title shown in camp; ranks 3, 5,
+   7 and 9 add a cape and rank 10 a weapon glow to the Wardrobe. Older saves start with points from hero level. */
+const MRANK=[[0,'Recruit'],[12,'Blooded'],[35,'Seasoned'],[70,'Veteran'],[120,'Champion'],[190,'Hero'],[280,'Legend'],[400,'Mythic'],[560,'Deathless'],[760,'Master of the Deep']];
+const MREW={3:'cape Seasoned leather',5:'cape Champion\'s crimson',7:'cape Legend\'s azure',9:'cape Deathless black',10:'weapon glow Master\'s light'};
+if(!save.mast||typeof save.mast!=='object'){save.mast={};for(const c in CLS){const l=save.cls&&save.cls[c]&&save.cls[c].lvl||1;if(l>1)save.mast[c]=Math.min(120,(l-1)*4)}}
+const mastPts=c=>save.mast&&save.mast[c]||0;
+function mastRank(c){const p=mastPts(c);let r=1;for(let i=0;i<MRANK.length;i++)if(p>=MRANK[i][0])r=i+1;return r}
+const mastTitle=c=>MRANK[mastRank(c)-1][1];
+CAPES.push({id:'m3',n:'Seasoned leather',c:['#7a5434','#3a2614'],req:'Reach mastery rank 3 with this hero.',ok:c=>mastRank(c)>=3},
+  {id:'m5',n:'Champion\'s crimson',c:['#a01828','#4a0810'],req:'Reach mastery rank 5 with this hero.',ok:c=>mastRank(c)>=5},
+  {id:'m7',n:'Legend\'s azure',c:['#2a5aa8','#0e2450'],req:'Reach mastery rank 7 with this hero.',ok:c=>mastRank(c)>=7},
+  {id:'m9',n:'Deathless black',c:['#1a1a1e','#b8902a'],req:'Reach mastery rank 9 with this hero.',ok:c=>mastRank(c)>=9});
+GLOWS.push({id:'m10',n:'Master\'s light',c:'255,220,150',req:'Reach mastery rank 10 with this hero.',ok:c=>mastRank(c)>=10});
+{const _er=endRun;endRun=function(won){let cls=null,gain=0;
+  try{if(pl&&!training&&!(typeof duelOn==='function'&&duelOn())&&(mode==='play'||mode==='trans')){cls=pl.cls;gain=Math.max(1,depth-((RS&&RS.start)||1)+1)+(won?10:0)}}catch(e){}
+  const r=_er.apply(this,arguments);
+  if(cls&&gain){const before=mastRank(cls);(save.mast||(save.mast={}))[cls]=mastPts(cls)+gain;saveGame();const after=mastRank(cls);
+    setTimeout(()=>{const p=$('ovp');if(p&&!p.querySelector('.mgain'))p.append(cEl('span','mgain',` ${CLS[cls].name} mastery +${gain}.`))},50);
+    if(after>before)setTimeout(()=>{sfx('rankup');const rw=[];for(let i=before+1;i<=after;i++)if(MREW[i])rw.push(MREW[i]);
+      toast(CLS[cls].name+' mastery rank '+after+': '+mastTitle(cls),rw.length?'New in the Wardrobe: '+rw.join(', ')+'.':'')},1200)}
+  return r}}
+function openMastery(){achOpen=true;const c=selCls,p=mastPts(c),r=mastRank(c),box=cEl('div','abox mbox');
+  const h=cEl('div','thead'),cl=cEl('button','go');live(cl,()=>'Close'+kx(onPad()?backKey():kp('P')));cl.onclick=closeAch;
+  h.append(cEl('h2','',CLS[c].name+' mastery'),cEl('span','',`Rank ${r} of ${MRANK.length}: ${mastTitle(c)}`),cl);
+  const nx=MRANK[r],bar=cEl('div','abar'),f=cEl('i');f.style.width=(nx?100*(p-MRANK[r-1][0])/(nx[0]-MRANK[r-1][0]):100)+'%';bar.append(f);
+  const lead=cEl('p','thint',nx?`${p} points. ${nx[0]-p} more for rank ${r+1}, ${nx[1]}. Each run gives one point per floor reached, and ten more for a win.`:`${p} points. This hero has every rank.`);
+  const g=cEl('div','mlist');MRANK.forEach(([need,n],i)=>{const on=r>=i+1,row=cEl('div','arow'+(on?' on':''));
+    const tx=cEl('div');tx.append(cEl('b','',`Rank ${i+1}: ${n}`),cEl('small','',(need?need+' points':'From the start')+(MREW[i+1]?'. Unlocks the '+MREW[i+1]+'.':'')));
+    row.append(cEl('span','ai',on?String(i+1):'?'),tx);g.append(row)});
+  box.append(h,bar,lead,g);$('achs').replaceChildren(box);$('achs').hidden=false;cl.focus()}
+{const _bh=buildHub;buildHub=function(){const r=_bh.apply(this,arguments);try{const ov=$('ov'),id=ov.querySelector('.cid');
+  if(id&&!id.querySelector('.cmast'))id.append(cEl('p','cmast',`${mastTitle(selCls)}, mastery rank ${mastRank(selCls)}`));
+  const rl=ov.querySelector('.cpage[data-p=records] .rlist');
+  if(rl&&!rl.querySelector('.mastb')){const b=cEl('button','rrow mastb');b.dataset.k='Mastery';b.append(cEl('b','','Mastery'),cEl('span','','Ranks, titles and rewards for this hero'),cEl('em','',mastRank(selCls)+'/'+MRANK.length));b.onclick=openMastery;rl.prepend(b)}}catch(e){}return r}}
+
+</script><script>/* js/sound2.js */
+/* Deepdelve: sound pass two. Separate volumes for boss voices (SET.voice) and for pickups and menus (SET.ui),
+   on top of Sound effects. New sounds: a heartbeat when low on health (SET.heart), a bell when a boss falls,
+   a horn for the weekly challenge, a chime for a mastery rank and a soft click on menu buttons. */
+const UISND=new Set(['coin','pickup','level','ready','chest','menu','rankup']);
+for(const k of Object.keys(SFX)){if(!UISND.has(k))continue;const f=SFX[k];SFX[k]=function(){const s=SV;SV*=(SET.ui??100)/100;try{return f.apply(this,arguments)}finally{SV=s}}}
+Object.assign(SFX,{
+ heart(){tn('sine',62,48,.12,.5);tn('sine',58,44,.14,.38,.2)},
+ toll(){tn('sine',196,194,2.4,.32);tn('sine',392,388,1.8,.12);tn('triangle',294,291,2.2,.08,.02);nz(.5,'lowpass',600,120,1,.18)},
+ horn(){tn('sawtooth',147,147,.55,.07);tn('sawtooth',220,220,.7,.06,.32);tn('sine',110,110,1.1,.12)},
+ rankup(){[523,659,784,1047].forEach((f,i)=>tn('triangle',f,f,.5,.09,i*.11));tn('sine',1568,1568,.8,.04,.44)},
+ menu(){tn('triangle',880,860,.05,.05)}});
+for(const k of['rankup','menu']){const f=SFX[k];SFX[k]=function(){const s=SV;SV*=(SET.ui??100)/100;try{return f.apply(this,arguments)}finally{SV=s}}}
+/* boss voices follow their own slider */
+{const _bs=bossSay;bossSay=function(){const s=typeof SV!=='undefined'?SV:1;SV=(SET.voice??100)/100;try{return _bs.apply(this,arguments)}finally{SV=s}}}
+function voiceTest(){if(typeof AC==='undefined'||!AC)return;const s=SV;SV=(SET.voice??100)/100;try{for(let i=0;i<4;i++)tn('square',120*(1+((i*7)%5)*.08),108,.07,.018,i*.075)}catch(e){}SV=s}
+/* heartbeat when low */
+{const _t=tick;tick=function(){const r=_t.apply(this,arguments);try{if(SET.heart!==false&&pl&&mode==='play'&&!paused&&pl.state!=='dead'&&pl.hp>0&&pl.hp<pl.max*.25){
+  const every=pl.hp<pl.max*.12?52:72;if(tk%every===0)sfx('heart')}}catch(e){}return r}}
+/* a bell when a boss falls */
+{const _k=killEnemy;killEnemy=function(e){const was=e&&e.dead,r=_k.apply(this,arguments);try{if(e&&!was&&e.dead&&ET[e.k]&&ET[e.k].isBoss&&!training)sfx('toll')}catch(err){}return r}}
+/* a soft click on menu buttons */
+document.addEventListener('click',ev=>{const b=ev.target&&ev.target.closest&&ev.target.closest('button');if(b&&!b.disabled&&(mode!=='play'||paused))sfx('menu')},true);
 
 </script>
 <script>/* js/mobile.js */

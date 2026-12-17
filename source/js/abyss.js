@@ -59,7 +59,7 @@ const RULEDESC={slip:'The floor is slick: you slide when you stop.',ember:'Ember
   gold:'Foes drop twice the gold.',dark:'It is darker here. Keep to the light.',rock:'Loose rocks fall from the ceiling.',quake:'The ground shakes, and stones come down.',bloodmoon:'Foes slowly heal their wounds.',
   fog:'A thick fog hides what lies ahead.',lowgrav:'You float: jumps go higher and fall slower.',wind:'Strong winds push everything sideways.',swarm:'More foes than usual.',vampire:'Every kill heals you.',
   star:'Lightning strikes from above. Watch for the marks.',frenzy:'Foes hit 25% harder but have 25% less health.',hail:'Hail falls from the ceiling.'};
-const ruleNow=()=>inAbyss()&&ABYF(depth)?ABYF(depth).rule:null;
+const ruleNow=()=>(typeof weekRule==='function'&&weekRule())||(inAbyss()&&ABYF(depth)?ABYF(depth).rule:null);
 
 // floor names, lights, stone and torch colours: the src floor's, turned
 if(BIO.length!==ABYSS0||FLOORS.length!==ABYSS0-1)console.warn('Abyss: floor tables are not where they should be',BIO.length,FLOORS.length);

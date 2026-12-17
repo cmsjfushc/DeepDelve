@@ -3,7 +3,7 @@
 const ACTIONS=[['L','Move left'],['R','Move right'],['J','Jump'],['D','Down / drop'],['A','Attack'],['O','Dodge roll'],['B','Parry (Knight)'],['S','Special'],['F','Flask'],['W','Swap weapon'],['T','Skill tree'],['P','Pause'],['M','Sound on/off']];
 const DEFBIND={L:['arrowleft','a'],R:['arrowright','d'],J:[' ','arrowup','z'],D:['arrowdown','s'],A:['j','x'],O:['k','shift','c','l'],B:['f','i'],S:['e','u'],F:['q'],W:['g','v'],T:['t'],P:['p'],M:['m']};
 const FIXED={escape:'P',enter:'En','1':'c1','2':'c2','3':'c3','4':'c4','5':'c5','6':'c6','7':'c7','8':'c8',r:'Rs'};
-const SET_DEF={master:100,music:100,sfx:100,shake:true,binds:null,hitstop:'full',flash:true,slowmo:true,nums:true,hpbars:true,aim:'full',padIcons:'auto',rumble:'full',padBinds:null,minis:'off',attackDir:'face'};
+const SET_DEF={master:100,music:100,sfx:100,voice:100,ui:100,heart:true,shake:true,binds:null,hitstop:'full',flash:true,slowmo:true,nums:true,hpbars:true,aim:'full',padIcons:'auto',rumble:'full',padBinds:null,minis:'off',attackDir:'face'};
 let SET={...SET_DEF};
 try{const s=JSON.parse(localStorage.getItem('deepdelve-settings'));if(s&&typeof s==='object')SET={...SET_DEF,...s}}catch(e){}
 function bindsNow(){const b={};for(const[a]of ACTIONS)b[a]=[...(SET.binds&&Array.isArray(SET.binds[a])?SET.binds[a]:DEFBIND[a])];return b}
@@ -56,11 +56,12 @@ function buildSettings(){
   const sec=(t)=>{const s=document.createElement('h3');s.textContent=t;return s};
   const slider=(key,label)=>{const row=document.createElement('label');row.className='srow';const n=document.createElement('span');n.textContent=label;
     const r=document.createElement('input');r.type='range';r.min=0;r.max=100;r.step=5;r.value=SET[key];const v=document.createElement('b');v.textContent=SET[key]+'%';
-    r.oninput=()=>{SET[key]=+r.value;v.textContent=r.value+'%';applyAudio();saveSettings()};r.onchange=()=>{if(key==='sfx')sfx('hit');if(key==='master')sfx('coin')};
+    r.oninput=()=>{SET[key]=+r.value;v.textContent=r.value+'%';applyAudio();saveSettings()};r.onchange=()=>{if(key==='sfx')sfx('hit');if(key==='master'||key==='ui')sfx('coin');if(key==='voice'&&typeof voiceTest==='function')voiceTest()};
     row.append(n,r,v);return row};
   const toggle=(label,on,fn)=>{const row=document.createElement('div');row.className='srow';const n=document.createElement('span');n.textContent=label;const b=mkBtn(on?'On':'Off','tog'+(on?' on':''),fn);row.append(n,b);return row};
   const audio=document.createElement('div');audio.className='sgrid';
-  audio.append(slider('master','Master volume'),slider('music','Music'),slider('sfx','Sound effects'),
+  audio.append(slider('master','Master volume'),slider('music','Music'),slider('sfx','Sound effects'),slider('voice','Boss voices'),slider('ui','Pickups and menus'),
+    toggle('Heartbeat when low on health',SET.heart!==false,()=>{SET.heart=SET.heart===false;saveSettings();buildSettings()}),
     toggle('Screen shake',SET.shake,()=>{SET.shake=!SET.shake;saveSettings();buildSettings();st.querySelector('.tog')?.focus()}),
     toggle('Fullscreen',!!document.fullscreenElement,toggleFullscreen));
   const combat=document.createElement('div');combat.className='sgrid';

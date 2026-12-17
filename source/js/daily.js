@@ -17,7 +17,7 @@ const dailyDone=()=>save.daily.today===todayKey()&&save.daily.done;
 function startDaily(){
   if(dailyDone())return;
   save.daily.today=todayKey();save.daily.done=true;saveGame();// the attempt counts from the moment it starts
-  startRun(selCls,1,true);toast('Daily Run',save.daily.today+' · one attempt');
+  startRun(selCls,1,true);toast('Daily run',save.daily.today+', one attempt');
 }
 function dailyScore(won){return depth*1000+pl.kills*15+pl.gold+(won?5000+Math.max(0,3000-Math.floor(RS.t/60)*5):0)}
 function recordDaily(won){
@@ -27,7 +27,7 @@ function dailyPanel(){
   const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
   const box=el('div','dly'),head=el('div','dly-h');
   const done=dailyDone(),mine=save.daily.scores.find(s=>s.date===todayKey());
-  const tx=el('div');tx.append(el('b','','Daily Run · '+new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'})),
+  const tx=el('div');tx.append(el('b','',new Date().toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})),
     el('small','',done?(mine?`Today's score: ${mine.score}. A new keep opens tomorrow.`:'Today\'s attempt is under way.'):'The same keep for everyone today. Sellsword difficulty, one attempt.'));
   const b=el('button','go'+(done?' alt':''),done?'Done for today':`Start daily as ${CLS[selCls].name}`);b.disabled=done;b.onclick=startDaily;
   head.append(tx,b);box.append(head);
