@@ -9,6 +9,11 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-17 Drowning and water jets, v3.0 (live)
+- From a player idea (Goonpro67, itch.io). The Sunken Crypt (floor 5) has 5 jets of water in the floor (bubbling ring, then a jet that throws you up and bruises you, kills ordinary foes). The Weeping Stair, Drowned Stars, Coral Tomb and Mother of Tides use water jets too (were lightning or spores).
+- Drowning on floor 5: under water you hold your breath for 3 seconds (bubbles over your head), then lose 9% health every 2/3 second until you surface. Not in the boss arena.
+- Version 3.0: both co-op players must reload. The game has no fire on any water floor; the fire vents are only on floor 4 (Ember Vault).
+
 ## 2026-12-17 Santa more common (live)
 - Frost and Santa now turn up in 85% of runs (was half), 3 to 6 minutes in (was 5 to 10). Same rules as before: Christmas only, not daily, weekly, Rush, duels or online.
 

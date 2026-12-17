@@ -25,7 +25,8 @@ const deepPool=()=>DEEPPOOL[depth]||DEEPPOOL[Math.min(depth,RUNLEN)];
 /* ---------- traps ---------- */
 /* icicle: hangs, shakes when you walk under it, drops · press: slams from the ceiling on a beat
    col: a ring on the floor, then a column · spur: points that burst from the floor */
-Object.assign(floorCause,{icicle:'Crushed by falling ice',lamp:'Crushed by a falling chandelier',glass:'Cut apart by falling glass',press:'Flattened by a steam press',spore:'Choked by a spore burst',bolt:'Struck by lightning',light:'Burned away by the mirror light',gold:'Burned by the king\'s fire',crystal:'Run through by crystal',spear:'Run through by hidden spears'});
+Object.assign(floorCause,{icicle:'Crushed by falling ice',lamp:'Crushed by a falling chandelier',glass:'Cut apart by falling glass',press:'Flattened by a steam press',spore:'Choked by a spore burst',bolt:'Struck by lightning',light:'Burned away by the mirror light',gold:'Burned by the king\'s fire',tide:'Thrown about by a water jet',crystal:'Run through by crystal',spear:'Run through by hidden spears'});
+const tideOn=()=>depth===5&&!(typeof training!=='undefined'&&training); // the Sunken Crypt's water jets (tides.js) run on the deep-trap code
 const DEEPTRAP={
  6:[['icicle',9,'icicle']],7:[['col',7,'spore']],8:[['crumble',4],['icicle',7,'lamp']],9:[['press',7]],10:[['blade',3],['spur',4,'spear']],
  11:[['spur',9,'crystal']],12:[['col',9,'bolt']],13:[['crumble',5],['spur',6,'spear']],14:[['col',7,'light'],['icicle',5,'glass']],15:[['blade',2],['col',6,'gold'],['press',4]]};
@@ -41,7 +42,7 @@ const trapFits=(k,x)=>flatAt(x,k==='crumble'?4:k==='blade'?3:2)&&gnd[x]-ceil[x]>
   for(const[k,n,s]of (DEEPTRAP[depth]||DEEPTRAP[Math.min(depth,RUNLEN)])){let c=0;for(let t=0;t<500&&c<n;t++){const x=ri(26,arena-9);if(!trapFits(k,x)||used.some(o=>Math.abs(o-x)<9))continue;used.push(x);deepTrap(k,s,x);c++}}}}
 {const _rh=roomHazards;roomHazards=function(){if(!deepOn())return _rh();if(!RM_MARK)return;const L=(DEEPTRAP[depth]||DEEPTRAP[Math.min(depth,RUNLEN)]);
   for(const m of RM_MARK.h){if(gnd[m.x]!==m.y||hazards.some(h=>Math.abs(h.x-m.x*TS)<6*TS))continue;const[k,,s]=pick(L);if(trapFits(k,m.x))deepTrap(k,s,m.x)}}}
-{const _uh=updHazards;updHazards=function(){_uh();if(depth<DEEP0)return;
+{const _uh=updHazards;updHazards=function(){_uh();if(depth<DEEP0&&!tideOn())return;
   const foes=(h,hb,f)=>{for(const e of enemies)if(!e.dead&&!e.sleep&&!ET[e.k].isBoss&&!(e.vhit>tk)&&ov(hb,e)){e.vhit=tk+30;trapFoe(e,f,0,0,{env:1})}},hit=(h,hb,f)=>{let r=false;eachP(q=>{if(ov(hb,q)&&q.state!=='dead'){const hp=q.hp;trapHit({k:h.s},f,hb.x+hb.w/2);if(q.hp<hp)r=true}});return r};
   for(const h of hazards){
     if(h.k==='icicle'){h.t++;
@@ -56,17 +57,17 @@ const trapFits=(k,x)=>flatAt(x,k==='crumble'?4:k==='blade'?3:2)&&gnd[x]-ceil[x]>
       if(c===131){if(near(h.x)){sfx('smash',h.x);doShake(near(h.x,110)?5:1)}burst(h.x+h.w/2,h.gy,'#c8a070',12,{sp:2.4,up:.8,life:20})}
       if(c>=126&&c<134){const hb={x:h.x+2,y:h.y+h.h-26,w:h.w-4,h:26};hit(h,hb,.42);foes(h,hb,.6)}}
     if(h.k==='col'){const c=(tk+h.ph)%h.per,full=h.s==='bolt'||h.s==='light',H=full?h.y-h.top:54;
-      if(c===94&&near(h.x))sfx(h.s==='spore'?'gurgle':'hiss',h.x);
+      if(c===94&&near(h.x))sfx(h.s==='spore'||h.s==='tide'?'gurgle':'hiss',h.x);
       if(c>=94&&c<138&&tk%5===0)burst(h.x+rf(-8,8),h.y-1,COLC[h.s],1,{sp:.5,up:.8,g:-.03,glow:1,life:20});
-      if(c===138&&near(h.x)){sfx(h.s==='bolt'?'zap':h.s==='spore'?'splash':'flameUp',h.x);doShake(near(h.x,90)?3:0)}
+      if(c===138&&near(h.x)){sfx(h.s==='bolt'?'zap':h.s==='spore'||h.s==='tide'?'splash':'flameUp',h.x);doShake(near(h.x,90)?3:0)}
       h.f=c<138?0:c<156?1:Math.max(0,1-(c-156)/8);
-      if(h.f===1){const hb={x:h.x-7,y:h.y-H,w:14,h:H};if(hit(h,hb,.32))eachP(q=>{if(h.s==='spore'&&ov(hb,q))pAddStatus('poison',1);if(h.s==='gold'&&ov(hb,q))pAddStatus('burn',1)});foes(h,hb,.3)}}
+      if(h.f===1){const hb={x:h.x-7,y:h.y-H,w:14,h:H};if(h.s==='tide'){const cy=Math.floor((tk+h.ph)/h.per);if(h.hc!==cy&&hit(h,hb,.14))h.hc=cy;eachP(q=>{if(q.state!=='dead'&&ov(hb,q)){q.vy=Math.min(q.vy,-4.4);q.wet=1}});if(tk%2===0)burst(h.x+rf(-5,5),h.y-rf(4,H),'#d8f6ff',1,{sp:.8,up:.5,g:.05,life:18})}else if(hit(h,hb,.32))eachP(q=>{if(h.s==='spore'&&ov(hb,q))pAddStatus('poison',1);if(h.s==='gold'&&ov(hb,q))pAddStatus('burn',1)});foes(h,hb,.3)}}
     if(h.k==='spur'){const c=(tk+h.ph)%h.per;if(c===104&&near(h.x))sfx('rattle',h.x);
       if(c>=104&&c<142&&tk%5===0)burst(h.x+rf(2,h.w-2),h.y-1,h.s==='crystal'?'#c8b0ff':'#e0b060',1,{sp:.5,up:.8,g:.06,glow:h.s==='crystal'?1:0,life:16});
       if(c===142&&near(h.x)){sfx('boneUp',h.x);burst(h.x+h.w/2,h.y-2,h.s==='crystal'?'#d8c8ff':'#f0d090',10,{sp:2,up:1,life:18})}
       h.h=c<142?(c>=104&&(c-104)%10<5?1.4:0):c<147?(c-142)/5*22:c<168?22:Math.max(0,22*(1-(c-168)/10));
       if(h.h>9){const hb={x:h.x+1,y:h.y-h.h,w:h.w-2,h:h.h};hit(h,hb,.36);foes(h,hb,.35)}}}}}
-const COLC={spore:'#8affb0',bolt:'#d8e8ff',light:'#f0f4ff',gold:'#ffd070'},COLR={spore:'120,255,170',bolt:'200,225,255',light:'225,235,255',gold:'255,205,90'};
+const COLC={spore:'#8affb0',bolt:'#d8e8ff',light:'#f0f4ff',gold:'#ffd070',tide:'#bfeaf8'},COLR={spore:'120,255,170',bolt:'200,225,255',light:'225,235,255',gold:'255,205,90',tide:'120,205,235'};
 function drawDeepHaz(g,h,al){const t=tk+al;
   if(h.k==='icicle'){if(h.st===3)return;const j=h.st===1?Math.sin(t*2.3)*1.1:0,y=h.y+h.dy;g.save();g.translate(h.x+j,y);
     if(h.s==='icicle'){dPoly(g,[-6,0,6,0,2,14,0,24,-2,13],'#bfe6f8');dPoly(g,[-2,0,2,0,.4,20,-1,12],'#f4fcff');g.strokeStyle='rgba(50,110,150,.7)';g.lineWidth=.5;g.beginPath();g.moveTo(-6,0);g.lineTo(-2,13);g.lineTo(0,24);g.lineTo(2,14);g.lineTo(6,0);g.stroke()}
@@ -88,8 +89,8 @@ function drawDeepHaz(g,h,al){const t=tk+al;
     if(h.h>0)for(let i=0;i<6;i++){const bx=h.x+3+i*5.2,hh=h.h*(.7+hr(i,h.x|0,3)*.3),l=(hr(i,h.x|0,4)-.5)*(cr?8:1);if(cr)dShard(g,bx,h.y,5,hh,l,'#d8c0ff','#6a44d8','rgba(255,255,255,.9)');else{g.fillStyle='#6a4018';g.fillRect(bx-.7,h.y-hh+4,1.4,hh-4);dPoly(g,[bx-2,h.y-hh+5,bx,h.y-hh-2,bx+2,h.y-hh+5],'#f0d080')}}}}
 /* a jagged bolt of lightning between two points */
 function dZig(g,x0,y0,x1,y1,c,w,s){const n=Math.max(3,Math.round(Math.hypot(x1-x0,y1-y0)/14)),nx=-(y1-y0),ny=x1-x0,L=Math.hypot(nx,ny)||1;for(const[lw,k]of[[w*2.2,.35],[w*.8,1]]){g.globalAlpha=k;g.strokeStyle=k===1?'#ffffff':c;g.lineWidth=lw;g.lineJoin='round';g.beginPath();g.moveTo(x0,y0);for(let i=1;i<n;i++){const q=i/n,o=(hr(i,s,5)-.5)*13;g.lineTo(lerp(x0,x1,q)+nx/L*o,lerp(y0,y1,q)+ny/L*o)}g.lineTo(x1,y1);g.stroke()}g.globalAlpha=1}
-{const _dh=drawHazards;drawHazards=function(g,al){_dh(g,al);if(depth<DEEP0)return;for(const h of hazards)if(h.x>cam.x-80&&h.x<cam.x+VW+80)drawDeepHaz(g,h,al)}}
-{const _hl=hazLights;hazLights=function(hole,ox,oy){_hl(hole,ox,oy);if(depth<DEEP0)return;for(const h of hazards){if(h.x<ox-60||h.x>ox+VW+60)continue;if(h.k==='col'&&(tk+h.ph)%h.per>=94)hole(h.x-ox,h.y-20-oy,h.f?90:36,h.f?.8:.55);if(h.k==='spur'&&(h.h>0||(tk+h.ph)%h.per>=104))hole(h.x+16-ox,h.y-8-oy,44,.6);if(h.k==='icicle'&&h.st<3)hole(h.x-ox,h.y+h.dy+10-oy,h.s==='lamp'?56:26,.5);if(h.k==='press')hole(h.x+14-ox,h.y+h.h-oy,34,.5)}}}
+{const _dh=drawHazards;drawHazards=function(g,al){_dh(g,al);if(depth<DEEP0&&!tideOn())return;for(const h of hazards)if(h.x>cam.x-80&&h.x<cam.x+VW+80)drawDeepHaz(g,h,al)}}
+{const _hl=hazLights;hazLights=function(hole,ox,oy){_hl(hole,ox,oy);if(depth<DEEP0&&!tideOn())return;for(const h of hazards){if(h.x<ox-60||h.x>ox+VW+60)continue;if(h.k==='col'&&(tk+h.ph)%h.per>=94)hole(h.x-ox,h.y-20-oy,h.f?90:36,h.f?.8:.55);if(h.k==='spur'&&(h.h>0||(tk+h.ph)%h.per>=104))hole(h.x+16-ox,h.y-8-oy,44,.6);if(h.k==='icicle'&&h.st<3)hole(h.x-ox,h.y+h.dy+10-oy,h.s==='lamp'?56:26,.5);if(h.k==='press')hole(h.x+14-ox,h.y+h.h-oy,34,.5)}}}
 SFX.zap=()=>{nz(.22,'highpass',5200,1400,1,.4);nz(.5,'lowpass',900,60,1,.45);tn('square',1600,90,.16,.07)};
 
 /* ---------- unlocks on the way down (the run used to end here, so these used to be paid out at the end) ---------- */

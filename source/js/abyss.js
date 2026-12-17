@@ -24,7 +24,7 @@ function turnCanvas(cv,o){try{const g=cv.getContext('2d'),im=g.getImageData(0,0,
    [name, tagline, src floor (scenery, weather and music), colour turn {h,s,l}, weather, foes, traps, rule] */
 const FL=(n,tag,src,h,s,l,amb,pool,traps,rule)=>({n,tag,src,o:{h,s,l},amb,pool,traps,rule});
 const ABY=[
- FL('The Weeping Stair','Every step down is wet with someone\'s grief',12,10,.5,.85,['rain',1],['drowned','drowned','wraith','banshee','revenant','golem','xbow'],[['blade',2],['col',4,'bolt']],'slip'),
+ FL('The Weeping Stair','Every step down is wet with someone\'s grief',12,10,.5,.85,['rain',1],['drowned','drowned','wraith','banshee','revenant','golem','xbow'],[['blade',2],['col',4,'tide']],'slip'),
  FL('The Ember Orchard','Fruit of fire hangs heavy on black trees',10,25,1.1,1,['spark',4],['imp','imp','hound','golem','shaman','revenant','ogre'],[['col',5,'gold'],['spur',4,'spear']],'ember'),
  FL('The Hall of Hounds','They still remember the scent of the living',9,-12,.9,.95,['spark',6],['hound','hound','hound','skeleton','xbow','shield','ogre'],[['press',5],['crumble',3]],'haste'),
  FL('The Glass Sea','A frozen tide that sings when you walk on it',14,45,1,1.05,['shard',7],['wisp','wisp','golem','drowned','banshee','xbow','revenant'],[['icicle',6,'glass'],['spur',4,'crystal']],'glass'),
@@ -34,7 +34,7 @@ const ABY=[
  FL('The Sleeping Giant','You are walking on his back',15,-30,.85,.95,['gold',5],['golem','golem','ogre','ogre','drowned','revenant','shield'],[['crumble',4],['spur',4,'spear']],'quake'),
  FL('The Thorn Maze','It grows back behind you',7,100,1.1,.95,['spore',4],['bloat','burrower','burrower','shaman','hound','wisp','ogre'],[['col',6,'spore'],['spur',4,'spear']],'bloodmoon'),
  FL('The Silent Bell','Ring it once and everything below wakes',8,200,.8,.9,['page',12],['wraith','wraith','banshee','revenant','imp','skeleton','shaman'],[['icicle',5,'lamp'],['blade',2]],'fog'),
- FL('The Drowned Stars','The sky fell into the sea and kept shining',6,60,1.1,.95,['mote',4],['drowned','drowned','wisp','wraith','banshee','bat','golem'],[['icicle',6,'icicle'],['col',4,'bolt']],'lowgrav'),
+ FL('The Drowned Stars','The sky fell into the sea and kept shining',6,60,1.1,.95,['mote',4],['drowned','drowned','wisp','wraith','banshee','bat','golem'],[['icicle',6,'icicle'],['col',4,'tide']],'lowgrav'),
  FL('The Salt Wastes','Nothing grows. Nothing rots. Nothing forgets',13,-40,.35,1.15,['sand',1],['revenant','revenant','burrower','golem','xbow','hound','shield'],[['spur',5,'crystal'],['crumble',4]],'wind'),
  FL('The Lantern Bog','Follow the lights. They know the way down',7,40,1,.85,['mote',3],['bloat','bloat','wisp','wisp','drowned','shaman','burrower'],[['col',5,'spore'],['icicle',4,'lamp']],'dark'),
  FL('The Iron Vein','The mountain bleeds metal here',9,180,.9,.9,['spark',3],['golem','golem','golem','shield','shield','xbow','ogre'],[['press',6],['blade',2]],'swarm'),
@@ -43,7 +43,7 @@ const ABY=[
  FL('The Mirror Mines','Every tunnel shows you a worse road',14,300,1,.95,['shard',6],['golem','wisp','revenant','revenant','xbow','banshee','imp'],[['icicle',5,'glass'],['spur',5,'crystal']],'frenzy'),
  FL('The Ash Cathedral','The last fire burned for a thousand years',11,-30,.4,.9,['spark',4],['revenant','revenant','imp','imp','banshee','shield','ogre'],[['col',6,'gold'],['press',3]],'ember'),
  FL('The Frost Throne','A queen sits here, and has not blinked in an age',6,-20,1.05,1.05,['snow',1],['drowned','wraith','wraith','golem','banshee','hound','xbow'],[['icicle',8,'icicle'],['crumble',3]],'hail'),
- FL('The Coral Tomb','The sea built a grave for the stars',12,150,1.1,1,['mote',4],['drowned','drowned','bloat','burrower','wisp','golem','shaman'],[['col',5,'spore'],['spur',4,'spear']],'lowgrav'),
+ FL('The Coral Tomb','The sea built a grave for the stars',12,150,1.1,1,['mote',4],['drowned','drowned','bloat','burrower','wisp','golem','shaman'],[['col',5,'tide'],['spur',4,'spear']],'lowgrav'),
  FL('The Last Dark','No torch has ever been carried this far',15,200,.4,.75,['mote',6],['wraith','wraith','banshee','banshee','revenant','imp','golem'],[['blade',3],['col',4,'light']],'dark'),
  FL('The Clock Without Hands','Time is kept here, and it is lost',9,250,.9,.95,['page',10],['golem','shield','xbow','imp','imp','hound','revenant'],[['press',6],['blade',3]],'haste'),
  FL('The Bleeding Sky','The red comes down like rain',11,0,1.25,.95,['rain',1],['revenant','revenant','banshee','hound','hound','imp','ogre'],[['col',6,'bolt'],['spur',5,'spear']],'bloodmoon'),
@@ -54,7 +54,7 @@ const ABY=[
  FL('The Ember Heart','The fire under every fire',15,-10,1.3,1,['spark',2],['imp','imp','imp','golem','revenant','ogre','hound'],[['col',7,'gold'],['blade',3]],'ember'),
  FL('The Edge of Nothing','One more step and there is no floor at all',16,100,.7,.95,['mote',4],['wraith','banshee','revenant','golem','imp','xbow','wisp'],[['crumble',5],['blade',3]],'wind'),
  FL('The Glass Chapel','Every window shows the day you will fall',11,190,.5,1.2,['shard',5],['golem','golem','wisp','revenant','banshee','xbow','shield'],[['spur',6,'crystal'],['icicle',4,'glass']],'slip'),
- FL('The Mother of Tides','The sea came down here to sleep',13,150,1,.85,['mote',4],['drowned','eel','bloat','wraith','revenant','shaman','imp'],[['col',6,'bolt'],['crumble',4]],'fog'),
+ FL('The Mother of Tides','The sea came down here to sleep',13,150,1,.85,['mote',4],['drowned','eel','bloat','wraith','revenant','shaman','imp'],[['col',6,'tide'],['crumble',4]],'fog'),
  FL('The Furnace of Kings','Every crown ever melted was melted here',15,20,1.2,1.05,['spark',4],['imp','imp','golem','ogre','revenant','shield','hound'],[['press',5],['col',6,'gold']],'ember'),
  FL('The Last Stair','Thirty more steps. Then nothing at all',16,240,.5,.8,['mote',5],['revenant','banshee','golem','wraith','imp','xbow','wisp','shield'],[['blade',3],['spur',5,'spear']],'quake'),
  FL('The Hollow God','Below everything, something was always listening',16,160,.9,1.05,['gold',3],['revenant','revenant','golem','banshee','imp','wisp','shield','xbow'],[['col',6,'light'],['spur',5,'crystal']],'glass')];
