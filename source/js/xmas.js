@@ -59,7 +59,7 @@ function xmasAsk(){XM.done=true;achOpen=true;pl.vx=0;for(const k in held)held[k]
   const row=cEl('div','crow2');row.append(cl,go);tx.append(row);box.append(cv2,tx);$('achs').replaceChildren(box);$('achs').hidden=false;go.focus();sfx('bell')}
 function xmasClose(){achOpen=false;$('achs').hidden=true}
 function xmasGo(){xmasClose();sfx('door');mode='trans';fadeTo=1;onFaded=()=>{xmasBuild();mode='play';fadeTo=0;toast('Santa\'s Hall','Walk in when you are ready.')}}
-function xmasBuild(){XM.active=true;XM.depth=depth;XM.old=BOSSES[depth-1];BOSSES[depth-1]=SANTADEF;
+function xmasBuild(){XM.active=true;XM.depth=depth;XM.old=BOSSES[depth-1];BOSSES[depth-1]=SANTADEF;XM.fname=FLOORS[depth-1];FLOORS[depth-1]='Santa\'s Hall';hudKey='';
   const base=ET[XM.old.k]||ET.first;ET.santa.hp=Math.round(Math.max(3000,base.hp*1.4));ET.santa.dmg=Math.round(Math.max(30,base.dmg));ET.santa.xp=Math.round((base.xp||150)*1.5);ET.santa.gold=Math.round((base.gold||60)*1.5);
   LW=70;vq=null;bi=null;tl=new Uint8Array(LW*LH);gnd=new Int16Array(LW).fill(-1);ceil=new Int16Array(LW);
   enemies=[];proj=[];coins=[];pickups=[];chests=[];torches=[];plats=[];banners=[];parts=[];texts=[];ghosts=[];boss=null;chunks=new Map();decals=[];door=null;hazards=[];fx2=[];
@@ -87,8 +87,8 @@ function xmasWin(){const p=pl;if(!p||p.state==='dead')return;p.hp=p.max;hudKey='
   setTimeout(()=>{if(!(XM&&XM.active)||mode==='dead')return;const own=new Set(p.cards);
     const done=()=>{CHESTPICK=null;hudKey='';xmasSnowJoin();setTimeout(xmasBack,2600)};
     if(CARDS.some(c=>c.r==='l'&&c.t!=='pact'&&!own.has(c.id)&&(!c.c||c.c===p.cls))){CHESTPICK={r:'l'};showCards(done);if(!picking){CHESTPICK=null;done()}else{const h=$('pick').querySelector('h2');if(h)h.textContent='Santa\'s sack'}}else done()},2200)}
-function xmasBack(){if(!(XM&&XM.active))return;mode='trans';fadeTo=1;onFaded=()=>{BOSSES[XM.depth-1]=XM.old;XM.active=false;genLevel();if(typeof cardOnFloor==='function')cardOnFloor();mode='play';fadeTo=0;toast(FLOORS[depth-1],'The sleigh drops you back at the start of the floor.')}}
-{const _er=endRun;endRun=function(){if(XM&&XM.active){BOSSES[XM.depth-1]=XM.old;XM.active=false}return _er.apply(this,arguments)}}
+function xmasBack(){if(!(XM&&XM.active))return;mode='trans';fadeTo=1;onFaded=()=>{BOSSES[XM.depth-1]=XM.old;FLOORS[XM.depth-1]=XM.fname;XM.active=false;hudKey='';genLevel();if(typeof cardOnFloor==='function')cardOnFloor();mode='play';fadeTo=0;toast(FLOORS[depth-1],'The sleigh drops you back at the start of the floor.')}}
+{const _er=endRun;endRun=function(){const on=XM&&XM.active;if(on){BOSSES[XM.depth-1]=XM.old;XM.active=false}const r=_er.apply(this,arguments);if(on)FLOORS[XM.depth-1]=XM.fname;return r}}
 /* ---------- the Warrior Snowman ---------- */
 function xmasSnowJoin(){XM.snow=true;xmasSnowSpawn();toast('Frost joins you','A Warrior Snowman fights beside you for the rest of this run.')}
 function xmasSnowSpawn(){if(typeof newAlly!=='function'||!pl)return;const a=newAlly('sell',pl.x-18,pl.y-30);a.snow=1;a.max=a.hp=Math.round(a.max*3);a.inv=60;a.nova=180;
@@ -160,3 +160,4 @@ function xmasDecor(g,al){const fy=15*TS,blink=i=>((tk>>4)+i)%3!==0;
   for(const[dx,w,h,c,r]of P){const x=tx+dx-w/2,y=fy-h;g.fillStyle=c;g.fillRect(x,y,w,h);g.fillStyle='rgba(0,0,0,.15)';g.fillRect(x+w*.6,y,w*.4,h);g.fillStyle=r;g.fillRect(x+w/2-1,y,2,h);g.fillRect(x,y+h*.35,w,2);g.beginPath();g.ellipse(x+w/2-2.5,y-1.5,2.6,1.6,-.4,0,6.283);g.ellipse(x+w/2+2.5,y-1.5,2.6,1.6,.4,0,6.283);g.fill()}
   // little snowmen by the door you came in
   for(const sx of[3*TS,LW*TS-4*TS]){g.save();g.translate(sx,fy);drawSnowman(g,.7,false,0);g.restore()}}
+{const _h=hud;hud=function(){const r=_h.apply(this,arguments);if(XM&&XM.active){const f=$('floorT');if(f&&f.textContent!=='Santa\'s Hall')f.textContent='Santa\'s Hall'}return r}}

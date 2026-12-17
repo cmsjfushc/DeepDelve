@@ -9,6 +9,9 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-17 Santa's arena is called Santa's Hall (live)
+- Asked for: it showed the floor's name (e.g. The Ember Vault). While the fight is on, FLOORS[depth-1] is "Santa's Hall" (HUD, pause, death screen), restored after; the floor title card is hidden there.
+
 ## 2026-12-17 Santa's arena dressed for Christmas (live)
 - js/xmas.js: while the Santa fight is on, a night sky with stars, an aurora and the moon, snowy hills and pine trees (some lit), no roof, snow-capped ground with icicles, a great lit tree with a star and presents, candy-cane posts with blinking strings of lights, little snowmen. No torches or banners. The floor's title card no longer shows there.
 
