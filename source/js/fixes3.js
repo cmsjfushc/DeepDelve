@@ -49,3 +49,12 @@ function freeFromSecrets(){for(const e of enemies){if(e.dead||ET[e.k].isBoss)con
   for(let ly=Math.floor((feet-1)/TS);ly>=Math.floor((feet-15)/TS);ly--){const top=ly*TS;if(!solid(fx,ly))continue;if(solid(fx,ly-1))break;
     const gap=feet-top;if(gap<0||gap>14)break;let room=true;for(let k=1;k<=Math.ceil(p.h/TS);k++)if(solid(fx,ly-k))room=false;
     const nx=p.x+dir*Math.max(2,Math.min(6,Math.abs(p.vx)+2));if(room){p.y=top-p.h;p.vy=0;p.x=nx;p.px=p.x;p.py=p.y;p.onGround=true}break}}catch(e){}return r}}
+/* below the first sixteen floors (the Abyss), every boon pick between floors is three Boss boons, drawn from all of
+   them (the Abyss bosses have none of their own). Chests keep their own picks. */
+const abyBoons=()=>typeof BBFOR!=='undefined'&&BBFOR>=16&&!(typeof duelOn==='function'&&duelOn())&&!(typeof CHESTPICK!=='undefined'&&CHESTPICK);
+{const _d=drawCardOffer;drawCardOffer=function(){if(abyBoons()&&pl){const own=new Set(pl.cards),L=BOSSBOONS.filter(c=>!own.has(c.id)),out=[];
+    while(out.length<3&&out.length<L.length){const c=pick(L);if(!out.includes(c))out.push(c)}if(out.length)return out}
+  return _d.apply(this,arguments)}}
+{const _sc=showCards;showCards=function(done){const ab=abyBoons();const r=_sc.apply(this,arguments);
+  try{if(ab&&picking&&picking.offer.length&&picking.offer.every(c=>c.r==='b')){const box=$('pick').querySelector('.pbox');box.classList.add('bosspick');
+    const h=box.querySelector('h2');if(h)h.textContent='Spoils of the deep';const sub=box.querySelector('.psub');if(sub)sub.textContent='Down here every boon is a Boss boon. Choose one; your hero keeps it for later runs.';$('rerollB')?.remove()}}catch(e){}return r}}

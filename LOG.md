@@ -9,6 +9,9 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-17 Abyss boon picks are Boss boons (live)
+- Asked for. After the Black Sun (leaving floor 16 and every Abyss floor), the boon pick between floors is three Boss boons drawn from all 45 (js/fixes3.js, "Spoils of the deep"). Chest picks are unchanged.
+
 ## 2026-12-17 Second batch of player reports (live)
 - Monsters in walls: none in stone across 46 floors of play (250k checks); the one real case found is a foe placed inside a sealed secret room (drawn as stone), now moved onto its roof. Still ask for a screenshot if reported again.
 - Thunderclap (every fifth hit) has a HUD counter, lit when the next hit strikes.
