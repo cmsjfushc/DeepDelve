@@ -23,12 +23,18 @@ and stop; never ask for a database password or secret key.
           max(reported_at) as last_report from public.suggestions;
    ```
 
-2. Tell the user, in short plain language (they are often on a phone):
-   - If there are none: "No new suggestions since the last report" (with the total so far).
-   - Otherwise: how many are new, then each one with its type (idea, bug, other), the date, the name if given,
-     and where it came from (website or itch.io). Group them as Bugs first, then Ideas, then Other. Put similar
-     ones together and say how many people asked for the same thing.
-   - Add a short line on which ones look worth doing first, and offer to make them.
+2. Summarize them for the user. Always a summary, never a raw dump of every message. Short, plain language
+   (they are often on a phone):
+   - If there are none: one line, "No new suggestions since the last report", with the total so far.
+   - Otherwise start with a summary of a few lines: how many are new (and how many bugs, ideas, other), and the
+     main things people are asking for, in your own words. Merge ones that ask for the same thing into one point
+     and say how many people asked ("3 players want bigger phone buttons").
+   - Then a short list by topic, Bugs first, then Ideas, then Other: one line per topic, summarized. Quote a
+     player's exact words only when they say something the summary can't (a precise bug description, for
+     example). Mention where they came from (website or itch.io) only when it matters, such as a bug on one site.
+   - End with which ones look worth doing first, and offer to make them.
+   - If there are many (more than about 20), keep the summary just as short and only list the biggest topics;
+     offer to show the rest.
    - Never show `player_id`.
 
 3. Mark the ones you showed as reported, using the ids from step 1:
