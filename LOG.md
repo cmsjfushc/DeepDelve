@@ -9,6 +9,10 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-17 Co-op drop reports (live)
+- After the last change, player 2 "crashes immediately" at school. Can't reproduce here. Added js/net/netlog.js: a diary of network events and errors; when player 2 loses the host it sends an "[auto]" bug note (name auto-report) to suggestions, read with /report. The drop message no longer says "The host left" for a lost connection. Hosts only zip for clients that can unzip.
+- Next: wait for an auto-report from a school test.
+
 ## 2026-12-17 Backup route: less lag, survives drops (live)
 - Report from a real school test: lobby worked (268 ms), but in the run player 2 lagged badly and was dropped after about 6 s.
 - Couldn't reproduce here (40 s stable), so made it sturdier: host snapshots at 12 a second on the backup route (half the data), big batches gzipped (host went from about 33 KB/s to 12 KB/s), a dropped websocket reconnects with the same name and the links wait (tested with forced drops), relay links get 16 s before a timeout, and player 2's corrections are softer. The lobby says "backup route" next to the ping.

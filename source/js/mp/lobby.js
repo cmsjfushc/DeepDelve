@@ -91,10 +91,10 @@ MPH.lob=(L,m)=>{if(!LOBBY||NET.role!=='client')return;const was=LOBBY.players.le
   const me=LOBBY.players.find(p=>p.pid===LOBBY.me);if(me)me.ping=L.ping;if(!LOBBY.inRun||$('lobby').hidden===false)drawLobby()};
 MPH.bye=()=>{};
 function mpHostGone(why){
-  const inRun=LOBBY&&LOBBY.inRun;LOBBY=null;netLeave(true);
+  const inRun=LOBBY&&LOBBY.inRun;if(typeof nlogReport==='function'){nlog('host gone: '+why+(inRun?' in a run':' in the lobby'));nlogReport(why)}LOBBY=null;netLeave(true);
   if(typeof mpEndOnline==='function')mpEndOnline();
   closeLobbyEl();showTitle();
-  toast(why==='timeout'?'Lost the connection to the host':'The host left the game',inRun?'Your progress from the run is saved.':'');
+  toast(why==='left'?'The host left the game':'Lost the connection to the host',inRun?'Your progress from the run is saved.':'');
   if(inRun&&typeof saveGame==='function')saveGame()}
 function sendUp(o){if(!LOBBY)return;const me=LOBBY.players.find(p=>p.pid===LOBBY.me);if(me)Object.assign(me,o);
   if(NET.role==='host')lobbySync();else{netSend(netHostLink(),{t:'up',...o});drawLobby()}}

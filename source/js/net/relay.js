@@ -24,7 +24,7 @@ function rlyOpen(code,onMsg,onReady,onFail,keepMe,keepOut){rlyClose();if(typeof 
   return R}
 function rlyPost(R,o){if(!R||!R.ws||R.ws.readyState!==1)return;o.from=R.me;R.ws.send(JSON.stringify({topic:R.topic,event:'broadcast',payload:{type:'broadcast',event:'m',payload:o},ref:String(++R.ref)}))}
 function rlyFlush(R){for(const[to,b]of R.out){if(!b.length)continue;R.out.set(to,[]);const j=JSON.stringify(b);
-  if(!RLY_ZIP||j.length<4000||typeof CompressionStream==='undefined'){R.tx=R.tx.then(()=>rlyPost(R,{to,k:'d',b}));continue}
+  if(!RLY_ZIP||(R.nozip&&R.nozip[to])||j.length<4000||typeof CompressionStream==='undefined'){R.tx=R.tx.then(()=>rlyPost(R,{to,k:'d',b}));continue}
   R.tx=R.tx.then(()=>rlyZip(j)).then(z=>rlyPost(R,{to,k:'z',z}),()=>rlyPost(R,{to,k:'d',b}))}}
 /* gzip a batch: snapshots shrink to about a quarter, which school networks and the free plan both like */
 async function rlyZip(s){const r=new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('gzip')));const u=new Uint8Array(await r.arrayBuffer());let o='';for(let i=0;i<u.length;i+=8192)o+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(o)}
@@ -46,13 +46,13 @@ function rlyNote(){if(!rlyNote.done){rlyNote.done=1;setTimeout(()=>{try{toast('C
 function rlyHost(then,fail){const code=NET.code;
   return rlyOpen(code,m=>{const R=RLY;if(!R)return;
     if(m.k==='who')rlyPost(R,{to:m.from,k:'hey'});
-    else if(m.k==='hi'){if(!NET.peers.has(m.from)){netAddLink(rlyLink(R,m.from));rlyNote()}rlyPost(R,{to:m.from,k:'ok'})}
+    else if(m.k==='hi'){if(!m.zip)R.nozip=Object.assign(R.nozip||{},{[m.from]:1});if(!NET.peers.has(m.from)){netAddLink(rlyLink(R,m.from));rlyNote()}rlyPost(R,{to:m.from,k:'ok'})}
     else if(m.k==='d'||m.k==='z')rlyData(m);
     else if(m.k==='bye'){const L=NET.peers.get(m.from);if(L&&L.relay)netDropLink(L,'left')}},then,fail)}
 /* ---------- client: join over the backup route ---------- */
 function rlyJoin(){let host=null,asks=0;
   const R=rlyOpen(NET.code,m=>{if(!RLY)return;
-    if(m.k==='hey'&&!host){host=m.from;rlyPost(RLY,{to:host,k:'hi'})}
+    if(m.k==='hey'&&!host){host=m.from;rlyPost(RLY,{to:host,k:'hi',zip:typeof DecompressionStream!=='undefined'?1:0})}
     else if(m.k==='ok'&&m.from===host&&!NET.peers.has(host)){netAddLink(rlyLink(RLY,host));netTimers();rlyNote()}
     else if((m.k==='d'||m.k==='z')&&m.from===host)rlyData(m);
     else if(m.k==='bye'&&m.from===host){const L=NET.peers.get(host);if(L)netDropLink(L,'left')}},

@@ -8646,7 +8646,7 @@ function rlyOpen(code,onMsg,onReady,onFail,keepMe,keepOut){rlyClose();if(typeof 
   return R}
 function rlyPost(R,o){if(!R||!R.ws||R.ws.readyState!==1)return;o.from=R.me;R.ws.send(JSON.stringify({topic:R.topic,event:'broadcast',payload:{type:'broadcast',event:'m',payload:o},ref:String(++R.ref)}))}
 function rlyFlush(R){for(const[to,b]of R.out){if(!b.length)continue;R.out.set(to,[]);const j=JSON.stringify(b);
-  if(!RLY_ZIP||j.length<4000||typeof CompressionStream==='undefined'){R.tx=R.tx.then(()=>rlyPost(R,{to,k:'d',b}));continue}
+  if(!RLY_ZIP||(R.nozip&&R.nozip[to])||j.length<4000||typeof CompressionStream==='undefined'){R.tx=R.tx.then(()=>rlyPost(R,{to,k:'d',b}));continue}
   R.tx=R.tx.then(()=>rlyZip(j)).then(z=>rlyPost(R,{to,k:'z',z}),()=>rlyPost(R,{to,k:'d',b}))}}
 /* gzip a batch: snapshots shrink to about a quarter, which school networks and the free plan both like */
 async function rlyZip(s){const r=new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('gzip')));const u=new Uint8Array(await r.arrayBuffer());let o='';for(let i=0;i<u.length;i+=8192)o+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(o)}
@@ -8668,13 +8668,13 @@ function rlyNote(){if(!rlyNote.done){rlyNote.done=1;setTimeout(()=>{try{toast('C
 function rlyHost(then,fail){const code=NET.code;
   return rlyOpen(code,m=>{const R=RLY;if(!R)return;
     if(m.k==='who')rlyPost(R,{to:m.from,k:'hey'});
-    else if(m.k==='hi'){if(!NET.peers.has(m.from)){netAddLink(rlyLink(R,m.from));rlyNote()}rlyPost(R,{to:m.from,k:'ok'})}
+    else if(m.k==='hi'){if(!m.zip)R.nozip=Object.assign(R.nozip||{},{[m.from]:1});if(!NET.peers.has(m.from)){netAddLink(rlyLink(R,m.from));rlyNote()}rlyPost(R,{to:m.from,k:'ok'})}
     else if(m.k==='d'||m.k==='z')rlyData(m);
     else if(m.k==='bye'){const L=NET.peers.get(m.from);if(L&&L.relay)netDropLink(L,'left')}},then,fail)}
 /* ---------- client: join over the backup route ---------- */
 function rlyJoin(){let host=null,asks=0;
   const R=rlyOpen(NET.code,m=>{if(!RLY)return;
-    if(m.k==='hey'&&!host){host=m.from;rlyPost(RLY,{to:host,k:'hi'})}
+    if(m.k==='hey'&&!host){host=m.from;rlyPost(RLY,{to:host,k:'hi',zip:typeof DecompressionStream!=='undefined'?1:0})}
     else if(m.k==='ok'&&m.from===host&&!NET.peers.has(host)){netAddLink(rlyLink(RLY,host));netTimers();rlyNote()}
     else if((m.k==='d'||m.k==='z')&&m.from===host)rlyData(m);
     else if(m.k==='bye'&&m.from===host){const L=NET.peers.get(host);if(L)netDropLink(L,'left')}},
@@ -8706,6 +8706,27 @@ function rlyStartClient(){if(NET.role!=='client'||NET.peers.size||NET.rtry)retur
 {const _l=netLeave;netLeave=function(){const r=_l.apply(this,arguments);rlyClose();return r}}
 
 function relayOn(){for(const L of NET.peers.values())if(L.relay)return true;return false}
+
+</script><script>/* js/net/netlog.js */
+/* Deepdelve: online play diary. While online, the last 40 network events and script errors are kept in NLOG
+   (which route linked, drops and why, websocket closes, failures). When player 2 loses the host, a short report
+   is sent as a bug note to public.suggestions (name "auto-report"), so /report can show what went wrong on
+   networks we can't test from here. No personal details: only times, routes, reasons and error messages. */
+const NLOG=[];let nlogSent=0;
+function nlog(s){NLOG.push((performance.now()/1000).toFixed(1)+'s '+String(s).slice(0,140));if(NLOG.length>40)NLOG.shift()}
+addEventListener('error',e=>{if(NET.role)nlog('ERR '+(e.message||'?')+' @'+String(e.filename||'').split('/').pop()+':'+e.lineno)});
+addEventListener('unhandledrejection',e=>{if(NET.role)nlog('REJ '+String(e.reason&&e.reason.message||e.reason))});
+{const _a=netAddLink;netAddLink=function(L){nlog('link '+(L.relay?'backup':'direct')+' as '+NET.role);return _a.apply(this,arguments)}}
+{const _d=netDropLink;netDropLink=function(L,why){if(NET.peers.has(L.id))nlog('drop '+why+' '+(L.relay?'backup':'direct')+' quiet '+Math.round(performance.now()-L.last)+'ms ping '+L.ping);return _d.apply(this,arguments)}}
+{const _f=netFail;netFail=function(t){nlog('fail '+String(t).slice(0,50)+' as '+NET.role);return _f.apply(this,arguments)}}
+{const _s=rlyStartClient;rlyStartClient=function(){nlog('switching to backup');return _s.apply(this,arguments)}}
+{const _o=rlyOpen;rlyOpen=function(){const R=_o.apply(this,arguments);if(R&&R.ws){nlog('ws open try'+(R.tries?' '+R.tries:''));R.ws.addEventListener('close',e=>nlog('ws closed '+e.code+(e.reason?' '+e.reason:'')+(R.ready?'':' before joining')));
+  R.ws.addEventListener('message',ev=>{if(ev.data.length<400&&/phx_error|phx_close|"system"/.test(ev.data))nlog('server '+ev.data.slice(0,120))})}return R}}
+function nlogReport(why){if(nlogSent>=2||window.TEST_NS||typeof csCall!=='function')return;nlogSent++;
+  const ua=navigator.userAgent,dev=/CrOS/.test(ua)?'Chromebook':/iPhone|iPad/.test(ua)?'iOS':/Android/.test(ua)?'Android':/Windows/.test(ua)?'Windows':/Mac/.test(ua)?'Mac':'other';
+  const head='[auto] co-op drop, player 2, '+why+', '+dev+', Chrome '+((ua.match(/Chrome\/(\d+)/)||[])[1]||'?')+'\n';
+  let body=NLOG.join('\n');while(head.length+body.length>990)body=body.slice(body.indexOf('\n')+1||body.length);
+  csCall('send_suggestion',{p_msg:head+body,p_kind:'bug',p_name:'auto-report',p_id:(typeof LB!=='undefined'&&LB.id)||null,p_site:typeof sgSite==='function'?sgSite():null,p_version:DD_VERSION}).catch(()=>{})}
 
 </script><script>/* js/net/protocol.js */
 /* Deepdelve: network protocol. Compact message formats on top of transport.js.
@@ -9039,10 +9060,10 @@ MPH.lob=(L,m)=>{if(!LOBBY||NET.role!=='client')return;const was=LOBBY.players.le
   const me=LOBBY.players.find(p=>p.pid===LOBBY.me);if(me)me.ping=L.ping;if(!LOBBY.inRun||$('lobby').hidden===false)drawLobby()};
 MPH.bye=()=>{};
 function mpHostGone(why){
-  const inRun=LOBBY&&LOBBY.inRun;LOBBY=null;netLeave(true);
+  const inRun=LOBBY&&LOBBY.inRun;if(typeof nlogReport==='function'){nlog('host gone: '+why+(inRun?' in a run':' in the lobby'));nlogReport(why)}LOBBY=null;netLeave(true);
   if(typeof mpEndOnline==='function')mpEndOnline();
   closeLobbyEl();showTitle();
-  toast(why==='timeout'?'Lost the connection to the host':'The host left the game',inRun?'Your progress from the run is saved.':'');
+  toast(why==='left'?'The host left the game':'Lost the connection to the host',inRun?'Your progress from the run is saved.':'');
   if(inRun&&typeof saveGame==='function')saveGame()}
 function sendUp(o){if(!LOBBY)return;const me=LOBBY.players.find(p=>p.pid===LOBBY.me);if(me)Object.assign(me,o);
   if(NET.role==='host')lobbySync();else{netSend(netHostLink(),{t:'up',...o});drawLobby()}}
