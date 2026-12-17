@@ -9,6 +9,9 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-17 Foes fight hirelings (live)
+- From a player report. js/allyfoes.js: a foe turns on a hireling that is closer than you or just hit it, runs its AI against a stand-in, and blows land on the hireling; crossbow bolts, hexes and fireballs stop on hirelings. Hirelings have 30% more health. Solo only.
+
 ## 2026-12-17 Five ideas finished (live)
 - Weekly: two twists of its own, All elite and No flasks (16 twists now; this week became Earthquakes). Hero stays your own: saves are locked.
 - World board shows each player's mastery title: scores.mrank and p_mrank (default 1, older games still work); tools/global-scores.sql updated and applied. Board rows now show floors past 16 and no dot-joins.
