@@ -42,7 +42,7 @@ const trapFits=(k,x)=>flatAt(x,k==='crumble'?4:k==='blade'?3:2)&&gnd[x]-ceil[x]>
 {const _rh=roomHazards;roomHazards=function(){if(!deepOn())return _rh();if(!RM_MARK)return;const L=DEEPTRAP[Math.min(depth,RUNLEN)];
   for(const m of RM_MARK.h){if(gnd[m.x]!==m.y||hazards.some(h=>Math.abs(h.x-m.x*TS)<6*TS))continue;const[k,,s]=pick(L);if(trapFits(k,m.x))deepTrap(k,s,m.x)}}}
 {const _uh=updHazards;updHazards=function(){_uh();if(depth<DEEP0)return;
-  const foes=(h,hb,f)=>{for(const e of enemies)if(!e.dead&&!e.sleep&&!ET[e.k].isBoss&&!(e.vhit>tk)&&ov(hb,e)){e.vhit=tk+30;damageEnemy(e,Math.round(e.max*f),0,0,{env:1})}},hit=(h,hb,f)=>{let r=false;eachP(q=>{if(ov(hb,q)&&q.state!=='dead'){const hp=q.hp;trapHit({k:h.s},f,hb.x+hb.w/2);if(q.hp<hp)r=true}});return r};
+  const foes=(h,hb,f)=>{for(const e of enemies)if(!e.dead&&!e.sleep&&!ET[e.k].isBoss&&!(e.vhit>tk)&&ov(hb,e)){e.vhit=tk+30;trapFoe(e,f,0,0,{env:1})}},hit=(h,hb,f)=>{let r=false;eachP(q=>{if(ov(hb,q)&&q.state!=='dead'){const hp=q.hp;trapHit({k:h.s},f,hb.x+hb.w/2);if(q.hp<hp)r=true}});return r};
   for(const h of hazards){
     if(h.k==='icicle'){h.t++;
       if(h.st===0){let on=false;eachP(q=>{if(q.state!=='dead'&&Math.abs(q.x+5-h.x)<30&&q.y>h.y)on=true});if(on&&h.t>20){h.st=1;h.t=0;sfx('crack',h.x)}}
