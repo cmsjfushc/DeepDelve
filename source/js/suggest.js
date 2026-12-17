@@ -29,3 +29,7 @@ function openSuggest(done){achOpen=true;const box=cEl('div','abox sgbox'),h=cEl(
 /* a Suggest link next to Settings in camp */
 {const _bh=buildHub;buildHub=function(){_bh();const l=$('hub')&&$('hub').querySelector('.clinks');if(!l||l.querySelector('.lsg'))return;
   const b=mkBtn('Suggest','lnk lsg',()=>openSuggest());const s=[...l.children].find(x=>/^Save$/.test(x.textContent));l.insertBefore(b,s?s.nextSibling:null)}}
+/* and on the title screen, right after Settings */
+{const _bt=buildTitle;buildTitle=function(){_bt();if(titleSub)return;const box=$('title').querySelector('.tmenu');if(!box||box.querySelector('.sgbtn'))return;
+  const s=[...box.querySelectorAll('button')].find(x=>x.textContent==='Settings');const b=mkBtn('Suggest',(s?s.className:'tbtn')+' sgbtn',()=>openSuggest());if(s)s.after(b);else box.append(b)}}
+if(typeof titleOn!=='undefined'&&titleOn&&!titleSub)buildTitle();

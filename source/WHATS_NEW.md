@@ -11,7 +11,7 @@
 - A new achievement: Chief of the Cave.
 
 ### Suggestions
-- **Suggest**, in camp: send the developer an idea, a bug or anything else, with your name if you like.
+- **Suggest**, on the title screen and in camp: send the developer an idea, a bug or anything else, with your name if you like.
 
 ### Phones and tablets
 - **The game fills the screen** while you play. Held upright, the picture sits at the top, your stats under it, and the controls below where your thumbs are. Android goes full screen when a run starts.
