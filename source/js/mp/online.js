@@ -75,7 +75,7 @@ MPH.i=(L,m)=>{if(!isHost())return;const p=PLAYERS.find(q=>q.lid===L.id);if(m.k!=
 function hostAfterTick(){
   if(!isHost()||!NET.peers.size||mode==='title')return;
   if(tl&&ONL.tlSent&&ONL.tlSent.length===tl.length){const d=[];for(let i=0;i<tl.length;i++)if(tl[i]!==ONL.tlSent[i]){d.push(i,tl[i]);ONL.tlSent[i]=tl[i]}if(d.length)netBroadcast({t:'tc',d})}
-  if(++ONL.snapN%Math.round(60/(duelOn()?MPF.duelSnapHz:MPF.snapHz)))return;
+  if(++ONL.snapN%Math.round(60/(duelOn()?MPF.duelSnapHz:relayOn()?12:MPF.snapHz)))return;
   const st=worldState();snapPush(ONL.H,st);const fx=ONL.sfxQ;ONL.sfxQ=[];
   for(const L of NET.peers.values()){if(L.pid==null)continue;netSend(L,snapFor(ONL.H,L,st,fx.length?{fx}:null),true)}}
 function worldState(){const S={};
@@ -132,7 +132,7 @@ function clientTick(){
   for(const p of PLAYERS)if(p!==pl){p.px=p.x;p.py=p.y}
   if(mode==='play'&&pl.state!=='cine'&&pl.state!=='dead'&&!pl.down&&ONL.lvlDepth===depth)predict(f,false);
   updParts();
-  ONL.cox*=1-MPF.correctBlend;ONL.coy*=1-MPF.correctBlend;if(Math.abs(ONL.cox)<.05)ONL.cox=0;if(Math.abs(ONL.coy)<.05)ONL.coy=0;
+  {const cb=relayOn()?.12:MPF.correctBlend;ONL.cox*=1-cb;ONL.coy*=1-cb}if(Math.abs(ONL.cox)<.05)ONL.cox=0;if(Math.abs(ONL.coy)<.05)ONL.coy=0;
   cam.look=appr(cam.look,pl.face*34,1.2);
   const fo=pl.spec?PLAYERS.filter(p=>!p.spec)[0]||pl:pl;// spectators watch the fight
   let tx=clamp(fo.x+5+cam.look-VW/2,0,LW*TS-VW),ty=clamp(fo.y+10-VH*.56,0,LH*TS-VH);
@@ -159,7 +159,7 @@ function reconcile(f,ai){
   for(const h of ONL.hist)predict(h,true);
   const ex=bx-pl.x,ey=by-pl.y,err=Math.hypot(ex,ey);
   if(err>.5&&typeof NETSTAT!=='undefined')NETSTAT.corr++;
-  if(err>MPF.correctSnap){if(typeof NETSTAT!=='undefined')NETSTAT.corrBig++;ONL.cox=ONL.coy=0;pl.px=pl.x;pl.py=pl.y}
+  if(err>MPF.correctSnap*(relayOn()?1.8:1)){if(typeof NETSTAT!=='undefined')NETSTAT.corrBig++;ONL.cox=ONL.coy=0;pl.px=pl.x;pl.py=pl.y}
   else{ONL.cox+=ex;ONL.coy+=ey}}
 /* client world effects: the host decides hits, kills, damage and loot; this side only shows quick feedback */
 {const _de=damageEnemy;damageEnemy=function(e,d,dir,kb,o={}){if(!isClient())return _de.apply(this,arguments);
@@ -171,7 +171,7 @@ function reconcile(f,ai){
 {const _gx=gainXp;gainXp=function(){if(isClient())return;return _gx.apply(this,arguments)}}
 /* client drawing: apply the snapshot ~100 ms behind, interpolating positions between the two around that time */
 function clientFrame(){
-  if(!ONL.buf.length)return;const rt=performance.now()-(duelOn()?MPF.duelInterp:MPF.interpDelay);
+  if(!ONL.buf.length)return;const rt=performance.now()-(duelOn()?MPF.duelInterp:MPF.interpDelay)-(relayOn()?140:0);
   let bi2=ONL.buf.findIndex(b=>b.at>=rt);if(bi2<0)bi2=ONL.buf.length-1;const B=ONL.buf[bi2],A=bi2>0?ONL.buf[bi2-1]:null;
   if(ONL.applied!==B){applyState(B.st);ONL.applied=B}
   const k=A?clamp((rt-A.at)/Math.max(1,B.at-A.at),0,1):1;ONL.view=A?A.q+k*(B.q-A.q):B.q;// the snapshot moment this screen is showing (for lag compensation)

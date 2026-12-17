@@ -128,7 +128,7 @@ function drawLobby(){
     else cl.append(cEl('b','',CLS[p.cls].name));
     cl.append(cEl('small','',' Lv '+(p.lv||1)+(p.locked?' · locked to this save':'')));
     const cs=cEl('span','lpx',cosText(p.cos));
-    const pg=cEl('span','lpp',p.lid==='host'?'host':(p.ping?p.ping+' ms':'…'));if(p.ping>150)pg.classList.add('bad');
+    const pg=cEl('span','lpp',p.lid==='host'?(typeof relayOn==='function'&&relayOn()&&LOBBY&&!LOBBY.host?'host, backup route':'host'):(p.ping?p.ping+' ms'+(typeof relayOn==='function'&&relayOn()?', backup route':''):'…'));if(p.ping>150)pg.classList.add('bad');
     const rd=cEl('span','lpr'+(p.ready?' on':''),p.ready?'Ready':'Not ready');
     row.append(nm,cl,cs,pg,rd);list.append(row)}
   box.append(list);

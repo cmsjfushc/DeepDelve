@@ -34,7 +34,7 @@ function netAddLink(L){NET.peers.set(L.id,L);L.open=true;if(typeof NETSTAT!=='un
 function netDropLink(L,why){if(!NET.peers.has(L.id))return;NET.peers.delete(L.id);L.open=false;try{L.close()}catch(e){}if(typeof NETSTAT!=='undefined')NETSTAT.peers=NET.peers.size;netEmit('drop',L,why)}
 function netTimers(){
   netClearTimers();
-  NET.timers.push(setInterval(()=>{const now=performance.now();for(const L of NET.peers.values()){L.send({t:'pi',s:now},true);if(now-L.last>MPF.timeoutMs)netDropLink(L,'timeout')}
+  NET.timers.push(setInterval(()=>{const now=performance.now();for(const L of NET.peers.values()){L.send({t:'pi',s:now},true);if(now-L.last>MPF.timeoutMs*(L.relay?2:1))netDropLink(L,'timeout')}
     if(typeof NETSTAT!=='undefined'){let p=0;for(const L of NET.peers.values())p=Math.max(p,L.ping);NETSTAT.ping=p}},1000))}
 function netClearTimers(){for(const t of NET.timers)clearInterval(t);NET.timers=[]}
 function roomCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ';let s='';for(let i=0;i<5;i++)s+=A[Math.floor(Math.random()*A.length)];return s}
