@@ -113,7 +113,7 @@ MPH.s=(L,m)=>{if(!isClient()||!ONL.C)return;const st=snapRecv(ONL.C,m);if(!st)re
   if(m.q===ONL.C.newest)reconcile(st['P|'+myPid()],m.ai)};
 MPH.end=(L,m)=>{if(!isClient())return;ONL.ended=true;const me=pl;PLAYERS=[];try{endRun(!!m.won)}finally{PLAYERS=me?[me]:[]}};
 /* inputs: newest frame every tick, sent every MPF.inputBatch ticks with the last few repeated */
-function myAim(){if(padAim)return{x:padAim.x,y:padAim.y};if(typeof mouseAiming==='function'&&mouseAiming()&&pl){const dx=mouse.sx+cam.x-(pl.x+5),dy=mouse.sy+cam.y-(pl.y+9),d=Math.hypot(dx,dy)||1;return{x:dx/d,y:dy/d}}return null}
+function myAim(){if(padAim)return{x:padAim.x,y:padAim.y};if(typeof mouseAiming==='function'&&mouseAiming()&&pl){const dx=mouse.sx+cam.x-(pl.x+5),dy=mouse.sy+cam.y-(pl.y+9),d=Math.hypot(dx,dy)||1;if(SET.attackDir!=='mouse'&&Math.abs(dx)>2&&Math.sign(dx)!==pl.face)return null;return{x:dx/d,y:dy/d}}return null}
 function clientTick(){
   pollPad();
   if(pressed.has('M'))toggleMute();

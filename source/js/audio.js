@@ -115,7 +115,7 @@ cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=
 cv.addEventListener('pointerleave',()=>{mouse.on=false});
 const mouseAiming=()=>mouse.on&&performance.now()-mouse.last<5000;
 // aim at the cursor if the mouse is in use (and face it), else auto-aim at the nearest foe ahead
-function aimFor(p,range){if(padAim){if(Math.abs(padAim.x)>.15)p.face=padAim.x>0?1:-1;return clamp(Math.atan2(padAim.y,Math.abs(padAim.x)||.01),-1.45,1.45)}if(!mouseAiming())return null;const dx=mouse.sx+cam.x-(p.x+5),dy=mouse.sy+cam.y-(p.y+9);if(Math.abs(dx)>2)p.face=dx>0?1:-1;return clamp(Math.atan2(dy,Math.abs(dx)),-1.45,1.45)}
+function aimFor(p,range){if(padAim){if(Math.abs(padAim.x)>.15)p.face=padAim.x>0?1:-1;return clamp(Math.atan2(padAim.y,Math.abs(padAim.x)||.01),-1.45,1.45)}if(!mouseAiming())return null;const dx=mouse.sx+cam.x-(p.x+5),dy=mouse.sy+cam.y-(p.y+9);if(SET.attackDir!=='mouse'&&Math.abs(dx)>2&&Math.sign(dx)!==p.face)return null;/* attacks go where you face: the mouse never turns you around */if(Math.abs(dx)>2)p.face=dx>0?1:-1;return clamp(Math.atan2(dy,Math.abs(dx)),-1.45,1.45)}
 cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;if(e.button===0)press('A');if(e.button===2)press('S')});
 addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')return;if(e.button===0)held.A=false;if(e.button===2)held.S=false});
 for(const b of document.querySelectorAll('#touch button')){

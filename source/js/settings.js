@@ -3,7 +3,7 @@
 const ACTIONS=[['L','Move left'],['R','Move right'],['J','Jump'],['D','Down / drop'],['A','Attack'],['O','Dodge roll'],['B','Parry (Knight)'],['S','Special'],['F','Flask'],['W','Swap weapon'],['T','Skill tree'],['P','Pause'],['M','Sound on/off']];
 const DEFBIND={L:['arrowleft','a'],R:['arrowright','d'],J:[' ','arrowup','z'],D:['arrowdown','s'],A:['j','x'],O:['k','shift','c','l'],B:['f','i'],S:['e','u'],F:['q'],W:['g','v'],T:['t','tab'],P:['p'],M:['m']};
 const FIXED={escape:'P',enter:'En','1':'c1','2':'c2','3':'c3','4':'c4','5':'c5',r:'Rs'};
-const SET_DEF={master:100,music:100,sfx:100,shake:true,binds:null,hitstop:'full',flash:true,slowmo:true,nums:true,hpbars:true,aim:'full',padIcons:'auto',rumble:'full',padBinds:null};
+const SET_DEF={master:100,music:100,sfx:100,shake:true,binds:null,hitstop:'full',flash:true,slowmo:true,nums:true,hpbars:true,aim:'full',padIcons:'auto',rumble:'full',padBinds:null,minis:'off',attackDir:'face'};
 let SET={...SET_DEF};
 try{const s=JSON.parse(localStorage.getItem('deepdelve-settings'));if(s&&typeof s==='object')SET={...SET_DEF,...s}}catch(e){}
 function bindsNow(){const b={};for(const[a]of ACTIONS)b[a]=[...(SET.binds&&Array.isArray(SET.binds[a])?SET.binds[a]:DEFBIND[a])];return b}
@@ -68,7 +68,7 @@ function buildSettings(){
     const b=mkBtn(names[opts.indexOf(cur)]||names[0],'tog'+(cur!==opts[0]?' on':''),()=>{SET[key]=opts[(opts.indexOf(SET[key])+1)%opts.length];saveSettings();buildSettings();st.querySelector('[data-set='+key+']')?.focus()});b.dataset.set=key;row.append(n,b);return row};
   const tg=(label,key)=>{const r=toggle(label,SET[key]!==false,()=>{SET[key]=SET[key]===false;saveSettings();buildSettings();st.querySelector('[data-set='+key+']')?.focus()});r.querySelector('button').dataset.set=key;return r};
   combat.append(cyc('Hit freeze (hitstop)','hitstop',['off','low','full'],['Off','Low','Full']),tg('Screen flashes','flash'),tg('Slow motion','slowmo'),tg('Damage numbers','nums'),tg('Enemy health bars','hpbars'),
-    cyc('Aim assist (bow, fire)','aim',['off','low','full'],['Off','Low','Full']));
+    cyc('Aim assist (bow, fire)','aim',['off','low','full'],['Off','Low','Full']),cyc('Mini-bosses','minis',['off','on'],['Off','On']),cyc('Attacks go','attackDir',['face','mouse'],['Where you face','Toward the mouse']));
   if(RM){const m=document.createElement('p');m.className='snote';m.textContent='Your device asks for reduced motion, so shake, flashes and slow motion stay off.';combat.append(m)}
   if(muted){const m=document.createElement('p');m.className='snote';m.textContent='Sound is muted.'+(onPad()||onTouch()?'':` Press ${kp('M')} to turn it back on.`);audio.append(m,mkBtn('Turn sound on','tog',()=>{toggleMute();buildSettings()}))}
   if(onPad()){box.append(head,sec('Controller'),...padSettings(cyc),sec('Sound and screen'),audio,sec('Combat'),combat);const y=st.scrollTop;st.replaceChildren(box);st.scrollTop=y;return}

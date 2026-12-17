@@ -6,7 +6,7 @@ const MINIS={
   4:{k:'hound',name:'CINDERFANG',sub:'First hound of the Ember Vault',col:'255,130,60',scl:1.75,hp:8,dmg:1.1,moves:['triple','embers']},
   5:{k:'drowned',name:'CAPTAIN SILT',sub:'He went down with the keep',col:'110,210,200',scl:1.3,hp:5,dmg:1.1,moves:['anchor','undertow']}};
 let MINI=null,mbp=[],mbz=[],mbCard=null;
-function placeMini(){MINI=null;mbp=[];mbz=[];mbCard=null;const D=MINIS[depth];if(!D||(typeof training!=='undefined'&&training))return;
+function placeMini(){MINI=null;mbp=[];mbz=[];mbCard=null;if(SET.minis!=='on')return;/* off unless turned on in Settings: players asked for none */const D=MINIS[depth];if(!D||(typeof training!=='undefined'&&training))return;
   const arena=LW-50,lo=Math.round(arena*.38),hi=Math.round(arena*.62);let a=-1;
   for(let t=0;t<200;t++){const c=ri(lo,hi);if(typeof MER!=='undefined'&&MER&&Math.abs(MER.a-c)<26)continue;if(typeof SEC!=='undefined'&&SEC.some(s=>Math.abs(s.a+4-c)<16))continue;if(gnd[c]>5){a=c;break}}
   if(a<0)a=Math.round(arena*.5);

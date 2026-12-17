@@ -5,7 +5,8 @@ const solid=(tx,ty)=>{const t=tAt(tx,ty);return t===1||t===4||t===5};
 const standable=(tx,ty)=>{const t=tAt(tx,ty);return t===1||t===2||t===5};
 
 function genLevel(){
-  LW=140+Math.min(depth,5)*25+Math.max(0,depth-5)*5;vq=null;bi=null;seedL=ri(1,1e6);
+  LW=Math.round((140+Math.min(depth,5)*25+Math.max(0,depth-5)*5)*1.35);// 35% longer than before: players asked for longer floors
+  vq=null;bi=null;seedL=ri(1,1e6);
   tl=new Uint8Array(LW*LH);gnd=new Int16Array(LW).fill(-1);ceil=new Int16Array(LW);
   enemies=[];proj=[];coins=[];pickups=[];chests=[];torches=[];plats=[];banners=[];parts=[];texts=[];ghosts=[];boss=null;for(const c of chunks.values())c.width=c.height=0;chunks=new Map();decals=[];
   const set=(x,y,v)=>{if(x>=0&&x<LW&&y>=0&&y<LH)tl[y*LW+x]=v};

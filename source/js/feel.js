@@ -10,7 +10,7 @@ const FEEL={
   jumpCutMin:1.2,      // ...only if still rising faster than this
   /* ---------- movement ---------- */
   jumpV:5.4,           // first jump speed
-  jump2V:4.7,          // double-jump speed
+  jump2V:5.6,          // double-jump speed (raised from 4.7: players asked for a higher double jump, about 40% higher)
   gUp:.52,             // gravity while rising with jump released (short hop)
   gUpHeld:.26,         // gravity while rising with jump held (full jump)
   gDown:.36,           // gravity while falling

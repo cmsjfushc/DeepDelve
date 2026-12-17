@@ -2,12 +2,12 @@
    PlayStation, Xbox and generic pads each show their own button names; buttons can be changed in Settings. */
 /* ---------- which device is in use: prompts follow it ---------- */
 let inputMode='kb',padBind=null;const kbHeld={};
-function setInput(m){if(m===inputMode)return;inputMode=m;padBind=null;document.body.classList.toggle('pad',m==='pad');document.body.classList.toggle('tmode',m==='touch');refreshPrompts()}
+function setInput(m){if(m===inputMode)return;inputMode=m;padBind=null;document.body.classList.toggle('pad',m==='pad');document.body.classList.toggle('tmode',m==='touch');refreshPrompts();if(typeof tovSync==='function')try{tovSync(true)}catch(e){}}
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=KM[e.key.toLowerCase()];if(!k)return;kbHeld[k]=true;setInput('kb')},true);
 addEventListener('keyup',e=>{const k=KM[e.key.toLowerCase()];if(k)kbHeld[k]=false},true);
 // a real mouse move or click switches back. The click waits a moment, so redrawing the prompts can't swallow it
 {let far=0,at=0;
-  addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||inputMode!=='pad')return;const n=performance.now();if(n-at>400)far=0;at=n;far+=Math.abs(e.movementX)+Math.abs(e.movementY);if(far>40){far=0;setInput('kb')}},true);
+  addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||(inputMode!=='pad'&&inputMode!=='touch'))return;const n=performance.now();if(n-at>400)far=0;at=n;far+=Math.abs(e.movementX)+Math.abs(e.movementY);if(far>40){far=0;setInput('kb')}},true);
   addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&inputMode!=='kb')setTimeout(()=>setInput('kb'),250);else if(e.pointerType==='touch'&&inputMode!=='touch')setInput('touch')},true)}
 
 /* ---------- button names: by position, so 0 is always the bottom face button ---------- */

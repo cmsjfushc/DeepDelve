@@ -4,7 +4,7 @@
 Object.assign(SET_DEF,{touch:'auto',tsize:100,topa:55,tlift:0});for(const k of['touch','tsize','topa','tlift'])if(SET[k]===undefined)SET[k]=SET_DEF[k];
 let touchSeen=matchMedia('(pointer:coarse)').matches;
 addEventListener('touchstart',()=>{if(!touchSeen){touchSeen=true;tovSync(true)}},{passive:true,capture:true});
-const tovOn=()=>SET.touch==='on'||(SET.touch==='auto'&&touchSeen);
+const tovOn=()=>SET.touch==='on'||(SET.touch==='auto'&&touchSeen&&(typeof inputMode==='undefined'||inputMode==='touch'));// auto: only while you play by touch, so a touch-screen laptop goes back to the keyboard layout
 const TOV=document.createElement('div');TOV.id='tov';TOV.innerHTML=`
  <div class="tstick" aria-label="Move"><div class="tknob"></div></div>
  <div class="tbtns">
