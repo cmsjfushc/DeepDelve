@@ -77,3 +77,45 @@ MPH.evp=(L,m)=>{if(!isHost()||!Array.isArray(EVS))return;const p=PLAYERS.find(q=
 {const _dco=drawCardOffer;drawCardOffer=function(){
   if(!(typeof duelOn==='function'&&duelOn()))return _dco();
   const all=CARDS.splice(0,CARDS.length);try{CARDS.push(...all.filter(c=>!/gold/i.test(c.d||'')&&!/gold/i.test(c.n||'')));return _dco()}finally{CARDS.splice(0,CARDS.length,...all)}}}
+
+/* ---------- 6. guests can use the Peddler's shop: the guest's screen opens it, the host sells to the guest's hero ---------- */
+{const _ct=clientTick;clientTick=function(){
+  if(shopOpen){if(pressed.has('P')||mode!=='play'||!MER){closeShop();pressed.delete('P')}for(const k in held)held[k]=false;pressed.clear();return _ct()}
+  const pd=pressed.has('D')&&!pressed.has('J'),r=_ct();
+  if(pd&&!evOpen&&mode==='play'&&pl&&pl.state!=='dead'&&!pl.down&&merNear()){mpStock=null;netSend(netHostLink(),{t:'shop'})}
+  if(MER&&mpStock)MER.stock=mpStock;
+  return r}}
+// the stock isn't in snapshots: the guest asks for it when they walk up
+let mpStock=null;
+MPH.shop=(L,m)=>{if(!isHost()||!MER||!MER.stock)return;netSend(L,{t:'shopr',s:MER.stock.map(it=>({k:it.k,n:it.n,d:it.d,p:it.p,sold:it.sold?1:0,cursed:it.cursed?1:0,card:it.card?{r:it.card.r,n:it.card.n,d:it.card.d}:null}))})};
+MPH.shopr=(L,m)=>{if(!isClient()||!MER||!Array.isArray(m.s))return;mpStock=m.s;MER.stock=mpStock;if(!shopOpen)openShop();else buildShop()};
+{const _bs=buildShop;buildShop=function(){if(isClient()&&MER&&mpStock)MER.stock=mpStock;return _bs.apply(this,arguments)}}
+{const _bw=buyWare;buyWare=function(i){
+  if(!isClient())return _bw.apply(this,arguments);
+  if(MER&&mpStock)MER.stock=mpStock;const it=MER&&MER.stock&&MER.stock[i];if(!it||it.sold||MER.wait)return;
+  if(pl.gold<it.p){merLine('poor');sfx('deny');buildShop();return}
+  MER.wait=1;netSend(netHostLink(),{t:'buy',i})}}
+MPH.buyr=(L,m)=>{if(!isClient()||!MER)return;if(mpStock)MER.stock=mpStock;if(!MER.stock)return;MER.wait=0;const it=MER.stock[m.i];
+  if(m.g!=null)pl.gold=m.g;if(m.h!=null)pl.hp=m.h;
+  if(m.ok&&it){it.sold=1;sfx('coin');sfx('level');if(it.n)toast(it.n,it.d||'');merLine(it.cursed?'curse':'buy')}else{merLine(m.poor?'poor':'bye');sfx('deny')}
+  hudKey='';if(shopOpen)buildShop()};
+MPH.buy=(L,m)=>{if(!isHost()||!MER||!MER.stock)return;const p=PLAYERS.find(q=>q.lid===L.id&&!q.gone);if(!p)return;
+  const i=m.i|0,it=MER.stock[i],reply=(ok,poor)=>netSend(L,{t:'buyr',i,ok:ok?1:0,poor:poor?1:0,g:p.gold,h:p.hp});
+  if(!it||it.sold||Math.abs(p.x+5-MER.x)>60)return reply(0);if(p.gold<it.p)return reply(0,1);
+  // run the sale on the guest's hero without touching the host's own screen
+  const keep={pl,bs:buildShop,ml:merLine,ts:toast};let ok=0;
+  try{pl=p;buildShop=()=>{};merLine=()=>{};toast=()=>{};_mpBuy(i);ok=it.sold?1:0}catch(e){console.error(e)}
+  finally{pl=keep.pl;buildShop=keep.bs;merLine=keep.ml;toast=keep.ts}
+  if(ok&&typeof toastAll==='function')toastAll(p.name+' bought '+(it.n||'something'),'');
+  reply(ok)};
+const _mpBuy=buyWare;
+
+/* ---------- 7. nothing floats: the shop, events and chests always rest on the floor under them ---------- */
+function settleObjects(){if(!tl||!LW)return;
+  const drop=(x,y)=>{const a=Math.floor(x/TS);let r=Math.round(y/TS);if(a<0||a>=LW)return y;if(solid(a,r))return y;
+    for(let q=r;q<LH;q++)if(solid(a,q))return q*TS;return y};
+  if(MER){const y=drop(MER.x+16,MER.y);if(y!==MER.y){MER.y=y;MER.g=Math.round(y/TS)}}
+  if(Array.isArray(EVS))for(const E of EVS){const y=drop(E.x,E.y);if(y!==E.y){E.y=y;E.g=Math.round(y/TS)}}
+  if(Array.isArray(chests))for(const c of chests){if(c.wall||c.open)continue;const y=drop(c.x+c.w/2,c.y+c.h);if(y!==c.y+c.h)c.y=y-c.h}}
+{const _t=tick;tick=function(){const r=_t.apply(this,arguments);if(typeof tk==='number'&&tk%20===0&&mode==='play')settleObjects();return r}}
+{const _ct=clientTick;clientTick=function(){const r=_ct.apply(this,arguments);if(typeof tk==='number'&&tk%20===0&&mode==='play')settleObjects();return r}}

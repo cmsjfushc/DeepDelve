@@ -259,6 +259,9 @@ The biggest update yet. The keep has new places to explore, new things trying to
 - Ranged attacks can't keep a melee player stunned forever in duels.
 - No gold cards in duels.
 - Room codes use a clear, easy-to-read font.
+- Co-op guests can use the Peddler's shop.
+- The shop, events and chests always rest on the floor, never in the air.
+- The start screen menu is centered.
 
 ## Floor 16: the Sunless Deep
 - A new last floor below the Last Throne, with its own look, music, foes and traps.
