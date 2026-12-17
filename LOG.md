@@ -9,6 +9,9 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-17 Santa is a hard fight (live)
+- Asked for. Santa has 2x the floor boss's health (at least 3500) and hits 1.3x as hard (at least 26), 12 moves instead of 8 (adds cleave, leap, pillars, bounce, sweep), a third phase, more poise and less rest. Test bot: about 2-3x as long as the floor's own boss and 3-5x the damage taken (knight floor 7: 64 s, 1 death vs 30 s, 0); still beaten every time from floor 3 up.
+
 ## 2026-12-17 Santa's arena is called Santa's Hall (live)
 - Asked for: it showed the floor's name (e.g. The Ember Vault). While the fight is on, FLOORS[depth-1] is "Santa's Hall" (HUD, pause, death screen), restored after; the floor title card is hidden there.
 

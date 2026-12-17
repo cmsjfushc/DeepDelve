@@ -11708,12 +11708,12 @@ function xmasCan(){return XM&&!XM.done&&XM.roll&&XMAS_ON()&&mode==='play'&&!paus
   &&!(typeof training!=='undefined'&&training)&&!(typeof RUSH!=='undefined'&&RUSH)&&!(typeof duelOn==='function'&&duelOn())&&!(typeof NET!=='undefined'&&NET.role)
   &&!(typeof picking!=='undefined'&&picking)&&!(typeof shopOpen!=='undefined'&&shopOpen)&&!achOpen}
 /* ---------- Santa ---------- */
-const SANTACOL='235,245,255';
-{const mv={};for(const m of['slam','charge','rain','fan','homing','nova','summon','leap'])mv[m]=MV[m](SANTACOL,'glass');
-  deepBoss({k:'santa',chase:'charge',name:'SANTA CLAUS',title:'He Knows If You Have Been Bad',col:'255,90,80',w:40,h:76,hp:9000,dmg:50,poise:300,blood:'#ffffff',spd:.75,nr:90,fly:0,gap:40,rise:'rise',third:null,
+const SANTACOL='235,245,255';let SANTA_HP=2,SANTA_DMG=1.3;
+{const mv={};for(const m of['slam','cleave','charge','leap','rain','fan','homing','pillars','bounce','nova','summon','sweep'])mv[m]=MV[m](SANTACOL,'glass');
+  deepBoss({k:'santa',chase:'charge',name:'SANTA CLAUS',title:'He Knows If You Have Been Bad',col:'255,90,80',w:40,h:76,hp:9000,dmg:50,poise:420,blood:'#ffffff',spd:.9,nr:90,fly:0,gap:34,rise:'rise',third:['Santa is furious','The sleigh bells ring'],
     relic:{n:'Santa\'s Bell',d:'+10% damage.',ic:'heart',c:'#e04040',st:s=>{s.dmg+=.1}},
     page:'The man in red. He keeps a list, and you are on the wrong half of it.',tip:'He throws presents and ice from his sack. Roll the red glows, and hit him while he catches his breath.',
-    say:['Santa is getting angry','Ho ho... NO'],near:['slam','charge'],far:['rain','fan','homing'],p2:['nova','summon'],moves:mv});}
+    say:['Santa is getting angry','Ho ho... NO'],near:['slam','cleave','charge','leap'],far:['rain','fan','homing','pillars','bounce'],p2:['nova','summon','sweep'],moves:mv});}
 const SANTADEF=BOSSES.pop();// kept out of the floor list: only used while the fight is on
 if(typeof BIDX!=='undefined'&&BIDX.hasOwnProperty('santa')&&BEAST.length-1===BIDX.santa){BEAST.pop();delete BIDX.santa}
 if(typeof PERS!=='undefined')PERS.santa={v:85,t:'aggressive',l:['Ho ho ho! You are on the naughty list!','Coal for you!','Ho... that hurt!','Time for the big sack!','Not... the beard...','Merry... Christmas...']};
@@ -11757,7 +11757,7 @@ function xmasAsk(){XM.done=true;achOpen=true;pl.vx=0;for(const k in held)held[k]
 function xmasClose(){achOpen=false;$('achs').hidden=true}
 function xmasGo(){xmasClose();sfx('door');mode='trans';fadeTo=1;onFaded=()=>{xmasBuild();mode='play';fadeTo=0;toast('Santa\'s Hall','Walk in when you are ready.')}}
 function xmasBuild(){XM.active=true;XM.depth=depth;XM.old=BOSSES[depth-1];BOSSES[depth-1]=SANTADEF;XM.fname=FLOORS[depth-1];FLOORS[depth-1]='Santa\'s Hall';hudKey='';
-  const base=ET[XM.old.k]||ET.first;ET.santa.hp=Math.round(Math.max(3000,base.hp*1.4));ET.santa.dmg=Math.round(Math.max(30,base.dmg));ET.santa.xp=Math.round((base.xp||150)*1.5);ET.santa.gold=Math.round((base.gold||60)*1.5);
+  const base=ET[XM.old.k]||ET.first;/* not an easy fight (asked for): twice the floor boss's health, a third harder hits, three phases */ET.santa.hp=Math.round(Math.max(3500,base.hp*SANTA_HP));ET.santa.dmg=Math.round(Math.max(26,base.dmg*SANTA_DMG));ET.santa.xp=Math.round((base.xp||150)*1.5);ET.santa.gold=Math.round((base.gold||60)*1.5);
   LW=70;vq=null;bi=null;tl=new Uint8Array(LW*LH);gnd=new Int16Array(LW).fill(-1);ceil=new Int16Array(LW);
   enemies=[];proj=[];coins=[];pickups=[];chests=[];torches=[];plats=[];banners=[];parts=[];texts=[];ghosts=[];boss=null;chunks=new Map();decals=[];door=null;hazards=[];fx2=[];
   try{SEC=[];SHRINES=[]}catch(e){}try{MER=null}catch(e){}try{RACK=null}catch(e){}try{EVS=[]}catch(e){}try{MINI=null}catch(e){}try{DEB=[]}catch(e){}try{crumb=new Map()}catch(e){}
