@@ -253,6 +253,12 @@ The biggest update yet. The keep has new places to explore, new things trying to
 - The camp has four new folk to spend Ember Shards with, and there's a Wardrobe of capes and weapon glows to unlock.
 - Two animated endings with credits, touch controls for tablets, and a full balance pass.
 
+## Floor 16: the Sunless Deep
+- A new last floor below the Last Throne, with its own look, music, foes and traps.
+- A new final boss, **The Black Sun**, the hunger the First King was feeding. Flares, lashes, falling stars, a spinning corona of beams, and a third phase.
+- The First King is now the boss of floor 15, and the ending comes after the Black Sun. New achievement: **Sunset**.
+- The world leaderboard accepts floor 16.
+
 ## New look for the menus
 
 - The camp is one screen now: your hero on the left, tabs for the Forge, Camp folk, Challenges and Records on the right, and one Descend button.

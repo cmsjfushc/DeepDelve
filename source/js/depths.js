@@ -1,6 +1,6 @@
-/* Deepdelve: the Deeps, floors 6 to 15. Ten places below the Sunken Crypt, each with its own backdrop, stonework,
+/* Deepdelve: the Deeps, floors 6 to 16. Ten places below the Sunken Crypt, each with its own backdrop, stonework,
    scenery, torch colour, weather and music. Looks only: traps and rules are in deeprules.js, bosses in deepbosses.js. */
-const DEEP0=6,RUNLEN=15;
+const DEEP0=6,RUNLEN=16;
 ROMAN.push('VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV');
 /* hue: what colour the stone becomes · lift: light added to it · flame/torch/spark: torch colours
    dark: how dark unlit corners are · sat: how much colour the film grade drains */
@@ -176,8 +176,8 @@ const DEEPAMB={6:['snow',2],7:['spore',5],8:['page',16],9:['spark',5],10:['petal
 
 /* ---------- music: the same chords, played ten different ways ---------- */
 {const _mp=musPlay;musPlay=function(step,t){if(!deepOn()||titleOn||introOn||mode!=='play'&&mode!=='trans')return _mp(step,t);
-  const D=Math.min(depth,RUNLEN),bar=Math.floor(step/8)%8,cyc=Math.floor(step/64),s=step%8,fight=boss&&boss.aggro&&!boss.dead,R=Math.random,ch=PROG[bar].map(n=>n+[3,-4,0,2,-6,5,-2,1,-1,-5][D-6]);
-  const tune=(v,l,p,up=0,f=pluck)=>{if(R()<p){let i=SCALE.indexOf(mel);if(i<0)i=4;i=clamp(i+pick([-2,-1,-1,1,1,2]),0,SCALE.length-1);mel=SCALE[i];f(mel+up+[3,-4,0,2,-6,5,-2,1,-1,-5][D-6],t,v,l)}},bl=(m,tt,v)=>bell(m,tt,v);
+  const D=Math.min(depth,RUNLEN),bar=Math.floor(step/8)%8,cyc=Math.floor(step/64),s=step%8,fight=boss&&boss.aggro&&!boss.dead,R=Math.random,ch=PROG[bar].map(n=>n+[3,-4,0,2,-6,5,-2,1,-1,-5,-3][D-6]);
+  const tune=(v,l,p,up=0,f=pluck)=>{if(R()<p){let i=SCALE.indexOf(mel);if(i<0)i=4;i=clamp(i+pick([-2,-1,-1,1,1,2]),0,SCALE.length-1);mel=SCALE[i];f(mel+up+[3,-4,0,2,-6,5,-2,1,-1,-5,-3][D-6],t,v,l)}},bl=(m,tt,v)=>bell(m,tt,v);
   if(fight&&(s===0||s===4||s===6&&D>8||s%2===0&&R()<.3))drum(t,.2+(D-6)*.008);
   if(D===6){if(s===0){pad(ch.map(n=>n+12),t,BEAT*4);bass(ch[0]-12,t,BEAT*4,.05)}if(s%2===0&&R()<.6)bl(ch[(s/2)%3]+24,t,.016);if(R()<.1)nz(.5,'highpass',5000,7000,1,.02)}
   else if(D===7){if(s===0)bass(ch[0]-12,t,BEAT*3,.07);if(s===3||s===6)bass(ch[1]-12,t,BEAT,.05);pluck(ch[[0,2,1,0,2,0,1,2][s]]+(s%3===0?12:0),t,.024,.5);if(s%4===2&&cyc%2)tune(.03,1.4,.7,12)}
@@ -188,4 +188,5 @@ const DEEPAMB={6:['snow',2],7:['spore',5],8:['page',16],9:['spark',5],10:['petal
   else if(D===12){if(s===0)pad(ch,t,BEAT*4);bass(ch[0]-12,t,BEAT*.6,s%2?.04:.08);if(s===0||s===3||s===5)drum(t,.17);if(s%2===0)tune(.044,1.2,.55,0);if(R()<.04)nz(1.4,'lowpass',260,60,1,.2)}
   else if(D===13){const H=[0,1,4,5,7,8,10];if(s===0)bass(ch[0]-12,t,BEAT*4,.07);if(s===0||s===3||s===4||s===6)drum(t,s===0?.16:.08);if(R()<.75)pluck(ch[0]+12+pick(H),t,.036,1);if(s===0)organ([ch[0]-12,ch[0]-5],t,BEAT*3.6)}
   else if(D===14){if(s===0){pad([ch[0],ch[0]+6,ch[2]],t,BEAT*4);bass(ch[0]-24,t,BEAT*5,.07)}if(R()<.22)bl(ch[ri(0,2)]+ri(1,3)*12+pick([0,1]),t+rf(0,.2),.014);if(cyc%2&&s===4)tune(.03,3,.8,-12)}
+  else if(D===16){if(s===0){pad([ch[0]-12,ch[0]-6,ch[2]],t,BEAT*4);bass(ch[0]-24,t,BEAT*6,.08)}if(fight&&s%2===0)bass(ch[0]-24+(s===6?1:0),t,BEAT*.5,.06);if(R()<.18)bl(ch[ri(0,2)]+ri(2,3)*12+pick([0,1,6]),t+rf(0,.3),.012);if(cyc%2&&s===0)tune(.026,3.4,.8,-12);if(R()<.03)nz(2,'lowpass',180,40,1,.18)}
   else{if(s===0){organ(ch.map(n=>n-12),t,BEAT*3.8);pad(ch,t,BEAT*4);bass(ch[0]-24,t,BEAT*3,.07)}if(s===0||s===4||s===7)drum(t,s?.13:.2);if(s%2===0)tune(.045,1.8,.6,0);if(s===0&&bar%4===0)bl(ch[0],t,.04)}}}

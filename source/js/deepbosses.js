@@ -1,4 +1,4 @@
-/* Deepdelve: the ten lords of the Deeps (floors 6 to 15). One shared fight loop (walk, wind up, strike, rest) driven by a
+/* Deepdelve: the lords of the Deeps (floors 6 to 15; floor 16 is in blacksun.js). One shared fight loop (walk, wind up, strike, rest) driven by a
    table of moves per boss, one shared list of projectiles (dsh), and a drawing for each boss.
    A move called x winds up in state 'xW' (white glint = parry it, red glint = dodge it) and lands in state 'x'. */
 
@@ -386,8 +386,8 @@ CAPES.push({id:'firstk',n:"First King's black and gold",c:['#e0a82a','#1c1014'],
   const sky=g.createLinearGradient(0,0,0,H);sky.addColorStop(0,`rgb(${lerp(10,96,dawn)|0},${lerp(4,130,dawn)|0},${lerp(8,190,dawn)|0})`);sky.addColorStop(1,`rgb(${lerp(70,255,dawn)|0},${lerp(22,206,dawn)|0},${lerp(14,130,dawn)|0})`);g.fillStyle=sky;g.fillRect(0,0,W,H);
   // the black sun breaks and the real one is behind it
   const x=W*.62,y=H*.4;dGlow(g,x,y,190+dawn*260,'255,205,110',.75);g.fillStyle='#fff4cc';g.beginPath();g.arc(x,y,54,0,6.283);g.fill();if(dawn<1){g.globalAlpha=1-dawn;g.fillStyle='#050103';g.beginPath();g.arc(x+dawn*70,y-dawn*10,56,0,6.283);g.fill();g.globalAlpha=1}
-  // fifteen doors behind you, each a light going out
-  for(let i=0;i<15;i++){const a=i/14,xx=40+a*300,yy=H-30-a*210,w=34-a*20;g.fillStyle=`rgb(${lerp(14,60,dawn)|0},${lerp(8,44,dawn)|0},${lerp(12,40,dawn)|0})`;g.beginPath();g.moveTo(xx,yy+w);g.lineTo(xx,yy-w*.4);g.arc(xx+w*.4,yy-w*.4,w*.4,Math.PI,0);g.lineTo(xx+w*.8,yy+w);g.fill();if(p*18<i+3){dGlow(g,xx+w*.4,yy,w,BIO[i+1].col,.8)}}
+  // sixteen doors behind you, each a light going out
+  for(let i=0;i<16;i++){const a=i/15,xx=40+a*300,yy=H-30-a*210,w=34-a*20;g.fillStyle=`rgb(${lerp(14,60,dawn)|0},${lerp(8,44,dawn)|0},${lerp(12,40,dawn)|0})`;g.beginPath();g.moveTo(xx,yy+w);g.lineTo(xx,yy-w*.4);g.arc(xx+w*.4,yy-w*.4,w*.4,Math.PI,0);g.lineTo(xx+w*.8,yy+w);g.fill();if(p*18<i+3){dGlow(g,xx+w*.4,yy,w,BIO[i+1].col,.8)}}
   g.fillStyle=`rgb(${lerp(8,46,dawn)|0},${lerp(5,52,dawn)|0},${lerp(7,30,dawn)|0})`;g.beginPath();g.moveTo(0,H);g.lineTo(0,H-30);g.quadraticCurveTo(W*.35,H-60,W*.5,H-150);g.quadraticCurveTo(W*.75,H-175,W,H-120);g.lineTo(W,H);g.fill();
   const q=clamp(p*1.15,0,1),hx=lerp(430,640,q);endHero(g,hx,H-150-Math.sin(q*2.2)*9+4,E.cls,t,dawn);
   for(let i=0;i<50;i++){const yy=H-((t*.5+hr(i,4,5)*560)%560);g.fillStyle=`rgba(255,220,130,${.6*hr(i,6,7)})`;g.fillRect(hr(i,2,3)*W,yy,2,2)}

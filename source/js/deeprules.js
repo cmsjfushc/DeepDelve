@@ -1,4 +1,4 @@
-/* Deepdelve: rules for the Deeps (floors 6 to 15). How the difficulty climbs, who lives where, each floor's traps,
+/* Deepdelve: rules for the Deeps (floors 6 to 16). How the difficulty climbs, who lives where, each floor's traps,
    and the unlocks you earn on the way down now that a run no longer ends at the Warden or the Drowned King.
    Daily Runs and Boss Rush keep their old length, so old scores and times still compare fairly. */
 
@@ -103,4 +103,4 @@ ACH.push({id:'deep',n:'Deeper Still',d:'Slay the Drowned King and walk into the 
 {const a=ACH.find(a=>a.id==='rogue');if(a)a.d='Slay the Ember Warden with the Rogue.'}
 BOSSES[4].relic={n:'Drowned Crown',d:'',ap(){}};// its effect lives with the other relics, in deepbosses.js
 /* the amulet's story changes the further down you carry it */
-const amuletLine=()=>depth===4?['The Ember Amulet','It drags at you, downward. The way to the Sunken Crypt is open.']:depth===5?['The Amulet grows heavier','It was never the King\'s. Ten more doors stand below, and something behind the last one is calling.']:['The Ember Amulet','It pulls you on.'];
+const amuletLine=()=>depth===4?['The Ember Amulet','It drags at you, downward. The way to the Sunken Crypt is open.']:depth===5?['The Amulet grows heavier','It was never the King\'s. Eleven more doors stand below, and something behind the last one is calling.']:['The Ember Amulet','It pulls you on.'];
