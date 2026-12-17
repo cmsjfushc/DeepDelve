@@ -122,3 +122,18 @@ let CHESTPICK=null;
   if(r===true&&!trap&&bbHas('steam')&&typeof fromX==='number'){const e=enemies.filter(q=>!q.dead&&!q.hide&&q.k!=='duelist').sort((a,b)=>Math.abs(a.x+a.w/2-fromX)-Math.abs(b.x+b.w/2-fromX))[0];
     if(e&&Math.abs(e.x+e.w/2-fromX)<60){addStatus(e,'burn',2);burst(e.x+e.w/2,e.y+e.h/2,'#e8e0d0',10,{sp:1.4,g:-.06,life:24})}}
   return r}}
+
+/* ---------- boons are kept: each hero keeps the boons it found (not pacts), from run to run ----------
+   Saved at the end of each floor and each run, given back when a run starts. Not in daily runs or duels. */
+const keepable=id=>{const c=CARD[id];return c&&c.t!=='pact'&&c.t!=='curse'&&!(typeof COCARDS!=='undefined'&&COCARDS.includes(c))};
+function keepBoons(){if(!pl||!save||daily||(typeof duelOn==='function'&&duelOn())||(typeof training!=='undefined'&&training))return;
+  const k=save.keep||(save.keep={}),had=k[pl.cls]||[],now=pl.cards.filter(keepable);
+  k[pl.cls]=[...new Set([...had,...now])];saveGame()}
+{const _cf=cardOnFloor;cardOnFloor=function(){keepBoons();return _cf.apply(this,arguments)}}
+{const _er=endRun;endRun=function(won){keepBoons();return _er.apply(this,arguments)}}
+{const _sr=startRun;startRun=function(cls,fl,dly){const r=_sr.apply(this,arguments);
+  if(!pl||dly||(typeof duelOn==='function'&&duelOn())||(typeof training!=='undefined'&&training))return r;
+  const L=((save.keep&&save.keep[pl.cls])||[]).filter(id=>CARD[id]&&!pl.cards.includes(id));
+  if(L.length){for(const id of L){pl.cards.push(id);CARD[id].once?.(pl)}restat();pl.hp=pl.max;
+    setTimeout(()=>toast(L.length+' boon'+(L.length>1?'s':'')+' kept','They came with you from your last runs'),900)}
+  return r}}
