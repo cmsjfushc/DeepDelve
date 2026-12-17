@@ -9,6 +9,10 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-17 Player ideas, third batch (live)
+- js/batch3.js: clearer lightning (ground mark always, a pulsing column while it charges); after the Black Sun, Descend into the Abyss is the bold button and a floor-16 win says the Abyss is below; save a run (save.run at each floor start, on page hide/close, or Pause > Save and leave) and Continue from camp at the start of that floor; Sword and Shield find for Knight and Paladin (front hits halved when not attacking); 12 boons and 8 relics; two more skills in every branch of every tree (48); the Peddler stocks two of eight extra wares each visit.
+- Not done from Goonpro67's list: 34 more floors (the game already has 46 with the Abyss).
+
 ## 2026-12-17 Santa is a hard fight (live)
 - Asked for. Santa has 2x the floor boss's health (at least 3500) and hits 1.3x as hard (at least 26), 12 moves instead of 8 (adds cleave, leap, pillars, bounce, sweep), a third phase, more poise and less rest. Test bot: about 2-3x as long as the floor's own boss and 3-5x the damage taken (knight floor 7: 64 s, 1 death vs 30 s, 0); still beaten every time from floor 3 up.
 

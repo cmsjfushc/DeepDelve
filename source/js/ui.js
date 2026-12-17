@@ -37,7 +37,7 @@ function buildTree(){
       const have=r[n.id]||0,open=i===0||(r[br.s[i-1].id]||0)>0,mx=have>=n.m,can=open&&!mx&&tt.pts>0;
       if(i){const l=document.createElement('div');l.className='link'+(open?' on':'');s.append(l)}
       const bt=document.createElement('button');bt.className='node'+(have?' own':'')+(can?' av':'')+(!open?' lock':'')+(mx?' max':'');
-      const ic=document.createElement('span');ic.className='ic';ic.textContent=['I','II','III','IV','V'][i];
+      const ic=document.createElement('span');ic.className='ic';ic.textContent=['I','II','III','IV','V','VI','VII'][i];
       const nb=document.createElement('b');nb.textContent=n.n;const ds=document.createElement('small');ds.textContent=n.d;
       const pp=document.createElement('span');pp.className='pp';pp.textContent='●'.repeat(have)+'○'.repeat(n.m-have)+(open?'':'  locked');
       bt.append(ic,nb,ds,pp);
