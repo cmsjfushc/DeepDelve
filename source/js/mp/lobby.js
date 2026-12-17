@@ -45,7 +45,7 @@ function showJoin(err){
   const nm=document.createElement('input');nm.type='text';nm.maxLength=16;nm.value=mpName();nm.className='jname';nm.setAttribute('aria-label','Your name');noTypeThrough(nm);nm.onchange=()=>{nm.value=setMpName(nm.value)};
   const l1=cEl('label','','Room code');l1.append(code);const l2=cEl('label','','Your name');l2.append(nm);f.append(l1,l2);
   const st=cEl('p','jstat'+(err?' err':''),err||'');
-  const go=mkBtn('Join','go descend',()=>{setMpName(nm.value);if(cleanCode(code.value).length!==5){st.textContent='Room codes are 5 letters.';st.className='jstat err';return}st.className='jstat';st.textContent='Connecting…';
+  const go=mkBtn('Join','go descend',()=>{setMpName(nm.value);if(cleanCode(code.value).length!==5){st.textContent='Room codes are 5 letters.';st.className='jstat err';return}st.className='jstat';st.textContent='Connecting…';setTimeout(()=>{if(st.isConnected&&st.textContent==='Connecting…')st.textContent='Still connecting… far-away friends can take up to 30 seconds.'},8000);
     LOBBY={kind:'coop',code:cleanCode(code.value),me:null,host:false,players:[],set:{},chat:[]};netJoin(code.value,netBackend())});
   code.addEventListener('keydown',e=>{if(e.key==='Enter')go.click()});
   const back=mkBtn('Back','go alt',()=>{netLeave(true);LOBBY=null;closeLobbyEl();showTitle();titleSub='mp';buildTitle()});

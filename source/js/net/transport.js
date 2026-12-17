@@ -7,7 +7,7 @@
 const NET={role:null,code:null,backend:'peer',peers:new Map(),me:null,on:{},peer:null,bc:null,timers:[],err:null};
 const NETID='deepdelve2-';
 const NETERR={
-  timeout:'Couldn\'t connect to your friend. Your school or work network may block peer-to-peer connections. Try a home network or a phone hotspot.',
+  timeout:'Couldn\'t connect to your friend. Both of you: reload the page and try again. If it still fails, one of you can try a phone hotspot. School and work networks often block online play.',
   missing:c=>'No game found with the code '+c+'. Check the code, and make sure your friend is still in their lobby.',
   server:'Can\'t reach the matchmaking server. Check your internet connection and try again. Online play doesn\'t work on claude.ai: use the itch.io version or a downloaded copy instead.',
   browser:'This browser can\'t do peer-to-peer play. Try a recent Chrome, Edge or Firefox.',
@@ -38,13 +38,23 @@ function netTimers(){
     if(typeof NETSTAT!=='undefined'){let p=0;for(const L of NET.peers.values())p=Math.max(p,L.ping);NETSTAT.ping=p}},1000))}
 function netClearTimers(){for(const t of NET.timers)clearInterval(t);NET.timers=[]}
 function roomCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ';let s='';for(let i=0;i<5;i++)s+=A[Math.floor(Math.random()*A.length)];return s}
+/* Routes between homes. STUN finds each player's public address; TURN relays the game when two home
+   routers won't talk directly (common between countries or on mobile data). PeerJS's free relay is
+   tried over UDP and TCP, so a router that blocks one still has the other. */
+const NETICE={iceServers:[
+  {urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun2.l.google.com:19302']},
+  {urls:'stun:stun.cloudflare.com:3478'},
+  {urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478',
+         'turn:eu-0.turn.peerjs.com:3478?transport=tcp','turn:us-0.turn.peerjs.com:3478?transport=tcp'],
+   username:'peerjs',credential:'peerjsp'}],sdpSemantics:'unified-plan'};
+const NETOPEN=25000;// ms to set up a link: a relayed route across the world can take a while to find
 const cleanCode=c=>(c||'').toUpperCase().replace(/[^A-Z]/g,'').replace(/O/g,'').slice(0,5);
 
 /* ---------- host a room ---------- */
 function netHost(backend){netLeave(true);NET.backend=backend||NET.backend;NET.role='host';NET.err=null;NET.code=roomCode();if(typeof NETSTAT!=='undefined')NETSTAT.role='host';
   if(NET.backend==='local')return localHost();
   if(typeof Peer==='undefined'){netFail(NETERR.browser);return}
-  const tryOpen=n=>{const P=NET.peer=new Peer(NETID+NET.code,{debug:0});
+  const tryOpen=n=>{const P=NET.peer=new Peer(NETID+NET.code,{debug:0,config:NETICE});
     P.on('open',()=>{NET.me=P.id;netTimers();netEmit('open',NET.code)});
     P.on('connection',c=>peerLink(c));
     P.on('error',e=>{if(e.type==='unavailable-id'&&n<4){P.destroy();NET.code=roomCode();tryOpen(n+1);return}hostErr(e)});
@@ -55,17 +65,17 @@ function hostErr(e){if(e.type==='peer-unavailable')return;// a client vanished m
 /* ---------- join a room ---------- */
 function netJoin(code,backend){netLeave(true);NET.backend=backend||NET.backend;NET.role='client';NET.err=null;NET.code=cleanCode(code);if(typeof NETSTAT!=='undefined')NETSTAT.role='client';
   if(NET.code.length!==5){netFail('Room codes are 5 letters.');return}
-  const to=setTimeout(()=>{if(!NET.peers.size&&NET.role==='client')netFail(NETERR.timeout)},MPF.timeoutMs+4000);NET.timers.push(to);
+  const to=setTimeout(()=>{if(!NET.peers.size&&NET.role==='client')netFail(NETERR.timeout)},NETOPEN+4000);NET.timers.push(to);
   if(NET.backend==='local')return localJoin();
   if(typeof Peer==='undefined'){netFail(NETERR.browser);return}
-  const P=NET.peer=new Peer({debug:0});
+  const P=NET.peer=new Peer({debug:0,config:NETICE});
   P.on('open',()=>{NET.me=P.id;const c=P.connect(NETID+NET.code,{reliable:true,serialization:'json',label:'rel'});peerLink(c)});
   P.on('error',e=>{if(e.type==='peer-unavailable')netFail(NETERR.missing(NET.code));else if(e.type==='browser-incompatible')netFail(NETERR.browser);else if(/network|server|socket/.test(e.type)&&!NET.peers.size)netFail(NETERR.server);else if(!NET.peers.size)netFail(NETERR.timeout)})}
 function netFail(text){NET.err=text;const r=NET.role;netLeave(true);netEmit('error',text,r)}
 /* PeerJS connection -> link, plus a raw unreliable channel on the same WebRTC connection */
 function peerLink(c){
   let fast=null;const L=mkLink(c.peer,(s,f)=>{if(f&&fast&&fast.readyState==='open'){try{fast.send(s);return}catch(e){}}if(c.open)c.send(s)},()=>{try{fast&&fast.close()}catch(e){}c.close()});
-  const openT=setTimeout(()=>{if(!L.open){try{c.close()}catch(e){}if(NET.role==='client')netFail(NETERR.timeout)}},MPF.timeoutMs);
+  const openT=setTimeout(()=>{if(!L.open){try{c.close()}catch(e){}if(NET.role==='client')netFail(NETERR.timeout)}},NETOPEN);
   c.on('open',()=>{clearTimeout(openT);
     try{fast=c.peerConnection.createDataChannel('fast',{negotiated:true,id:7,ordered:false,maxRetransmits:0});fast.onmessage=ev=>L.recv(ev.data,true)}catch(e){fast=null}
     netAddLink(L);if(NET.role==='client')netTimers()});
