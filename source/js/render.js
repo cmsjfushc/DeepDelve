@@ -81,7 +81,7 @@ function render(al){
   chunkAhead(c0,c1);
   // torches
   const FC=depth>5&&bio().flame||['#d8462a','#ff9a36','#ffe9a0'];
-  for(const t of torches){if(t.x<ox-20||t.x>ox+VW+20)continue;
+  for(const t of torches){if(t.x<ox-20||t.x>ox+VW+20)continue;if(typeof drawLampX==='function'&&drawLampX(g,t,al))continue;/* floors 17-50 have their own lights (deepart.js) */
     g.fillStyle='#211d27';g.fillRect(t.x-.7,t.y+1,1.4,8);g.beginPath();g.moveTo(t.x-3,t.y+9);g.lineTo(t.x+3,t.y+9);g.lineTo(t.x+2,t.y+10.5);g.lineTo(t.x-2,t.y+10.5);g.fill();
     g.beginPath();g.moveTo(t.x-2.6,t.y-1);g.lineTo(t.x+2.6,t.y-1);g.lineTo(t.x+1.6,t.y+2);g.lineTo(t.x-1.6,t.y+2);g.closePath();shape(g,'#4a3220',.8);
     const fl=tk+al,s1=Math.sin(fl*.21+t.ph)*1.6,h=1+Math.sin(fl*.33+t.ph)*.12;

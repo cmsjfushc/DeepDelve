@@ -9,6 +9,11 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-17 Floors 17-50: own tiles and lights (live)
+- deepart.js: every floor from 17 to 50 repaints its stone with its own material (brick, glass, bone, roots, brass plate, ice, coral, paper, sand, obsidian, flesh, gold), darker the deeper it goes, with its own edge (snow, moss, crystals, embers, salt, rot, ink...).
+- Torches there are swapped for the floor's own light (lantern, crystal, candles, brazier, mushroom, jellyfish, gear lamp, skull candle, bell, wisp) through the `drawLampX` hook in render.js. Lighting still uses the torch spots.
+- Still shared: the base painted background layers of floors 17-50 are recoloured older floors (the own motifs are drawn on top).
+
 ## 2026-12-17 Floors 17-50: unique bosses and scenery (live)
 - Asked for: the deep bosses and floors were renamed reused ones. js/deepart.js: every one of the 34 bosses below floor 16 has its own drawn body (body plans: robed, armoured, hulk, serpent, orb/eye, machine, moth, tree, ghost, coral; own colours, head, weapon, details; the Ink Worm keeps its bookworm body). Every floor 17-50 has its own scenery (bells, clocks, coral, stained glass, a broken moon...), drawn behind as a slow skyline and on the back wall in open space. One floor's scenery is kept in memory at a time.
 - Still from older floors: the tiles, torches and the painted base layers (recoloured).
