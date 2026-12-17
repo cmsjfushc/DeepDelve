@@ -65,7 +65,7 @@ function drawCardOffer(){
 function showCards(done){
   const offer=seeded('cards'+depth,drawCardOffer);if(!offer.length){done();return}
   picking={offer,done};const el=$('pick'),box=document.createElement('div');box.className='pbox cpick';
-  const h=document.createElement('h2');h.textContent='Choose a boon';const sub=document.createElement('p');sub.className='psub';sub.textContent=`Before floor ${depth}, ${FLOORS[depth-1]}. It lasts until this run ends.`;
+  const h=document.createElement('h2');h.textContent='Choose a boon';const sub=document.createElement('p');sub.className='psub';sub.textContent=`Before floor ${depth}, ${FLOORS[depth-1]}. Your hero keeps it for later runs.`;
   const row=document.createElement('div');row.className='crow';
   offer.forEach((c,i)=>{const b=document.createElement('button');b.className='mcard '+c.t;b.style.setProperty('--d',i*.08+'s');
     const tag=document.createElement('span');tag.className='ctag';tag.textContent=c.t==='class'?CLS[c.c].name:c.t==='pact'?'Pact':'Boon';

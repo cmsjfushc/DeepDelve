@@ -1,0 +1,51 @@
+/* Deepdelve: a guide for new players. On a new save's first run, a small card at the bottom of the screen
+   walks through moving, jumping, attacking, rolling and the special, one step at a time; each step ends
+   when you do it. Later tips show once, when they first matter: the flask, the glow before a blow, the
+   first boss, the first boon pick and camp. Settings > Tips for new players turns it off; turning it back
+   on shows the tips again. The first two runs are a little gentler: on floors 1-5 foes hit 25% softer.
+   Not in daily runs, duels or the training yard. Saved in save.tut ({s: step, f: tips shown, done}). */
+let gEl=null,gCur=null,gT=0,gStart=null,gTipsWas=SET.tips;
+function tutState(){if(!save.tut)save.tut=(save.runs||0)>=3?{done:1,f:{}}:{s:0,f:{}};if(!save.tut.f)save.tut.f={};return save.tut}
+function guideFree(){return !training&&!daily&&!(typeof duelOn==='function'&&duelOn())}
+function guideOn(){return SET.tips!==false&&guideFree()}
+const GSTEPS=[
+ {h:'Move',t:()=>onTouch()?'Drag the stick to walk.':onPad()?'Use the left stick to walk.':`Use ${kp('L')} and ${kp('R')} to walk.`,ok:()=>gStart!==null&&Math.abs(pl.x-gStart)>48},
+ {h:'Jump',t:()=>`${kpress('J')} to jump onto ledges.`,ok:()=>!pl.onGround&&pl.vy<-1},
+ {h:'Attack',t:()=>`${kpress('A')}. Hold it for a stronger attack.`,ok:()=>['atk','charge','flame','dstab'].includes(pl.state)},
+ {h:'Roll',t:()=>`${kpress('O')}. Roll just as a blow lands to dodge it.`,ok:()=>pl.state==='roll'},
+ {h:()=>CLS[pl.cls].special,t:()=>`${kpress('S')} for your special. It recharges after each use.`,wait:()=>pl.scd===0,ok:()=>pl.scd>0},
+ {h:'Onward',t:()=>'Head right and find the door down to the next floor.',time:360}];
+const GTIPS={
+ flask:{when:()=>pl.hp<pl.max*.6&&pl.pot>0&&pl.state!=='dead',h:'Flask',t:()=>`${kpress('F')} to drink and heal. Each new floor gives one back.`,ok:()=>pl.state==='drink',time:900},
+ glow:{when:()=>pl.state==='hurt',h:'Read the glow',t:()=>fam(pl)==='knight'?`Foes glow before they strike. White: ${kpress('B')} to parry it. Red: roll away.`:'Foes glow before they strike. When you see it, roll away.',time:480},
+ boss:{when:()=>boss&&boss.aggro&&!boss.dead,h:'A boss',t:()=>'Learn its moves, hit it between them, and drink when you are low.',time:420}};
+function guideShow(h,t){if(!gEl){gEl=cEl('div','');gEl.id='guide';gEl.setAttribute('role','status');gEl.setAttribute('aria-live','polite')}
+  if(!gEl.isConnected)$('frame').append(gEl);const b=cEl('b','',typeof h==='function'?h():h);gEl.replaceChildren(b,cEl('span','',t));gEl.hidden=false}
+function guideHide(){if(gEl)gEl.hidden=true;gCur=null}
+function guideTick(){
+  if(SET.tips!==false&&gTipsWas===false){save.tut={s:0,f:{}};saveGame()}gTipsWas=SET.tips;
+  if(mode!=='play'||!pl||!guideOn()||(typeof paused!=='undefined'&&paused)||(typeof picking!=='undefined'&&picking)||!$('pick').hidden){if(gEl&&!gEl.hidden)gEl.hidden=true;return}
+  if(gCur&&gEl&&gEl.hidden)gEl.hidden=false;
+  const T=tutState();if(gStart===null)gStart=pl.x;
+  if(gCur){gT++;const c=gCur.c;const done=(c.ok&&c.ok())||(c.time&&gT>=c.time);
+    if(done){if(gCur.step)T.s++;else T.f[gCur.k]=1;if(T.s>=GSTEPS.length&&!T.done)T.done=1;saveGame();
+      if(gCur.step&&!c.time){gEl.classList.add('gok');setTimeout(()=>gEl&&gEl.classList.remove('gok'),400)}guideHide()}
+    else if(!gCur.step||!c.time)gEl.querySelector('span').textContent=c.t();return}
+  if(pl.state==='dead')return;
+  for(const k in GTIPS)if(!T.f[k]&&GTIPS[k].when()){gCur={k,c:GTIPS[k]};gT=0;guideShow(GTIPS[k].h,GTIPS[k].t());return}
+  if(!T.done&&depth===1&&T.s<GSTEPS.length){const c=GSTEPS[T.s];if(c.wait&&!c.wait())return;gCur={step:1,c};gT=0;guideShow(c.h,c.t())}}
+{const _t=tick;tick=function(){const r=_t.apply(this,arguments);try{guideTick()}catch(e){}return r}}
+{const _sr=startRun;startRun=function(){gStart=null;guideHide();return _sr.apply(this,arguments)}}
+/* the first two runs are gentler on the first five floors */
+function gentle(){return guideFree()&&(save.runs||0)<2&&depth<=5}
+{const _hp=hurtPlayer;hurtPlayer=function(d,...a){if(gentle()&&d>1)d=Math.max(1,Math.round(d*.75));return _hp.call(this,d,...a)}}
+/* the first boon pick says what boons are */
+{const _sc=showCards;showCards=function(done){const r=_sc.apply(this,arguments);try{const T=tutState(),box=$('pick');
+  if(SET.tips!==false&&guideFree()&&!T.f.boon&&box&&!box.hidden&&!box.querySelector('.gnote')){T.f.boon=1;saveGame();
+    const n=cEl('p','gnote','Boons make you stronger as you go down. Pacts give power at a cost, and last only this run.');
+    (box.querySelector('.psub')||box.querySelector('h2'))?.after(n)}}catch(e){}return r}}
+/* camp, after the first runs: where the gold and skill points go */
+{const _bh=buildHub;buildHub=function(){const r=_bh.apply(this,arguments);try{const T=tutState(),h=$('hub');
+  if(SET.tips!==false&&(save.runs||0)>=1&&(save.runs||0)<=2&&h&&!h.querySelector('.gnote')){
+    const n=cEl('p','gnote camp',`Gold you bring back buys upgrades at the Forge. Levels give skill points. ${kpress('T')} to spend them.`);
+    h.prepend(n)}}catch(e){}return r}}

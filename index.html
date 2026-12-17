@@ -555,6 +555,16 @@ body.mplay #hud{background:none;border:0;padding:0}
 .tnote{margin:2px 0 0;font:500 13px/1.3 var(--ui);color:var(--mute);text-align:center}
 /* F11: jump links at the top of Settings */
 .sjump{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}.sjump button{background:none;border:1px solid var(--ln2);color:var(--mute);border-radius:2px;font:500 13px var(--ui);padding:4px 10px;min-height:32px;cursor:pointer}.sjump button:hover{color:var(--ink);border-color:var(--mute)}
+
+/* guide for new players (js/guide.js) */
+#guide{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);max-width:min(460px,86%);padding:8px 14px 9px;background:rgba(22,26,34,.92);border:1px solid rgba(191,154,74,.55);border-radius:6px;box-shadow:0 4px 18px rgba(0,0,0,.55);color:var(--ink);text-align:center;pointer-events:none;z-index:6;transition:border-color .3s,opacity .25s}
+#guide[hidden]{display:none}
+#guide b{display:block;font:400 clamp(15px,1.9vw,20px)/1.15 var(--disp);color:var(--acc);margin-bottom:2px}
+#guide span{font-size:clamp(12px,1.45vw,14px);line-height:1.35}
+#guide.gok{border-color:var(--acc)}
+.mplay #guide{bottom:3%;max-width:42%;padding:6px 12px}
+p.gnote{max-width:560px;margin:6px auto 10px;padding:7px 12px;border-left:2px solid var(--acc);background:rgba(191,154,74,.08);color:var(--ink);font-size:14px;line-height:1.4;text-align:left}
+p.gnote.camp{margin:0 0 10px}
 </style></head>
 <body>
 <div class="wrap">
@@ -904,7 +914,7 @@ function buildSettings(){
     const b=mkBtn(names[opts.indexOf(cur)]||names[0],'tog'+(cur!==opts[0]?' on':''),()=>{SET[key]=opts[(opts.indexOf(SET[key])+1)%opts.length];saveSettings();buildSettings();st.querySelector('[data-set='+key+']')?.focus()});b.dataset.set=key;row.append(n,b);return row};
   const tg=(label,key)=>{const r=toggle(label,SET[key]!==false,()=>{SET[key]=SET[key]===false;saveSettings();buildSettings();st.querySelector('[data-set='+key+']')?.focus()});r.querySelector('button').dataset.set=key;return r};
   combat.append(cyc('Hit freeze (hitstop)','hitstop',['off','low','full'],['Off','Low','Full']),tg('Screen flashes','flash'),tg('Slow motion','slowmo'),tg('Damage numbers','nums'),tg('Enemy health bars','hpbars'),
-    cyc('Aim assist (bow, fire)','aim',['off','low','full'],['Off','Low','Full']),cyc('Mini-bosses','minis',['off','on'],['Off','On']),cyc('Attacks go','attackDir',['face','mouse'],['Where you face','Toward the mouse']));
+    cyc('Aim assist (bow, fire)','aim',['off','low','full'],['Off','Low','Full']),cyc('Mini-bosses','minis',['off','on'],['Off','On']),cyc('Attacks go','attackDir',['face','mouse'],['Where you face','Toward the mouse']),tg('Tips for new players','tips'));
   if(RM){const m=document.createElement('p');m.className='snote';m.textContent='Your device asks for reduced motion, so shake, flashes and slow motion stay off.';combat.append(m)}
   if(muted){const m=document.createElement('p');m.className='snote';m.textContent='Sound is muted.'+(onPad()||onTouch()?'':` Press ${kp('M')} to turn it back on.`);audio.append(m,mkBtn('Turn sound on','tog',()=>{toggleMute();buildSettings()}))}
   if(onPad()){box.append(head,sec('Controller'),...padSettings(cyc),sec('Sound and screen'),audio,sec('Combat'),combat);const y=st.scrollTop;st.replaceChildren(box);st.scrollTop=y;return}
@@ -2456,8 +2466,8 @@ function endRun(won){
   if(RS)RS.maxFloor=depth;if(won)achFloorClear();const earned=Math.round((pl.gold+(won?200:0))*DIF.gold);save.gold+=earned;save.runs++;syncPl();achRunEnd(won);const dsc=daily?recordDaily(won):null;
   setTimeout(()=>{
     $('ovt').textContent=won?'Victory':'You have fallen';$('ovt').style.color=won?'#c9a24a':'#9e2a36';
-    $('ovp').textContent=(won?`The Amulet of Embers is yours. ${pl.kills} foes slain.`
-      :`${pl.cause||'Slain'} on floor ${depth}, ${FLOORS[depth-1]}. ${pl.kills} foes slain.`)+` You bring back ${earned} gold. `+(dsc!==null?`Daily score: ${dsc}.`:'Arm yourself and descend again.');
+    $('ovp').textContent=(won?`The Amulet of Embers is yours. ${pl.kills} ${pl.kills===1?"foe":"foes"} slain.`
+      :`${pl.cause||'Slain'} on floor ${depth}, ${FLOORS[depth-1]}. ${pl.kills} ${pl.kills===1?"foe":"foes"} slain.`)+` You bring back ${earned} gold. `+(dsc!==null?`Daily score: ${dsc}.`:'Arm yourself and descend again.');
     showRunStats(won,earned);selCls=pl.cls;buildHub();$('ov').hidden=false;$('hud').hidden=true;
   },won?1400:900);
 }
@@ -3923,7 +3933,7 @@ function drawCardOffer(){
 function showCards(done){
   const offer=seeded('cards'+depth,drawCardOffer);if(!offer.length){done();return}
   picking={offer,done};const el=$('pick'),box=document.createElement('div');box.className='pbox cpick';
-  const h=document.createElement('h2');h.textContent='Choose a boon';const sub=document.createElement('p');sub.className='psub';sub.textContent=`Before floor ${depth}, ${FLOORS[depth-1]}. It lasts until this run ends.`;
+  const h=document.createElement('h2');h.textContent='Choose a boon';const sub=document.createElement('p');sub.className='psub';sub.textContent=`Before floor ${depth}, ${FLOORS[depth-1]}. Your hero keeps it for later runs.`;
   const row=document.createElement('div');row.className='crow';
   offer.forEach((c,i)=>{const b=document.createElement('button');b.className='mcard '+c.t;b.style.setProperty('--d',i*.08+'s');
     const tag=document.createElement('span');tag.className='ctag';tag.textContent=c.t==='class'?CLS[c.c].name:c.t==='pact'?'Pact':'Boon';
@@ -10402,7 +10412,7 @@ let BBFOR=0;
   if(CHESTPICK){const real=seeded;seeded=(t,f)=>f();try{_sc(done)}finally{seeded=real}}else _sc(done);
   if(!picking)return;const box=$('pick').querySelector('.pbox');
   if(boss&&picking.offer.every(c=>c.r==='b')){box.classList.add('bosspick');const h=box.querySelector('h2');if(h)h.textContent='Spoils of '+bbName(boss.name);
-    const sub=box.querySelector('.psub');if(sub)sub.textContent='Boss boons, made from the foe you just beat. Choose one; it lasts until this run ends.';$('rerollB')?.remove()}
+    const sub=box.querySelector('.psub');if(sub)sub.textContent='Boss boons, made from the foe you just beat. Choose one; your hero keeps it for later runs.';$('rerollB')?.remove()}
   if(CHESTPICK){const lg=CHESTPICK.r==='l',h=box.querySelector('h2');if(h)h.textContent=lg?'A legendary find':'A boon in the chest';const sub=box.querySelector('.psub');if(sub)sub.textContent='Choose one '+(lg?'legendary':'common')+' boon. It lasts until this run ends.';$('rerollB')?.remove()}}}
 const bbName=n=>n.toLowerCase().replace(/(^|\s)\S/g,m=>m.toUpperCase());
 
@@ -11127,7 +11137,61 @@ if(ONXBOX){
   padAuto='xbox';setTimeout(()=>{setInput('pad');refreshPrompts()},0);
 }
 
-</script><script>/* js/mobile.js */
+</script><script>/* js/guide.js */
+/* Deepdelve: a guide for new players. On a new save's first run, a small card at the bottom of the screen
+   walks through moving, jumping, attacking, rolling and the special, one step at a time; each step ends
+   when you do it. Later tips show once, when they first matter: the flask, the glow before a blow, the
+   first boss, the first boon pick and camp. Settings > Tips for new players turns it off; turning it back
+   on shows the tips again. The first two runs are a little gentler: on floors 1-5 foes hit 25% softer.
+   Not in daily runs, duels or the training yard. Saved in save.tut ({s: step, f: tips shown, done}). */
+let gEl=null,gCur=null,gT=0,gStart=null,gTipsWas=SET.tips;
+function tutState(){if(!save.tut)save.tut=(save.runs||0)>=3?{done:1,f:{}}:{s:0,f:{}};if(!save.tut.f)save.tut.f={};return save.tut}
+function guideFree(){return !training&&!daily&&!(typeof duelOn==='function'&&duelOn())}
+function guideOn(){return SET.tips!==false&&guideFree()}
+const GSTEPS=[
+ {h:'Move',t:()=>onTouch()?'Drag the stick to walk.':onPad()?'Use the left stick to walk.':`Use ${kp('L')} and ${kp('R')} to walk.`,ok:()=>gStart!==null&&Math.abs(pl.x-gStart)>48},
+ {h:'Jump',t:()=>`${kpress('J')} to jump onto ledges.`,ok:()=>!pl.onGround&&pl.vy<-1},
+ {h:'Attack',t:()=>`${kpress('A')}. Hold it for a stronger attack.`,ok:()=>['atk','charge','flame','dstab'].includes(pl.state)},
+ {h:'Roll',t:()=>`${kpress('O')}. Roll just as a blow lands to dodge it.`,ok:()=>pl.state==='roll'},
+ {h:()=>CLS[pl.cls].special,t:()=>`${kpress('S')} for your special. It recharges after each use.`,wait:()=>pl.scd===0,ok:()=>pl.scd>0},
+ {h:'Onward',t:()=>'Head right and find the door down to the next floor.',time:360}];
+const GTIPS={
+ flask:{when:()=>pl.hp<pl.max*.6&&pl.pot>0&&pl.state!=='dead',h:'Flask',t:()=>`${kpress('F')} to drink and heal. Each new floor gives one back.`,ok:()=>pl.state==='drink',time:900},
+ glow:{when:()=>pl.state==='hurt',h:'Read the glow',t:()=>fam(pl)==='knight'?`Foes glow before they strike. White: ${kpress('B')} to parry it. Red: roll away.`:'Foes glow before they strike. When you see it, roll away.',time:480},
+ boss:{when:()=>boss&&boss.aggro&&!boss.dead,h:'A boss',t:()=>'Learn its moves, hit it between them, and drink when you are low.',time:420}};
+function guideShow(h,t){if(!gEl){gEl=cEl('div','');gEl.id='guide';gEl.setAttribute('role','status');gEl.setAttribute('aria-live','polite')}
+  if(!gEl.isConnected)$('frame').append(gEl);const b=cEl('b','',typeof h==='function'?h():h);gEl.replaceChildren(b,cEl('span','',t));gEl.hidden=false}
+function guideHide(){if(gEl)gEl.hidden=true;gCur=null}
+function guideTick(){
+  if(SET.tips!==false&&gTipsWas===false){save.tut={s:0,f:{}};saveGame()}gTipsWas=SET.tips;
+  if(mode!=='play'||!pl||!guideOn()||(typeof paused!=='undefined'&&paused)||(typeof picking!=='undefined'&&picking)||!$('pick').hidden){if(gEl&&!gEl.hidden)gEl.hidden=true;return}
+  if(gCur&&gEl&&gEl.hidden)gEl.hidden=false;
+  const T=tutState();if(gStart===null)gStart=pl.x;
+  if(gCur){gT++;const c=gCur.c;const done=(c.ok&&c.ok())||(c.time&&gT>=c.time);
+    if(done){if(gCur.step)T.s++;else T.f[gCur.k]=1;if(T.s>=GSTEPS.length&&!T.done)T.done=1;saveGame();
+      if(gCur.step&&!c.time){gEl.classList.add('gok');setTimeout(()=>gEl&&gEl.classList.remove('gok'),400)}guideHide()}
+    else if(!gCur.step||!c.time)gEl.querySelector('span').textContent=c.t();return}
+  if(pl.state==='dead')return;
+  for(const k in GTIPS)if(!T.f[k]&&GTIPS[k].when()){gCur={k,c:GTIPS[k]};gT=0;guideShow(GTIPS[k].h,GTIPS[k].t());return}
+  if(!T.done&&depth===1&&T.s<GSTEPS.length){const c=GSTEPS[T.s];if(c.wait&&!c.wait())return;gCur={step:1,c};gT=0;guideShow(c.h,c.t())}}
+{const _t=tick;tick=function(){const r=_t.apply(this,arguments);try{guideTick()}catch(e){}return r}}
+{const _sr=startRun;startRun=function(){gStart=null;guideHide();return _sr.apply(this,arguments)}}
+/* the first two runs are gentler on the first five floors */
+function gentle(){return guideFree()&&(save.runs||0)<2&&depth<=5}
+{const _hp=hurtPlayer;hurtPlayer=function(d,...a){if(gentle()&&d>1)d=Math.max(1,Math.round(d*.75));return _hp.call(this,d,...a)}}
+/* the first boon pick says what boons are */
+{const _sc=showCards;showCards=function(done){const r=_sc.apply(this,arguments);try{const T=tutState(),box=$('pick');
+  if(SET.tips!==false&&guideFree()&&!T.f.boon&&box&&!box.hidden&&!box.querySelector('.gnote')){T.f.boon=1;saveGame();
+    const n=cEl('p','gnote','Boons make you stronger as you go down. Pacts give power at a cost, and last only this run.');
+    (box.querySelector('.psub')||box.querySelector('h2'))?.after(n)}}catch(e){}return r}}
+/* camp, after the first runs: where the gold and skill points go */
+{const _bh=buildHub;buildHub=function(){const r=_bh.apply(this,arguments);try{const T=tutState(),h=$('hub');
+  if(SET.tips!==false&&(save.runs||0)>=1&&(save.runs||0)<=2&&h&&!h.querySelector('.gnote')){
+    const n=cEl('p','gnote camp',`Gold you bring back buys upgrades at the Forge. Levels give skill points. ${kpress('T')} to spend them.`);
+    h.prepend(n)}}catch(e){}return r}}
+
+</script>
+<script>/* js/mobile.js */
 /* Deepdelve: the phone and tablet layer. Builds on touch.js (the on-screen controls) and makes playing on a
    touch screen feel good:
    - the game fills the screen while you play; held upright, the picture sits on top and the controls below it

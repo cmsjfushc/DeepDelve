@@ -9,6 +9,11 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-17 Guide for new players (live)
+- js/guide.js: on a new save's first run, a card walks through move, jump, attack, roll and the special; one-time tips for the flask, the glow before a blow, the first boss, the first boon pick and camp.
+- First two runs: foes on floors 1-5 hit 25% softer. Old saves (3+ runs) see none of it. Settings > Tips for new players turns it off; turning it on again replays the tips.
+- Boon pick text fixed: boons are kept for later runs (it said they last one run). "1 foe slain" plural fixed.
+
 ## 2026-12-17 Audit, adapt and harden fixes (live)
 - Tab no longer opens Skills (it moves between buttons); pause puts focus on Resume; toasts are read out; the game view has a label.
 - Warning toast when the browser can't save; warning before closing the page mid-run.

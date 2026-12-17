@@ -86,7 +86,7 @@ let BBFOR=0;
   if(CHESTPICK){const real=seeded;seeded=(t,f)=>f();try{_sc(done)}finally{seeded=real}}else _sc(done);
   if(!picking)return;const box=$('pick').querySelector('.pbox');
   if(boss&&picking.offer.every(c=>c.r==='b')){box.classList.add('bosspick');const h=box.querySelector('h2');if(h)h.textContent='Spoils of '+bbName(boss.name);
-    const sub=box.querySelector('.psub');if(sub)sub.textContent='Boss boons, made from the foe you just beat. Choose one; it lasts until this run ends.';$('rerollB')?.remove()}
+    const sub=box.querySelector('.psub');if(sub)sub.textContent='Boss boons, made from the foe you just beat. Choose one; your hero keeps it for later runs.';$('rerollB')?.remove()}
   if(CHESTPICK){const lg=CHESTPICK.r==='l',h=box.querySelector('h2');if(h)h.textContent=lg?'A legendary find':'A boon in the chest';const sub=box.querySelector('.psub');if(sub)sub.textContent='Choose one '+(lg?'legendary':'common')+' boon. It lasts until this run ends.';$('rerollB')?.remove()}}}
 const bbName=n=>n.toLowerCase().replace(/(^|\s)\S/g,m=>m.toUpperCase());
 
