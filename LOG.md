@@ -9,6 +9,9 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-17 /player command (live)
+- New table public.visits and RPC ping (tools/visits.sql, applied). js/analytics.js pings once a minute while the game is open: random device id, site, version, in a run or not, runs today. /player (.claude/skills/player) shows online now, today, new vs returning, 7/30 days, all time, runs, hours, website vs itch, versions, and leaderboard/weekly/account counts. Counting starts 17 Dec 2026; itch.io's own views/downloads stay on its dashboard.
+
 ## 2026-12-17 Fix: Save and the camp links couldn't be clicked (live)
 - The new-player camp tip (shown after runs 1-2) was put at the top of #hub, which pushed the menu links under the tabs row; the tabs covered Save, Settings, Suggest and Title. The tip now sits at the top of the Forge tab. Checked every camp button on desktop, a 1280x650 Chromebook and a phone.
 
