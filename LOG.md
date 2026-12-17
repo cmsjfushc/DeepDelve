@@ -9,6 +9,9 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-17 Attacks follow the mouse again (live)
+- Asked for. SET.attackDir defaults to 'mouse'; every player's setting was moved back to it once (SET.aimV=2). Settings > Attacks go can still pick "Where you face".
+
 ## 2026-12-17 Backup route for online play (live)
 - js/net/relay.js: when the direct link fails (school/work networks), online play goes through Supabase Realtime broadcast on the leaderboard project. Hosts always listen on it; clients switch after a failure or 12 s. Batched every 100 ms. ?relay=1 forces it.
 - Tested here, where PeerJS is blocked like at a school: two players joined in about 1 s and played. Not yet tried on a real school network.
