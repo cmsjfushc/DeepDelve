@@ -18,6 +18,7 @@
 - **Prompts name the buttons on your screen**, not keyboard keys: "Tap Skills to spend it", "Hold ↓ to revive", and no more "(E)" or "(Esc)".
 - **A move stick that appears wherever your left thumb lands**, and follows it if you slide far.
 - **New buttons:** icons, a press bounce, cooldown rings on Roll and Special (Special glows when it's ready), a flask count, a **Use** button that pops up next to things you can use, a **Skills** button when you have points, and **Hire** with its price.
+- **Title screen on upright phones:** the menu now sits below the picture instead of on top of the logo, with bigger buttons.
 - **Full screen button:** in the top row during a run, and as a link in camp. On iPhone it explains how to add Deepdelve to your home screen, which opens it without the browser bars.
 - **Vibration** on hits, parries and big moments, on phones that support it (Settings, Touch controls). Tap the screen to skip a boss entrance.
 

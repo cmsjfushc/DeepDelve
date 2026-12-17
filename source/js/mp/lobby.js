@@ -28,7 +28,7 @@ NET.on.link=L=>{if(NET.role==='client'){netSend(L,{t:'hi',p:PROTO,v:GAMEVER(),..
     if(fresh)box.append(cEl('p','tnote','Choose your hero for this save first (Begin a new save).'));
     $('title').replaceChildren(box);box.querySelector('button:not([disabled])')?.focus();return}
   _bt();
-  const box=$('title').querySelector('.tmenu');if(!box||box.querySelector('.mpbtn'))return;
+  const box=$('title').querySelector('.tmenu');if(titleSub||!box||box.querySelector('.mpbtn'))return;
   const b=mkBtn('Multiplayer','tbtn mpbtn',()=>{titleSub='mp';buildTitle()});// always open: the page itself explains that a new save needs a hero first
   const after=[...box.children].find(x=>/^Daily Run/.test(x.textContent));(after||box.firstChild).after(b)}}
 
