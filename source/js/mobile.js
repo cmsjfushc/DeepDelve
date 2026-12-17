@@ -131,3 +131,24 @@ const fsLabel=()=>document.fullscreenElement?'Exit full screen':'Full screen';
 {const _bh=buildHub;buildHub=function(){_bh();const l=$('hub')&&$('hub').querySelector('.clinks');
   if(!l||!onTouch()||l.querySelector('.lfs')||(fsOn()&&!document.fullscreenElement))return;
   const b=mkBtn(fsLabel(),'lnk lfs',mobileFullscreen);l.insertBefore(b,l.firstChild)}}
+
+/* ---------- iPhone: never zoom the page while playing ----------
+   Safari zooms on a double tap, and two thumbs moving together (stick + button) can read as a pinch. A zoomed page
+   cuts the game off, so on touch screens pinch and double-tap zoom are switched off, and a page that is already
+   zoomed snaps back when a run starts or the controls show. */
+{const vp=document.querySelector('meta[name=viewport]'),base='width=device-width,initial-scale=1,viewport-fit=cover';
+  const unzoom=()=>{if(!vp)return;const vv=window.visualViewport;if(vv&&vv.scale<=1.01)return;
+    vp.setAttribute('content',base+',maximum-scale=1,minimum-scale=1');setTimeout(()=>vp.setAttribute('content',base+',maximum-scale=1'),300)};
+  if(vp&&touchSeen)vp.setAttribute('content',base+',maximum-scale=1');
+  for(const t of['gesturestart','gesturechange','gestureend'])document.addEventListener(t,e=>{if(touchSeen)e.preventDefault()},{passive:false});
+  document.addEventListener('touchmove',e=>{if(e.touches.length>1||(typeof e.scale==='number'&&e.scale!==1)||(document.body.classList.contains('mplay')&&!(e.target.closest&&e.target.closest('.over'))))e.preventDefault()},{passive:false});
+  // the controls: no double-tap zoom, no text selection callout, nothing scrolls under a thumb
+  for(const t of['touchstart','touchmove'])TOV.addEventListener(t,e=>e.preventDefault(),{passive:false});
+  let lastTap=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastTap<320&&!e.target.closest('input,textarea,select'))e.preventDefault();lastTap=n},{passive:false});
+  window.visualViewport&&visualViewport.addEventListener('resize',()=>{if(document.body.classList.contains('mplay'))unzoom()});
+  const _s=tovSync;tovSync=function(force){_s(force);if(!TOV.hidden)unzoom()}}
+
+/* ---------- the controls hide while a menu is open (events, cards, shop, pause, skills, settings...) ---------- */
+const menuOpen=()=>!!document.querySelector('#frame .over:not([hidden]):not(#title):not(#ov)')||(typeof evOpen!=='undefined'&&evOpen)||(typeof paused!=='undefined'&&paused)||(typeof treeOpen!=='undefined'&&treeOpen);
+{const _s=tovSync;tovSync=function(force){_s(force);const mo=menuOpen();document.body.classList.toggle('menuup',mo);if(!TOV.hidden&&mo){TOV.hidden=true;tovShown=false;for(const k of['L','R','D','A','J','O','S'])held[k]=false}}}
+new MutationObserver(ms=>{if(ms.some(m=>!TOV.contains(m.target)))tovSync()}).observe($('frame'),{subtree:true,attributes:true,attributeFilter:['hidden']});

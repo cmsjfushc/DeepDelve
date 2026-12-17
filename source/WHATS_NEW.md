@@ -14,6 +14,7 @@
 - **Suggest**, on the title screen and in camp: send the developer an idea, a bug or anything else, with your name if you like.
 
 ### Phones and tablets
+- **iPhone fixes:** the page no longer zooms in during a run (pinch, double tap or two thumbs at once), and the touch buttons hide while an event, shop, pause or skills screen is open. Menus still scroll with a finger.
 - **The game fills the screen** while you play. Held upright, the picture sits at the top, your stats under it, and the controls below where your thumbs are. Android goes full screen when a run starts.
 - **Prompts name the buttons on your screen**, not keyboard keys: "Tap Skills to spend it", "Hold ↓ to revive", and no more "(E)" or "(Esc)".
 - **A move stick that appears wherever your left thumb lands**, and follows it if you slide far.

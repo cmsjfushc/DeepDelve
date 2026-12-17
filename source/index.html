@@ -423,7 +423,7 @@ button.tbtn:disabled{color:#5e584f;cursor:default}
 #tov .tk-t{border-color:rgba(255,215,120,.85);color:#ffe2a0;opacity:1;animation:tUse 1s ease-in-out infinite alternate}
 /* touch screen: no key letters on cards, and the skill-point badge can be tapped */
 .tmode kbd:empty,.tmode .ckey:empty{display:none}
-.tmode #hud{z-index:25}.tmode #hud #pts{pointer-events:auto;cursor:pointer;padding:2px 6px;border:1px solid rgba(255,210,120,.5);border-radius:6px}
+.tmode #hud{z-index:25}.menuup.tmode #hud{visibility:hidden}html,body{touch-action:manipulation}.tmode #hud #pts{pointer-events:auto;cursor:pointer;padding:2px 6px;border:1px solid rgba(255,210,120,.5);border-radius:6px}
 .tkeys{display:none;flex-wrap:wrap;gap:6px 16px;margin-bottom:8px}.tmode .tkeys{display:flex}.tmode .info .keys{display:none}
 /* playing on a touch screen: the game takes the whole screen */
 body.mplay{overflow:hidden}
