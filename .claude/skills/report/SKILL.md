@@ -37,6 +37,24 @@ and stop; never ask for a database password or secret key.
      offer to show the rest.
    - Never show `player_id`.
 
+2b. Suggestions are two-way. Also get the players' new follow-ups (answers to a reply) and show them under their
+   suggestion, in a short line each:
+
+   ```sql
+   select m.id, m.sid, m.at, m.msg, s.msg as original, s.name
+   from public.suggestion_msgs m join public.suggestions s on s.id = m.sid
+   where not m.from_dev and m.reported_at is null order by m.at;
+   ```
+   Mark the ones you showed: `update public.suggestion_msgs set reported_at = now() where id in (...);`
+   To reply, only when the user asks and gives (or approves) the wording, insert a message from the developer:
+
+   ```sql
+   insert into public.suggestion_msgs (sid, from_dev, msg) values (<suggestion id>, true, '<reply, up to 1000 letters>');
+   ```
+   The player sees it under Suggest, then Your messages, the next time the game is open (it checks about every 10
+   minutes). Only suggestions sent from version 3.1 or later (with a key) can get replies; older ones can't. Never put
+   anything private in a reply, and keep it short and kind.
+
 3. Mark the ones you showed as reported, using the ids from step 1:
 
    ```sql

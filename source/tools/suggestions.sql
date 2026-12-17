@@ -37,3 +37,25 @@ end $$;
 revoke all on function public.send_suggestion(text, text, text, text, text, text) from public;
 grant execute on function public.send_suggestion(text, text, text, text, text, text) to anon;
 revoke execute on function public.send_suggestion(text, text, text, text, text, text) from authenticated;
+
+-- ============ two-way: replies (added 17 December 2026) ============
+-- The developer replies by inserting into suggestion_msgs (from_dev = true); the player reads it under "Your messages"
+-- in the game and can answer (from_dev = false). A player proves a thread is theirs with a random key kept on their
+-- device; only its sha256 hash is stored (suggestions.key_hash). Nobody can read these tables through the game.
+alter table public.suggestions add column if not exists key_hash text;
+create index if not exists suggestions_key on public.suggestions (key_hash) where key_hash is not null;
+create table if not exists public.suggestion_msgs (
+  id bigserial primary key,
+  sid bigint not null references public.suggestions(id) on delete cascade,
+  at timestamptz not null default now(),
+  from_dev boolean not null,
+  msg text not null check (length(msg) between 1 and 1000),
+  reported_at timestamptz            -- set when /report has shown a player's follow-up
+);
+create index if not exists suggestion_msgs_sid on public.suggestion_msgs (sid, at);
+alter table public.suggestion_msgs enable row level security;
+revoke all on public.suggestion_msgs from anon, authenticated;
+revoke all on sequence public.suggestion_msgs_id_seq from anon, authenticated;
+-- send_suggestion(7 arguments, with p_key), my_threads(p_key) and add_followup(p_key, p_sid, p_msg) were applied to the
+-- project with the connector (migration "suggestion_threads"); see the migration for their bodies.
+-- Reply to suggestion 12:  insert into public.suggestion_msgs (sid, from_dev, msg) values (12, true, 'Thanks! Which floor?');

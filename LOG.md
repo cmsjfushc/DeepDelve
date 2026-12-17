@@ -9,6 +9,10 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-17 Two-way suggestions (live)
+- Players now see developer replies in the game: Suggest > Your messages (a count shows on the Suggest button, a toast once per visit), and can answer. js/suggest.js; database: suggestion_msgs, my_threads(p_key), add_followup, send_suggestion with a key (migration suggestion_threads, notes in tools/suggestions.sql). A player owns a thread through a random key on their device (hash stored).
+- I reply by inserting into suggestion_msgs when the user asks (see /report). /report now also lists players' follow-ups. Old suggestions (before this) can't get replies.
+
 ## 2026-12-17 Three bug fixes, v3.1 (live)
 - Cracked walls hid on floors 6 and deeper (the floors' own painting covered the crack): js/crackfix.js redraws it last, stronger, with a pale edge.
 - Chests on platforms, crumbling bridges, over pits or on spikes: js/chestfix.js moves them to the nearest flat stone floor, or removes them. About 1 chest in 5 was on shaky ground before; none now.
