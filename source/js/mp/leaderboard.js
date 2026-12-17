@@ -12,7 +12,7 @@ const lbNum=n=>n.toLocaleString('en-US');
 /* scores from other players are untrusted: rebuild each one from scratch, or drop it */
 function lbClean(x){if(!x||typeof x!=='object'||typeof x.id!=='string'||!/^u[a-z0-9]{1,14}$/.test(x.id)||!Object.hasOwn(CLS,x.c))return null;
   const s=lbInt(x.s,999999);if(!s)return null;
-  return{id:x.id,n:String(x.n||'').replace(/[<>]/g,'').trim().slice(0,16)||'Wanderer',s,c:x.c,f:clamp(lbInt(x.f,46),1,46),mr:clamp(lbInt(x.mr,10),1,10),w:!!x.w,k:lbInt(x.k,9999),d:lbInt(x.d,DIFFS.length-1),h:lbInt(x.h,7),m:clamp(lbInt(x.m,4),1,4),at:Math.min(lbInt(x.at,1e14),Date.now()),r:lbInt(x.r,99999),u:Math.min(lbInt(x.u,1e14),Date.now())}}
+  return{id:x.id,n:String(x.n||'').replace(/[<>]/g,'').trim().slice(0,16)||'Wanderer',s,c:x.c,f:clamp(lbInt(x.f,50),1,50),mr:clamp(lbInt(x.mr,10),1,10),w:!!x.w,k:lbInt(x.k,9999),d:lbInt(x.d,DIFFS.length-1),h:lbInt(x.h,7),m:clamp(lbInt(x.m,4),1,4),at:Math.min(lbInt(x.at,1e14),Date.now()),r:lbInt(x.r,99999),u:Math.min(lbInt(x.u,1e14),Date.now())}}
 function lbMerge(list){if(!Array.isArray(list))return false;let ch=false;
   for(const q of list.slice(0,LBMAX+1)){const x=lbClean(q);if(!x||x.id===LB.id)continue;const o=Object.hasOwn(LB.all,x.id)?LB.all[x.id]:null;
     if(!o){LB.all[x.id]=x;ch=true;continue}

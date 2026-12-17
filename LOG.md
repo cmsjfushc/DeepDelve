@@ -9,6 +9,11 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-17 v2.9: every run is 50 floors (live)
+- Asked for: no Abyss choice. FINAL is 50 for every normal run (crypt.js); the Black Sun on 16 is a normal boss (door down, checkpoint, 'sunless' granted on the kill); ABYSSEND 50 with four new floors and bosses before the Hollow God: The Glass Chapel / The Glass Monk (46), The Mother of Tides (47), The Furnace of Kings / The Furnace King (48), The Last Stair / The Last Step (49); the Hollow God is on 50. Each new boss has its own voice and temper.
+- World board accepts floors 1-50 (applied). Version 2.9 so 2.8 and 2.9 can't play together.
+- The new bosses' bodies are recoloured older bosses, like the other 30 deep ones; not brand-new drawings.
+
 ## 2026-12-17 Game-style UI (live)
 - Asked for: make the UI look like a real game, taking ideas from other roguelites (genre conventions only, no copied art). js/uiv2.js and the "forged UI" CSS block: panels framed in iron with a brass hairline and corner studs; buttons as pressable brass plates (actions) and iron plates (the rest); the HUD has a portrait medallion with a level badge, a thick framed health bar with ticks (pulses when low), bottles for flasks and a coin for gold; the boss bar is thick with brass end caps; boon cards are framed with a rarity gem on top.
 

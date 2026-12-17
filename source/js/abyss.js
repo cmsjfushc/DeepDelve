@@ -1,10 +1,10 @@
-/* Deepdelve: the Abyss, floors 17 to 46, opened by beating the Black Sun and choosing to go deeper.
+/* Deepdelve: floors 17 to 50, below the Black Sun (once "the Abyss"; every run is fifty floors now, with no choice to make).
    Each floor borrows the scenery, weather and music of one of floors 6-16 (its "src"), recoloured, with its own
    foes, traps, one rule of its own (ice, wind, low gravity, falling embers...) and its own boss.
    Also here: every boss in the game has a voice and a temper (lines it says, how it fights you) and weight
    (heavy bosses shake the ground). */
-const ABYSS0=17,ABYSSEND=46;
-ROMAN.push('XVII','XVIII','XIX','XX','XXI','XXII','XXIII','XXIV','XXV','XXVI','XXVII','XXVIII','XXIX','XXX','XXXI','XXXII','XXXIII','XXXIV','XXXV','XXXVI','XXXVII','XXXVIII','XXXIX','XL','XLI','XLII','XLIII','XLIV','XLV','XLVI');
+const ABYSS0=17,ABYSSEND=50;// every run is fifty floors now: these are simply floors 17 to 50, after the Black Sun
+ROMAN.push('XVII','XVIII','XIX','XX','XXI','XXII','XXIII','XXIV','XXV','XXVI','XXVII','XXVIII','XXIX','XXX','XXXI','XXXII','XXXIII','XXXIV','XXXV','XXXVI','XXXVII','XXXVIII','XXXIX','XL','XLI','XLII','XLIII','XLIV','XLV','XLVI','XLVII','XLVIII','XLIX','L');
 const inAbyss=()=>depth>=ABYSS0&&depth<=ABYSSEND;
 
 /* ---------- colour turning: hue in degrees, saturation and lightness multipliers ---------- */
@@ -53,6 +53,10 @@ const ABY=[
  FL('The Throne of Rot','Every king of the deep rots here',7,-60,1,.9,['spore',3],['bloat','bloat','burrower','revenant','revenant','shaman','ogre'],[['col',6,'spore'],['press',4]],'swarm'),
  FL('The Ember Heart','The fire under every fire',15,-10,1.3,1,['spark',2],['imp','imp','imp','golem','revenant','ogre','hound'],[['col',7,'gold'],['blade',3]],'ember'),
  FL('The Edge of Nothing','One more step and there is no floor at all',16,100,.7,.95,['mote',4],['wraith','banshee','revenant','golem','imp','xbow','wisp'],[['crumble',5],['blade',3]],'wind'),
+ FL('The Glass Chapel','Every window shows the day you will fall',11,190,.5,1.2,['shard',5],['golem','golem','wisp','revenant','banshee','xbow','shield'],[['spur',6,'crystal'],['icicle',4,'glass']],'slip'),
+ FL('The Mother of Tides','The sea came down here to sleep',13,150,1,.85,['mote',4],['drowned','eel','bloat','wraith','revenant','shaman','imp'],[['col',6,'bolt'],['crumble',4]],'fog'),
+ FL('The Furnace of Kings','Every crown ever melted was melted here',15,20,1.2,1.05,['spark',4],['imp','imp','golem','ogre','revenant','shield','hound'],[['press',5],['col',6,'gold']],'ember'),
+ FL('The Last Stair','Thirty more steps. Then nothing at all',16,240,.5,.8,['mote',5],['revenant','banshee','golem','wraith','imp','xbow','wisp','shield'],[['blade',3],['spur',5,'spear']],'quake'),
  FL('The Hollow God','Below everything, something was always listening',16,160,.9,1.05,['gold',3],['revenant','revenant','golem','banshee','imp','wisp','shield','xbow'],[['col',6,'light'],['spur',5,'crystal']],'glass')];
 const ABYF=d=>ABY[d-ABYSS0];
 const RULEDESC={slip:'The floor is slick: you slide when you stop.',ember:'Embers fall from above. Watch for their glow on the floor.',haste:'Foes here move faster.',glass:'Everyone hits 35% harder, you and your foes.',
@@ -139,14 +143,14 @@ function abyssAsk(){ABYASK=true;const el=$('pick'),box=cEl('div','pbox abyask');
 function abyssDown(){FINAL=ABYSSEND;hudKey='';grant('sunless');const p=pl;if(!daily){save.cp=save.cp||{};save.cp[p.cls]=Math.max(save.cp[p.cls]||1,ABYSS0);saveGame()}
   door={x:(LW-8)*TS,y:ARN.fy*TS-46,w:32,h:46,t0:tk};burst(door.x+16,door.y+30,'#c8a8ff',40,{sp:2.4,glow:1,life:44,g:-.02});doShake(10);sfx('roar');
   toast('The Abyss opens','Pick up the Amulet and take the door down · your next run can start on floor '+ABYSS0)}
-{const _br=bossReward;bossReward=function(){const r=_br.apply(this,arguments);if(depth===RUNLEN&&FINAL===RUNLEN&&!daily&&!(typeof RUSH!=='undefined'&&RUSH)&&!(typeof isClient==='function'&&isClient()))setTimeout(()=>{if(mode==='play'&&depth===RUNLEN)abyssAsk()},900);return r}}
+{const _br=bossReward;bossReward=function(){const r=_br.apply(this,arguments);if(false&&depth===RUNLEN&&FINAL===RUNLEN&&!daily&&!(typeof RUSH!=='undefined'&&RUSH)&&!(typeof isClient==='function'&&isClient()))setTimeout(()=>{if(mode==='play'&&depth===RUNLEN)abyssAsk()},900);return r}}
 {const _t=tick;tick=function(){if(ABYASK&&mode==='play'){pollPad();pressed.clear();return}return _t()}}
 {const _pm=padMenu;padMenu=function(){if(ABYASK)return $('pick');return _pm()}}
 // the last boss drops something worth climbing back for
 {const _k=killEnemy;killEnemy=function(e){const was=e.dead;_k(e);if(!was&&e.dead&&e===boss&&depth===ABYSSEND)pickups.push({x:e.x+e.w/2-5,y:e.y+10,w:10,h:10,vy:-3,k:'amulet',t:0})}}
 {const _er=endRun;endRun=function(won){const d=depth;if(won&&d>=ABYSSEND&&!daily)grant('abyss_end');const r=_er.apply(this,arguments);
-  if(won&&d>=ABYSSEND)setTimeout(()=>{const t=$('ovt'),p=$('ovp');if(t)t.textContent='The Abyss Is Silent';if(p)p.textContent='The Hollow God was only a hunger with a name. It goes quiet, and for the first time in a thousand years nothing below the world is listening. You climb forty-six floors with the Amulet warm in your hand.'},40);return r}}
-ACH.push({id:'abyss_in',n:'Deeper Still',d:'Go down into the Abyss.',i:'▼'},{id:'abyss_mid',n:'Halfway to Nothing',d:'Reach floor 31.',i:'◆'},{id:'abyss_end',n:'Silence',d:'Beat the Hollow God on floor 46.',i:'✦'});
+  if(won&&d>=ABYSSEND)setTimeout(()=>{const t=$('ovt'),p=$('ovp');if(t)t.textContent='The Deep Is Silent';if(p)p.textContent='The Hollow God was only a hunger with a name. It goes quiet, and for the first time in a thousand years nothing below the world is listening. You climb fifty floors with the Amulet warm in your hand.'},40);return r}}
+ACH.push({id:'abyss_in',n:'Deeper Still',d:'Go below the Black Sun, to floor 17.',i:'▼'},{id:'abyss_mid',n:'Halfway to Nothing',d:'Reach floor 31.',i:'◆'},{id:'abyss_end',n:'Silence',d:'Beat the Hollow God on floor 50.',i:'✦'});
 
 /* ---------- moves the Abyss bosses are made of: col is the colour, s the shape of what they throw ---------- */
 const MV={
@@ -202,6 +206,10 @@ const ABOSS=[
  BL('rottingking','THE ROTTING KING','Every King Down Here Ends Up Like Him','170,220,110','r','first',1.35,-130,.9,.9,'cruel',['cleave','slam'],['summon','pillars'],['rain'],'pillars','spore'),
  BL('emberheart','THE EMBER HEART','The Fire Under Every Fire','255,120,40','d','pharaoh',1.3,-30,1.3,1.1,'patient',['bounce','fan'],['nova','rain'],['sweep'],'rain','sand',1),
  BL('gatekeeper','THE GATEKEEPER','Nothing Passes. Nothing Ever Has','240,200,120','r','gaoler',1.6,170,.8,.9,'proud',['slam','cleave'],['charge','pillars'],['leap'],'charge','block'),
+ BL('glassmonk','THE GLASS MONK','Prays Until You Shatter','200,240,255','r','abbot',1.3,190,.5,1.2,'patient',['slam','cleave'],['pillars','fan'],['nova'],'slam','crystal'),
+ BL('tidemother','THE MOTHER OF TIDES','Every Wave Comes Home to Her','90,210,190','d','wyrm',1.3,150,1,.9,'erratic',['blink','sweep'],['rain','bounce'],['summon'],'blink','ice',1),
+ BL('furnaceking','THE FURNACE KING','Wears Every Crown at Once','255,150,60','r','first',1.5,10,1.3,1.05,'aggressive',['charge','cleave'],['rain','pillars'],['nova','leap'],'charge','block'),
+ BL('laststep','THE LAST STEP','Waits Where the Stairs Run Out','180,170,220','r','dking',1.35,230,.6,.9,'cruel',['blink','slam'],['homing','fan','pillars'],['summon','sweep'],'blink','shard'),
  BL('hollowgod','THE HOLLOW GOD','Below Everything, It Was Always Listening','255,240,200','d','blacksun',1.25,60,.6,1.2,'cunning',['blink','nova'],['sweep','homing','rain'],['summon','beam'],'blink','glass',1)];
 const RELICFX=[
  ['+12% damage.',s=>{s.dmg+=.12}],['+30 maximum health.',s=>{s.hp+=30}],['+3 armor.',s=>{s.armor+=3}],['+10% critical chance.',s=>{s.crit+=.1}],['Every kill heals 3.',s=>{s.life+=3}],
@@ -269,6 +277,10 @@ const PERS={
  rottingking:{v:70,t:'cruel',l:['Kneel in the rot.','Fester.','My flesh falls away anyway.','Every king rots! EVERY KING!','Crumbling...','Rest... in rot...']},
  emberheart:{v:90,t:'patient',l:['Every fire began with me.','Burn.','You cannot cool me.','The heart beats faster!','The beat... slows...','Embers... only embers...']},
  gatekeeper:{v:45,t:'proud',l:['Nothing passes.','Turned back.','You scratch the gate.','THE GATE WILL HOLD!','The hinge... breaks...','Pass... then...']},
+ glassmonk:{v:150,t:'patient',l:['Kneel. The glass is listening.','Crack.','You chipped the saint!','Let every window break!','So many... pieces...','Pray for me... quietly...']},
+ tidemother:{v:75,t:'erratic',l:['Come in. The water is warm.','Under you go.','The tide does not bruise.','ALL THE SEA, AT ONCE!','I am... going out...','The water... is calm now...']},
+ furnaceking:{v:65,t:'aggressive',l:['Bow. Then burn.','Melt!','You dent the crown!','Feed the furnace everything!','The fire... cools...','Melt me... into something kind...']},
+ laststep:{v:55,t:'cruel',l:['There is no step after this one.','Fall.','You should not be standing.','Then we both go down!','The stair... ends...','Go on... there is nothing below...']},
  hollowgod:{v:40,t:'cunning',l:['I have been listening to you since floor one.','I heard that coming.','You surprise me. Nothing surprises me.','THEN HEAR EVERYTHING!','The silence... is so loud...','Listen... to the quiet...']}};
 const TEMPLN={aggressive:{heal:'Drink faster!',kill:'Again! Get up again!'},patient:{heal:'Rest. I will wait.',kill:'It was always going to end so.'},cunning:{heal:'I saw that.',kill:'Predictable.'},
   cruel:{heal:'It will not be enough.',kill:'Stay down there.'},proud:{heal:'Yes, mend yourself. Make it worth my while.',kill:'Kneel, as you should.'},erratic:{heal:'Heal! Heal! Ha!',kill:'Broken! Broken toy!'}};
@@ -304,3 +316,5 @@ const weightOf=e=>{const T=ET[e.k];if(!T||T.fly)return 0;return clamp(T.w*T.h/14
   const a=Math.min(1,age/8,(BUB.life-age)/20),x=e.x+e.w/2,y=e.y-8+(e.yo||0);g.save();g.globalAlpha=a;g.font='600 7px "Alegreya Sans",sans-serif';const w=Math.min(170,g.measureText(BUB.txt).width+10),bx=clamp(x-w/2,cam.x+4,cam.x+VW-w-4);
   g.fillStyle='rgba(12,10,9,.86)';g.strokeStyle='rgba('+((BOSSES.find(B=>B.k===e.k)||{}).col||'230,220,200')+',.8)';g.lineWidth=.6;g.beginPath();g.roundRect?g.roundRect(bx,y-12,w,11,2):g.rect(bx,y-12,w,11);g.fill();g.stroke();
   g.fillStyle='#f2eadc';g.textAlign='center';g.fillText(BUB.txt,bx+w/2,y-4,w-6);g.restore();return r}}
+/* beating the Black Sun is its own feat, now that the run goes on past it */
+{const _k=killEnemy;killEnemy=function(e){const was=e&&e.dead;_k.apply(this,arguments);if(e&&!was&&e.dead&&(e.k==='blacksun'||e.k==='first')&&depth===RUNLEN&&!daily)grant('sunless')}}
