@@ -4,3 +4,5 @@ exclude:
   - source
   - CLAUDE.md
   - README.md
+  - LOG.md
+  - skills-lock.json

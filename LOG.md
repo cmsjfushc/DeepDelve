@@ -1,0 +1,46 @@
+# Deepdelve work log
+
+What was done, newest first, in plain words. One entry per update: what changed, whether it is live, and anything
+left open. `CLAUDE.md` holds the standing rules; this file holds the story. Player-facing patch notes are in
+`source/WHATS_NEW.md`.
+
+## Open
+- Not tested by real people yet: an online game between two homes (the fix for a friend in Canada is live), a real
+  PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
+- A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
+- Not redone yet in the new menu style: the in-game HUD (health bar, "ready" tags).
+
+## 2026-12-17 (afternoon)
+- **Work log** (this file) added instead of the claude-mem memory program: claude-mem needs a background program,
+  watches every action with a second AI (doubling cost), keeps its memory in the container (lost every cloud
+  session) and sends telemetry by default.
+- **Superpowers skills** (obra/superpowers, 15 skills) added after reading all 80 files; `CLAUDE.md` says where this
+  project's rules win.
+- **Menus redone** with Anthropic's frontend-design skill: night-stone panels, parchment text, brass for actions,
+  ember red only for danger, a riveted brass Descend plate, boon rarity shown by card edges, no dot-joined labels.
+  Live.
+- **find-skills** skill added; skills.sh allowed in the cloud environment's network so searches work.
+- **v2.8, the Abyss**: after the Black Sun, keep the Amulet and win, or descend to floors 17-46. Each floor has its
+  own look, weather, foes, traps, one rule and a boss (30 new bosses). Every boss now talks, has a temper, and heavy
+  bosses shake the floor. Leaderboard accepts floors up to 46. Fixed a 2-3 second freeze on phones caused by a canvas
+  filter. Live.
+- Saves stay locked to one hero, even for new heroes (the user said no to switching).
+
+## 2026-12-17 (early morning)
+- **v2.7, bigger Forge**: weapons to 10 levels, armour to 9, belt to 8 flasks, five new shared upgrades.
+- **v2.6, three new heroes**: Paladin, Huntress, Necromancer, each with weapons, finds, special, 12-skill tree.
+- **Ten more Legendary boons**; gilded vaults offer a choice of them.
+- **Every player report fixed** (13 at the time): co-op shop freeze, leaving co-op, invisible rats, enemies that
+  couldn't reach you, kept boons shown in camp; mini-bosses off, longer floors, higher double jump, attacks where you
+  face, touch/keyboard switching, bigger skill tree, quicker Caveman.
+- **Monsters inside walls** fixed (flying foes drifted through stone).
+- **Boons kept after death**, boss boons made from each boss, chest boons as a choice, Suggest in the pause menu.
+- **Traps kill enemies**, and enemies avoid walking into them.
+- **Xbox**: plays in Microsoft Edge with a controller and fills the TV.
+- Fixed endless reloading after resetting a save while signed in; online play between homes gets relay servers and a
+  longer wait.
+
+## 2026-12-16
+- The game moved into this repository with its source, build scripts, the official website, automatic itch.io
+  uploads, the world leaderboard, accounts and cloud saves, suggestions with `/report`, `/up` and `/12`, phone and
+  iPhone fixes, and floor 16 with the Black Sun.
