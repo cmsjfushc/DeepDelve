@@ -9,6 +9,9 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-17 Santa's arena dressed for Christmas (live)
+- js/xmas.js: while the Santa fight is on, a night sky with stars, an aurora and the moon, snowy hills and pine trees (some lit), no roof, snow-capped ground with icicles, a great lit tree with a star and presents, candy-cane posts with blinking strings of lights, little snowmen. No torches or banners. The floor's title card no longer shows there.
+
 ## 2026-12-17 Christmas: Santa event (live)
 - js/xmas.js (1 Dec to 10 Jan): in half of runs, 5-10 minutes in (on a normal floor, before its boss), Frost the snowman offers a trip to Santa. Yes: a snowy hall and SANTA CLAUS (deepBoss with moves slam, charge, rain, fan, homing, nova, summon; his own drawing and lines; health 1.4x the floor's boss). Win: full health, gold, 2 shards, a Legendary pick ("Santa's sack"), and a Warrior Snowman ally for the run (3x health, a frost nova every few seconds, doesn't count toward the 2 hirelings, rebuilds each floor). Then back to the start of the same floor (regenerated). Not in daily/weekly, Boss Rush, yard, duels or online.
 - While the fight is on BOSSES[depth-1] is swapped for Santa's entry and swapped back after (also on death).

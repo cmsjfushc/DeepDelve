@@ -40,7 +40,7 @@ function freeFromSecrets(){for(const e of enemies){if(e.dead||ET[e.k].isBoss)con
       const b=mkBtn(n,'chip'+(on?' sel':''),()=>{if(k)save.hirePick=k;else delete save.hirePick;saveGame();sfx('pick');buildHub()});b.dataset.k='hp-'+(k||'mix');b.setAttribute('aria-pressed',on);row.append(b)}
     d.append(row);pg.append(d)}}catch(e){}return r}}
 /* the floor's title card is not drawn while a menu covers the game (it showed through the death screen) */
-{const _fc=drawFloorCard;drawFloorCard=function(){if(mode!=='play'&&mode!=='trans')return;if(typeof picking!=='undefined'&&picking)return;if(typeof paused!=='undefined'&&paused)return;return _fc.apply(this,arguments)}}
+{const _fc=drawFloorCard;drawFloorCard=function(){if(mode!=='play'&&mode!=='trans')return;if(typeof XM!=='undefined'&&XM&&XM.active)return;if(typeof picking!=='undefined'&&picking)return;if(typeof paused!=='undefined'&&paused)return;return _fc.apply(this,arguments)}}
 /* ledge help (a report: "some spots you can't jump up to very well"): pressing toward a wall in the air, with your
    feet up to 14 px below its top and room above it, lifts you onto it */
 {const _up=updatePlayer;updatePlayer=function(){const r=_up.apply(this,arguments);try{const p=pl;
