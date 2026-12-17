@@ -5,9 +5,14 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
 `source/WHATS_NEW.md`.
 
 ## Open
-- Not tested by real people yet: an online game between two homes (the fix for a friend in Canada is live), a real
+- Not tested by real people yet: the backup route on a real school network, an online game between two homes (the fix for a friend in Canada is live), a real
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
+
+## 2026-12-17 Backup route for online play (live)
+- js/net/relay.js: when the direct link fails (school/work networks), online play goes through Supabase Realtime broadcast on the leaderboard project. Hosts always listen on it; clients switch after a failure or 12 s. Batched every 100 ms. ?relay=1 forces it.
+- Tested here, where PeerJS is blocked like at a school: two players joined in about 1 s and played. Not yet tried on a real school network.
+- Free plan: about 2 million Realtime messages a month, roughly 10-15 hours of relayed co-op. Check usage in Supabase if players use it a lot.
 
 ## 2026-12-17 Foes fight hirelings (live)
 - From a player report. js/allyfoes.js: a foe turns on a hireling that is closer than you or just hit it, runs its AI against a stand-in, and blows land on the hireling; crossbow bolts, hexes and fireballs stop on hirelings. Hirelings have 30% more health. Solo only.
