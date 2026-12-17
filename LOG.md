@@ -9,6 +9,9 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-17 Public game announcements, PGA (live)
+- /announce posts a message every player sees as a banner in the menus (title and camp) until it ends (7 days by default) or they close it. js/announce.js, public.announcements, announcements_now() (migration announcements, tools/announcements.sql), skill .claude/skills/announce. Nothing is posted yet. Only post with the user's exact words or OK.
+
 ## 2026-12-17 Two-way suggestions (live)
 - Players now see developer replies in the game: Suggest > Your messages (a count shows on the Suggest button, a toast once per visit), and can answer. js/suggest.js; database: suggestion_msgs, my_threads(p_key), add_followup, send_suggestion with a key (migration suggestion_threads, notes in tools/suggestions.sql). A player owns a thread through a random key on their device (hash stored).
 - I reply by inserting into suggestion_msgs when the user asks (see /report). /report now also lists players' follow-ups. Old suggestions (before this) can't get replies.
