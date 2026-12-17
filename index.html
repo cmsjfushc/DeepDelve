@@ -738,8 +738,8 @@ const FEEL={
   pyroCast:12,         // frame the firebolt leaves the staff
   pyroEnd:24,          // frames for a whole firebolt cast
   /* ---------- class kits: hold attack ---------- */
-  chargeStart:12,      // hold attack this many frames to start charging (taps still combo)
-  chargeMin:14,        // release earlier than this and the charge fizzles
+  chargeStart:18,      // hold attack this many frames to start charging (taps still combo)
+  chargeMin:20,        // release earlier than this and the charge fizzles
   chargeFull:34,       // frames to a full charge
   chargeCd:20,         // frames before another heavy can start
   cleaveWind:6,        // Knight cleave: frames from release to impact
@@ -942,7 +942,7 @@ function buildSettings(){
     const b=mkBtn(names[opts.indexOf(cur)]||names[0],'tog'+(cur!==opts[0]?' on':''),()=>{SET[key]=opts[(opts.indexOf(SET[key])+1)%opts.length];saveSettings();buildSettings();st.querySelector('[data-set='+key+']')?.focus()});b.dataset.set=key;row.append(n,b);return row};
   const tg=(label,key)=>{const r=toggle(label,SET[key]!==false,()=>{SET[key]=SET[key]===false;saveSettings();buildSettings();st.querySelector('[data-set='+key+']')?.focus()});r.querySelector('button').dataset.set=key;return r};
   combat.append(cyc('Hit freeze (hitstop)','hitstop',['off','low','full'],['Off','Low','Full']),tg('Screen flashes','flash'),tg('Slow motion','slowmo'),tg('Damage numbers','nums'),tg('Enemy health bars','hpbars'),
-    cyc('Aim assist (bow, fire)','aim',['off','low','full'],['Off','Low','Full']),cyc('Mini-bosses','minis',['off','on'],['Off','On']),cyc('Attacks go','attackDir',['mouse','face'],['Toward the mouse','Where you face']),tg('Tips for new players','tips'));
+    cyc('Aim assist (bow, fire)','aim',['off','low','full'],['Off','Low','Full']),cyc('Mini-bosses','minis',['off','on'],['Off','On']),cyc('Attacks go','attackDir',['mouse','face'],['Toward the mouse','Where you face']),tg('Hold attack to charge','charge'),tg('Tips for new players','tips'));
   if(RM){const m=document.createElement('p');m.className='snote';m.textContent='Your device asks for reduced motion, so shake, flashes and slow motion stay off.';combat.append(m)}
   if(muted){const m=document.createElement('p');m.className='snote';m.textContent='Sound is muted.'+(onPad()||onTouch()?'':` Press ${kp('M')} to turn it back on.`);audio.append(m,mkBtn('Turn sound on','tog',()=>{toggleMute();buildSettings()}))}
   if(onPad()){box.append(head,sec('Controller'),...padSettings(cyc),sec('Sound and screen'),audio,sec('Combat'),combat);const y=st.scrollTop;st.replaceChildren(box);st.scrollTop=y;return}
@@ -1297,6 +1297,11 @@ const mouseAiming=()=>mouse.on&&performance.now()-mouse.last<5000;
 function aimFor(p,range){if(padAim){if(Math.abs(padAim.x)>.15)p.face=padAim.x>0?1:-1;return clamp(Math.atan2(padAim.y,Math.abs(padAim.x)||.01),-1.45,1.45)}if(!mouseAiming())return null;const dx=mouse.sx+cam.x-(p.x+5),dy=mouse.sy+cam.y-(p.y+9);if(SET.attackDir!=='mouse'&&Math.abs(dx)>2&&Math.sign(dx)!==p.face)return null;/* attacks go where you face: the mouse never turns you around */if(Math.abs(dx)>2)p.face=dx>0?1:-1;return clamp(Math.atan2(dy,Math.abs(dx)),-1.45,1.45)}
 cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;if(e.button===0)press('A');if(e.button===2)press('S')});
 addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')return;if(e.button===0)held.A=false;if(e.button===2)held.S=false});
+/* a button let go outside the game (itch.io's frame, another window) never sends pointerup: the charge stuck on. Check the real buttons. */
+addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;if(!(e.buttons&1)&&mouse.downA){mouse.downA=false;held.A=false}if(!(e.buttons&2)&&mouse.downS){mouse.downS=false;held.S=false}},{passive:true});
+document.addEventListener('mouseleave',()=>{if(mouse.downA)held.A=false;if(mouse.downS)held.S=false});
+addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){mouse.downA=e.button===0||mouse.downA;mouse.downS=e.button===2||mouse.downS}},true);
+addEventListener('pointerup',e=>{if(e.pointerType==='mouse'){if(e.button===0)mouse.downA=false;if(e.button===2)mouse.downS=false}},true);
 for(const b of document.querySelectorAll('#touch button')){
   const k=b.dataset.k,up=()=>{held[k]=false;b.style.filter=''};
   b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture?.(e.pointerId);press(k);b.style.filter='brightness(1.6)'});
@@ -3355,6 +3360,9 @@ function tryBlock(e,d,dir,o){
 /* Deepdelve: Floor hazards. Each floor has its own trap, always telegraphed and always avoidable.
    Gatehouse: swinging blades · Cellars: collapsing floors · Ossuary: bone-spike traps · Ember Vault: fire vents */
 let hazards=[],crumb=new Map();
+/* the blade only cuts near the bottom of its swing, and swings slower, so a well-timed run gets under it (it used to be
+   impossible: the arc was wider than you can cross between passes). A roll also goes through it. */
+const BLADE_CUT=.3,BLADE_SLOW=1.6;
 Object.assign(SFX,{
  bladeSw(){nz(.32,'bandpass',380*vr(),1500,1.6,.26);tn('sine',140,90,.2,.04)},
  creak(){nz(.25,'bandpass',900,700,9,.07);tn('sawtooth',150,130,.2,.02)},
@@ -3373,7 +3381,7 @@ function genHazards(arena){
   const spots=(n,r,minGap,need)=>{const out=[];for(let tries=0;tries<400&&out.length<n;tries++){const x=ri(30,arena-10);if(!flatAt(x,r)||!need(x))continue;if(out.some(o=>Math.abs(o-x)<minGap))continue;out.push(x)}return out.sort((a,b)=>a-b)};
   if(depth===1){ // pendulum blades hung from the vault
     for(const x of spots(2,3,40,x=>gnd[x]-ceil[x]>=8)){const py=(ceil[x]+1)*TS,len=gnd[x]*TS-py-13;
-      hazards.push({k:'blade',x:x*TS+8,y:py,len,per:ri(130,165),ph:ri(0,160),amp:rf(.9,1.05),a:0,pa:0,hit:0})}
+      hazards.push({k:'blade',x:x*TS+8,y:py,len,per:Math.round(ri(130,165)*BLADE_SLOW),ph:ri(0,160),amp:rf(.9,1.05),a:0,pa:0,hit:0})}
   }
   if(depth===2){ // spike pits get a crumbling stone bridge
     for(let x=20;x<arena-2;x++){if(gnd[x]>=0||gnd[x-1]<0)continue;let e=x;while(e<arena&&gnd[e]<0)e++;const row=gnd[x-1];
@@ -3422,7 +3430,7 @@ function updHazards(){
       if(Math.sign(h.a)!==Math.sign(h.pa)&&near(h.x))sfx('bladeSw',h.x);
       if(Math.abs(h.a)>h.amp*.97&&Math.abs(h.pa)<=h.amp*.97&&near(h.x,VW*.45))sfx('creak',h.x);
       if(h.hit>0)h.hit--;
-      if(!h.hit)eachP(q=>{if(!h.hit&&ov({x:bx-11,y:by-6,w:22,h:16},q)){const v=Math.cos((tk+h.ph)/h.per*6.283);trapHit(h,.4,bx-Math.sign(v)*20);h.hit=30}});
+      if(!h.hit&&Math.abs(h.a)<BLADE_CUT)eachP(q=>{if(!h.hit&&!(q.state==='roll'&&typeof rollIF==='function'&&rollIF(q))&&ov({x:bx-11,y:by-6,w:22,h:16},q)){/* a well-timed roll passes through: the blade is too wide to outrun */const v=Math.cos((tk+h.ph)/h.per*6.283);trapHit(h,.4,bx-Math.sign(v)*20);h.hit=30}});
       for(const e of enemies)if(!e.dead&&!e.sleep&&!ET[e.k].isBoss&&!(e.bhit>tk)&&ov({x:bx-11,y:by-6,w:22,h:16},e)){e.bhit=tk+30;trapFoe(e,.5,Math.sign(Math.cos((tk+h.ph)/h.per*6.283))||1,3)}
     }
     if(h.k==='bones'){const c=(tk+h.ph)%h.per;
@@ -4463,7 +4471,7 @@ function foeInFront(p,r){for(const e of enemies){if(e.dead||e.hide||e.sleep)cont
 {const _up=updatePlayer;updatePlayer=function(){const p=pl;
   if(p&&p.state!=='dead'){
     p.aHeld=held.A?(p.aHeld||0)+1:0;if(p.chCd>0)p.chCd--;if(p.closeCd>0)p.closeCd--;
-    if(isHeavyCls(p)&&p.aHeld>=FEEL.chargeStart&&!(p.chCd>0)){const st=p.state,ph=st==='atk'?atkPhase(p):'';
+    if(isHeavyCls(p)&&SET.charge!==false&&p.aHeld>=FEEL.chargeStart&&!(p.chCd>0)){const st=p.state,ph=st==='atk'?atkPhase(p):'';
       if(st==='normal'||st==='atk'&&ph!=='active'&&!(fam(p)==='rogue'&&p.ci===9)){
         p.state=fam(p)==='pyro'?'flame':'charge';p.t=0;p.ab=0;p.hitSet=new Set();p.full=0;if(p.state==='flame')sfx('flameOn');else sfx('chargeUp')}}}
   _up();
@@ -5487,7 +5495,7 @@ function layRooms(x0,arena,g0){
 /* trap rooms: each 'h' becomes this floor's own trap */
 function roomHazards(){if(!RM_MARK)return;const d=Math.min(depth,4);
   for(const m of RM_MARK.h){const x=m.x,row=m.y;if(hazards.some(h=>Math.abs(h.x-x*TS)<5*TS))continue;
-    if(d===1){if(row-ceil[x]<8)continue;const py=(ceil[x]+1)*TS;hazards.push({k:'blade',x:x*TS+8,y:py,len:row*TS-py-13,per:ri(130,165),ph:ri(0,160),amp:rf(.9,1.05),a:0,pa:0,hit:0})}
+    if(d===1){if(row-ceil[x]<8)continue;const py=(ceil[x]+1)*TS;hazards.push({k:'blade',x:x*TS+8,y:py,len:row*TS-py-13,per:Math.round(ri(130,165)*BLADE_SLOW),ph:ri(0,160),amp:rf(.9,1.05),a:0,pa:0,hit:0})}
     if(d===2){for(let i=x-1;i<=x+1;i++){if(gnd[i]!==row)continue;for(let y=row;y<LH;y++)tl[y*LW+i]=0;tl[(LH-2)*LW+i]=3;tl[(LH-1)*LW+i]=1;tl[row*LW+i]=5;crumb.set(row*LW+i,{tx:i,ty:row,st:0,t:0});gnd[i]=-1}}
     if(d===3)hazards.push({k:'bones',x:x*TS-TS,y:row*TS,w:2*TS,per:210,ph:ri(0,209),h:0});
     if(d===4&&row-ceil[x]>=6)hazards.push({k:'vent',x:x*TS+2,y:row*TS,w:12,per:200,ph:ri(0,199),f:0})}}
@@ -5704,7 +5712,7 @@ function drawMerchant(g){
   g.strokeStyle='#3a2c1c';g.lineWidth=1;g.beginPath();g.moveTo(-6,1);g.lineTo(-8,-12);g.stroke();
   g.restore();
   // prompt and speech
-  if(merNear()&&!shopOpen){const a=.6+Math.sin(tk*.12)*.3;g.font='bold 6px Rubik,sans-serif';g.textAlign='center';g.fillStyle=`rgba(0,0,0,.7)`;g.fillText((inputMode==='pad'?'↓':'S / ↓')+'  Trade',x+.5,y-40.5);g.fillStyle=`rgba(232,208,150,${a})`;g.fillText((inputMode==='pad'?'↓':'S / ↓')+'  Trade',x,y-41)}
+  if(merNear()&&!shopOpen){const a=.6+Math.sin(tk*.12)*.3;g.font='bold 6px Rubik,sans-serif';g.textAlign='center';g.fillStyle=`rgba(0,0,0,.7)`;g.fillText((onTouch()?'Use':inputMode==='pad'?'↓':'S / ↓')+'  Trade',x+.5,y-40.5);g.fillStyle=`rgba(232,208,150,${a})`;g.fillText((inputMode==='pad'?'↓':'S / ↓')+'  Trade',x,y-41)}
   if(merSay&&!shopOpen){const s=merSay.t,a=Math.min(1,merSay.life/30);g.font='italic 6px Georgia,serif';g.textAlign='center';const w=Math.min(150,g.measureText(s).width+10);
     const lines=wrapTxt(g,s,140);const hgt=lines.length*7+5,bx=x-w/2,by=y-52-hgt;g.globalAlpha=a;g.fillStyle='rgba(16,13,10,.88)';g.fillRect(bx,by,w,hgt);g.strokeStyle='#5a4a2c';g.lineWidth=.5;g.strokeRect(bx,by,w,hgt);
     g.fillStyle='#e4d8bc';lines.forEach((l,i)=>g.fillText(l,x,by+7+i*7));g.globalAlpha=1}
@@ -5874,9 +5882,11 @@ function swapW(){const p=pl;if(!p||p.wpns.length<2||!(p.state==='normal'))return
   burst(p.x+5,p.y+8,'#e0d8c0',8,{sp:1.4,glow:1,life:14});toast(wName(p,p.wpns[p.wi]),p.alt?AW[p.alt].d:'Back to your own weapon')}
 function takeW(id,x,y){const p=pl;let dropped=null;
   if(p.wpns.includes(id))return null;
-  if(p.wpns.length<2){p.wpns.push(id);equipW(p,p.wpns.length-1)}
-  else{dropped=p.wpns[p.wi];p.wpns[p.wi]=id;equipW(p,p.wi)}
-  sfx('relic');burst(x,y,'#e0d8c0',18,{sp:2,glow:1,g:-.04,life:30});toast(AW[id].n,AW[id].d+(onTouch()?' · Tap Swap to use it':' · Swap with '+kp('W')));return dropped}
+  /* a find goes into your other hand: what you're holding stays in your hand (players asked for no auto swap) */
+  let inHand=false;
+  if(p.wpns.length<2){p.wpns.push(id);equipW(p,p.wi)}
+  else{const o=1-p.wi;if(p.wpns[o]!=='base'){dropped=p.wpns[o];p.wpns[o]=id;equipW(p,p.wi)}else{dropped=p.wpns[p.wi];p.wpns[p.wi]=id;equipW(p,p.wi);inHand=true}}
+  sfx('relic');burst(x,y,'#e0d8c0',18,{sp:2,glow:1,g:-.04,life:30});toast(AW[id].n,AW[id].d+(inHand?'':onTouch()?' Tap Swap to use it.':' '+kpress('W')+' to use it.'));return dropped}
 const altOk=(cls,id)=>ALTW[cls][0].id===id||!!(save&&save.altU&&save.altU[id]);
 const altFor=p=>ALTW[p.cls].map(w=>w.id).filter(id=>!p.wpns.includes(id)&&altOk(p.cls,id));
 /* pickups and chests */
@@ -5960,7 +5970,7 @@ function drawAltIcon(g,id,x,y){g.save();g.translate(x,y);g.rotate(-.75);g.scale(
 function drawRack(g){if(!RACK)return;const x=RACK.x,y=RACK.y;
   g.fillStyle='#2a1c12';g.fillRect(x-9,y-20,2,20);g.fillRect(x+7,y-20,2,20);g.fillStyle='#3e2a1a';g.fillRect(x-10,y-18,20,2);g.fillRect(x-10,y-8,20,2);g.strokeStyle='#120c08';g.lineWidth=.5;g.strokeRect(x-10,y-18,20,2);g.strokeRect(x-10,y-8,20,2);
   if(RACK.w){if(RACK.w==='base')drawItem(g,'altw',x-5,y-18,{wid:'base'});else{g.save();g.translate(x,y-20);g.rotate(.25);g.scale(.8,.8);const keep=WT;WT=2;altArt(g,RACK.w,{pull:0});WT=keep;g.restore()}
-    if(rackNear()){const nm=wName(pl,RACK.w);g.font='bold 6px Rubik,sans-serif';g.textAlign='center';g.fillStyle='rgba(0,0,0,.7)';const tk_=(onPad()?'↓':'S / ↓')+'  Take '+nm;g.fillText(tk_,x+.5,y-27.5);g.fillStyle=`rgba(232,208,150,${.6+Math.sin(tk*.12)*.3})`;g.fillText(tk_,x,y-28)}}}
+    if(rackNear()){const nm=wName(pl,RACK.w);g.font='bold 6px Rubik,sans-serif';g.textAlign='center';g.fillStyle='rgba(0,0,0,.7)';const tk_=(onTouch()?'Use':onPad()?'↓':'S / ↓')+'  Take '+nm;g.fillText(tk_,x+.5,y-27.5);g.fillStyle=`rgba(232,208,150,${.6+Math.sin(tk*.12)*.3})`;g.fillText(tk_,x,y-28)}}}
 function drawWproj(g){
   for(const a of wproj){g.save();g.translate(a.x,a.y);g.rotate(Math.atan2(a.vy,a.vx)+(a.k==='knife'?a.rot:0));
     if(a.k==='rock'){g.rotate(-Math.atan2(a.vy,a.vx)+a.rot);rockArt(g,5.4,a.hot);g.restore();continue}
@@ -6024,7 +6034,7 @@ function updBooms(){for(const b of booms){b.t++;if(b.t%8===0)sfx('tick',b.x);
     if(Math.hypot(pl.x+5-b.x,pl.y+pl.h/2-b.y)<40)hurtPlayer(b.d,b.x);for(const e of enemies)if(!e.dead&&Math.hypot(e.x+e.w/2-b.x,e.y+e.h/2-b.y)<36)damageEnemy(e,b.d,Math.sign(e.x-b.x)||1,2,{dot:1})}}
   booms=booms.filter(b=>!b.dead)}
 /* swift: shorter cooldowns and a quicker step */
-function updSwift(){for(const e of enemies){if(e.dead||!isEl(e,'swift')||e.stun>0||e.stag>0)continue;if(e.cd>0)e.cd-=.6;
+function updSwift(){for(const e of enemies){if(e.cd&&(e.cd<0||e.cd%1))e.cd=Math.max(0,Math.round(e.cd));if(e.dead||!isEl(e,'swift')||e.stun>0||e.stag>0)continue;if(e.cd>0){e.cd-=.6;e.cd=e.cd<1?0:e.cd}/* whole steps only: many foes wait for cd===0 */if(e.cd<0)e.cd=0;
   if(!ET[e.k].fly&&Math.abs(e.vx)>.2){const nx=e.x+e.vx*.35,tx=Math.floor((nx+(e.vx>0?e.w:0))/TS),ty=Math.floor((e.y+e.h-2)/TS);if(!solid(tx,ty)&&standable(tx,Math.floor((e.y+e.h+2)/TS)))e.x=nx}
   if(tk%3===0)parts.push({x:e.x+e.w/2-e.vx*2,y:e.y+rf(2,e.h-2),vx:0,vy:0,g:0,life:10,max:10,c:'#7ae0c8',s:.7,glow:1,fric:1})}}
 {const _t=tick;tick=function(){const r=_t();if(pl&&mode==='play'&&!paused&&!titleOn&&stop<=0){updBooms();updSwift()}return r}}
@@ -11300,6 +11310,7 @@ const GSTEPS=[
 const GTIPS={
  flask:{when:()=>pl.hp<pl.max*.6&&pl.pot>0&&pl.state!=='dead',h:'Flask',t:()=>`${kpress('F')} to drink and heal. Each new floor gives one back.`,ok:()=>pl.state==='drink',time:900},
  glow:{when:()=>pl.state==='hurt',h:'Read the glow',t:()=>fam(pl)==='knight'?`Foes glow before they strike. White: ${kpress('B')} to parry it. Red: roll away.`:'Foes glow before they strike. When you see it, roll away.',time:480},
+ blade:{when:()=>hazards.some(h=>h.k==='blade'&&h.x-pl.x>30&&h.x-pl.x<150&&Math.abs(h.y+h.len-(pl.y+pl.h))<60),h:'Swinging blade',t:()=>`Wait for it to swing away, then run under it, or ${kpress('O').replace(/^./,c=>c.toLowerCase())} as it comes down to roll through.`,time:420},
  boss:{when:()=>boss&&boss.aggro&&!boss.dead,h:'A boss',t:()=>'Learn its moves, hit it between them, and drink when you are low.',time:420}};
 function guideShow(h,t){if(!gEl){gEl=cEl('div','');gEl.id='guide';gEl.setAttribute('role','status');gEl.setAttribute('aria-live','polite')}
   if(!gEl.isConnected)$('frame').append(gEl);const b=cEl('b','',typeof h==='function'?h():h);gEl.replaceChildren(b,cEl('span','',t));gEl.hidden=false}
@@ -11521,6 +11532,32 @@ function allyStandIn(a){const d=Object.create(pl);Object.assign(d,{x:a.x,y:a.y,v
 {const _u=updFoes2;updFoes2=function(){if(allies.length&&typeof fx2!=='undefined')for(const s of fx2){if(s.dead||!(s.k==='xbolt'||s.k==='hex'||s.k==='fball'))continue;
   for(const a of allies)if(allyOk(a)&&ov({x:s.x-3,y:s.y-2,w:6,h:4},a)){if(hurtAlly(a,s.d||8,s.x)){s.dead=1;burst(s.x,s.y,'#cfc6ae',6,{sp:1.4,life:16})}break}}
   return _u.apply(this,arguments)}}
+
+</script><script>/* js/fixes3.js */
+/* Deepdelve: fixes from player reports (December 2026).
+   - Chests never sit in a trap's reach or on spikes: after a floor is made, such a chest is slid along the floor to
+     the nearest clear spot, or taken away if there is none.
+   - On phones the Use button shows by the trader, a weapon rack and an event, not only when reviving in co-op. */
+function chestBad(c){const fy=c.y+c.h,T=(x,y)=>tl[Math.floor(y/TS)*LW+Math.floor(x/TS)];
+  for(const x of[c.x+2,c.x+c.w/2,c.x+c.w-2])if(T(x,fy+2)===3||T(x,fy-3)===3)return true;
+  for(const h of hazards){const z=typeof trapZone==='function'&&trapZone(h,c.h);if(z&&c.x+c.w>z[0]-6&&c.x<z[1]+6&&Math.abs(z[2]-fy)<24)return true}
+  return false}
+function chestFits(c){const fy=c.y+c.h,T=(x,y)=>tl[Math.floor(y/TS)*LW+Math.floor(x/TS)];if(c.x<2*TS||c.x+c.w>(LW-2)*TS)return false;
+  for(const x of[c.x+2,c.x+c.w/2,c.x+c.w-2]){const u=T(x,fy+2);if(u!==1&&u!==2)return false;const b=T(x,fy-3),t=T(x,c.y+1);if(b===1||b===2||b===3||t===1)return false}
+  if(chests.some(o=>o!==c&&Math.abs(o.x-c.x)<20&&Math.abs(o.y-c.y)<20))return false;
+  return !chestBad(c)}
+function fixChests(){if(!Array.isArray(chests))return;const gone=[];
+  for(const c of chests){if(c.wall||c.open||!chestBad(c))continue;const x0=c.x;let ok=false;
+    for(let d=1;d<=30&&!ok;d++)for(const s of[1,-1]){c.x=x0+s*d*8;if(chestFits(c)){ok=true;break}}
+    if(!ok){c.x=x0;gone.push(c)}}
+  if(gone.length)chests=chests.filter(c=>!gone.includes(c))}
+{const _gl=genLevel;genLevel=function(){const r=_gl.apply(this,arguments);try{fixChests()}catch(e){}return r}}
+/* the phone's Use button for everything that takes Down */
+{const _t=tick;tick=function(){const r=_t.apply(this,arguments);
+  try{if(pl&&mode==='play'&&!paused&&!(typeof shopOpen!=='undefined'&&shopOpen)){
+    if((typeof merNear==='function'&&merNear())||(typeof RACK!=='undefined'&&RACK&&RACK.w&&typeof rackNear==='function'&&rackNear())||(typeof evNear==='function'&&evNear()))useHint=tk}}catch(e){}
+  return r}}
+{const _cf=cardOnFloor;cardOnFloor=function(){const r=_cf.apply(this,arguments);try{fixChests()}catch(e){}return r}}
 
 </script>
 <script>/* js/mobile.js */

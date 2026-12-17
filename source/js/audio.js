@@ -118,6 +118,11 @@ const mouseAiming=()=>mouse.on&&performance.now()-mouse.last<5000;
 function aimFor(p,range){if(padAim){if(Math.abs(padAim.x)>.15)p.face=padAim.x>0?1:-1;return clamp(Math.atan2(padAim.y,Math.abs(padAim.x)||.01),-1.45,1.45)}if(!mouseAiming())return null;const dx=mouse.sx+cam.x-(p.x+5),dy=mouse.sy+cam.y-(p.y+9);if(SET.attackDir!=='mouse'&&Math.abs(dx)>2&&Math.sign(dx)!==p.face)return null;/* attacks go where you face: the mouse never turns you around */if(Math.abs(dx)>2)p.face=dx>0?1:-1;return clamp(Math.atan2(dy,Math.abs(dx)),-1.45,1.45)}
 cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;if(e.button===0)press('A');if(e.button===2)press('S')});
 addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')return;if(e.button===0)held.A=false;if(e.button===2)held.S=false});
+/* a button let go outside the game (itch.io's frame, another window) never sends pointerup: the charge stuck on. Check the real buttons. */
+addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;if(!(e.buttons&1)&&mouse.downA){mouse.downA=false;held.A=false}if(!(e.buttons&2)&&mouse.downS){mouse.downS=false;held.S=false}},{passive:true});
+document.addEventListener('mouseleave',()=>{if(mouse.downA)held.A=false;if(mouse.downS)held.S=false});
+addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){mouse.downA=e.button===0||mouse.downA;mouse.downS=e.button===2||mouse.downS}},true);
+addEventListener('pointerup',e=>{if(e.pointerType==='mouse'){if(e.button===0)mouse.downA=false;if(e.button===2)mouse.downS=false}},true);
 for(const b of document.querySelectorAll('#touch button')){
   const k=b.dataset.k,up=()=>{held[k]=false;b.style.filter=''};
   b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture?.(e.pointerId);press(k);b.style.filter='brightness(1.6)'});

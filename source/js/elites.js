@@ -40,7 +40,7 @@ function updBooms(){for(const b of booms){b.t++;if(b.t%8===0)sfx('tick',b.x);
     if(Math.hypot(pl.x+5-b.x,pl.y+pl.h/2-b.y)<40)hurtPlayer(b.d,b.x);for(const e of enemies)if(!e.dead&&Math.hypot(e.x+e.w/2-b.x,e.y+e.h/2-b.y)<36)damageEnemy(e,b.d,Math.sign(e.x-b.x)||1,2,{dot:1})}}
   booms=booms.filter(b=>!b.dead)}
 /* swift: shorter cooldowns and a quicker step */
-function updSwift(){for(const e of enemies){if(e.dead||!isEl(e,'swift')||e.stun>0||e.stag>0)continue;if(e.cd>0)e.cd-=.6;
+function updSwift(){for(const e of enemies){if(e.cd&&(e.cd<0||e.cd%1))e.cd=Math.max(0,Math.round(e.cd));if(e.dead||!isEl(e,'swift')||e.stun>0||e.stag>0)continue;if(e.cd>0){e.cd-=.6;e.cd=e.cd<1?0:e.cd}/* whole steps only: many foes wait for cd===0 */if(e.cd<0)e.cd=0;
   if(!ET[e.k].fly&&Math.abs(e.vx)>.2){const nx=e.x+e.vx*.35,tx=Math.floor((nx+(e.vx>0?e.w:0))/TS),ty=Math.floor((e.y+e.h-2)/TS);if(!solid(tx,ty)&&standable(tx,Math.floor((e.y+e.h+2)/TS)))e.x=nx}
   if(tk%3===0)parts.push({x:e.x+e.w/2-e.vx*2,y:e.y+rf(2,e.h-2),vx:0,vy:0,g:0,life:10,max:10,c:'#7ae0c8',s:.7,glow:1,fric:1})}}
 {const _t=tick;tick=function(){const r=_t();if(pl&&mode==='play'&&!paused&&!titleOn&&stop<=0){updBooms();updSwift()}return r}}

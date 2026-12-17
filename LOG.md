@@ -9,6 +9,15 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-17 Player-reported bugs (live)
+- Swift elites never attacked: their cooldown went fractional and 17 foe kinds wait for cd===0. Kept whole; all foes' cd is tidied each frame.
+- Swinging blades could not be passed without a hit (arc wider than you can run between passes): now they only cut near the bottom of the swing, swing 1.6x slower, and a roll goes through. Tip for new players on floor 1.
+- Chests in a trap's reach or on spikes are slid clear after the floor is made (js/fixes3.js).
+- A found weapon goes to your other hand; what you hold stays in hand.
+- Charge attacks: a mouse button let go outside the game no longer leaves the charge stuck; hold time 12 -> 18 frames; Settings > Hold attack to charge.
+- Phones: the Use button shows by the trader, weapon racks and events; prompts say Use.
+- Foes in stone: none found in 156 floors (wallfix already handles it; the report was from 2.5).
+
 ## 2026-12-17 Fix: player 2 kicked after switching to the backup route (live)
 - Likely cause of the school drops: at school PeerJS signaling works but the direct link never opens; after the switch to the backup route, the abandoned direct attempt's 25 s timer called netFail and ended the game. A client that is linked, or on the backup route, now ignores those late failures. Join failures also send an auto-report.
 

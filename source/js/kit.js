@@ -9,7 +9,7 @@ function foeInFront(p,r){for(const e of enemies){if(e.dead||e.hide||e.sleep)cont
 {const _up=updatePlayer;updatePlayer=function(){const p=pl;
   if(p&&p.state!=='dead'){
     p.aHeld=held.A?(p.aHeld||0)+1:0;if(p.chCd>0)p.chCd--;if(p.closeCd>0)p.closeCd--;
-    if(isHeavyCls(p)&&p.aHeld>=FEEL.chargeStart&&!(p.chCd>0)){const st=p.state,ph=st==='atk'?atkPhase(p):'';
+    if(isHeavyCls(p)&&SET.charge!==false&&p.aHeld>=FEEL.chargeStart&&!(p.chCd>0)){const st=p.state,ph=st==='atk'?atkPhase(p):'';
       if(st==='normal'||st==='atk'&&ph!=='active'&&!(fam(p)==='rogue'&&p.ci===9)){
         p.state=fam(p)==='pyro'?'flame':'charge';p.t=0;p.ab=0;p.hitSet=new Set();p.full=0;if(p.state==='flame')sfx('flameOn');else sfx('chargeUp')}}}
   _up();

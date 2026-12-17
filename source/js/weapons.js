@@ -32,9 +32,11 @@ function swapW(){const p=pl;if(!p||p.wpns.length<2||!(p.state==='normal'))return
   burst(p.x+5,p.y+8,'#e0d8c0',8,{sp:1.4,glow:1,life:14});toast(wName(p,p.wpns[p.wi]),p.alt?AW[p.alt].d:'Back to your own weapon')}
 function takeW(id,x,y){const p=pl;let dropped=null;
   if(p.wpns.includes(id))return null;
-  if(p.wpns.length<2){p.wpns.push(id);equipW(p,p.wpns.length-1)}
-  else{dropped=p.wpns[p.wi];p.wpns[p.wi]=id;equipW(p,p.wi)}
-  sfx('relic');burst(x,y,'#e0d8c0',18,{sp:2,glow:1,g:-.04,life:30});toast(AW[id].n,AW[id].d+(onTouch()?' · Tap Swap to use it':' · Swap with '+kp('W')));return dropped}
+  /* a find goes into your other hand: what you're holding stays in your hand (players asked for no auto swap) */
+  let inHand=false;
+  if(p.wpns.length<2){p.wpns.push(id);equipW(p,p.wi)}
+  else{const o=1-p.wi;if(p.wpns[o]!=='base'){dropped=p.wpns[o];p.wpns[o]=id;equipW(p,p.wi)}else{dropped=p.wpns[p.wi];p.wpns[p.wi]=id;equipW(p,p.wi);inHand=true}}
+  sfx('relic');burst(x,y,'#e0d8c0',18,{sp:2,glow:1,g:-.04,life:30});toast(AW[id].n,AW[id].d+(inHand?'':onTouch()?' Tap Swap to use it.':' '+kpress('W')+' to use it.'));return dropped}
 const altOk=(cls,id)=>ALTW[cls][0].id===id||!!(save&&save.altU&&save.altU[id]);
 const altFor=p=>ALTW[p.cls].map(w=>w.id).filter(id=>!p.wpns.includes(id)&&altOk(p.cls,id));
 /* pickups and chests */
@@ -118,7 +120,7 @@ function drawAltIcon(g,id,x,y){g.save();g.translate(x,y);g.rotate(-.75);g.scale(
 function drawRack(g){if(!RACK)return;const x=RACK.x,y=RACK.y;
   g.fillStyle='#2a1c12';g.fillRect(x-9,y-20,2,20);g.fillRect(x+7,y-20,2,20);g.fillStyle='#3e2a1a';g.fillRect(x-10,y-18,20,2);g.fillRect(x-10,y-8,20,2);g.strokeStyle='#120c08';g.lineWidth=.5;g.strokeRect(x-10,y-18,20,2);g.strokeRect(x-10,y-8,20,2);
   if(RACK.w){if(RACK.w==='base')drawItem(g,'altw',x-5,y-18,{wid:'base'});else{g.save();g.translate(x,y-20);g.rotate(.25);g.scale(.8,.8);const keep=WT;WT=2;altArt(g,RACK.w,{pull:0});WT=keep;g.restore()}
-    if(rackNear()){const nm=wName(pl,RACK.w);g.font='bold 6px Rubik,sans-serif';g.textAlign='center';g.fillStyle='rgba(0,0,0,.7)';const tk_=(onPad()?'↓':'S / ↓')+'  Take '+nm;g.fillText(tk_,x+.5,y-27.5);g.fillStyle=`rgba(232,208,150,${.6+Math.sin(tk*.12)*.3})`;g.fillText(tk_,x,y-28)}}}
+    if(rackNear()){const nm=wName(pl,RACK.w);g.font='bold 6px Rubik,sans-serif';g.textAlign='center';g.fillStyle='rgba(0,0,0,.7)';const tk_=(onTouch()?'Use':onPad()?'↓':'S / ↓')+'  Take '+nm;g.fillText(tk_,x+.5,y-27.5);g.fillStyle=`rgba(232,208,150,${.6+Math.sin(tk*.12)*.3})`;g.fillText(tk_,x,y-28)}}}
 function drawWproj(g){
   for(const a of wproj){g.save();g.translate(a.x,a.y);g.rotate(Math.atan2(a.vy,a.vx)+(a.k==='knife'?a.rot:0));
     if(a.k==='rock'){g.rotate(-Math.atan2(a.vy,a.vx)+a.rot);rockArt(g,5.4,a.hot);g.restore();continue}

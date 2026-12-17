@@ -66,8 +66,8 @@ const FEEL={
   pyroCast:12,         // frame the firebolt leaves the staff
   pyroEnd:24,          // frames for a whole firebolt cast
   /* ---------- class kits: hold attack ---------- */
-  chargeStart:12,      // hold attack this many frames to start charging (taps still combo)
-  chargeMin:14,        // release earlier than this and the charge fizzles
+  chargeStart:18,      // hold attack this many frames to start charging (taps still combo)
+  chargeMin:20,        // release earlier than this and the charge fizzles
   chargeFull:34,       // frames to a full charge
   chargeCd:20,         // frames before another heavy can start
   cleaveWind:6,        // Knight cleave: frames from release to impact

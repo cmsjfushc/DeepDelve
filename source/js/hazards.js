@@ -1,6 +1,9 @@
 /* Deepdelve: Floor hazards. Each floor has its own trap, always telegraphed and always avoidable.
    Gatehouse: swinging blades · Cellars: collapsing floors · Ossuary: bone-spike traps · Ember Vault: fire vents */
 let hazards=[],crumb=new Map();
+/* the blade only cuts near the bottom of its swing, and swings slower, so a well-timed run gets under it (it used to be
+   impossible: the arc was wider than you can cross between passes). A roll also goes through it. */
+const BLADE_CUT=.3,BLADE_SLOW=1.6;
 Object.assign(SFX,{
  bladeSw(){nz(.32,'bandpass',380*vr(),1500,1.6,.26);tn('sine',140,90,.2,.04)},
  creak(){nz(.25,'bandpass',900,700,9,.07);tn('sawtooth',150,130,.2,.02)},
@@ -19,7 +22,7 @@ function genHazards(arena){
   const spots=(n,r,minGap,need)=>{const out=[];for(let tries=0;tries<400&&out.length<n;tries++){const x=ri(30,arena-10);if(!flatAt(x,r)||!need(x))continue;if(out.some(o=>Math.abs(o-x)<minGap))continue;out.push(x)}return out.sort((a,b)=>a-b)};
   if(depth===1){ // pendulum blades hung from the vault
     for(const x of spots(2,3,40,x=>gnd[x]-ceil[x]>=8)){const py=(ceil[x]+1)*TS,len=gnd[x]*TS-py-13;
-      hazards.push({k:'blade',x:x*TS+8,y:py,len,per:ri(130,165),ph:ri(0,160),amp:rf(.9,1.05),a:0,pa:0,hit:0})}
+      hazards.push({k:'blade',x:x*TS+8,y:py,len,per:Math.round(ri(130,165)*BLADE_SLOW),ph:ri(0,160),amp:rf(.9,1.05),a:0,pa:0,hit:0})}
   }
   if(depth===2){ // spike pits get a crumbling stone bridge
     for(let x=20;x<arena-2;x++){if(gnd[x]>=0||gnd[x-1]<0)continue;let e=x;while(e<arena&&gnd[e]<0)e++;const row=gnd[x-1];
@@ -68,7 +71,7 @@ function updHazards(){
       if(Math.sign(h.a)!==Math.sign(h.pa)&&near(h.x))sfx('bladeSw',h.x);
       if(Math.abs(h.a)>h.amp*.97&&Math.abs(h.pa)<=h.amp*.97&&near(h.x,VW*.45))sfx('creak',h.x);
       if(h.hit>0)h.hit--;
-      if(!h.hit)eachP(q=>{if(!h.hit&&ov({x:bx-11,y:by-6,w:22,h:16},q)){const v=Math.cos((tk+h.ph)/h.per*6.283);trapHit(h,.4,bx-Math.sign(v)*20);h.hit=30}});
+      if(!h.hit&&Math.abs(h.a)<BLADE_CUT)eachP(q=>{if(!h.hit&&!(q.state==='roll'&&typeof rollIF==='function'&&rollIF(q))&&ov({x:bx-11,y:by-6,w:22,h:16},q)){/* a well-timed roll passes through: the blade is too wide to outrun */const v=Math.cos((tk+h.ph)/h.per*6.283);trapHit(h,.4,bx-Math.sign(v)*20);h.hit=30}});
       for(const e of enemies)if(!e.dead&&!e.sleep&&!ET[e.k].isBoss&&!(e.bhit>tk)&&ov({x:bx-11,y:by-6,w:22,h:16},e)){e.bhit=tk+30;trapFoe(e,.5,Math.sign(Math.cos((tk+h.ph)/h.per*6.283))||1,3)}
     }
     if(h.k==='bones'){const c=(tk+h.ph)%h.per;
