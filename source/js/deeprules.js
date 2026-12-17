@@ -27,7 +27,7 @@ const deepPool=()=>DEEPPOOL[depth]||DEEPPOOL[Math.min(depth,RUNLEN)];
    col: a ring on the floor, then a column · spur: points that burst from the floor */
 Object.assign(floorCause,{icicle:'Crushed by falling ice',lamp:'Crushed by a falling chandelier',glass:'Cut apart by falling glass',press:'Flattened by a steam press',spore:'Choked by a spore burst',bolt:'Struck by lightning',light:'Burned away by the mirror light',gold:'Burned by the king\'s fire',crystal:'Run through by crystal',spear:'Run through by hidden spears'});
 const DEEPTRAP={
- 6:[['icicle',9,'icicle']],7:[['col',7,'spore']],8:[['crumble',4],['icicle',5,'lamp']],9:[['press',7]],10:[['blade',3],['spur',4,'spear']],
+ 6:[['icicle',9,'icicle']],7:[['col',7,'spore']],8:[['crumble',4],['icicle',7,'lamp']],9:[['press',7]],10:[['blade',3],['spur',4,'spear']],
  11:[['spur',9,'crystal']],12:[['col',9,'bolt']],13:[['crumble',5],['spur',6,'spear']],14:[['col',7,'light'],['icicle',5,'glass']],15:[['blade',2],['col',6,'gold'],['press',4]]};
 function deepTrap(k,s,x){const g=gnd[x],top=(ceil[x]+1)*TS,gy=g*TS;
   if(k==='icicle')hazards.push({k,s,x:x*TS+8,y:top,gy,st:0,t:0,dy:0,vy:0});
@@ -45,9 +45,9 @@ const trapFits=(k,x)=>flatAt(x,k==='crumble'?4:k==='blade'?3:2)&&gnd[x]-ceil[x]>
   const foes=(h,hb,f)=>{for(const e of enemies)if(!e.dead&&!e.sleep&&!ET[e.k].isBoss&&!(e.vhit>tk)&&ov(hb,e)){e.vhit=tk+30;trapFoe(e,f,0,0,{env:1})}},hit=(h,hb,f)=>{let r=false;eachP(q=>{if(ov(hb,q)&&q.state!=='dead'){const hp=q.hp;trapHit({k:h.s},f,hb.x+hb.w/2);if(q.hp<hp)r=true}});return r};
   for(const h of hazards){
     if(h.k==='icicle'){h.t++;
-      if(h.st===0){let on=false;eachP(q=>{if(q.state!=='dead'&&Math.abs(q.x+5-h.x)<30&&q.y>h.y)on=true});if(on&&h.t>20){h.st=1;h.t=0;sfx('crack',h.x)}}
-      else if(h.st===1){if(tk%4===0)burst(h.x+rf(-5,5),h.y+6,h.s==='lamp'?'#ffd890':'#e6f6ff',1,{sp:.4,g:.1,life:18});if(h.t>=28){h.st=2;h.t=0;h.vy=0}}
-      else if(h.st===2){h.vy=Math.min(h.vy+.38,7);h.dy+=h.vy;const hb={x:h.x-7,y:h.y+h.dy,w:14,h:22};const got=hit(h,hb,.32);foes(h,hb,.4);
+      if(h.st===0){let on=false;const L=h.s==='lamp';/* chandeliers (a report: too easy to dodge) drop where you are going, not where you were */eachP(q=>{if(q.state!=='dead'&&q.y>h.y&&Math.abs((L?q.x+5+q.vx*22:q.x+5)-h.x)<(L?22:30))on=true});if(on&&h.t>20){h.st=1;h.t=0;sfx('crack',h.x)}}
+      else if(h.st===1){if(tk%4===0)burst(h.x+rf(-5,5),h.y+6,h.s==='lamp'?'#ffd890':'#e6f6ff',1,{sp:.4,g:.1,life:18});if(h.t>=(h.s==='lamp'?15:28)){h.st=2;h.t=0;h.vy=0}}
+      else if(h.st===2){const L=h.s==='lamp';h.vy=Math.min(h.vy+(L?.62:.38),L?10:7);h.dy+=h.vy;const hb=L?{x:h.x-11,y:h.y+h.dy,w:22,h:22}:{x:h.x-7,y:h.y+h.dy,w:14,h:22};const got=hit(h,hb,.32);foes(h,hb,.4);
         if(got||h.y+h.dy+20>=h.gy){h.st=3;h.t=0;const y=Math.min(h.gy,h.y+h.dy+16);burst(h.x,y,h.s==='lamp'?'#ffc060':'#dff4ff',18,{sp:2.6,up:1.2,life:26,glow:h.s==='lamp'?1:0});if(near(h.x)){sfx('rubble',h.x);doShake(2)}}}
       else if(h.t>=420){h.st=0;h.t=0;h.dy=0}}
     if(h.k==='press'){const c=(tk+h.ph)%h.per,H=h.gy-h.y;if(c===96&&near(h.x))sfx('hiss',h.x);

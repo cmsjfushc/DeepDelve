@@ -47,7 +47,7 @@ const ABY=[
  FL('The Last Dark','No torch has ever been carried this far',15,200,.4,.75,['mote',6],['wraith','wraith','banshee','banshee','revenant','imp','golem'],[['blade',3],['col',4,'light']],'dark'),
  FL('The Clock Without Hands','Time is kept here, and it is lost',9,250,.9,.95,['page',10],['golem','shield','xbow','imp','imp','hound','revenant'],[['press',6],['blade',3]],'haste'),
  FL('The Bleeding Sky','The red comes down like rain',11,0,1.25,.95,['rain',1],['revenant','revenant','banshee','hound','hound','imp','ogre'],[['col',6,'bolt'],['spur',5,'spear']],'bloodmoon'),
- FL('The Hollow Library','The last book is empty, and waiting for your name',8,120,.8,.9,['page',8],['wraith','wisp','banshee','shaman','shaman','revenant','imp'],[['icicle',5,'lamp'],['crumble',4]],'fog'),
+ FL('The Hollow Library','The last book is empty, and waiting for your name',8,120,.8,.9,['page',8],['wraith','wisp','banshee','shaman','shaman','revenant','imp'],[['icicle',7,'lamp'],['crumble',4]],'fog'),
  FL('The Worm Road','Something vast moved through here, and still is',13,60,.9,.9,['sand',2],['burrower','burrower','burrower','golem','revenant','hound','ogre'],[['spur',6,'spear'],['crumble',4]],'quake'),
  FL('The Shattered Moon','It fell, and it broke, and it is still falling',14,190,.6,1.1,['shard',5],['wisp','wisp','golem','banshee','xbow','revenant','drowned'],[['icicle',6,'glass'],['col',5,'light']],'star'),
  FL('The Throne of Rot','Every king of the deep rots here',7,-60,1,.9,['spore',3],['bloat','bloat','burrower','revenant','revenant','shaman','ogre'],[['col',6,'spore'],['press',4]],'swarm'),

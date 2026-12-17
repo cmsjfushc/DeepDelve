@@ -9,6 +9,9 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-17 Five player ideas (live)
+- js/ideas5.js: library floors (8 and the Abyss's Hollow Library) have book floors that give way; the Archivist is now THE BOOKWORM and the Scribe of Endings THE INK WORM (new worm bodies of books, same moves, Bestiary renamed); chandeliers drop where you're heading, warn for half as long, fall faster and hit wider, and there are more of them; one or two swinging blades on every floor after the first (chests cleared from their reach); a skill bar inside the HUD on keys 1-4 (Special, Flask, Swap, Hire) with cooldowns, clickable, keyboard only, Settings > Skill bar on 1 to 4.
+
 ## 2026-12-17 Abyss boon picks are Boss boons (live)
 - Asked for. After the Black Sun (leaving floor 16 and every Abyss floor), the boon pick between floors is three Boss boons drawn from all 45 (js/fixes3.js, "Spoils of the deep"). Chest picks are unchanged.
 
