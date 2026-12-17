@@ -9,6 +9,13 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-17 Second batch of player reports (live)
+- Monsters in walls: none in stone across 46 floors of play (250k checks); the one real case found is a foe placed inside a sealed secret room (drawn as stone), now moved onto its roof. Still ask for a screenshot if reported again.
+- Thunderclap (every fifth hit) has a HUD counter, lit when the next hit strikes.
+- Camp folk > Hirelings: Mixed, Sellsword, Bowman or Hedge-witch (save.hirePick).
+- The floor title card no longer shows through the death screen and other menus.
+- Ledge help: pressing toward a wall in the air with feet up to 14 px below its top lifts you onto it (7-tile walls now climbable with a double jump; were 6).
+
 ## 2026-12-17 /player command (live)
 - New table public.visits and RPC ping (tools/visits.sql, applied). js/analytics.js pings once a minute while the game is open: random device id, site, version, in a run or not, runs today. /player (.claude/skills/player) shows online now, today, new vs returning, 7/30 days, all time, runs, hours, website vs itch, versions, and leaderboard/weekly/account counts. Counting starts 17 Dec 2026; itch.io's own views/downloads stay on its dashboard.
 

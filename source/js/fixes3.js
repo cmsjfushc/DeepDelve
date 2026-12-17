@@ -22,3 +22,30 @@ function fixChests(){if(!Array.isArray(chests))return;const gone=[];
     if((typeof merNear==='function'&&merNear())||(typeof RACK!=='undefined'&&RACK&&RACK.w&&typeof rackNear==='function'&&rackNear())||(typeof evNear==='function'&&evNear()))useHint=tk}}catch(e){}
   return r}}
 {const _cf=cardOnFloor;cardOnFloor=function(){const r=_cf.apply(this,arguments);try{fixChests()}catch(e){}return r}}
+/* a foe never starts inside a sealed secret room (it looks like it is stuck in the wall); it is moved onto the
+   room's roof instead. The rooms are empty tiles drawn as stone until the wall is broken. */
+function foeInSecret(e){if(typeof SEC==='undefined')return null;for(const S of SEC){if(S.open)continue;if(ov({x:S.a*TS,y:(S.g-3)*TS,w:8*TS,h:3*TS},e))return S}return null}
+function freeFromSecrets(){for(const e of enemies){if(e.dead||ET[e.k].isBoss)continue;const S=foeInSecret(e);if(S){e.y=(S.g-3)*TS-e.h-1;e.py=e.y;e.vy=0}}}
+{const _gl=genLevel;genLevel=function(){const r=_gl.apply(this,arguments);try{freeFromSecrets()}catch(e){}return r}}
+{const _s=spawn;spawn=function(k){const r=_s.apply(this,arguments);try{const e=enemies.at(-1);if(e&&e.k===k&&!ET[k].isBoss&&foeInSecret(e)){const S=foeInSecret(e);e.y=(S.g-3)*TS-e.h-1;e.py=e.y}}catch(err){}return r}}
+/* Thunderclap (every fifth hit calls lightning) shows its count in the HUD, lit when the next hit strikes */
+{const rl=document.getElementById('rl');if(rl&&!document.getElementById('thun')){const t=document.createElement('span');t.id='thun';t.hidden=true;t.innerHTML='<i></i><span></span>';rl.after(t)}}
+{const _t=tick;tick=function(){const r=_t.apply(this,arguments);try{const t=document.getElementById('thun');if(!t)return r;
+  const on=!!(pl&&mode==='play'&&typeof hasCard==='function'&&hasCard('l_thunder'));if(t.hidden===on)t.hidden=!on;if(!on)return r;
+  const n=(pl.thunN||0)%5,txt=n===4?'Thunderclap next hit':'Thunderclap '+n+' of 5';if(t.lastChild.textContent!==txt){t.lastChild.textContent=txt;t.firstChild.style.width=(n/4*100)+'%';t.classList.toggle('rdy',n===4)}}catch(e){}return r}}
+/* choose which hireling H calls (Camp folk tab): mixed, or always one kind */
+{const _bh=buildHub;buildHub=function(){const r=_bh.apply(this,arguments);try{const pg=$('ov').querySelector('.cpage[data-p=folk]');
+  if(pg&&!pg.querySelector('.hpick')){const d=cEl('div','pblock hpick');d.append(cEl('h4','','Hirelings'),cEl('p','dnote','Who comes when you call for a hireling in a run.'));
+    const row=cEl('div','diffs');for(const[k,n]of[['','Mixed'],['sell','Sellsword'],['bow','Bowman'],['witch','Hedge-witch']]){const on=(save.hirePick||'')===k;
+      const b=mkBtn(n,'chip'+(on?' sel':''),()=>{if(k)save.hirePick=k;else delete save.hirePick;saveGame();sfx('pick');buildHub()});b.dataset.k='hp-'+(k||'mix');b.setAttribute('aria-pressed',on);row.append(b)}
+    d.append(row);pg.append(d)}}catch(e){}return r}}
+/* the floor's title card is not drawn while a menu covers the game (it showed through the death screen) */
+{const _fc=drawFloorCard;drawFloorCard=function(){if(mode!=='play'&&mode!=='trans')return;if(typeof picking!=='undefined'&&picking)return;if(typeof paused!=='undefined'&&paused)return;return _fc.apply(this,arguments)}}
+/* ledge help (a report: "some spots you can't jump up to very well"): pressing toward a wall in the air, with your
+   feet up to 14 px below its top and room above it, lifts you onto it */
+{const _up=updatePlayer;updatePlayer=function(){const r=_up.apply(this,arguments);try{const p=pl;
+  if(!p||window.NOLEDGE||p.onGround||p.state==='dead'||p.state==='hurt'||(p.vy<-1.2))return r;const dir=held.R?1:held.L?-1:0;if(!dir)return r;
+  const fx=Math.floor((dir>0?p.x+p.w+1:p.x-1)/TS),feet=p.y+p.h;
+  for(let ly=Math.floor((feet-1)/TS);ly>=Math.floor((feet-15)/TS);ly--){const top=ly*TS;if(!solid(fx,ly))continue;if(solid(fx,ly-1))break;
+    const gap=feet-top;if(gap<0||gap>14)break;let room=true;for(let k=1;k<=Math.ceil(p.h/TS);k++)if(solid(fx,ly-k))room=false;
+    const nx=p.x+dir*Math.max(2,Math.min(6,Math.abs(p.vx)+2));if(room){p.y=top-p.h;p.vy=0;p.x=nx;p.px=p.x;p.py=p.y;p.onGround=true}break}}catch(e){}return r}}

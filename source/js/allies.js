@@ -39,9 +39,10 @@ function hire(){const p=pl;
   const cost=hireCost();if(p.gold<cost){toast('Not enough gold','A hireling costs '+cost+' gold right now');sfx('deny');return}
   p.gold-=cost;hireRun++;const have=new Set(allies.filter(a=>a.state!=='dead').map(a=>a.k));
   let k=HIRE_ORDER[hireRot%3];for(let i=0;i<3&&have.has(k);i++){hireRot++;k=HIRE_ORDER[hireRot%3]}hireRot++;
+  if(save.hirePick&&HIRE[save.hirePick])k=save.hirePick;// chosen in camp (Camp folk): always this kind
   const a=newAlly(k,allySpot(),p.y-34);a.vy=1;
   sfx('coin');sfx('bell');for(let i=0;i<10;i++)parts.push({x:p.x+5,y:p.y+6,vx:rf(-1.4,1.4),vy:-rf(1,2.6),g:.14,life:30,max:30,c:'#e8c060',s:1.1,glow:1,fric:.98});
-  toast(HIRE[k].n+' hired',HIRE[k].d+' · '+cost+' gold');hudKey='';
+  toast(HIRE[k].n+' hired',HIRE[k].d+' '+cost+' gold.');hudKey='';
   save.hired=(save.hired||0)+1;grant('hire1');if(save.hired>=10)grant('hire10');saveGame()}
 /* ---------- thinking ---------- */
 function allyTarget(a){let best=null,bd=1e9;const ax=a.x+5,ay=a.y+13;

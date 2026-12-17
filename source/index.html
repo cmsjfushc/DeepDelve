@@ -590,6 +590,15 @@ ol.wklist b{color:var(--acc);font-variant-numeric:tabular-nums}
 .cid p.cmast{color:var(--acc);margin-top:2px}
 .mgain{color:var(--acc)}
 .lblist b small.lbtitle{color:var(--acc);font-weight:400;font-size:.82em}
+/* Thunderclap counter in the HUD (js/fixes3.js) */
+#thun{position:relative;padding:2px 8px;background:rgba(22,26,34,.9);border:1px solid var(--ln2);border-radius:2px;overflow:hidden;color:#c9d6ff}
+#thun[hidden]{display:none}
+#thun i{position:absolute;inset:0 auto 0 0;background:rgba(170,195,255,.2);display:block;transition:width .15s}
+#thun span{position:relative}
+#thun.rdy{border-color:#aac3ff;color:#eef3ff;box-shadow:0 0 8px rgba(170,195,255,.45)}
+#ov .hpick .chip{padding:6px 12px;min-height:32px}
+#ov .hpick .chip.sel{border-color:var(--acc);color:var(--ink);background:rgba(191,154,74,.16)}
+@media (pointer:coarse){#ov .hpick .chip{min-height:44px}}
 </style></head>
 <body>
 <div class="wrap">
