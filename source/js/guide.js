@@ -47,6 +47,7 @@ function gentle(){return guideFree()&&(save.runs||0)<2&&depth<=5}
     (box.querySelector('.psub')||box.querySelector('h2'))?.after(n)}}catch(e){}return r}}
 /* camp, after the first runs: where the gold and skill points go */
 {const _bh=buildHub;buildHub=function(){const r=_bh.apply(this,arguments);try{const T=tutState(),h=$('hub');
-  if(SET.tips!==false&&(save.runs||0)>=1&&(save.runs||0)<=2&&h&&!h.querySelector('.gnote')){
+  if(SET.tips!==false&&(save.runs||0)>=1&&(save.runs||0)<=2&&h&&!$('ov').querySelector('.gnote.camp')){
     const n=cEl('p','gnote camp',`Gold you bring back buys upgrades at the Forge. Levels give skill points. ${kpress('T')} to spend them.`);
-    h.prepend(n)}}catch(e){}return r}}
+    /* inside the Forge tab: put at the top of #hub it pushed the menu links under the tabs, so Save couldn't be clicked */
+    const pg=$('ov').querySelector('.cpage[data-p=forge]');if(pg)pg.prepend(n)}}catch(e){}return r}}

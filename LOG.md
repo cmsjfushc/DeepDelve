@@ -9,6 +9,9 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-17 Fix: Save and the camp links couldn't be clicked (live)
+- The new-player camp tip (shown after runs 1-2) was put at the top of #hub, which pushed the menu links under the tabs row; the tabs covered Save, Settings, Suggest and Title. The tip now sits at the top of the Forge tab. Checked every camp button on desktop, a 1280x650 Chromebook and a phone.
+
 ## 2026-12-17 Player-reported bugs (live)
 - Swift elites never attacked: their cooldown went fractional and 17 foe kinds wait for cd===0. Kept whole; all foes' cd is tidied each frame.
 - Swinging blades could not be passed without a hit (arc wider than you can run between passes): now they only cut near the bottom of the swing, swing 1.6x slower, and a roll goes through. Tip for new players on floor 1.
