@@ -9,6 +9,8 @@ addEventListener('unhandledrejection',e=>{if(NET.role)nlog('REJ '+String(e.reaso
 {const _a=netAddLink;netAddLink=function(L){nlog('link '+(L.relay?'backup':'direct')+' as '+NET.role);return _a.apply(this,arguments)}}
 {const _d=netDropLink;netDropLink=function(L,why){if(NET.peers.has(L.id))nlog('drop '+why+' '+(L.relay?'backup':'direct')+' quiet '+Math.round(performance.now()-L.last)+'ms ping '+L.ping);return _d.apply(this,arguments)}}
 {const _f=netFail;netFail=function(t){nlog('fail '+String(t).slice(0,50)+' as '+NET.role);return _f.apply(this,arguments)}}
+/* a join that fails is reported too (the error screen is reached through NET.on.error) */
+{const _e=netEmit;netEmit=function(ev,text,role){if(ev==='error'&&role==='client'){nlog('join failed');nlogReport('join failed: '+String(text).slice(0,40))}return _e.apply(this,arguments)}}
 {const _s=rlyStartClient;rlyStartClient=function(){nlog('switching to backup');return _s.apply(this,arguments)}}
 {const _o=rlyOpen;rlyOpen=function(){const R=_o.apply(this,arguments);if(R&&R.ws){nlog('ws open try'+(R.tries?' '+R.tries:''));R.ws.addEventListener('close',e=>nlog('ws closed '+e.code+(e.reason?' '+e.reason:'')+(R.ready?'':' before joining')));
   R.ws.addEventListener('message',ev=>{if(ev.data.length<400&&/phx_error|phx_close|"system"/.test(ev.data))nlog('server '+ev.data.slice(0,120))})}return R}}

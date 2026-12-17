@@ -65,7 +65,10 @@ let _rlyFail=t=>netFail(t);
   netFail=function(text){
     const netty=text===NETERR.timeout||text===NETERR.server||text===NETERR.browser||(NET.code&&text===NETERR.missing(NET.code));
     if(netty&&NET.backend!=='local'&&NET.role==='client'&&!NET.peers.size&&!NET.rtry){rlyStartClient();return}
-    if(NET.backend!=='local'&&NET.role==='client'&&NET.rtry===1&&!NET.peers.size&&text!==NETERR.missing(NET.code)&&RLY)return;// the backup route is still trying
+    /* once linked, or once the backup route has taken over, the abandoned direct attempt's timers and errors must not end the game:
+       only the backup route's own failure (_rlyFail) can, and it calls the original netFail directly */
+    if(NET.backend!=='local'&&NET.role==='client'&&(NET.peers.size||NET.rtry===1)){typeof nlog==='function'&&nlog('ignored late '+String(text).slice(0,30));return}
+    if(NET.backend!=='local'&&NET.role==='host'&&NET.peers.size&&text!==NETERR.server)return;
     if(NET.backend!=='local'&&NET.role==='host'&&!NET.peers.size&&text===NETERR.server){
       try{NET.peer&&NET.peer.destroy()}catch(e){}NET.peer=null;
       const go=()=>{if(NET.role==='host'&&!NET.opened){netTimers();netEmit('open',NET.code)}};

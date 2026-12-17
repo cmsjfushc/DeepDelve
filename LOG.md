@@ -9,6 +9,9 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-17 Fix: player 2 kicked after switching to the backup route (live)
+- Likely cause of the school drops: at school PeerJS signaling works but the direct link never opens; after the switch to the backup route, the abandoned direct attempt's 25 s timer called netFail and ended the game. A client that is linked, or on the backup route, now ignores those late failures. Join failures also send an auto-report.
+
 ## 2026-12-17 Co-op drop reports (live)
 - After the last change, player 2 "crashes immediately" at school. Can't reproduce here. Added js/net/netlog.js: a diary of network events and errors; when player 2 loses the host it sends an "[auto]" bug note (name auto-report) to suggestions, read with /report. The drop message no longer says "The host left" for a lost connection. Hosts only zip for clients that can unzip.
 - Next: wait for an auto-report from a school test.
