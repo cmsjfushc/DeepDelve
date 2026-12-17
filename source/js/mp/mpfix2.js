@@ -9,8 +9,9 @@ const coopOthers=()=>isHost()&&PLAYERS.filter(p=>!p.gone).length>1;
   for(const k in held)held[k]=false;pressed.clear();
   if(!shopOpen)return _t();
   const pp=pollPad;shopOpen=false;pollPad=()=>{};
+  const me=PLAYERS[0];if(me){me.idle=0;me.away=0}// shopping is not being away: the host is not carried off to the others
   try{if(pl&&pl.state!=='dead'){pl.inv=Math.max(pl.inv||0,2);pl.vx=0}return _t()}
-  finally{pollPad=pp;shopOpen=!$('pick').hidden&&!!$('pick').querySelector('.mshop');for(const k in held)held[k]=false}}}
+  finally{if(me){me.idle=0;me.away=0}pollPad=pp;shopOpen=!$('pick').hidden&&!!$('pick').querySelector('.mshop');for(const k in held)held[k]=false}}}
 /* - Leaving: a guest can leave a run from the pause menu and the others keep playing; the host's Abandon ends the
      run for everyone; after a run anyone can leave multiplayer straight away (not only "Back to the lobby"). */
 function mpGuestLeave(){paused=false;$('pause').hidden=true;LOBBY=null;netLeave(true);mpEndOnline();closeLobbyEl();showTitle();
