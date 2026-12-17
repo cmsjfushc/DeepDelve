@@ -34,10 +34,13 @@ async function csSync(){if(!csOn()||CS.busy)return;CS.lastSync=Date.now();let a;
   for(const n of[SLOT]){const l=csLocal(n),lt=l.save&&+l.save.t||0,c=cloud[n],ct=c?+c.at||0:0;
     if(c&&ct>lt){const has=c.data&&typeof c.data==='object'&&c.data.cls;
       if(!has&&!csStored(n))continue;// both empty
+      if(!has&&!lt)continue;// the cloud copy was reset and this is already a fresh game: nothing to wipe (wiping it again looped forever)
       if(n===SLOT&&mode==='play')continue;// never swap the save under a run; the next sync takes it
+      // never reload twice in a row for a sync: a second swap waits a minute, for the next sync
+      {let last=0;try{last=+sessionStorage.getItem('deepdelve-csreload')||0}catch(e){}if(n===SLOT&&Date.now()-last<60000)continue}
       csWrite(n,has?c.data:null,c.best);if(n===SLOT)reload=true}
     else if(l.save&&lt>ct)CS.dirty.add(n)}
-  if(reload){location.reload();return}
+  if(reload){try{sessionStorage.setItem('deepdelve-csreload',Date.now())}catch(e){}location.reload();return}
   if(CS.dirty.size)csPush();if(typeof openSaves==='function'&&achOpen&&$('achs').querySelector('.cloudbox'))openSaves()}
 /* a reset save is sent up as empty first, so the other devices empty it too */
 {const _w=wipeSlot;wipeSlot=function(n){if(!csOn())return _w(n);
