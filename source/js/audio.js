@@ -52,6 +52,14 @@ function musPlay(step,t){
   }
 }
 addEventListener('keydown',audioInit);addEventListener('pointerdown',audioInit);
+/* iPhone and iPad: Safari only lets sound start from a touchend or click, not a pointerdown, and it can pause the
+   sound when the app goes to the background or a call comes in. Also ask for "playback" audio, so the ring/silent
+   switch doesn't mute the game (like a video app). A one-sample silent sound in the tap unlocks older iPhones. */
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+{const wake=()=>{audioInit();if(!AC)return;if(AC.state!=='running')AC.resume().catch(()=>{});
+  if(!wake.done){try{const s=AC.createBufferSource();s.buffer=AC.createBuffer(1,1,22050);s.connect(AC.destination);s.start(0);wake.done=1}catch(e){}}};
+  for(const t of['touchend','click','touchstart'])addEventListener(t,wake,{capture:true,passive:true});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AC&&AC.state!=='running')AC.resume().catch(()=>{})})}
 function nz(d,ty,f0,f1,q,v,dl=0){const t=AC.currentTime+dl,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;f.type=ty;f.Q.value=q;
   f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+d);
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,v*SV),t+Math.min(.012,d*.25));g.gain.exponentialRampToValueAtTime(.0001,t+d);
