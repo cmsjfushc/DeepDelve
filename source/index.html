@@ -620,6 +620,77 @@ ol.wklist b{color:var(--acc);font-variant-numeric:tabular-nums}
 #ov.camp .runcont{display:flex;align-items:center;gap:12px;justify-content:space-between;margin:0 12px 0 0;flex:1;padding:9px 12px;border:1px solid var(--acc);border-radius:4px;background:rgba(191,154,74,.1);color:var(--ink);font-size:14px}
 #ov.camp .runcont span{line-height:1.35}
 .abynote{display:block;margin-top:6px;color:var(--acc)}
+
+/* ===== forged UI (js/uiv2.js): panels framed in dark iron with a brass hairline and corner studs, buttons as pressable
+   plates (brass for the action, iron for the rest), a portrait medallion HUD, an ornate boss bar and framed boon cards ===== */
+:root{--iron:#0a0c10;--iron2:#15181f;--brassD:#6a5228;--brassL:#f1d58e;--plate:#242a36;--plate2:#1a1e27}
+#hud,.abox,.pbox,.sbox,.tbox,#guide,#ov.camp .chero,#ov.camp .cpanel,#lobby .lbox{
+  background:
+   radial-gradient(circle,var(--brassL) 0 1.6px,#8a6424 2.2px 2.9px,transparent 3.3px) left 3px top 3px/12px 12px no-repeat,
+   radial-gradient(circle,var(--brassL) 0 1.6px,#8a6424 2.2px 2.9px,transparent 3.3px) right 3px top 3px/12px 12px no-repeat,
+   radial-gradient(circle,var(--brassL) 0 1.6px,#8a6424 2.2px 2.9px,transparent 3.3px) left 3px bottom 3px/12px 12px no-repeat,
+   radial-gradient(circle,var(--brassL) 0 1.6px,#8a6424 2.2px 2.9px,transparent 3.3px) right 3px bottom 3px/12px 12px no-repeat,
+   linear-gradient(180deg,var(--plate) 0%,var(--plate2) 100%);
+  border:1px solid var(--iron);border-radius:4px;
+  box-shadow:0 0 0 1px var(--brassD),0 0 0 3px var(--iron2),0 0 0 4px #3a3020,inset 0 1px 0 rgba(255,235,190,.07),inset 0 0 36px rgba(0,0,0,.42),0 16px 36px rgba(0,0,0,.55)}
+body.mplay #hud{background:none;box-shadow:none;border:0}
+/* buttons: the action is a brass plate you can press; everything else an iron plate */
+button.go{font:700 15px/1.1 var(--ui);color:#1d170a;border:1px solid #3a2a0c;border-radius:4px;padding:9px 18px;
+  background:linear-gradient(#f1d58e,#cfa552 46%,#a87c2c 54%,#82601e);text-shadow:0 1px 0 rgba(255,240,200,.45);
+  box-shadow:inset 0 1px 0 rgba(255,250,220,.75),inset 0 -2px 0 rgba(60,40,8,.4),0 3px 0 #3a2a0c,0 6px 12px rgba(0,0,0,.45);transition:filter .1s,transform .06s}
+button.go:hover:not(:disabled){filter:brightness(1.08)}
+button.go:active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,250,220,.6),inset 0 -1px 0 rgba(60,40,8,.4),0 1px 0 #3a2a0c,0 2px 6px rgba(0,0,0,.4)}
+button.go.alt{color:var(--ink);background:linear-gradient(#3d4454,#2b313d 50%,#232833);border-color:var(--iron);text-shadow:0 1px 0 #000;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 0 1px var(--brassD),0 3px 0 var(--iron),0 6px 12px rgba(0,0,0,.4)}
+button.go.alt:active:not(:disabled){box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 0 0 1px var(--brassD),0 1px 0 var(--iron)}
+button.go.alt.danger{color:#ffd2c4;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 0 0 1px #8a3420,0 3px 0 var(--iron),0 6px 12px rgba(0,0,0,.4)}
+button.go:disabled{filter:grayscale(.7) brightness(.7);cursor:default}
+button.go:focus-visible{outline:2px solid var(--brassL);outline-offset:3px}
+button.go.descend{font:400 23px/1 var(--disp);border:1px solid #2a1e08;border-radius:3px;
+  background:radial-gradient(circle,#3a2a0c 0 1.4px,transparent 2px) left 8px center/8px 8px no-repeat,radial-gradient(circle,#3a2a0c 0 1.4px,transparent 2px) right 8px center/8px 8px no-repeat,linear-gradient(#f4dc98,#d0a650 45%,#a77a2a 55%,#7e5a1a);
+  box-shadow:inset 0 1px 0 rgba(255,250,220,.8),inset 0 -3px 0 rgba(60,40,8,.45),0 0 0 2px var(--iron),0 0 0 3px var(--brassD),0 4px 0 #2a1e08,0 10px 18px rgba(0,0,0,.55)}
+/* the HUD: a portrait, a thick framed health bar, bottles and a coin */
+body:not(.mplay) #hud{padding:9px 12px 10px 84px;min-height:84px;gap:6px;width:min(46%,380px)}
+.pbox{padding-top:22px}
+#hpor{position:absolute;left:10px;top:10px;width:62px;height:62px}
+#hpor canvas{width:62px;height:62px;border-radius:50%;display:block;box-shadow:0 0 0 2px var(--iron),0 0 0 4px #b48a3a,0 0 0 5px var(--iron),0 4px 10px rgba(0,0,0,.6)}
+#hlv{position:absolute;right:-8px;bottom:-6px;min-width:24px;height:24px;padding:0 4px;border-radius:12px;background:radial-gradient(circle at 40% 35%,#fbe7a8,#c99a44 55%,#7e5a1c);color:#1d170a;font:700 13px/24px var(--ui);text-align:center;box-shadow:0 0 0 2px var(--iron),0 2px 4px rgba(0,0,0,.5)}
+body.mplay #hpor{display:none}
+body:not(.mplay) #hud #lvlT{display:none}
+#hud .bar{height:17px;background:#07080b;border:2px solid var(--iron);border-radius:3px;box-shadow:0 0 0 1px var(--brassD),inset 0 2px 4px rgba(0,0,0,.6);position:relative;overflow:hidden}
+#hud .bar::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,0) 45%),repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),rgba(0,0,0,.35) calc(10% - 1px) 10%)}
+#hpFill{background:linear-gradient(#ea5466,#b82738 55%,#7a1422)!important}
+#hpGhost{background:#e8d8b0!important;opacity:.55}
+#hpTxt{font:700 11px/13px var(--ui)!important;text-shadow:0 1px 2px #000,0 0 3px #000;z-index:2}
+#hud .bar.low #hpFill{animation:hpLow 1s ease-in-out infinite}
+@keyframes hpLow{50%{filter:brightness(1.35)}}
+@media (prefers-reduced-motion:reduce){#hud .bar.low #hpFill{animation:none}}
+#hud .xp{height:5px;background:#07080b;border:1px solid var(--iron);box-shadow:0 0 0 1px rgba(106,82,40,.6);border-radius:2px}
+#xpFill{background:linear-gradient(90deg,#3c7ac8,#8ac8ff)!important}
+#flasks{display:inline-flex;gap:3px;align-items:flex-end}
+#flasks .fl{display:inline-block;width:10px;height:14px;background:#2a2f3a;clip-path:polygon(34% 0,66% 0,66% 28%,100% 52%,100% 100%,0 100%,0 52%,34% 28%);box-shadow:inset 0 0 0 1px #000}
+#flasks .fl.on{background:linear-gradient(#c8d6e6 0 26%,#ff6a78 26%,#c42a3a 70%,#7a1422)}
+#goldT{color:var(--gold);font-weight:700}
+#goldT::before{content:'';display:inline-block;width:11px;height:11px;margin-right:5px;vertical-align:-1px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff2b0,#e2b84a 45%,#8a6424);box-shadow:0 0 0 1px #3a2a0c}
+#hud #sp,#hud #rl,#hud #thun,#hotbar .hk{background:linear-gradient(#2c3240,#1c2029)!important;border:1px solid var(--iron)!important;box-shadow:0 0 0 1px var(--brassD),inset 0 1px 0 rgba(255,255,255,.06)!important;border-radius:3px!important}
+#hud #sp:not(.cd),#hud #rl:not(.cd){box-shadow:0 0 0 1px #c99a44,0 0 8px rgba(216,180,108,.35),inset 0 1px 0 rgba(255,255,255,.08)!important}
+/* the boss bar: thick, framed, with brass end caps */
+#bossbar .bbf{height:18px!important;border:2px solid var(--iron)!important;border-radius:2px;background:#07080b!important;box-shadow:0 0 0 1px #8a6a30,0 0 0 3px var(--iron2),0 0 0 4px #4a3a1c,0 8px 16px rgba(0,0,0,.6)!important;overflow:visible!important;position:relative}
+#bossbar .bbf::before,#bossbar .bbf::after{content:'';position:absolute;top:50%;width:16px;height:16px;background:linear-gradient(135deg,#f1d58e,#8a6424);border:2px solid var(--iron);transform:translateY(-50%) rotate(45deg);z-index:3}
+#bossbar .bbf::before{left:-13px}#bossbar .bbf::after{right:-13px}
+#bossFill{background:linear-gradient(#e45252,#a11a1e 55%,#5a0a10)!important}
+#bbName{font:400 30px/1 var(--disp)!important;color:var(--ink);text-shadow:0 2px 0 #000,0 0 14px rgba(0,0,0,.9)}
+#bbTitle{text-shadow:0 1px 0 #000}
+/* boon cards: framed like a reliquary card, with a rarity gem on top */
+#pick .mcard{border:2px solid var(--iron)!important;border-radius:6px!important;padding-top:30px!important;
+  background:linear-gradient(180deg,#2a303d,#1a1e27)!important;
+  box-shadow:0 0 0 1px var(--b),0 0 0 3px var(--iron2),0 0 0 4px var(--b),inset 0 0 30px rgba(0,0,0,.5),0 14px 26px rgba(0,0,0,.55)!important}
+#pick .mcard::after{content:'';position:absolute;left:50%;top:-9px;width:16px;height:16px;transform:translateX(-50%) rotate(45deg);background:linear-gradient(135deg,#fff,var(--b) 45%,#000 120%);border:2px solid var(--iron);box-shadow:0 0 10px var(--b)}
+#pick .mcard:hover,#pick .mcard:focus-visible{transform:translateY(-4px);box-shadow:0 0 0 1px var(--b),0 0 0 3px var(--iron2),0 0 0 4px var(--b),0 0 22px var(--b),0 18px 30px rgba(0,0,0,.6)!important}
+#pick h2,.abox h2,.pbox h2{text-shadow:0 2px 0 #000,0 0 16px rgba(0,0,0,.7)}
+/* camp tabs as metal tabs */
+#ov.camp .ctab{border-radius:3px 3px 0 0}
+#ov.camp .ctab[aria-selected=true],#ov.camp .ctab.on{background:linear-gradient(#3a3226,#262019);box-shadow:inset 0 2px 0 var(--acc),0 0 0 1px var(--brassD)}
 </style></head>
 <body>
 <div class="wrap">
@@ -679,7 +750,7 @@ ol.wklist b{color:var(--acc);font-variant-numeric:tabular-nums}
 <script src="js/main.js"></script>
 <script src="js/title.js"></script><script src="js/biome.js"></script><script src="js/rooms.js"></script><script src="js/secrets.js"></script><script src="js/merchant.js"></script><script src="js/relics.js"></script><script src="js/weapons.js"></script><script src="js/elites.js"></script><script src="js/crypt.js"></script><script src="js/minis.js"></script><script src="js/events.js"></script><script src="js/heat.js"></script><script src="js/camp.js"></script><script src="js/bestiary.js"></script><script src="js/ending.js"></script><script src="js/cosmetics.js"></script><script src="js/touch.js"></script><script src="js/rush.js"></script><script src="js/allies.js"></script><script src="js/hollow.js"></script><script src="js/layout.js"></script><script src="js/tidy.js"></script>
 <script src="js/goldfix.js"></script><script src="js/depths.js"></script><script src="js/deeprules.js"></script><script src="js/deepbosses.js"></script><script src="js/blacksun.js"></script><script src="js/balance.js"></script>
-<script src="js/net/dev.js"></script><script src="js/mp/mpfeel.js"></script><script src="js/net/ids.js"></script><script src="js/vendor/peerjs.min.js"></script><script src="js/net/transport.js"></script><script src="js/net/relay.js"></script><script src="js/net/netlog.js"></script><script src="js/net/protocol.js"></script><script src="js/mp/players.js"></script><script src="js/mp/couch.js"></script><script src="js/mp/lobby.js"></script><script src="js/mp/online.js"></script><script src="js/mp/coop.js"></script><script src="js/mp/coopprog.js"></script><script src="js/mp/duel.js"></script><script src="js/mp/awake.js"></script><script src="js/mp/rejoin.js"></script><script src="js/mp/mpfix.js"></script><script src="js/mp/mpfix2.js"></script><script src="js/mp/access.js"></script><script src="js/mp/howto.js"></script><script src="js/mp/leaderboard.js"></script><script src="js/mp/globalscores.js"></script><script src="js/mp/cloudsave.js"></script><script src="js/bossboons.js"></script><script src="js/wallfix.js"></script><script src="js/reach.js"></script><script src="js/tree2.js"></script><script src="js/legends.js"></script><script src="js/heroes2.js"></script><script src="js/forge2.js"></script><script src="js/abyss.js"></script><script src="js/uipolish.js"></script><script src="js/suggest.js"></script><script src="js/xbox.js"></script><script src="js/guide.js"></script><script src="js/weekly.js"></script><script src="js/history.js"></script><script src="js/mastery.js"></script><script src="js/sound2.js"></script><script src="js/allyfoes.js"></script><script src="js/fixes3.js"></script><script src="js/ideas5.js"></script><script src="js/xmas.js"></script><script src="js/batch3.js"></script><script src="js/analytics.js"></script>
+<script src="js/net/dev.js"></script><script src="js/mp/mpfeel.js"></script><script src="js/net/ids.js"></script><script src="js/vendor/peerjs.min.js"></script><script src="js/net/transport.js"></script><script src="js/net/relay.js"></script><script src="js/net/netlog.js"></script><script src="js/net/protocol.js"></script><script src="js/mp/players.js"></script><script src="js/mp/couch.js"></script><script src="js/mp/lobby.js"></script><script src="js/mp/online.js"></script><script src="js/mp/coop.js"></script><script src="js/mp/coopprog.js"></script><script src="js/mp/duel.js"></script><script src="js/mp/awake.js"></script><script src="js/mp/rejoin.js"></script><script src="js/mp/mpfix.js"></script><script src="js/mp/mpfix2.js"></script><script src="js/mp/access.js"></script><script src="js/mp/howto.js"></script><script src="js/mp/leaderboard.js"></script><script src="js/mp/globalscores.js"></script><script src="js/mp/cloudsave.js"></script><script src="js/bossboons.js"></script><script src="js/wallfix.js"></script><script src="js/reach.js"></script><script src="js/tree2.js"></script><script src="js/legends.js"></script><script src="js/heroes2.js"></script><script src="js/forge2.js"></script><script src="js/abyss.js"></script><script src="js/uipolish.js"></script><script src="js/suggest.js"></script><script src="js/xbox.js"></script><script src="js/guide.js"></script><script src="js/weekly.js"></script><script src="js/history.js"></script><script src="js/mastery.js"></script><script src="js/sound2.js"></script><script src="js/allyfoes.js"></script><script src="js/fixes3.js"></script><script src="js/ideas5.js"></script><script src="js/xmas.js"></script><script src="js/batch3.js"></script><script src="js/uiv2.js"></script><script src="js/analytics.js"></script>
 <script src="js/mobile.js"></script><script src="js/padfirst.js"></script>
 <script>{const fr=document.querySelector('.frame');fr&&fr.addEventListener('scroll',()=>{fr.scrollLeft=0;fr.scrollTop=0})}</script>
 </body>

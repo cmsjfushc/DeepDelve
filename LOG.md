@@ -9,6 +9,9 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-17 Game-style UI (live)
+- Asked for: make the UI look like a real game, taking ideas from other roguelites (genre conventions only, no copied art). js/uiv2.js and the "forged UI" CSS block: panels framed in iron with a brass hairline and corner studs; buttons as pressable brass plates (actions) and iron plates (the rest); the HUD has a portrait medallion with a level badge, a thick framed health bar with ticks (pulses when low), bottles for flasks and a coin for gold; the boss bar is thick with brass end caps; boon cards are framed with a rarity gem on top.
+
 ## 2026-12-17 Player ideas, third batch (live)
 - js/batch3.js: clearer lightning (ground mark always, a pulsing column while it charges); after the Black Sun, Descend into the Abyss is the bold button and a floor-16 win says the Abyss is below; save a run (save.run at each floor start, on page hide/close, or Pause > Save and leave) and Continue from camp at the start of that floor; Sword and Shield find for Knight and Paladin (front hits halved when not attacking); 12 boons and 8 relics; two more skills in every branch of every tree (48); the Peddler stocks two of eight extra wares each visit.
 - Not done from Goonpro67's list: 34 more floors (the game already has 46 with the Abyss).
