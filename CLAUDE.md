@@ -41,3 +41,8 @@ Side-scrolling medieval action roguelite on an HTML canvas. Plain classic script
 
 ## Not tested yet
 - A real online game between two homes, and a real PS5 controller.
+- A player reported the shop and cursed chests floating in the air; it couldn't be reproduced, so `mpfix.js` drops them onto the floor as a safety net. Ask for a screenshot if it comes back.
+
+## Custom commands
+- `/up`: are the website and itch.io up and current. `/12`: progress of the current update. `/report`: summary of player suggestions.
+- The plan-progress status bar plugin is turned on in `.claude/settings.json`.
