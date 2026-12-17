@@ -80,7 +80,7 @@ function renderTitle(){
   X.globalAlpha=.8;drawPar(fog,titleT*.2,VH-80);X.globalAlpha=1;X.setTransform(K,0,0,K,0,0);
   const sh=X.createLinearGradient(0,0,0,VH);sh.addColorStop(0,'rgba(0,0,0,.35)');sh.addColorStop(.35,'rgba(0,0,0,0)');sh.addColorStop(.7,'rgba(0,0,0,.25)');sh.addColorStop(1,'rgba(0,0,0,.7)');X.fillStyle=sh;X.fillRect(0,0,VW,VH);
   if(!titleSub)drawLogo(X,VW/2,74,58,titleT);
-  X.font='600 9px Rubik, sans-serif';X.textAlign='center';X.fillStyle=`rgba(214,206,189,${clamp((titleT-80)/40,0,1)*.85})`;if(!titleSub)X.fillText('A DARK MEDIEVAL ROGUELITE',VW/2,98);
+  X.font='italic 500 10px Rubik, sans-serif';X.textAlign='center';X.fillStyle=`rgba(214,206,189,${clamp((titleT-80)/40,0,1)*.9})`;try{X.letterSpacing='0px'}catch(e){}if(!titleSub)X.fillText('A dark medieval roguelite',VW/2,98);
   X.textAlign='right';X.fillStyle='rgba(164,157,144,.7)';X.font='500 7px Rubik, sans-serif';
   grade();X.setTransform(1,0,0,1,0,0);X.drawImage(vig,0,0);
   if(titleT<40){X.fillStyle=`rgba(0,0,0,${1-titleT/40})`;X.fillRect(0,0,cv.width,cv.height)}

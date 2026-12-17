@@ -52,7 +52,7 @@ function updSwift(){for(const e of enemies){if(e.dead||!isEl(e,'swift')||e.stun>
     for(const[dx,dy]of[[-1,0],[1,0],[0,-1],[0,1]]){e.px=sx+dx;e.x=ex+dx;e.py=sy+dy;e.y=ey+dy;_de(g,e,al)}
     e.px=sx;e.x=ex;e.py=sy;e.y=ey;e._tint=null;g.globalAlpha=1}
   _de(g,e,al);
-  if(e.el&&!e.dead&&!e.hide){const x=lerp(e.px,e.x,al)+e.w/2,y=lerp(e.py,e.y,al);g.font='bold 5.5px Rubik,sans-serif';g.textAlign='center';g.fillStyle='rgba(0,0,0,.8)';g.fillText(e.elN,x+.5,y-9.5);g.fillStyle=e.elC;g.fillText(e.elN,x,y-10)}}}
+  if(e.el&&!e.dead&&!e.hide){const x=lerp(e.px,e.x,al)+e.w/2,y=lerp(e.py,e.y,al);g.font='bold 6px Rubik,sans-serif';g.textAlign='center';g.lineJoin='round';g.lineWidth=2.2;g.strokeStyle='rgba(8,8,12,.92)';g.strokeText(e.elN,x,y-10);g.fillStyle=e.elC;g.fillText(e.elN,x,y-10)}}}
 {const _df=drawFxq;drawFxq=function(g){for(const b of booms){const q=b.t/40,r=36*q;g.strokeStyle=`rgba(255,${150-q*90},60,${.4+q*.5})`;g.lineWidth=1;g.beginPath();g.arc(b.x,b.y,r,0,6.283);g.stroke();if((b.t>>2)%2){g.fillStyle='rgba(255,120,40,.7)';g.beginPath();g.arc(b.x,b.y,3,0,6.283);g.fill()}}return _df(g)}}
 const hexRgb=h=>{const n=parseInt(h.slice(1),16);return`${n>>16&255},${n>>8&255},${n&255}`};
 Object.assign(SFX,{tick(){tn('square',1200,1100,.04,.04)}});

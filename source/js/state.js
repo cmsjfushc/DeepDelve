@@ -62,7 +62,8 @@ const SLOT=1;try{const o=+localStorage.getItem('deepdelve-slot')||1;
 let save=null;try{save=JSON.parse(localStorage.getItem(slotKey(SLOT)))}catch(e){}
 if(!save||typeof save!=='object'||!save.cls)save={gold:0,armor:0,belt:0,runs:0,cls:{}};
 for(const k of Object.keys(CLS))if(!save.cls[k])save.cls[k]={cls:k,lvl:1,xp:0,pts:0,ranks:{},wep:0};
-function saveGame(){try{localStorage.setItem(slotKey(SLOT),JSON.stringify(save))}catch(e){}}
+let saveFailAt=0;
+function saveGame(){try{localStorage.setItem(slotKey(SLOT),JSON.stringify(save))}catch(e){if(Date.now()-saveFailAt>60000){saveFailAt=Date.now();try{toast('Couldn\'t save','Your browser\'s storage is full or blocked. Open Save in camp and download your save to keep it.')}catch(e2){}}}}
 /* =========================== difficulty =========================== */
 const DIFFS=[
  {n:'Pilgrim',d:'Weaker, fewer foes. Bosses enrage at 40% health.',hp:.7,dmg:.6,dens:.75,rage:.4,gold:.75,guard:6},

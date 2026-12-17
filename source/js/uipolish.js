@@ -9,3 +9,11 @@
   const nav=cEl('div','sjump');for(const h of hs){const b=document.createElement('button');b.textContent=h.textContent;b.onclick=()=>h.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});nav.append(b)}hs[0].before(nav)}}catch(e){}return r}}
 // the pause line names the weapon, now that the HUD shows it only when you carry two
 {const _bp=buildPause;buildPause=function(){const r=_bp.apply(this,arguments);try{const sub=$('pause').querySelector('.psub');if(sub&&pl&&!/ with /.test(sub.textContent)){const w=CLS[pl.cls].weps[pl.wep];sub.textContent=sub.textContent.replace(/\. /,', with the '+(w||'').toLowerCase()+'. ')}}catch(e){}return r}}
+
+/* second round (audit, adapt, harden) */
+// A2: pausing from the keyboard puts focus on Resume, as a controller already does
+{const _sp=setPaused;setPaused=function(v){const r=_sp.apply(this,arguments);if(v&&inputMode==='kb')setTimeout(()=>{const b=$('pause')&&!$('pause').hidden&&$('pause').querySelector('button');if(b&&!(document.activeElement&&$('pause').contains(document.activeElement)))b.focus()},0);return r}}
+// A3, A4: messages are read out by screen readers; the game picture has a name
+{const t=$('toast');if(t){t.setAttribute('role','status');t.setAttribute('aria-live','polite')}const c=$('cv');if(c){c.setAttribute('role','img');c.setAttribute('aria-label','Deepdelve game view')}}
+// H2: closing or reloading the page in the middle of a run asks first (the run's gold is only kept when it ends)
+addEventListener('beforeunload',e=>{if(typeof mode!=='undefined'&&mode==='play'&&pl&&pl.state!=='dead'&&!(typeof training!=='undefined'&&training)&&!window.TEST_NS){e.preventDefault();e.returnValue=''}});

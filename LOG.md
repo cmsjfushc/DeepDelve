@@ -9,6 +9,13 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-17 Audit, adapt and harden fixes (live)
+- Tab no longer opens Skills (it moves between buttons); pause puts focus on Resume; toasts are read out; the game view has a label.
+- Warning toast when the browser can't save; warning before closing the page mid-run.
+- Upright iPad: game centred. Phone title no longer squeezed. Save/Title links 44px wide.
+- Death screen, score line, hire line, elite tags, title tagline and Camp folk counters reworded or restyled.
+- Tried 44px title menu items on touch; undone because they overlapped the logo (they are 24-35px, above the 24px minimum).
+
 ## 2026-12-17 (afternoon)
 - **All 12 impeccable critique findings fixed** (score was 28/40): health bar shows lost health as a dark track with an ember trail; HUD on a stone strip, facts in parchment, ready abilities in brass, empty flasks in ember; "Floor 3 of 16" (difficulty on the pause screen); the weapon line only when carrying two; the game fits the window height and Descend stays in view; 44px touch targets in camp; dim text at 4.5:1 or better; "Title (Esc)"; a note on greyed title items; floor intros without the spaced capital label; Settings jump links. Live.
 - **impeccable** design skill added (pbakaus, 24 design playbooks). Its downloaded engine program and hooks are left off on purpose; the playbooks are read directly.

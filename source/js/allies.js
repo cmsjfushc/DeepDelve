@@ -145,5 +145,5 @@ function drawAlly(g,a,al){const x=lerp(a.px,a.x,al)+5,y=lerp(a.py,a.y,al)+a.h;if
 /* HUD: cost and company size */
 {const _r=render;render=function(al){_r(al);if(!pl||(typeof TOV!=='undefined'&&!TOV.hidden&&onTouch())||titleOn||introOn||(typeof atCamp==='function'&&atCamp())||mode!=='play'||$('hud').style.opacity==='0'||$('hud').hidden||(typeof DUEL!=='undefined'&&DUEL&&DUEL.on))return;
   const n=allies.filter(a=>a.state!=='dead').length,c=hireCost();X.setTransform(1,0,0,1,0,0);X.font=`600 ${6.5*K}px Rubik,sans-serif`;X.textAlign='right';
-  X.fillStyle=pl.gold>=c&&n<HIRE_MAX?'rgba(170,195,255,.9)':'rgba(150,150,165,.6)';X.fillText(`Hire${kx(kp('H'))} ${c}g · ${n}/${HIRE_MAX}`,cv.width-10*K,(pl.shards?28:18)*K)}}
+  X.fillStyle=pl.gold>=c&&n<HIRE_MAX?'#e2c272':'rgba(220,214,200,.78)';X.fillText(n>=HIRE_MAX?`Hirelings ${n} of ${HIRE_MAX}`:`Hire for ${c} gold${kx(kp('H'))}, ${n} of ${HIRE_MAX}`,cv.width-10*K,(pl.shards?28:18)*K)}}
 /* the hedge-witch's heal sound exists already (shaman); keep the bell for arrivals */

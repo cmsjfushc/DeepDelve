@@ -71,7 +71,7 @@ function drawFolk(g,k,S){const F=FOLK.find(f=>f.k===k);g.save();g.scale(S/160,S/
 /* camp row of folk under the shop */
 function folkRow(){const w=document.createElement('div');w.className='folkrow';const s=document.createElement('small');s.className='shardc';s.textContent='Ember Shards: '+(save.shards||0);w.append(s);
   for(const F of FOLK){const b=document.createElement('button');b.className='folkb';b.style.setProperty('--fc',F.col);const c=document.createElement('canvas');c.width=c.height=56;drawFolk(c.getContext('2d'),F.k,56);
-    const owned=upList(F).filter(u=>u.has()).length,tot=upList(F).length;const n=document.createElement('b');n.textContent=F.role;const m=document.createElement('span');m.textContent=owned+'/'+tot;b.append(c,n,m);b.onclick=()=>openFolk(F.k);w.append(b)}
+    const owned=upList(F).filter(u=>u.has()).length,tot=upList(F).length;const n=document.createElement('b');n.textContent=F.role;const m=document.createElement('span');m.textContent=owned+' of '+tot+' upgrades';b.append(c,n,m);b.onclick=()=>openFolk(F.k);w.append(b)}
   return w}
 {const _bh=buildHub;buildHub=function(){_bh();const h=$('hub'),shop=h.querySelector('.shop');if(shop)shop.after(folkRow())}}
 /* HUD: shards picked up this run */

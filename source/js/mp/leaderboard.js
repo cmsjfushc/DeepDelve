@@ -39,7 +39,7 @@ function lbScore(won,t){const st=RS?RS.start:1,di=Math.max(0,DIFFS.findIndex(d=>
     const nb=lbAdd(e);lbLast={s:e.s,nb,rank:lbRank(),of:Object.keys(LB.all).length};lbShare()}finally{pl=o}
   return r}}
 {const _rs=showRunStats;showRunStats=function(){_rs.apply(this,arguments);if(!lbLast)return;const box=$('runstats'),n=box.querySelector('.rs-nums');if(!n)return;
-  const l=cEl('p','lb-res');l.append('Score ',cEl('b','',lbNum(lbLast.s)),lbLast.nb?' · your new best':' · your best is '+lbNum(LB.all[LB.id].s),lbLast.of>1?' · rank '+lbLast.rank+' of '+lbLast.of:'');n.before(l)}}
+  const l=cEl('p','lb-res');l.append(lbLast.nb?'New best score: ':'Score: ',cEl('b','',lbNum(lbLast.s)),lbLast.nb?'.':'. Your best is '+lbNum(LB.all[LB.id].s)+'.',lbLast.of>1?' Rank '+lbLast.rank+' of '+lbLast.of+'.':'');n.before(l)}}
 /* Daily Runs finished before the leaderboard existed still count, once */
 if(!LB.seeded){LB.seeded=1;for(const d of save.daily.scores)if(d&&d.score>0&&CLS[d.cls])lbAdd({s:lbInt(d.score,999999),c:d.cls,f:clamp(lbInt(d.floor,5),1,5),w:!!d.won,k:lbInt(d.kills,9999),d:1,h:0,m:1,at:Date.parse(d.date)||Date.now()});lbSave()}
 

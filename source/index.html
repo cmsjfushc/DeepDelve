@@ -543,7 +543,11 @@ button.mcard{min-height:160px;justify-content:flex-start}button.mcard .cdesc{fle
 #wpnT[hidden]{display:none}#wpnT{color:var(--mute)}
 body.mplay #hud{background:none;border:0;padding:0}
 /* F2: the whole game fits the window's height (short laptops and Chromebooks), and the Descend bar stays in view while the Forge list scrolls */
-.wrap{max-width:min(1240px,calc((100vh - 76px)*16/9 + 34px))}
+@media (pointer:fine){.wrap{max-width:min(1240px,calc((100vh - 76px)*16/9 + 34px))}}
+/* D2, D4: title menu and camp links big enough to tap on touch screens */
+@media (pointer:coarse){#ov.camp button.lnk{min-width:44px}}
+/* D3: an upright tablet centres the game instead of leaving the lower half empty */
+@media (orientation:portrait) and (min-width:600px) and (pointer:coarse){body:not(.mplay) .wrap{min-height:100vh;display:flex;flex-direction:column;justify-content:center;box-sizing:border-box}}
 #ov.camp .cfoot{position:sticky;bottom:0;z-index:3;background:var(--p1);border-top:1px solid var(--ln)}
 /* F6: touch targets of at least 44px on touch screens */
 @media (pointer:coarse){#ov.camp button.lnk,#ov.camp button.ctab,#ov.camp .hbtns button,#ov.camp .chb button,#ov .shop .ware button.go{min-height:44px}#ov.camp button.lnk{padding:0 8px}}
