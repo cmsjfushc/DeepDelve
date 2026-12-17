@@ -1,6 +1,6 @@
 # Deepdelve: notes for Claude
 
-Side-scrolling medieval action roguelite on an HTML canvas. Plain classic scripts, no build step. Current version: v3.0 (drowning and water jets; v2.9 every run is 50 floors, no Abyss choice; v2.8 floors 17-46 and living bosses; v2.7 a bigger Forge; v2.6 the Paladin, Huntress, Necromancer). History is in WHATS_NEW.md.
+Side-scrolling medieval action roguelite on an HTML canvas. Plain classic scripts, no build step. Current version: v3.1 (cracked walls and chests fixed; v3.0 drowning and water jets; v2.9 every run is 50 floors, no Abyss choice; v2.8 floors 17-46 and living bosses; v2.7 a bigger Forge; v2.6 the Paladin, Huntress, Necromancer). History is in WHATS_NEW.md.
 
 ## This repository
 - `source/` is the game project. Edit the game there, never the root `index.html` by hand.
@@ -24,6 +24,7 @@ Side-scrolling medieval action roguelite on an HTML canvas. Plain classic script
 - `js/fixes3.js`, `js/ideas5.js`: fixes and ideas from player reports (chests clear of traps, phone Use button, Thunderclap counter, hireling choice `save.hirePick`, ledge help, Abyss boss-boon picks, book floors and the Bookworm, blades on every floor, the 1-4 skill bar `SET.hotbar`).
 - `js/tides.js`: the Sunken Crypt (floor 5): breath and drowning (`pl.breath`, 3 seconds, then 9% health every 40 ticks) and 5 water jets (a `col` trap in style `tide`, run through the deep-trap code by `tideOn()` in deeprules.js). The Weeping Stair, Drowned Stars, Coral Tomb and Mother of Tides use `tide` columns too.
 - `js/tree3.js`: three more branches of five skills for every hero (120 skills, `TREE3`, ids `t3_<hero>_<branch>_<n>`), each a small stat boost written as a spec like 'dmg:.03'; floors on damage taken and on the special and roll recharge.
+- `js/chestfix.js`, `js/crackfix.js` (loaded last): chests always end on flat stone floor (not platforms, bridges, pits or spikes); cracked secret walls are drawn again after the floors' own painting from floor 6 down.
 - `js/xmas.js`: Christmas (1 Dec to 10 Jan): Frost the snowman's visit, the Santa Claus fight (`BOSSES[depth-1]` swapped while it's on) and the Warrior Snowman ally (`a.snow`, not counted toward the 2 hirelings).
 - `js/batch3.js`: saved runs (`save.run`, Continue in camp, Pause > Save and leave; cleared by `endRun`), lightning warnings, Sword and Shield (`shield`), more boons (`b3_*`), relics (`r3_*`), tree rows 5-6 (`t5_*`), extra Peddler wares (`x_*`, run bonuses in `pl.rx`).
 - `js/uiv2.js` and the "forged UI" CSS block (last in `index.html`): framed panels, plate buttons, the portrait HUD (`#hpor`, `#hlv`), bottle flasks, coin gold, the ornate boss bar and framed boon cards.

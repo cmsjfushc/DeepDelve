@@ -9,6 +9,12 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-17 Three bug fixes, v3.1 (live)
+- Cracked walls hid on floors 6 and deeper (the floors' own painting covered the crack): js/crackfix.js redraws it last, stronger, with a pale edge.
+- Chests on platforms, crumbling bridges, over pits or on spikes: js/chestfix.js moves them to the nearest flat stone floor, or removes them. About 1 chest in 5 was on shaky ground before; none now.
+- Swift foes: could not reproduce 'ghosts and demons never attack' (in tests swift ones attacked more than plain ones, on every floor type I tried). Made the cooldown speed-up whole numbers only (an extra tick every other tick) so no foe can wait on a fractional cooldown. Ask the player which floor and hero if it comes back.
+- Version 3.1: both co-op players must reload.
+
 ## 2026-12-17 Bigger skill tree (live)
 - From a player idea (too easy to max out). Every hero got three new branches of five skills (js/tree3.js): 120 new skills, about 54 more ranks to spend per hero, so a hero now has 6 branches and about 94 ranks. Small stat boosts per rank (damage, critical, armor, health, speed, recharges, gold, flasks, damage taken), floors on damage taken (x0.4) and on the special and roll recharge.
 - Next: the three bugs from the same player (cracked walls in secret rooms, swift ghosts and demons can't attack, chests above spike pits).

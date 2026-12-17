@@ -5299,7 +5299,7 @@ function renderIntro(){
   const fo=it.i===STORY.length-1?0:0;X.fillStyle=`rgba(0,0,0,${1-fi+fo})`;X.fillRect(0,0,cv.width,cv.height);
 }
 /* ---------- title menu ---------- */
-const DD_VERSION='3.0';
+const DD_VERSION='3.1';
 {const d=document.createElement('div');d.id='title';d.className='over';$('stage').append(d)}
 function buildTitle(){
   const box=document.createElement('div');box.className='tmenu';const fresh=typeof choosing!=='undefined'&&choosing;
@@ -6135,7 +6135,7 @@ function updBooms(){for(const b of booms){b.t++;if(b.t%8===0)sfx('tick',b.x);
     if(Math.hypot(pl.x+5-b.x,pl.y+pl.h/2-b.y)<40)hurtPlayer(b.d,b.x);for(const e of enemies)if(!e.dead&&Math.hypot(e.x+e.w/2-b.x,e.y+e.h/2-b.y)<36)damageEnemy(e,b.d,Math.sign(e.x-b.x)||1,2,{dot:1})}}
   booms=booms.filter(b=>!b.dead)}
 /* swift: shorter cooldowns and a quicker step */
-function updSwift(){for(const e of enemies){if(e.cd&&(e.cd<0||e.cd%1))e.cd=Math.max(0,Math.round(e.cd));if(e.dead||!isEl(e,'swift')||e.stun>0||e.stag>0)continue;if(e.cd>0){e.cd-=.6;e.cd=e.cd<1?0:e.cd}/* whole steps only: many foes wait for cd===0 */if(e.cd<0)e.cd=0;
+function updSwift(){for(const e of enemies){if(e.cd&&(e.cd<0||e.cd%1))e.cd=Math.max(0,Math.round(e.cd));if(e.dead||!isEl(e,'swift')||e.stun>0||e.stag>0)continue;/* whole steps only (many foes wait for cd===0): an extra tick off the cooldown every other tick, so 1.5 times as fast */if(e.cd>0&&tk%2===0)e.cd--;if(!(e.cd>=0))e.cd=0;
   if(!ET[e.k].fly&&Math.abs(e.vx)>.2){const nx=e.x+e.vx*.35,tx=Math.floor((nx+(e.vx>0?e.w:0))/TS),ty=Math.floor((e.y+e.h-2)/TS);if(!solid(tx,ty)&&standable(tx,Math.floor((e.y+e.h+2)/TS)))e.x=nx}
   if(tk%3===0)parts.push({x:e.x+e.w/2-e.vx*2,y:e.y+rf(2,e.h-2),vx:0,vy:0,g:0,life:10,max:10,c:'#7ae0c8',s:.7,glow:1,fric:1})}}
 {const _t=tick;tick=function(){const r=_t();if(pl&&mode==='play'&&!paused&&!titleOn&&stop<=0){updBooms();updSwift()}return r}}
@@ -8555,7 +8555,7 @@ const MPF={
   timeoutMs:8000,     // ms without any message before a peer counts as gone
   correctSnap:48,     // px: own-hero error above this snaps instead of blending
   correctBlend:.25,   // share of a small own-hero error corrected per frame
-  version:'3.0',      // must match between host and client
+  version:'3.1',      // must match between host and client
   /* ---------- couch co-op ---------- */
   maxPlayers:4,
   leash:VW*.78,       // px: heroes further apart than this get pulled back towards the group
@@ -12493,7 +12493,42 @@ setTimeout(visPing,4000);VIS.timer=setInterval(visPing,60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)visPing()});
 
 </script>
-<script>/* js/mobile.js */
+<script>/* js/chestfix.js */
+/* Deepdelve: chests on the ground only (a player report: chests on platforms above spike pits ended up inside the pits).
+   After a floor is made (and after every other tidy-up has run), any chest standing on a platform or a crumbling
+   bridge, over a pit, or on spikes is moved along the floor to the nearest clear flat stone, or taken away if there is
+   none. Chests on solid ledges and in rooms stay where they are. Secret-room chests are not touched. */
+function chestShaky(c){const fy=c.y+c.h,T=(x,y)=>tl[Math.floor(y/TS)*LW+Math.floor(x/TS)];
+  for(const x of[c.x+1,c.x+c.w/2,c.x+c.w-1]){const col=Math.floor(x/TS),u=T(x,fy+2);if(u===2||u===3||u===5||u===0||!(gnd[col]>0))return true}
+  return false}
+function chestSweep(){if(!Array.isArray(chests)||!gnd)return;const gone=[];
+  for(const c of chests){if(c.wall||c.open||!chestShaky(c))continue;const x0=c.x;let ok=false;
+    for(let d=1;d<=60&&!ok;d++)for(const s of[1,-1]){const x=x0+s*d*8,col=Math.floor((x+c.w/2)/TS);if(col<3||col>=LW-52||!(gnd[col]>0))continue;
+      c.x=x;c.y=gnd[col]*TS-c.h;if(!chestShaky(c)&&chestFits(c)){ok=true;break}}
+    if(!ok){c.x=x0;gone.push(c)}}
+  if(gone.length)chests=chests.filter(c=>!gone.includes(c))}
+{const _gl=genLevel;genLevel=function(){const r=_gl.apply(this,arguments);try{chestSweep()}catch(e){}return r}}
+
+</script><script>/* js/crackfix.js */
+/* Deepdelve: cracked walls on the deeper floors (a player report: secret room walls didn't show). From floor 6 the
+   floors' own painting (depths.js, deepart.js) repaints the stone after secrets.js has drawn the crack, which hid it.
+   This wrapper is loaded last, so it draws the crack again on top, a little stronger, with a pale edge so it can be
+   seen on dark stone. Floors 1 to 5 are left to secrets.js. */
+{const _pc=paintChunk;paintChunk=function(ci){const c=_pc.apply(this,arguments);
+  if(depth<6||typeof SEC==='undefined'||!SEC.length)return c;
+  try{const g=c.getContext('2d'),x0=ci*CH*TS;g.save();g.setTransform(K,0,0,K,-x0*K,0);
+    for(const S of SEC){if(S.open||(S.a+8)*TS<x0-TS||S.a*TS>x0+CH*TS+TS)continue;
+      const x=S.wx*TS,y=(S.g-2)*TS;
+      g.fillStyle='rgba(0,0,0,.3)';g.fillRect(x+1,y+1,TS-2,2*TS-2);
+      g.lineJoin='round';g.lineCap='round';
+      const crack=()=>{g.beginPath();g.moveTo(x+4,y+1);g.lineTo(x+8,y+9);g.lineTo(x+6,y+15);g.lineTo(x+11,y+23);g.moveTo(x+8,y+9);g.lineTo(x+13,y+12);g.moveTo(x+6,y+15);g.lineTo(x+2,y+19);g.stroke()};
+      g.strokeStyle='rgba(230,214,170,.5)';g.lineWidth=2.4;crack();
+      g.strokeStyle='rgba(0,0,0,.9)';g.lineWidth=1.2;crack();
+      if(S.sup){g.fillStyle='rgba(255,210,120,.25)';g.fillRect(x+7,y+8,1,6)}}
+    g.restore()}catch(e){}
+  return c}}
+
+</script><script>/* js/mobile.js */
 /* Deepdelve: the phone and tablet layer. Builds on touch.js (the on-screen controls) and makes playing on a
    touch screen feel good:
    - the game fills the screen while you play; held upright, the picture sits on top and the controls below it
