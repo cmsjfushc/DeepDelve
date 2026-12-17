@@ -11,6 +11,7 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
 - Not redone yet in the new menu style: the in-game HUD (health bar, "ready" tags).
 
 ## 2026-12-17 (afternoon)
+- **impeccable** design skill added (pbakaus, 24 design playbooks). Its downloaded engine program and hooks are left off on purpose; the playbooks are read directly.
 - **Work log** (this file) added instead of the claude-mem memory program: claude-mem needs a background program,
   watches every action with a second AI (doubling cost), keeps its memory in the container (lost every cloud
   session) and sends telemetry by default.
