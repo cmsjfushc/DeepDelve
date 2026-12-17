@@ -37,7 +37,7 @@ function mkBtn(txt,cls,fn){const b=document.createElement('button');b.className=
 function buildPause(){
   const pm=$('pause'),box=document.createElement('div');box.className='pbox';
   const h=document.createElement('h2');h.textContent='Paused';
-  const sub=document.createElement('p');sub.className='psub';sub.textContent=pl?`${CLS[pl.cls].name} · Floor ${depth}, ${FLOORS[depth-1]} · ${DIF.n}`:'';
+  const sub=document.createElement('p');sub.className='psub';sub.textContent=pl?`${CLS[pl.cls].name} on floor ${depth}, ${FLOORS[depth-1]}. ${DIF.n} difficulty.`:'';
   const col=document.createElement('div');col.className='pcol';
   col.append(mkBtn('Resume'+kx(kp('P')),'go',()=>setPaused(false)),mkBtn('Settings','go alt',openSettings),mkBtn('Skill tree'+kx(kp('T')),'go alt',()=>{setPaused(false);openTree()}),
     mkBtn(abandonArm?'Really abandon this run?':'Abandon run','go alt danger',()=>{if(!abandonArm){abandonArm=true;buildPause();pm.querySelector('.danger')?.focus();return}setPaused(false);if(pl&&pl.state!=='dead'){pl.hp=0;pl.state='dead';pl.t=79;pl.cause='Abandoned the descent'}}));

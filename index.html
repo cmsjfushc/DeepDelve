@@ -16,8 +16,8 @@
 /* ============ Deepdelve UI ============
    One palette: soot panels, bone text, a single ember accent for actions and selection.
    Pirata One for big titles only; Alegreya Sans for everything you read. */
-:root{color-scheme:dark;--bg:#0c0a09;--p1:#14110f;--p2:#1b1714;--p3:#241f1b;--ln:#2d2722;--ln2:#40372f;
-  --ink:#ebe3d4;--mute:#a69b8b;--dim:#71685c;--acc:#c4532f;--acc2:#dd6a43;--gold:#d8b46c;--hp:#b32535;
+:root{color-scheme:dark;--bg:#161a22;--p1:#1d222c;--p2:#232936;--p3:#2b3241;--ln:#363d4b;--ln2:#4a5263;
+  --ink:#ece2cb;--mute:#aaa290;--dim:#7a7666;--acc:#bf9a4a;--acc2:#d8b664;--gold:#e2c272;--hp:#b32535;--ember:#cf4f2c;--brassInk:#1d170a;
   --ui:"Alegreya Sans",system-ui,sans-serif;--disp:"Pirata One",serif}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--ui);overflow-x:clip}
@@ -164,7 +164,7 @@ button.go.descend{min-height:46px;padding:0 28px;font-size:18px}
 .diffs{display:flex;gap:6px;flex-wrap:wrap}
 .dbtn{background:none;border:1px solid var(--ln2);color:var(--mute);padding:6px 12px;border-radius:2px;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:0;line-height:1.2}
 .dbtn:hover{border-color:var(--mute)}.dbtn b{font:500 16px var(--ui);color:var(--ink)}.dbtn small{font-size:13px;color:var(--dim)}
-.dbtn.sel{border-color:var(--acc);background:rgba(196,83,47,.12)}
+.dbtn.sel{border-color:var(--acc);background:rgba(191,154,74,.14)}
 .dbtn:disabled{opacity:.35;cursor:not-allowed}
 .htop{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 16px}
 .hstat{margin:0;color:var(--mute)}.hstat b{color:var(--ink)}
@@ -173,7 +173,7 @@ button.go.descend{min-height:46px;padding:0 28px;font-size:18px}
 .heatg{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px}
 .hmod{text-align:left;padding:7px 10px;border-radius:2px;border:1px solid var(--ln2);background:none;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;gap:1px}
 .hmod b{font-weight:500}.hmod span{font-size:13px;color:var(--mute)}
-.hmod.on{border-color:var(--acc);background:rgba(196,83,47,.12)}
+.hmod.on{border-color:var(--acc);background:rgba(191,154,74,.14)}
 .hbadges{display:flex;gap:5px;margin-top:8px}
 .hbadge{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;border:1px solid var(--ln2);color:var(--dim)}
 .hbadge.won{border-color:var(--acc2);color:#ffd2b0}
@@ -237,7 +237,7 @@ button.rrow b{font-weight:500;font-size:17px}button.rrow span{color:var(--mute);
 .srow b{color:var(--ink);font-weight:500;text-align:right}
 .srow input[type=range]{accent-color:var(--acc);width:100%}
 button.tog{justify-self:start;grid-column:2/4;background:none;border:1px solid var(--ln2);color:var(--mute);border-radius:2px;padding:3px 14px;font:inherit;cursor:pointer}
-button.tog.on{color:var(--ink);border-color:var(--acc);background:rgba(196,83,47,.14)}
+button.tog.on{color:var(--ink);border-color:var(--acc);background:rgba(191,154,74,.16)}
 .kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:4px 18px}
 .krow{display:grid;grid-template-columns:110px 1fr;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
 .chips{display:flex;flex-wrap:wrap;gap:4px}
@@ -494,6 +494,39 @@ input.jcode{font:700 32px/1.2 ui-monospace,Menlo,Consolas,'Courier New',monospac
 @media(max-width:640px){.lblist li{grid-template-columns:22px minmax(0,1fr) 70px}.lblist span{grid-column:2;grid-row:2}.lblist em{display:none}}
 .lb-res{text-align:center;font-size:15px;color:var(--mute);margin:0 0 8px!important}.lb-res b{font-size:20px;color:#e0b464}
 .mphelp{width:min(600px,92%)}.mphelp h2{font-size:34px}.mptabs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:4px 0}.mptabs .chip.sel{border-color:var(--em,#c4532d);color:var(--ink)}.mphelp ul{margin:0;padding:0 0 0 18px;text-align:left;color:var(--ink);font-size:15px;line-height:1.35;min-height:150px}.mphelp li{margin:0 0 7px}
+
+/* ---------- menus, v2.9: stone, brass and parchment (frontend-design pass) ----------
+   Brass is for what you can do, ember only for danger, and the Descend plate is the one bold thing. */
+button.go{color:var(--brassInk);font-weight:700;letter-spacing:.01em}
+button.go:hover:not(:disabled){background:var(--acc2)}
+button.go:disabled{background:var(--p3);color:var(--dim)}
+button.go.alt{color:var(--ink);font-weight:500}
+button.go.danger{color:#f2a48e;border-color:#6e2a1e}
+button.go.danger.arm{background:var(--ember);color:#fff4ec;border-color:#f08a64}
+:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.tbox,.sbox,.abox,.pbox.folkbox,.pbox.evbox,.pbox.bestbox,.pbox.wardbox,#runstats{border-color:var(--ln2);box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 18px 40px rgba(4,6,10,.55)}
+.pbox h2,.tbox h2,.sbox h2,.abox h2{letter-spacing:.01em}
+/* the Descend plate: engraved blackletter on brass, with four rivets */
+button.go.descend{position:relative;font:400 23px/1 var(--disp);letter-spacing:.02em;color:var(--brassInk);padding:0 34px;min-height:50px;border-radius:3px;
+  background:radial-gradient(circle at 9px 9px,#5a4520 1.6px,transparent 2.2px),radial-gradient(circle at calc(100% - 9px) 9px,#5a4520 1.6px,transparent 2.2px),radial-gradient(circle at 9px calc(100% - 9px),#5a4520 1.6px,transparent 2.2px),radial-gradient(circle at calc(100% - 9px) calc(100% - 9px),#5a4520 1.6px,transparent 2.2px),var(--acc);
+  box-shadow:inset 0 1px 0 rgba(255,240,200,.45),inset 0 -2px 0 rgba(60,40,10,.45),0 2px 0 #3a2c12;text-shadow:0 1px 0 rgba(255,235,190,.35)}
+button.go.descend:hover:not(:disabled){background-color:var(--acc2)}
+button.go.descend:active:not(:disabled){transform:translateY(1px);box-shadow:inset 0 1px 0 rgba(255,240,200,.3),inset 0 -1px 0 rgba(60,40,10,.45),0 1px 0 #3a2c12}
+/* boon cards: rarity is the edge; no numbered seals */
+.csig{display:none}
+button.mcard{border-width:1px;border-top-width:3px;background:linear-gradient(var(--p2),var(--p1))}
+button.mcard:hover,button.mcard:focus{transform:none;border-color:rgb(var(--g));box-shadow:0 0 0 1px rgb(var(--g))}
+.ctag{font-size:13px;letter-spacing:.01em}
+/* camp: the selected hero and tab in brass */
+#ov.camp .card.sel{border-color:var(--acc);background:rgba(191,154,74,.08)}
+button.ctab.sel{color:var(--gold)}
+/* the Forge's buy buttons stay quiet so the Descend plate is the bold one */
+#ov .shop .ware button.go:not(:disabled){background:transparent;color:var(--gold);border:1px solid var(--acc);font-weight:600}
+#ov .shop .ware button.go:not(:disabled):hover{background:var(--acc);color:var(--brassInk)}
+#ov .shop .ware button.go:disabled{background:transparent;border:1px solid var(--ln);color:var(--dim)}
+button.go.descend{min-height:44px;font-size:21px}
+button.mcard{min-height:160px;justify-content:flex-start}button.mcard .cdesc{flex:1}
+@media (prefers-reduced-motion:reduce){button.mcard,button.go{transition:none}}
 </style></head>
 <body>
 <div class="wrap">
@@ -812,7 +845,7 @@ function mkBtn(txt,cls,fn){const b=document.createElement('button');b.className=
 function buildPause(){
   const pm=$('pause'),box=document.createElement('div');box.className='pbox';
   const h=document.createElement('h2');h.textContent='Paused';
-  const sub=document.createElement('p');sub.className='psub';sub.textContent=pl?`${CLS[pl.cls].name} · Floor ${depth}, ${FLOORS[depth-1]} · ${DIF.n}`:'';
+  const sub=document.createElement('p');sub.className='psub';sub.textContent=pl?`${CLS[pl.cls].name} on floor ${depth}, ${FLOORS[depth-1]}. ${DIF.n} difficulty.`:'';
   const col=document.createElement('div');col.className='pcol';
   col.append(mkBtn('Resume'+kx(kp('P')),'go',()=>setPaused(false)),mkBtn('Settings','go alt',openSettings),mkBtn('Skill tree'+kx(kp('T')),'go alt',()=>{setPaused(false);openTree()}),
     mkBtn(abandonArm?'Really abandon this run?':'Abandon run','go alt danger',()=>{if(!abandonArm){abandonArm=true;buildPause();pm.querySelector('.danger')?.focus();return}setPaused(false);if(pl&&pl.state!=='dead'){pl.hp=0;pl.state='dead';pl.t=79;pl.cause='Abandoned the descent'}}));
@@ -2452,7 +2485,7 @@ function buildHub(){
   const row=document.createElement('div');row.className='hbtns';
   const sk=document.createElement('button');sk.className='go alt';sk.textContent='Skills'+kx(kp('T'))+(r.pts?` · ${r.pts} to spend`:'');sk.onclick=openTree;
   const cp=(save.cp&&save.cp[selCls])||1;
-  const go=document.createElement('button');go.className='go';go.textContent=cp>1?`Descend to floor ${cp} · checkpoint${kx(kp(inputMode==='pad'?'P':'En'))}`:`Descend as ${c.name}${kx(kp(inputMode==='pad'?'P':'En'))}`;go.onclick=()=>startRun(selCls,cp);
+  const go=document.createElement('button');go.className='go descend';go.textContent=cp>1?`Descend to floor ${cp}${kx(kp(inputMode==='pad'?'P':'En'))}`:`Descend as ${c.name}${kx(kp(inputMode==='pad'?'P':'En'))}`;go.onclick=()=>startRun(selCls,cp);
   const dr=document.createElement('div');dr.className='diffs';const di=save.diff??1;
   DIFFS.forEach((D,i)=>{const b=document.createElement('button');b.className='dbtn'+(i===di?' sel':'');const n=document.createElement('b');n.textContent=D.n;const sm=document.createElement('small');sm.textContent=`Gold ×${D.gold}`;b.append(n,sm);b.title=D.d;b.setAttribute('aria-label',D.n+'. '+D.d);b.onclick=()=>{save.diff=i;saveGame();buildHub()};dr.append(b)});
   const dd=document.createElement('p');dd.className='ddesc';dd.textContent=DIFFS[di].d;
@@ -4650,7 +4683,7 @@ drawCardOffer=function(){
   return out};
 {const _sc=showCards;showCards=function(done){_sc(done);if(!picking)return;
   $('pick').querySelectorAll('button.mcard').forEach((b,i)=>{const c=picking.offer[i];if(!c)return;b.classList.add('rar-'+c.r);
-    const t=b.querySelector('.ctag');if(t)t.textContent=RAR[c.r].n+' · '+t.textContent});
+    const t=b.querySelector('.ctag');if(t)t.textContent=RAR[c.r].n+' '+(c.t==='pact'?'pact':c.t==='class'?CLS[c.c].name+' boon':'boon')});
   if(picking.offer.some(c=>c.r==='l'))sfx('legend')}}
 
 /* ---------- hooks ---------- */
@@ -7350,7 +7383,7 @@ function layCamp(){
   panel.append(tabs,body);
   /* footer */
   const foot=cEl('div','cfoot');
-  const hint=cEl('span','chint',onTouch()?'':(save.lock||onPad()?'':'1-'+Object.keys(CLS).length+' hero · ')+kp('T')+' skills · '+kp(inputMode==='pad'?'P':'En')+' descend');
+  const hint=cEl('span','chint',onTouch()?'':(save.lock||onPad()?'':'1-'+Object.keys(CLS).length+' picks a hero, ')+kp('T')+' opens skills, '+kp(inputMode==='pad'?'P':'En')+' descends');
   if(f1){f1.className='lnk';foot.append(f1)}
   foot.prepend(hint);if(go){go.classList.add('descend');foot.append(go)}
   hub.replaceChildren(top,hero,panel,foot);

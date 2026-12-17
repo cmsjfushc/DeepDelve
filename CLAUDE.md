@@ -46,5 +46,6 @@ Side-scrolling medieval action roguelite on an HTML canvas. Plain classic script
 
 ## Custom commands
 - `/up`: are the website and itch.io up and current. `/12`: progress of the current update. `/report`: summary of player suggestions.
+- `frontend-design` (`.claude/skills/frontend-design`, from anthropics/skills): use it for any UI work. The menus follow its plan: night stone (`--bg #161a22`), parchment text, brass (`--acc`) for actions, ember (`--ember`) only for danger; the Descend plate (`button.go.descend`) is the one bold element, so other buttons stay quiet; no dot-joined labels and no decorative numbering.
 - `find-skills` (`.claude/skills/find-skills`, from vercel-labs/skills, recorded in `skills-lock.json`): searches the public skills directory at skills.sh (`npx skills find <words>`). Ask the user before installing any skill it finds, and read a skill before committing it.
 - The plan-progress status bar plugin is turned on in `.claude/settings.json`.

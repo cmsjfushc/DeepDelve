@@ -34,7 +34,7 @@ drawCardOffer=function(){
   return out};
 {const _sc=showCards;showCards=function(done){_sc(done);if(!picking)return;
   $('pick').querySelectorAll('button.mcard').forEach((b,i)=>{const c=picking.offer[i];if(!c)return;b.classList.add('rar-'+c.r);
-    const t=b.querySelector('.ctag');if(t)t.textContent=RAR[c.r].n+' · '+t.textContent});
+    const t=b.querySelector('.ctag');if(t)t.textContent=RAR[c.r].n+' '+(c.t==='pact'?'pact':c.t==='class'?CLS[c.c].name+' boon':'boon')});
   if(picking.offer.some(c=>c.r==='l'))sfx('legend')}}
 
 /* ---------- hooks ---------- */

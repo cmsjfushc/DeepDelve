@@ -66,7 +66,7 @@ function layCamp(){
   panel.append(tabs,body);
   /* footer */
   const foot=cEl('div','cfoot');
-  const hint=cEl('span','chint',onTouch()?'':(save.lock||onPad()?'':'1-'+Object.keys(CLS).length+' hero · ')+kp('T')+' skills · '+kp(inputMode==='pad'?'P':'En')+' descend');
+  const hint=cEl('span','chint',onTouch()?'':(save.lock||onPad()?'':'1-'+Object.keys(CLS).length+' picks a hero, ')+kp('T')+' opens skills, '+kp(inputMode==='pad'?'P':'En')+' descends');
   if(f1){f1.className='lnk';foot.append(f1)}
   foot.prepend(hint);if(go){go.classList.add('descend');foot.append(go)}
   hub.replaceChildren(top,hero,panel,foot);
