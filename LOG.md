@@ -9,6 +9,10 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-17 Bigger skill tree (live)
+- From a player idea (too easy to max out). Every hero got three new branches of five skills (js/tree3.js): 120 new skills, about 54 more ranks to spend per hero, so a hero now has 6 branches and about 94 ranks. Small stat boosts per rank (damage, critical, armor, health, speed, recharges, gold, flasks, damage taken), floors on damage taken (x0.4) and on the special and roll recharge.
+- Next: the three bugs from the same player (cracked walls in secret rooms, swift ghosts and demons can't attack, chests above spike pits).
+
 ## 2026-12-17 Drowning and water jets, v3.0 (live)
 - From a player idea (Goonpro67, itch.io). The Sunken Crypt (floor 5) has 5 jets of water in the floor (bubbling ring, then a jet that throws you up and bruises you, kills ordinary foes). The Weeping Stair, Drowned Stars, Coral Tomb and Mother of Tides use water jets too (were lightning or spores).
 - Drowning on floor 5: under water you hold your breath for 3 seconds (bubbles over your head), then lose 9% health every 2/3 second until you surface. Not in the boss arena.
