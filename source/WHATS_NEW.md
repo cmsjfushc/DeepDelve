@@ -10,6 +10,9 @@
 - Three new boons: Bigger Rock, Mammoth Heart and Sky Fall Down.
 - A new achievement: Chief of the Cave.
 
+### Suggestions
+- **Suggest**, in camp: send the developer an idea, a bug or anything else, with your name if you like.
+
 ### Phones and tablets
 - **The game fills the screen** while you play. Held upright, the picture sits at the top, your stats under it, and the controls below where your thumbs are. Android goes full screen when a run starts.
 - **Prompts name the buttons on your screen**, not keyboard keys: "Tap Skills to spend it", "Hold ↓ to revive", and no more "(E)" or "(Esc)".
