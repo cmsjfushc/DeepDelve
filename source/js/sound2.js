@@ -20,3 +20,6 @@ function voiceTest(){if(typeof AC==='undefined'||!AC)return;const s=SV;SV=(SET.v
 {const _k=killEnemy;killEnemy=function(e){const was=e&&e.dead,r=_k.apply(this,arguments);try{if(e&&!was&&e.dead&&ET[e.k]&&ET[e.k].isBoss&&!training)sfx('toll')}catch(err){}return r}}
 /* a soft click on menu buttons */
 document.addEventListener('click',ev=>{const b=ev.target&&ev.target.closest&&ev.target.closest('button');if(b&&!b.disabled&&(mode!=='play'||paused))sfx('menu')},true);
+/* each boss roars in its own voice when it changes phase */
+{const _ue=updEnemy;updEnemy=function(e){const was=e&&e.ph2;_ue(e);try{if(e===boss&&!was&&e.ph2&&typeof AC!=='undefined'&&AC&&!muted){const P=typeof PERS!=='undefined'&&PERS[e.k],v=P?P.v:120,s=SV;SV=(SET.voice??100)/100;
+  tn('sawtooth',v*.5,v*.32,1.1,.16);tn('square',v*.75,v*.45,.9,.05,.05);nz(.9,'bandpass',v*3,v*1.2,1.4,.25);SV=s}}catch(err){}}}

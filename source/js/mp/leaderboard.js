@@ -12,7 +12,7 @@ const lbNum=n=>n.toLocaleString('en-US');
 /* scores from other players are untrusted: rebuild each one from scratch, or drop it */
 function lbClean(x){if(!x||typeof x!=='object'||typeof x.id!=='string'||!/^u[a-z0-9]{1,14}$/.test(x.id)||!Object.hasOwn(CLS,x.c))return null;
   const s=lbInt(x.s,999999);if(!s)return null;
-  return{id:x.id,n:String(x.n||'').replace(/[<>]/g,'').trim().slice(0,16)||'Wanderer',s,c:x.c,f:clamp(lbInt(x.f,16),1,16),w:!!x.w,k:lbInt(x.k,9999),d:lbInt(x.d,DIFFS.length-1),h:lbInt(x.h,7),m:clamp(lbInt(x.m,4),1,4),at:Math.min(lbInt(x.at,1e14),Date.now()),r:lbInt(x.r,99999),u:Math.min(lbInt(x.u,1e14),Date.now())}}
+  return{id:x.id,n:String(x.n||'').replace(/[<>]/g,'').trim().slice(0,16)||'Wanderer',s,c:x.c,f:clamp(lbInt(x.f,46),1,46),mr:clamp(lbInt(x.mr,10),1,10),w:!!x.w,k:lbInt(x.k,9999),d:lbInt(x.d,DIFFS.length-1),h:lbInt(x.h,7),m:clamp(lbInt(x.m,4),1,4),at:Math.min(lbInt(x.at,1e14),Date.now()),r:lbInt(x.r,99999),u:Math.min(lbInt(x.u,1e14),Date.now())}}
 function lbMerge(list){if(!Array.isArray(list))return false;let ch=false;
   for(const q of list.slice(0,LBMAX+1)){const x=lbClean(q);if(!x||x.id===LB.id)continue;const o=Object.hasOwn(LB.all,x.id)?LB.all[x.id]:null;
     if(!o){LB.all[x.id]=x;ch=true;continue}
@@ -53,11 +53,11 @@ MPH.lb=(L,m)=>{if(NET.role==='host'){if(L.pid==null||(L.lbN=(L.lbN||0)+1)>200)re
 let lbTab='all';
 const lbOpen=()=>achOpen&&!!$('achs').querySelector('.lbbox');
 function lbRefresh(){if(lbOpen()&&document.activeElement?.tagName!=='INPUT')openBoard(true)}
-const lbWhat=x=>(x.w?'Won':'Floor '+x.f)+' · '+DIFFS[x.d].n+(x.h?' · Heat '+x.h:'')+(x.m>1?' · '+x.m+' heroes':'');
+const lbWhat=x=>(x.w?(x.f>16?'Won on floor '+x.f:'Won'):'Floor '+x.f)+', '+DIFFS[x.d].n+(x.h?', Heat '+x.h:'')+(x.m>1?', '+x.m+' heroes':'');
 function openBoard(again){achOpen=true;const had=again&&document.activeElement?.dataset?.k;
   const box=cEl('div','abox lbbox'),h=cEl('div','thead'),cl=live(mkBtn('','go',closeAch),()=>'Close'+kx(onPad()?backKey():kp('P')));cl.dataset.k='close';h.append(cEl('h2','','Leaderboard'),cl);
   const gl=glOn();if(!gl&&lbTab==='world')lbTab='all';const wd=lbTab==='world',all=lbRanked(),top=wd?GLS.rows[0]:all[0],hero=cEl('div','lbtop');
-  if(top){hero.append(cEl('span','',wd?'Highest score in the world':gl?'Highest score among friends':'Highest score'),cEl('strong','',lbNum(top.s)),cEl('b','',top.n+(top.id===LB.id?' (you)':'')),cEl('small','',CLS[top.c].name+' · '+lbWhat(top)))}
+  if(top){hero.append(cEl('span','',wd?'Highest score in the world':gl?'Highest score among friends':'Highest score'),cEl('strong','',lbNum(top.s)),cEl('b','',top.n+(top.id===LB.id?' (you)':'')),cEl('small','',CLS[top.c].name+', '+lbWhat(top)+(wd&&top.mr>1&&typeof MRANK!=='undefined'?', '+MRANK[top.mr-1][1]:'')))}
   else if(wd&&GLS.st==='err')hero.append(cEl('b','','Can\'t reach the leaderboard'),cEl('small','','Check your internet connection. It doesn\'t work on claude.ai.'));
   else if(wd&&GLS.st!=='ok')hero.append(cEl('b','','Loading scores…'));
   else hero.append(cEl('b','','No scores yet'),cEl('small','','Finish a run to set the first one.'));
@@ -66,8 +66,8 @@ function openBoard(again){achOpen=true;const had=again&&document.activeElement?.
   inp.onchange=()=>{inp.value=setMpName(inp.value);const me=LB.all[LB.id];if(me){me.n=inp.value;me.u=Date.now();lbSave();lbShare();glDue()}setTimeout(()=>lbOpen()&&openBoard(true),0)};
   inp.addEventListener('keydown',e=>{if(e.key==='Enter')inp.blur()});nm.append(inp);bar.append(tabs,nm);
   const ls=cEl('ol','lblist'),rows=wd?GLS.rows:lbTab==='all'?all.slice(0,50):LB.mine,ppl=lbTab!=='mine';
-  rows.forEach((x,i)=>{const me=ppl&&x.id===LB.id,r=cEl('li',me?'me':'');r.append(cEl('i','',String(i+1)),cEl('b','',ppl?x.n+(me?' (you)':''):CLS[x.c].name),
-    cEl('span','',(ppl?CLS[x.c].name+' · ':'')+lbWhat(x)),cEl('em','',ppl?(x.r+(x.r===1?' run':' runs')):new Date(x.at).toLocaleDateString()),cEl('strong','',lbNum(x.s)));ls.append(r)});
+  rows.forEach((x,i)=>{const me=ppl&&x.id===LB.id,r=cEl('li',me?'me':'');const nb=cEl('b','',ppl?x.n+(me?' (you)':''):CLS[x.c].name);if(ppl&&wd&&x.mr>1&&typeof MRANK!=='undefined')nb.append(cEl('small','lbtitle',' '+MRANK[x.mr-1][1]));r.append(cEl('i','',String(i+1)),nb,
+    cEl('span','',(ppl?CLS[x.c].name+', ':'')+lbWhat(x)),cEl('em','',ppl?(x.r+(x.r===1?' run':' runs')):new Date(x.at).toLocaleDateString()),cEl('strong','',lbNum(x.s)));ls.append(r)});
   box.append(h,hero,bar);if(wd&&GLS.st==='ok'&&GLS.rank)box.append(cEl('p','lb-res','You are number '+lbNum(GLS.rank)+' of '+lbNum(GLS.total)+(GLS.total===1?' player':' players')));if(rows.length)box.append(ls);
   if(wd){const l=cEl('label','lbshare'),c=document.createElement('input');c.type='checkbox';c.checked=!LB.noShare;c.onchange=()=>{glSetShare(c.checked);openBoard(true)};l.append(c,' Show my name and best score on the world leaderboard');box.append(l)}
   box.append(cEl('p','thint','You score for floors, foes, gold and winning. Harder difficulties and Heat score more.'+(wd?' Anyone can see the world board, so don\'t use your real name.':' Friends\' scores appear after you join an online room together.')));

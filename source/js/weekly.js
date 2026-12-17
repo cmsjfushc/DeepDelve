@@ -5,9 +5,10 @@
 let weekly=false,weekGo=false,WK={key:'',rule:''},WKB={st:'',key:'',rows:[],rank:null,total:0};
 function weekKey(d=new Date()){const t=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()));const day=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-day);
   const y=t.getUTCFullYear(),w=Math.ceil(((t-Date.UTC(y,0,1))/864e5+1)/7);return y+'-W'+String(w).padStart(2,'0')}
-const WTWISTS=['vampire','glass','haste','wind','lowgrav','gold','bloodmoon','fog','star','ember','hail','slip','rock','quake'];
+const WTWISTS=['vampire','glass','haste','wind','lowgrav','gold','bloodmoon','fog','star','ember','hail','slip','rock','quake','elite','noflask'];
+RULEDESC.elite='Every foe is an elite.';RULEDESC.noflask='No flasks. Every wound stays until the run ends.';
 const WNAME={vampire:'Blood price',glass:'Glass bones',haste:'Quick foes',wind:'Gales',lowgrav:'Feather fall',gold:'Gold rush',bloodmoon:'Blood moon',
-  fog:'Fog',star:'Lightning',ember:'Ember rain',hail:'Hailstorm',slip:'Black ice',rock:'Falling rocks',quake:'Earthquakes'};
+  fog:'Fog',star:'Lightning',ember:'Ember rain',hail:'Hailstorm',slip:'Black ice',rock:'Falling rocks',quake:'Earthquakes',elite:'All elite',noflask:'No flasks'};
 const weekTwist=k=>WTWISTS[strSeed('deepdelve-week|'+k)%WTWISTS.length];
 function weekRule(){return weekly&&WK.rule&&mode!=='camp'?WK.rule:null}
 function weekSave(){const k=weekKey();if(!save.week||typeof save.week!=='object')save.week={};const W=save.week;if(W.key!==k){W.key=k;W.best=null;W.tries=0}return W}
@@ -48,3 +49,6 @@ function weekPanel(){const W=weekSave(),rule=weekTwist(W.key),box=cEl('div','wk'
 {const _bh=buildHub;buildHub=function(){const r=_bh.apply(this,arguments);try{const pg=$('ov').querySelector('.cpage[data-p=trials]');
   if(pg&&!pg.querySelector('.wk')){const d=cEl('div','pblock');d.append(cEl('h4','','Weekly challenge'),weekPanel());const first=pg.querySelector('.pblock');pg.insertBefore(d,first?first.nextSibling:null)}
   if(save.week&&save.week.due)weekSend()}catch(e){}return r}}
+/* the two twists of the weekly's own: every foe an elite, and no flasks */
+{const _gl=genLevel;genLevel=function(){const r=_gl.apply(this,arguments);if(weekRule()==='elite')seeded('welite'+depth,()=>{for(const e of enemies)if(!ET[e.k].isBoss&&!e.mini&&!e.el&&!e.sleep){let m=pick(ELK);if(m==='splitting'&&ET[e.k].h>40)m='armored';makeElite(e,[m])}});return r}}
+{const _t=tick;tick=function(){const r=_t.apply(this,arguments);if(pl&&weekRule()==='noflask'&&(pl.pot||pl.potMax)){pl.pot=0;pl.potMax=0;hudKey=''}return r}}

@@ -589,6 +589,7 @@ ol.wklist b{color:var(--acc);font-variant-numeric:tabular-nums}
 .mlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;margin-top:10px;max-height:min(38vh,330px);overflow:auto;text-align:left}
 .cid p.cmast{color:var(--acc);margin-top:2px}
 .mgain{color:var(--acc)}
+.lblist b small.lbtitle{color:var(--acc);font-weight:400;font-size:.82em}
 </style></head>
 <body>
 <div class="wrap">
@@ -10097,7 +10098,7 @@ const lbNum=n=>n.toLocaleString('en-US');
 /* scores from other players are untrusted: rebuild each one from scratch, or drop it */
 function lbClean(x){if(!x||typeof x!=='object'||typeof x.id!=='string'||!/^u[a-z0-9]{1,14}$/.test(x.id)||!Object.hasOwn(CLS,x.c))return null;
   const s=lbInt(x.s,999999);if(!s)return null;
-  return{id:x.id,n:String(x.n||'').replace(/[<>]/g,'').trim().slice(0,16)||'Wanderer',s,c:x.c,f:clamp(lbInt(x.f,16),1,16),w:!!x.w,k:lbInt(x.k,9999),d:lbInt(x.d,DIFFS.length-1),h:lbInt(x.h,7),m:clamp(lbInt(x.m,4),1,4),at:Math.min(lbInt(x.at,1e14),Date.now()),r:lbInt(x.r,99999),u:Math.min(lbInt(x.u,1e14),Date.now())}}
+  return{id:x.id,n:String(x.n||'').replace(/[<>]/g,'').trim().slice(0,16)||'Wanderer',s,c:x.c,f:clamp(lbInt(x.f,46),1,46),mr:clamp(lbInt(x.mr,10),1,10),w:!!x.w,k:lbInt(x.k,9999),d:lbInt(x.d,DIFFS.length-1),h:lbInt(x.h,7),m:clamp(lbInt(x.m,4),1,4),at:Math.min(lbInt(x.at,1e14),Date.now()),r:lbInt(x.r,99999),u:Math.min(lbInt(x.u,1e14),Date.now())}}
 function lbMerge(list){if(!Array.isArray(list))return false;let ch=false;
   for(const q of list.slice(0,LBMAX+1)){const x=lbClean(q);if(!x||x.id===LB.id)continue;const o=Object.hasOwn(LB.all,x.id)?LB.all[x.id]:null;
     if(!o){LB.all[x.id]=x;ch=true;continue}
@@ -10138,11 +10139,11 @@ MPH.lb=(L,m)=>{if(NET.role==='host'){if(L.pid==null||(L.lbN=(L.lbN||0)+1)>200)re
 let lbTab='all';
 const lbOpen=()=>achOpen&&!!$('achs').querySelector('.lbbox');
 function lbRefresh(){if(lbOpen()&&document.activeElement?.tagName!=='INPUT')openBoard(true)}
-const lbWhat=x=>(x.w?'Won':'Floor '+x.f)+' · '+DIFFS[x.d].n+(x.h?' · Heat '+x.h:'')+(x.m>1?' · '+x.m+' heroes':'');
+const lbWhat=x=>(x.w?(x.f>16?'Won on floor '+x.f:'Won'):'Floor '+x.f)+', '+DIFFS[x.d].n+(x.h?', Heat '+x.h:'')+(x.m>1?', '+x.m+' heroes':'');
 function openBoard(again){achOpen=true;const had=again&&document.activeElement?.dataset?.k;
   const box=cEl('div','abox lbbox'),h=cEl('div','thead'),cl=live(mkBtn('','go',closeAch),()=>'Close'+kx(onPad()?backKey():kp('P')));cl.dataset.k='close';h.append(cEl('h2','','Leaderboard'),cl);
   const gl=glOn();if(!gl&&lbTab==='world')lbTab='all';const wd=lbTab==='world',all=lbRanked(),top=wd?GLS.rows[0]:all[0],hero=cEl('div','lbtop');
-  if(top){hero.append(cEl('span','',wd?'Highest score in the world':gl?'Highest score among friends':'Highest score'),cEl('strong','',lbNum(top.s)),cEl('b','',top.n+(top.id===LB.id?' (you)':'')),cEl('small','',CLS[top.c].name+' · '+lbWhat(top)))}
+  if(top){hero.append(cEl('span','',wd?'Highest score in the world':gl?'Highest score among friends':'Highest score'),cEl('strong','',lbNum(top.s)),cEl('b','',top.n+(top.id===LB.id?' (you)':'')),cEl('small','',CLS[top.c].name+', '+lbWhat(top)+(wd&&top.mr>1&&typeof MRANK!=='undefined'?', '+MRANK[top.mr-1][1]:'')))}
   else if(wd&&GLS.st==='err')hero.append(cEl('b','','Can\'t reach the leaderboard'),cEl('small','','Check your internet connection. It doesn\'t work on claude.ai.'));
   else if(wd&&GLS.st!=='ok')hero.append(cEl('b','','Loading scores…'));
   else hero.append(cEl('b','','No scores yet'),cEl('small','','Finish a run to set the first one.'));
@@ -10151,8 +10152,8 @@ function openBoard(again){achOpen=true;const had=again&&document.activeElement?.
   inp.onchange=()=>{inp.value=setMpName(inp.value);const me=LB.all[LB.id];if(me){me.n=inp.value;me.u=Date.now();lbSave();lbShare();glDue()}setTimeout(()=>lbOpen()&&openBoard(true),0)};
   inp.addEventListener('keydown',e=>{if(e.key==='Enter')inp.blur()});nm.append(inp);bar.append(tabs,nm);
   const ls=cEl('ol','lblist'),rows=wd?GLS.rows:lbTab==='all'?all.slice(0,50):LB.mine,ppl=lbTab!=='mine';
-  rows.forEach((x,i)=>{const me=ppl&&x.id===LB.id,r=cEl('li',me?'me':'');r.append(cEl('i','',String(i+1)),cEl('b','',ppl?x.n+(me?' (you)':''):CLS[x.c].name),
-    cEl('span','',(ppl?CLS[x.c].name+' · ':'')+lbWhat(x)),cEl('em','',ppl?(x.r+(x.r===1?' run':' runs')):new Date(x.at).toLocaleDateString()),cEl('strong','',lbNum(x.s)));ls.append(r)});
+  rows.forEach((x,i)=>{const me=ppl&&x.id===LB.id,r=cEl('li',me?'me':'');const nb=cEl('b','',ppl?x.n+(me?' (you)':''):CLS[x.c].name);if(ppl&&wd&&x.mr>1&&typeof MRANK!=='undefined')nb.append(cEl('small','lbtitle',' '+MRANK[x.mr-1][1]));r.append(cEl('i','',String(i+1)),nb,
+    cEl('span','',(ppl?CLS[x.c].name+', ':'')+lbWhat(x)),cEl('em','',ppl?(x.r+(x.r===1?' run':' runs')):new Date(x.at).toLocaleDateString()),cEl('strong','',lbNum(x.s)));ls.append(r)});
   box.append(h,hero,bar);if(wd&&GLS.st==='ok'&&GLS.rank)box.append(cEl('p','lb-res','You are number '+lbNum(GLS.rank)+' of '+lbNum(GLS.total)+(GLS.total===1?' player':' players')));if(rows.length)box.append(ls);
   if(wd){const l=cEl('label','lbshare'),c=document.createElement('input');c.type='checkbox';c.checked=!LB.noShare;c.onchange=()=>{glSetShare(c.checked);openBoard(true)};l.append(c,' Show my name and best score on the world leaderboard');box.append(l)}
   box.append(cEl('p','thint','You score for floors, foes, gold and winning. Harder difficulties and Heat score more.'+(wd?' Anyone can see the world board, so don\'t use your real name.':' Friends\' scores appear after you join an online room together.')));
@@ -10179,7 +10180,7 @@ async function glCall(fn,body){const ac=new AbortController(),t=setTimeout(()=>a
 /* send my best run. LB.due stays set until it arrives, so a score earned offline goes up next time */
 let glBusy=false;
 async function glSend(){if(glBusy)return;const me=LB.all[LB.id];if(!me||!glShare()||!LB.due)return;glBusy=true;const due=LB.due;let ok=false;
-  try{const b={p_id:LB.id,p_secret:LB.sec,p_name:mpName(),p_score:me.s,p_hero:me.c,p_floor:me.f,p_won:!!me.w,p_kills:me.k,p_diff:me.d,p_heat:me.h||0,p_heroes:me.m||1,p_runs:me.r||1},a=await glCall('submit_score',b);
+  try{const b={p_id:LB.id,p_secret:LB.sec,p_name:mpName(),p_score:me.s,p_hero:me.c,p_floor:me.f,p_won:!!me.w,p_kills:me.k,p_diff:me.d,p_heat:me.h||0,p_heroes:me.m||1,p_runs:me.r||1,p_mrank:typeof mastRank==='function'?mastRank(me.c):1},a=await glCall('submit_score',b);
     ok=a!=='busy';
     /* a database set up before v2.5 doesn't know the Caveman, and one from before the Deeps only knows five floors: the score still counts */
     if(a==='invalid')for(const x of[me.c==='cave'&&{p_hero:'knight'},me.f>5&&{p_floor:5},me.c==='cave'&&me.f>5&&{p_hero:'knight',p_floor:5}].filter(Boolean)){const r=await glCall('submit_score',{...b,...x});ok=r!=='busy';if(r!=='invalid')break}
@@ -11223,9 +11224,10 @@ function gentle(){return guideFree()&&(save.runs||0)<2&&depth<=5}
 let weekly=false,weekGo=false,WK={key:'',rule:''},WKB={st:'',key:'',rows:[],rank:null,total:0};
 function weekKey(d=new Date()){const t=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()));const day=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-day);
   const y=t.getUTCFullYear(),w=Math.ceil(((t-Date.UTC(y,0,1))/864e5+1)/7);return y+'-W'+String(w).padStart(2,'0')}
-const WTWISTS=['vampire','glass','haste','wind','lowgrav','gold','bloodmoon','fog','star','ember','hail','slip','rock','quake'];
+const WTWISTS=['vampire','glass','haste','wind','lowgrav','gold','bloodmoon','fog','star','ember','hail','slip','rock','quake','elite','noflask'];
+RULEDESC.elite='Every foe is an elite.';RULEDESC.noflask='No flasks. Every wound stays until the run ends.';
 const WNAME={vampire:'Blood price',glass:'Glass bones',haste:'Quick foes',wind:'Gales',lowgrav:'Feather fall',gold:'Gold rush',bloodmoon:'Blood moon',
-  fog:'Fog',star:'Lightning',ember:'Ember rain',hail:'Hailstorm',slip:'Black ice',rock:'Falling rocks',quake:'Earthquakes'};
+  fog:'Fog',star:'Lightning',ember:'Ember rain',hail:'Hailstorm',slip:'Black ice',rock:'Falling rocks',quake:'Earthquakes',elite:'All elite',noflask:'No flasks'};
 const weekTwist=k=>WTWISTS[strSeed('deepdelve-week|'+k)%WTWISTS.length];
 function weekRule(){return weekly&&WK.rule&&mode!=='camp'?WK.rule:null}
 function weekSave(){const k=weekKey();if(!save.week||typeof save.week!=='object')save.week={};const W=save.week;if(W.key!==k){W.key=k;W.best=null;W.tries=0}return W}
@@ -11266,6 +11268,9 @@ function weekPanel(){const W=weekSave(),rule=weekTwist(W.key),box=cEl('div','wk'
 {const _bh=buildHub;buildHub=function(){const r=_bh.apply(this,arguments);try{const pg=$('ov').querySelector('.cpage[data-p=trials]');
   if(pg&&!pg.querySelector('.wk')){const d=cEl('div','pblock');d.append(cEl('h4','','Weekly challenge'),weekPanel());const first=pg.querySelector('.pblock');pg.insertBefore(d,first?first.nextSibling:null)}
   if(save.week&&save.week.due)weekSend()}catch(e){}return r}}
+/* the two twists of the weekly's own: every foe an elite, and no flasks */
+{const _gl=genLevel;genLevel=function(){const r=_gl.apply(this,arguments);if(weekRule()==='elite')seeded('welite'+depth,()=>{for(const e of enemies)if(!ET[e.k].isBoss&&!e.mini&&!e.el&&!e.sleep){let m=pick(ELK);if(m==='splitting'&&ET[e.k].h>40)m='armored';makeElite(e,[m])}});return r}}
+{const _t=tick;tick=function(){const r=_t.apply(this,arguments);if(pl&&weekRule()==='noflask'&&(pl.pot||pl.potMax)){pl.pot=0;pl.potMax=0;hudKey=''}return r}}
 
 </script><script>/* js/history.js */
 /* Deepdelve: past runs. Every finished run (not the training yard or duels) is kept in save.hist, newest
@@ -11358,6 +11363,9 @@ function voiceTest(){if(typeof AC==='undefined'||!AC)return;const s=SV;SV=(SET.v
 {const _k=killEnemy;killEnemy=function(e){const was=e&&e.dead,r=_k.apply(this,arguments);try{if(e&&!was&&e.dead&&ET[e.k]&&ET[e.k].isBoss&&!training)sfx('toll')}catch(err){}return r}}
 /* a soft click on menu buttons */
 document.addEventListener('click',ev=>{const b=ev.target&&ev.target.closest&&ev.target.closest('button');if(b&&!b.disabled&&(mode!=='play'||paused))sfx('menu')},true);
+/* each boss roars in its own voice when it changes phase */
+{const _ue=updEnemy;updEnemy=function(e){const was=e&&e.ph2;_ue(e);try{if(e===boss&&!was&&e.ph2&&typeof AC!=='undefined'&&AC&&!muted){const P=typeof PERS!=='undefined'&&PERS[e.k],v=P?P.v:120,s=SV;SV=(SET.voice??100)/100;
+  tn('sawtooth',v*.5,v*.32,1.1,.16);tn('square',v*.75,v*.45,.9,.05,.05);nz(.9,'bandpass',v*3,v*1.2,1.4,.25);SV=s}}catch(err){}}}
 
 </script>
 <script>/* js/mobile.js */

@@ -9,6 +9,11 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-17 Five ideas finished (live)
+- Weekly: two twists of its own, All elite and No flasks (16 twists now; this week became Earthquakes). Hero stays your own: saves are locked.
+- World board shows each player's mastery title: scores.mrank and p_mrank (default 1, older games still work); tools/global-scores.sql updated and applied. Board rows now show floors past 16 and no dot-joins.
+- Each boss roars in its own voice when it changes phase (follows the Boss voices slider).
+
 ## 2026-12-17 Weekly challenge, past runs, mastery, sound (live)
 - js/weekly.js: a seeded weekly keep with a twist (an Abyss rule via weekRule/ruleNow), unlimited tries, best counts. World board: public.weekly_scores with submit_weekly/top_weekly (tools/weekly-scores.sql, applied to the project).
 - js/history.js: last 30 runs in save.hist; Camp > Records > Past runs.

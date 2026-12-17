@@ -12,7 +12,7 @@ async function glCall(fn,body){const ac=new AbortController(),t=setTimeout(()=>a
 /* send my best run. LB.due stays set until it arrives, so a score earned offline goes up next time */
 let glBusy=false;
 async function glSend(){if(glBusy)return;const me=LB.all[LB.id];if(!me||!glShare()||!LB.due)return;glBusy=true;const due=LB.due;let ok=false;
-  try{const b={p_id:LB.id,p_secret:LB.sec,p_name:mpName(),p_score:me.s,p_hero:me.c,p_floor:me.f,p_won:!!me.w,p_kills:me.k,p_diff:me.d,p_heat:me.h||0,p_heroes:me.m||1,p_runs:me.r||1},a=await glCall('submit_score',b);
+  try{const b={p_id:LB.id,p_secret:LB.sec,p_name:mpName(),p_score:me.s,p_hero:me.c,p_floor:me.f,p_won:!!me.w,p_kills:me.k,p_diff:me.d,p_heat:me.h||0,p_heroes:me.m||1,p_runs:me.r||1,p_mrank:typeof mastRank==='function'?mastRank(me.c):1},a=await glCall('submit_score',b);
     ok=a!=='busy';
     /* a database set up before v2.5 doesn't know the Caveman, and one from before the Deeps only knows five floors: the score still counts */
     if(a==='invalid')for(const x of[me.c==='cave'&&{p_hero:'knight'},me.f>5&&{p_floor:5},me.c==='cave'&&me.f>5&&{p_hero:'knight',p_floor:5}].filter(Boolean)){const r=await glCall('submit_score',{...b,...x});ok=r!=='busy';if(r!=='invalid')break}
