@@ -33,3 +33,6 @@ function openSuggest(done){achOpen=true;const box=cEl('div','abox sgbox'),h=cEl(
 {const _bt=buildTitle;buildTitle=function(){_bt();if(titleSub)return;const box=$('title').querySelector('.tmenu');if(!box||box.querySelector('.sgbtn'))return;
   const s=[...box.querySelectorAll('button')].find(x=>x.textContent==='Settings');const b=mkBtn('Suggest',(s?s.className:'tbtn')+' sgbtn',()=>openSuggest());if(s)s.after(b);else box.append(b)}}
 if(typeof titleOn!=='undefined'&&titleOn&&!titleSub)buildTitle();
+/* the pause menu during a run has Suggest too, so an idea can be sent without leaving the run */
+{const _bp=buildPause;buildPause=function(){_bp();const pm=$('pause'),s=[...pm.querySelectorAll('button')].find(x=>x.textContent==='Settings');if(!s||pm.querySelector('.sgbtn'))return;
+  const b=mkBtn('Suggest',s.className+' sgbtn',()=>openSuggest());s.after(b)}}

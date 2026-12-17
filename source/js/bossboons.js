@@ -1,0 +1,119 @@
+/* Deepdelve: boss boons and chest boons.
+   - After a boss, the boon choice is three Boss boons made from that boss: a rarity of their own, never offered anywhere else.
+   - A boon found in a chest or secret room opens a choice of three Common boons (in co-op it picks one for you).
+   Boss boons live in CARD (so stats, the pause screen and co-op find them) but not in CARDS, which every other pool draws from. */
+RAR.b={n:'Boss',w:0};
+const BB=(boss,id,n,d,o)=>({id,n,d,t:'boon',r:'b',boss,...o});
+const BOSSBOONS=[
+ // 1 Gorrak, the Gaoler
+ BB('GORRAK','bb_shackle','Gaoler\'s Shackles','Your hits have a 30% chance to chill foes, slowing them.',{hit:['chill',.3,1]}),
+ BB('GORRAK','bb_collar','Iron Collar','+4 armor and +15 maximum health.',{st:s=>{s.armor+=4;s.hp+=15}}),
+ BB('GORRAK','bb_turnkey','Turnkey\'s Haul','Foes drop 40% more gold, and every kill heals 2.',{st:s=>{s.goldX*=1.4;s.life+=2}}),
+ // 2 Mother Vermin
+ BB('MOTHER VERMIN','bb_plague','Plague Mother','Your hits have a 35% chance to poison foes.',{hit:['poison',.35,1]}),
+ BB('MOTHER VERMIN','bb_brood','Brood Hunger','Every kill heals 5.',{st:s=>{s.life+=5}}),
+ BB('MOTHER VERMIN','bb_scurry','Scurry','+25% run speed.',{st:s=>{s.spd*=1.25}}),
+ // 3 The Bone Abbot
+ BB('THE BONE ABBOT','bb_rite','Ossuary Rite','Your special recharges 25% faster and deals 25% more damage.',{st:s=>{s.spCd*=.75;s.spDmg+=.25}}),
+ BB('THE BONE ABBOT','bb_boneward','Bone Ward','+3 armor, and foes that strike you take damage back.',{st:s=>{s.armor+=3;s.thorns=1}}),
+ BB('THE BONE ABBOT','bb_lastrites','Last Rites','+60% damage to foes under 30% health, and +5% critical chance.',{st:s=>{s.exec=1;s.crit+=.05}}),
+ // 4 The Ember Warden
+ BB('THE EMBER WARDEN','bb_wflame','Warden\'s Flame','Your hits have a 35% chance to set foes burning.',{hit:['burn',.35,1]}),
+ BB('THE EMBER WARDEN','bb_emberheart','Ember Heart','Burn stacks one higher, and +15% damage.',{st:s=>{s.burnX=1;s.dmg+=.15}}),
+ BB('THE EMBER WARDEN','bb_ashen','Ashen Guard','You take 15% less damage.',{st:s=>{s.taken*=.85}}),
+ // 5 The Drowned King
+ BB('THE DROWNED KING','bb_undertow','Undertow','+10% damage, and your hits have a 35% chance to chill foes.',{st:s=>{s.dmg+=.1},hit:['chill',.35,1]}),
+ BB('THE DROWNED KING','bb_breath','Drowned Breath','+30 maximum health.',{st:s=>{s.hp+=30}}),
+ BB('THE DROWNED KING','bb_tide','Tidal Crown','Every kill heals 3, and +10% critical chance.',{st:s=>{s.life+=3;s.crit+=.1}}),
+ // 6 Rimehold
+ BB('RIMEHOLD','bb_mantle','Rime Mantle','+5 armor. −5% run speed.',{st:s=>{s.armor+=5;s.spd*=.95}}),
+ BB('RIMEHOLD','bb_frostbite','Frostbite','Your hits have a 50% chance to chill foes.',{hit:['chill',.5,1]}),
+ BB('RIMEHOLD','bb_shatter','Shatter','+40% damage to chilled foes.',{shatter:1}),
+ // 7 Mother Mycel
+ BB('MOTHER MYCEL','bb_bloom','Spore Bloom','Foes that die poisoned burst, poisoning the foes around them.',{bloom:1}),
+ BB('MOTHER MYCEL','bb_mycelium','Mycelium','Your hits have a 40% chance to poison foes.',{hit:['poison',.4,1]}),
+ BB('MOTHER MYCEL','bb_rot','Rot Feast','Every kill heals 4, and +20 maximum health.',{st:s=>{s.life+=4;s.hp+=20}}),
+ // 8 The Archivist
+ BB('THE ARCHIVIST','bb_annot','Annotated','Your special recharges 35% faster.',{st:s=>{s.spCd*=.65}}),
+ BB('THE ARCHIVIST','bb_margin','Marginalia','+15% critical chance.',{st:s=>{s.crit+=.15}}),
+ BB('THE ARCHIVIST','bb_lastpage','Your Last Page','Once per floor, a killing blow leaves you at 1 health. +10 maximum health.',{st:s=>{s.sw=Math.max(s.sw||0,1);s.hp+=10}}),
+ // 9 Old Grinder
+ BB('OLD GRINDER','bb_gears','Grinding Gears','+25% damage. −5% run speed.',{st:s=>{s.dmg+=.25;s.spd*=.95}}),
+ BB('OLD GRINDER','bb_steam','Steam Valve','Foes that strike you take damage back and catch fire.',{st:s=>{s.thorns=1},steam:1}),
+ BB('OLD GRINDER','bb_scrap','Scrap Plating','+6 armor.',{st:s=>{s.armor+=6}}),
+ // 10 The Crimson Cardinal
+ BB('THE CRIMSON CARDINAL','bb_communion','Communion','Your hits have a 40% chance to make foes bleed.',{hit:['bleed',.4,1]}),
+ BB('THE CRIMSON CARDINAL','bb_tithe','Blood Tithe','Every kill heals 6.',{st:s=>{s.life+=6}}),
+ BB('THE CRIMSON CARDINAL','bb_redmass','Red Mass','+30% damage. You take 10% more damage.',{st:s=>{s.dmg+=.3;s.taken*=1.1}}),
+ // 11 The Prism Wyrm
+ BB('THE PRISM WYRM','bb_prism','Prism Edge','+20% critical chance, and critical hits make foes bleed.',{st:s=>{s.crit+=.2;s.critBleed=1}}),
+ BB('THE PRISM WYRM','bb_refract','Refraction','Every kill blasts the foes around it with light.',{refract:1}),
+ BB('THE PRISM WYRM','bb_scales','Crystal Scales','+4 armor and +20 maximum health.',{st:s=>{s.armor+=4;s.hp+=20}}),
+ // 12 The Storm Marshal
+ BB('THE STORM MARSHAL','bb_chain','Chain Lightning','Your hits have a 25% chance to strike another foe nearby with lightning.',{chain:1}),
+ BB('THE STORM MARSHAL','bb_haste','Marshal\'s Haste','+25% run speed, and your special recharges 20% faster.',{st:s=>{s.spd*=1.25;s.spCd*=.8}}),
+ BB('THE STORM MARSHAL','bb_thunder','Thunder Step','+10% damage, and each kill gives +40% run speed for 3 seconds.',{st:s=>{s.dmg+=.1;s.rush=1}}),
+ // 13 The Scarab Pharaoh
+ BB('THE SCARAB PHARAOH','bb_hoard','Pharaoh\'s Hoard','Foes drop twice the gold.',{st:s=>{s.goldX*=2}}),
+ BB('THE SCARAB PHARAOH','bb_swarm','Scarab Swarm','Your hits have a 30% chance to poison and a 30% chance to make foes bleed.',{hit:['poison',.3,1],hit2:['bleed',.3,1]}),
+ BB('THE SCARAB PHARAOH','bb_embalm','Embalmed','+40 maximum health. −5% run speed.',{st:s=>{s.hp+=40;s.spd*=.95}}),
+ // 14 Your Reflection
+ BB('YOUR REFLECTION','bb_mirror','Mirror Image','+2 armor, and foes that strike you take damage back.',{st:s=>{s.armor+=2;s.thorns=1}}),
+ BB('YOUR REFLECTION','bb_learned','Learned Everything','+20% damage and +10% critical chance.',{st:s=>{s.dmg+=.2;s.crit+=.1}}),
+ BB('YOUR REFLECTION','bb_self','Second Self','Once per floor, a killing blow leaves you at 1 health. You take 10% less damage.',{st:s=>{s.sw=Math.max(s.sw||0,1);s.taken*=.9}}),
+ // 15 The First King
+ BB('THE FIRST KING','bb_crown','Crown of Ages','+20% damage, +20 maximum health and +2 armor.',{st:s=>{s.dmg+=.2;s.hp+=20;s.armor+=2}}),
+ BB('THE FIRST KING','bb_decree','Royal Decree','+60% damage to foes under 30% health, and every kill heals 3.',{st:s=>{s.exec=1;s.life+=3}}),
+ BB('THE FIRST KING','bb_kingfire','King\'s Fire','Your hits have a 30% chance to set foes burning, and burn stacks one higher.',{st:s=>{s.burnX=1},hit:['burn',.3,1]})];
+for(const c of BOSSBOONS)CARD[c.id]=c;
+const bossBoonsFor=fl=>{const B=BOSSES[fl-1];return B?BOSSBOONS.filter(c=>c.boss===B.name):[]};
+const bbHas=k=>pl&&pl.cards&&pl.cards.some(id=>CARD[id]&&CARD[id][k]);
+
+/* the boss you just beat sets the next offer: from leaving its floor until the new floor starts */
+let BBFOR=0;
+{const _nf=nextFloor;nextFloor=function(){if(!(typeof duelOn==='function'&&duelOn()))BBFOR=depth;return _nf.apply(this,arguments)}}
+{const _cf=cardOnFloor;cardOnFloor=function(){BBFOR=0;return _cf.apply(this,arguments)}}
+{const _sr=startRun;startRun=function(...a){BBFOR=0;CHESTPICK=null;return _sr(...a)}}
+{const _dco=drawCardOffer;drawCardOffer=function(){
+  if(BBFOR&&!(typeof duelOn==='function'&&duelOn())){const own=new Set(pl.cards),L=bossBoonsFor(BBFOR).filter(c=>!own.has(c.id));if(L.length)return L.slice()}
+  if(CHESTPICK){const own=new Set(pl.cards),L=CARDS.filter(c=>c.r==='c'&&c.t!=='pact'&&!own.has(c.id)&&(!c.c||c.c===pl.cls)),out=[];
+    while(out.length<3&&out.length<L.length){const c=pick(L);if(!out.includes(c))out.push(c)}if(out.length)return out}
+  return _dco()}}
+/* the pick screen says whose spoils these are; a boss offer can't be rerolled (it is always the same three) */
+{const _sc=showCards;showCards=function(done){
+  const boss=BBFOR&&!(typeof duelOn==='function'&&duelOn())?BOSSES[BBFOR-1]:null;
+  if(CHESTPICK){const real=seeded;seeded=(t,f)=>f();try{_sc(done)}finally{seeded=real}}else _sc(done);
+  if(!picking)return;const box=$('pick').querySelector('.pbox');
+  if(boss&&picking.offer.every(c=>c.r==='b')){box.classList.add('bosspick');const h=box.querySelector('h2');if(h)h.textContent='Spoils of '+bbName(boss.name);
+    const sub=box.querySelector('.psub');if(sub)sub.textContent='Boss boons, made from the foe you just beat. Choose one; it lasts until this run ends.';$('rerollB')?.remove()}
+  if(CHESTPICK){const h=box.querySelector('h2');if(h)h.textContent='A boon in the chest';const sub=box.querySelector('.psub');if(sub)sub.textContent='Choose one common boon. It lasts until this run ends.';$('rerollB')?.remove()}}}
+const bbName=n=>n.toLowerCase().replace(/(^|\s)\S/g,m=>m.toUpperCase());
+
+/* ---------- chest boons: a choice of three Common boons, with the game held still ---------- */
+let CHESTPICK=null;
+{const _g=grab;grab=function(it){
+  if(it.k!=='card'||(typeof PLAYERS!=='undefined'&&PLAYERS.filter(p=>!p.gone).length>1))return _g(it);// co-op: one is picked for you
+  burst(it.x+5,it.y+5,'#9ec4e8',22,{sp:2,glow:1,g:-.04,life:34});hudKey='';CHESTPICK={};pl.vx=0;
+  showCards(()=>{CHESTPICK=null;hudKey=''});if(!picking)CHESTPICK=null}}
+// in co-op the chest still gives a Common boon, not a Rare one
+{const _gc=giveCard;giveCard=function(rar){return _gc(rar==='r'?'c':rar)}}
+{const _t=tick;tick=function(){if(CHESTPICK&&picking&&mode==='play'){pollPad();pressed.clear();return}return _t()}}
+
+/* ---------- boss boon effects ---------- */
+{const _de=damageEnemy;damageEnemy=function(e,d,dir,kb,o={}){
+  const p=pl,mine=p&&p.cards&&!o.dot&&!o.env&&!e.dead&&e.k!=='duelist';
+  if(mine&&typeof d==='number'&&bbHas('shatter')&&e.sts&&e.sts.chill)d=Math.round(d*1.4);
+  const r=_de(e,d,dir,kb,o);if(!mine||r==='blocked')return r;
+  for(const id of p.cards){const c=CARD[id];if(!c||c.r!=='b')continue;
+    for(const h of[c.hit,c.hit2])if(h&&!e.dead&&Math.random()<h[1])addStatus(e,h[0],h[2]);
+    if(c.chain&&Math.random()<.25){const x=e.x+e.w/2,y=e.y+e.h/2,q=nearFoes(x,y,90,e).sort((a,b)=>Math.abs(a.x-e.x)-Math.abs(b.x-e.x))[0];
+      if(q){const qx=q.x+q.w/2,qy=q.y+q.h/2;for(let i=0;i<=6;i++)burst(lerp(x,qx,i/6)+rf(-3,3),lerp(y,qy,i/6)+rf(-4,4),'#d8e8ff',1,{sp:.4,glow:1,life:10,g:0});sfx('zap',qx);damageEnemy(q,Math.round(baseDmg()*.6),Math.sign(qx-x)||1,1,{env:1})}}}
+  return r}}
+{const _ke=killEnemy;killEnemy=function(e){const pois=!!(e.sts&&e.sts.poison),was=e.dead;_ke(e);if(was||!e.dead||!pl||e.k==='duelist')return;
+  const x=e.x+e.w/2,y=e.y+e.h/2;
+  if(pois&&bbHas('bloom')){burst(x,y,'#8affb0',16,{sp:1.6,glow:1,life:30,g:-.03});for(const q of nearFoes(x,y,48,e))addStatus(q,'poison',2)}
+  if(bbHas('refract')){rings.push({x,y,r:42,t:0,c:'200,220,255'});burst(x,y,'#e8f0ff',14,{sp:3,glow:1,life:16,streak:1});for(const q of nearFoes(x,y,42,e))damageEnemy(q,Math.round(baseDmg()*.9),Math.sign(q.x-e.x)||1,2,{env:1})}}}
+{const _hp=hurtPlayer;hurtPlayer=function(d,fromX,trap){const r=_hp(d,fromX,trap);
+  if(r===true&&!trap&&bbHas('steam')&&typeof fromX==='number'){const e=enemies.filter(q=>!q.dead&&!q.hide&&q.k!=='duelist').sort((a,b)=>Math.abs(a.x+a.w/2-fromX)-Math.abs(b.x+b.w/2-fromX))[0];
+    if(e&&Math.abs(e.x+e.w/2-fromX)<60){addStatus(e,'burn',2);burst(e.x+e.w/2,e.y+e.h/2,'#e8e0d0',10,{sp:1.4,g:-.06,life:24})}}
+  return r}}
