@@ -2,7 +2,7 @@
    Knight: overhead cleave (breaks poise). Ranger: full-draw piercing shot (in player.js).
    Pyromancer: held flamethrower. Rogue: lunging stab that closes distance.
    Ranger: backstep kick and Pyromancer: fire burst when a foe is right on top of you. */
-const isHeavyCls=p=>p.cls!=='ranger';
+const isHeavyCls=p=>fam(p)!=='ranger';
 function foeInFront(p,r){for(const e of enemies){if(e.dead||e.hide||e.sleep)continue;const dx=(e.x+e.w/2-(p.x+5))*p.face;if(dx>-4&&dx<r+e.w/2&&e.y<p.y+p.h&&e.y+e.h>p.y)return e}return null}
 
 /* ---------- holding attack ---------- */
@@ -10,8 +10,8 @@ function foeInFront(p,r){for(const e of enemies){if(e.dead||e.hide||e.sleep)cont
   if(p&&p.state!=='dead'){
     p.aHeld=held.A?(p.aHeld||0)+1:0;if(p.chCd>0)p.chCd--;if(p.closeCd>0)p.closeCd--;
     if(isHeavyCls(p)&&p.aHeld>=FEEL.chargeStart&&!(p.chCd>0)){const st=p.state,ph=st==='atk'?atkPhase(p):'';
-      if(st==='normal'||st==='atk'&&ph!=='active'&&!(p.cls==='rogue'&&p.ci===9)){
-        p.state=p.cls==='pyro'?'flame':'charge';p.t=0;p.ab=0;p.hitSet=new Set();p.full=0;if(p.state==='flame')sfx('flameOn');else sfx('chargeUp')}}}
+      if(st==='normal'||st==='atk'&&ph!=='active'&&!(fam(p)==='rogue'&&p.ci===9)){
+        p.state=fam(p)==='pyro'?'flame':'charge';p.t=0;p.ab=0;p.hitSet=new Set();p.full=0;if(p.state==='flame')sfx('flameOn');else sfx('chargeUp')}}}
   _up();
   if(!p||p.state==='dead')return;
   if(p.state==='charge')chargeTick(p);else if(p.state==='cleave')cleaveTick(p);else if(p.state==='lunge')lungeTick(p);else if(p.state==='flame')flameTick(p);
@@ -21,7 +21,7 @@ function chargeTick(p){
   const dir=(held.R?1:0)-(held.L?1:0);p.vx=appr(p.vx,dir*p.st.spd*.3,.25);
   if(p.t===FEEL.chargeFull){p.full=1;sfx('ready');burst(p.x+5+p.face*4,p.y+2,'#ffe6a8',12,{sp:1.6,glow:1,life:16,g:0})}
   if(p.t%6===0)burst(p.x+5+rf(-6,6),p.y+p.h,'#e8e0c8',1,{sp:.6,up:.8,g:-.02,glow:1,life:18});
-  if(!held.A){if(p.t>=FEEL.chargeMin){p.chQ=clamp(p.t/FEEL.chargeFull,0,1);p.state=p.cls==='knight'?'cleave':p.cls==='cave'?'hurl':'lunge';p.t=0;p.hitSet=new Set();p.chCd=FEEL.chargeCd}else p.state='normal'}
+  if(!held.A){if(p.t>=FEEL.chargeMin){p.chQ=clamp(p.t/FEEL.chargeFull,0,1);p.state=fam(p)==='knight'?'cleave':fam(p)==='cave'?'hurl':'lunge';p.t=0;p.hitSet=new Set();p.chCd=FEEL.chargeCd}else p.state='normal'}
 }
 /* Knight: the overhead cleave */
 function cleaveTick(p){const q=p.chQ||0;p.vx*=.7;
@@ -53,7 +53,7 @@ function flameTick(p){p.vx=appr(p.vx,0,.3);
   if(!held.A||p.t>=FEEL.flameMax){p.state='normal';p.chCd=FEEL.flameCd;sfx('flameOff')}}
 /* close-range answers for the ranged heroes */
 {const _sa=startAttack;startAttack=function(i){const p=pl;
-  if(i===0&&p.onGround&&!(p.closeCd>0)&&(p.cls==='ranger'||p.cls==='pyro')){const e=foeInFront(p,FEEL.closeRange);if(e){p.state=p.cls==='ranger'?'kick':'fburst';p.t=0;p.ab=0;p.hitSet=new Set();p.closeCd=FEEL.closeCd;return}}
+  if(i===0&&p.onGround&&!(p.closeCd>0)&&(fam(p)==='ranger'||fam(p)==='pyro')){const e=foeInFront(p,FEEL.closeRange);if(e){p.state=fam(p)==='ranger'?'kick':'fburst';p.t=0;p.ab=0;p.hitSet=new Set();p.closeCd=FEEL.closeCd;return}}
   _sa(i)}}
 function kickTick(p){p.vx*=.8;
   if(p.t===4){sfx('kick');const hb={x:p.face>0?p.x+p.w-2:p.x-16,y:p.y+8,w:18,h:p.h-8};
@@ -67,8 +67,8 @@ function fburstTick(p){p.vx*=.8;
 /* poses */
 {const _hp=heroPose;heroPose=function(p,al){const P=_hp(p,al),t=p.t+al,st=p.state;
   if(st==='charge'){const q=clamp(t/FEEL.chargeFull,0,1),sh=p.full?Math.sin(tk*1.3)*.04:0;
-    if(p.cls==='knight'){P.au1=2.9+q*.3+sh;P.al1=2.7+q*.3;P.wpn=3.5+q*.4;P.lean=-.2*q;P.au2=-.4;P.al2=.2}
-    else if(p.cls==='cave'){P.rock=1;P.au2=lerp(.3,3.2,Math.min(1,q*2))+sh;P.al2=lerp(.6,3.3,Math.min(1,q*2));P.au1=.2;P.al1=.4;P.wpn=.4;P.lean=-.22*q}
+    if(fam(p)==='knight'){P.au1=2.9+q*.3+sh;P.al1=2.7+q*.3;P.wpn=3.5+q*.4;P.lean=-.2*q;P.au2=-.4;P.al2=.2}
+    else if(fam(p)==='cave'){P.rock=1;P.au2=lerp(.3,3.2,Math.min(1,q*2))+sh;P.al2=lerp(.6,3.3,Math.min(1,q*2));P.au1=.2;P.al1=.4;P.wpn=.4;P.lean=-.22*q}
     else{P.au1=-.4-q*.3+sh;P.al1=.1;P.wpn=2.7;P.au2=.6;P.al2=1;P.lean=.3*q;P.bob=1.2*q}
     if(p.onGround){P.lt1=.6;P.ls1=-.3;P.lt2=-.5;P.ls2=-.4}}
   if(st==='cleave'){const w=FEEL.cleaveWind,q=t<w?0:eOut(clamp((t-w)/4,0,1));P.au1=lerp(3.2,.6,q);P.al1=lerp(3,.2,q);P.wpn=lerp(3.9,-.4,q);P.lean=lerp(-.2,.55,q);P.lt1=.6;P.ls1=.3;P.lt2=-.55;P.ls2=-.2}

@@ -2,12 +2,12 @@
 /* Knight aerial slash: a tall overhead-to-low arc (KSW[3]); Rogue spinning stabs (RSW[4]) */
 KSW[3]={...FEEL.airSlash,d:1.15,kb:2.2,lunge:0,reach:30,air:1,A:[3.2,2.8,3.6],B:[.4,.2,-.3],L:[-.2,.35]};
 RSW[4]={...FEEL.airSpin,d:.55,kb:1,lunge:0,reach:20,hand:0,spin:1};
-function curRSW(p){if(p.cls==='cave')return CSW[p.ci]||CSW[0];return p.ci===9?RSW[4]:RSW[rogueCombo(p)[p.ci]]||RSW[0]}
+function curRSW(p){if(fam(p)==='cave')return CSW[p.ci]||CSW[0];return p.ci===9?RSW[4]:RSW[rogueCombo(p)[p.ci]]||RSW[0]}
 
 /* air attacks: down + attack is the pogo, otherwise each class gets its own air move */
 {const _sa=startAttack;startAttack=function(i){const p=pl;
   if(!p.onGround&&held.D&&i===0)return startDstab(p);
-  _sa(i);if(!p.onGround&&i===0){if(p.cls==='knight'||p.cls==='cave')p.ci=3;if(p.cls==='rogue')p.ci=9}}}
+  _sa(i);if(!p.onGround&&i===0){if(fam(p)==='knight'||fam(p)==='cave')p.ci=3;if(fam(p)==='rogue')p.ci=9}}}
 
 function startDstab(p){p.pb=0;p.ab=0;p.state='dstab';p.t=0;p.hitSet=new Set();p.vx*=.5;if(p.invis>0&&!p.st.vanish)p.invis=0;sfx('dstab');}
 function pogo(p,x,y,what){
@@ -41,11 +41,11 @@ function dstabTick(p,dir){
 /* poses for the new moves */
 {const _hp=heroPose;heroPose=function(p,al){const P=_hp(p,al);
   if(p.state==='dstab'){P.lt1=.75;P.ls1=-1;P.lt2=.15;P.ls2=-.7;P.lean=0;P.bob=0;
-    if(p.cls==='knight'){P.au1=.15;P.al1=.05;P.wpn=.02;P.au2=-.6;P.al2=-.2}
-    else if(p.cls==='rogue'){P.au1=.1;P.al1=0;P.wpn=0;P.au2=.25;P.al2=.1;P.wpn2=0}
-    else if(p.cls==='ranger'){P.lt1=.05;P.ls1=0;P.lt2=-.7;P.ls2=-1.3;P.au1=2.4;P.al1=2.7;P.au2=2.2;P.al2=2.5}
+    if(fam(p)==='knight'){P.au1=.15;P.al1=.05;P.wpn=.02;P.au2=-.6;P.al2=-.2}
+    else if(fam(p)==='rogue'){P.au1=.1;P.al1=0;P.wpn=0;P.au2=.25;P.al2=.1;P.wpn2=0}
+    else if(fam(p)==='ranger'){P.lt1=.05;P.ls1=0;P.lt2=-.7;P.ls2=-1.3;P.au1=2.4;P.al1=2.7;P.au2=2.2;P.al2=2.5}
     else{P.au1=.2;P.al1=.1;P.wpn=.08;P.au2=-.5;P.al2=-.1}}
-  if(p.state==='atk'&&p.cls==='rogue'&&p.ci===9){const t=p.t+al,s=(t>>1)%2;P.au1=s?1.6:.3;P.al1=s?1.5:.2;P.wpn=s?1.57:.6;P.au2=s?.3:1.6;P.al2=s?.2:1.5;P.wpn2=s?.6:1.57;P.lt1=.8;P.ls1=-.9;P.lt2=.4;P.ls2=-.8}
+  if(p.state==='atk'&&fam(p)==='rogue'&&p.ci===9){const t=p.t+al,s=(t>>1)%2;P.au1=s?1.6:.3;P.al1=s?1.5:.2;P.wpn=s?1.57:.6;P.au2=s?.3:1.6;P.al2=s?.2:1.5;P.wpn2=s?.6:1.57;P.lt1=.8;P.ls1=-.9;P.lt2=.4;P.ls2=-.8}
   return P}}
 
 Object.assign(SFX,{

@@ -57,7 +57,7 @@ function stsTick(e){
   const frozen=e.frz>0&&(o.big||o.heavy||o.fin);
   const r=_de(e,d,dir,kb,o);if(r==='blocked'||o.dot||o.env||!pl||e.dead)return r;
   if(frozen){shatter(e);return r}
-  const c=pl.cls,s=pl.st;
+  const c=fam(pl),s=pl.st;
   if(c==='pyro')addStatus(e,'burn',1);
   if(c==='rogue'&&!o.ranged)addStatus(e,'bleed',o.back?2:1);
   if(c==='knight'&&o.fin)addStatus(e,'bleed',2);

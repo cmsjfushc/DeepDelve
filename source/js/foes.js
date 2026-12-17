@@ -90,8 +90,8 @@ function tryBlock(e,d,dir,o){
     e.vx=dir*.8;blockFx(e,'Blocked');return -1}
   if(ET[e.k].isBoss&&o.ranged){
     if(e.guard>0){blockFx(e,'Guarded');return -1}
-    e.rng=(e.rng||0)+(pl&&pl.cls==='ranger'?FEEL.guardRanger:1);e.rngT=150;
+    e.rng=(e.rng||0)+(pl&&fam(pl)==='ranger'?FEEL.guardRanger:1);e.rngT=150;
     if(e.rng>=DIF.guard&&!e.sleep){e.guard=110;e.rng=0;e.gap=1;blockFx(e,'GUARD');rings.push({x:e.x+e.w/2,y:e.y+e.h/2,r:e.h,t:0,c:'220,228,240'})}
-    return Math.round(d*(pl&&pl.cls==='ranger'?FEEL.bossRangedRanger:FEEL.bossRanged))}
+    return Math.round(d*(pl&&fam(pl)==='ranger'?FEEL.bossRangedRanger:FEEL.bossRanged))}
   return d;
 }

@@ -11,7 +11,7 @@ function lockedDiff(){return save.lock?save.lock.diff:save.diff??1}
   if(choosing){
     const di=save.diff??1,box=document.createElement('div');box.className='newsave';
     const t=document.createElement('b');t.textContent='Begin a new save';
-    const p=document.createElement('p');p.textContent=`Choose your hero${onPad()?'':' (1-5)'} and a difficulty above. This save will keep that hero and that difficulty for good — they can't be changed later. Chosen: ${CLS[selCls].name}, ${DIFFS[di].n}.`;
+    const p=document.createElement('p');p.textContent=`Choose your hero${onPad()?'':' (1-'+Object.keys(CLS).length+')'} and a difficulty above. This save will keep that hero and that difficulty for good — they can't be changed later. Chosen: ${CLS[selCls].name}, ${DIFFS[di].n}.`;
     const go=mkBtn(`Begin as ${CLS[selCls].name} · ${DIFFS[di].n}`,'go',()=>{save.lock={cls:selCls,diff:di};save.diff=di;saveGame();choosing=false;buildHub();$('hub').querySelector('.go')?.focus()});
     box.append(t,p,go);
     // during the choice only the hero cards, difficulty buttons and the begin button matter

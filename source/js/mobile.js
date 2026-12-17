@@ -74,7 +74,7 @@ function tovLive(){if(!pl||TOV.hidden)return;const p=pl,show=(b,v)=>{if(b.hidden
   cd(TB.O,p.rcd>0?p.rcd/p.st.rollCd:0);const sc=p.scd>0?p.scd/p.st.spCd:0;cd(TB.S,sc);
   const ready=sc<=0;if(ready&&!mReady&&tk>60)buzz(.3,60);TB.S.classList.toggle('ready',ready);mReady=ready;
   TB.F.querySelector('.tbadge').textContent=p.pot;TB.F.classList.toggle('dim',p.pot<1);
-  show(TB.W,p.wpns&&p.wpns.length>1);show(TB.B,p.cls==='knight');
+  show(TB.W,p.wpns&&p.wpns.length>1);show(TB.B,fam(p)==='knight');
   show(TB.D,tk-useHint<8);
   const duel=typeof DUEL!=='undefined'&&DUEL&&DUEL.on,yard=typeof training!=='undefined'&&training;
   show(TB.H,!duel&&!yard&&typeof hireCost==='function');

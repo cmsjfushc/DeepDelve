@@ -98,7 +98,7 @@ function drawPreviews(){
     g.fillStyle='rgba(0,0,0,.5)';g.beginPath();g.ellipse(150,250,44,7,0,0,6.283);g.fill();
     pe.wep=save.cls[pe.cls].wep;pe.t++;const P=heroPose(pe,0),J=rig(RIG[pe.cls],P);
     updChain(pe.cape,J.sB[0]-.6,J.sB[1]+1,-.05+Math.sin(tk*.03)*.04,.24,0);
-    if(pe.cls==='knight')updChain(pe.plume,J.head[0]-1.6,J.head[1]-4,-.12,.12,0);
+    if(fam(pe)==='knight')updChain(pe.plume,J.head[0]-1.6,J.head[1]-4,-.12,.12,0);
     g.setTransform(7,0,0,7,150,250);
     drawHero(g,pe,P,0,0);
   }
@@ -114,6 +114,6 @@ function drawHero(g,p,P,ox,oy){
   const J=drawRig(g,RIG[p.cls],P);
   if(P.flask){g.save();g.translate(J.hB[0],J.hB[1]);g.rotate(-.6);el(g,0,0,1.8,2.2);shape(g,C('#e0324a'),1);g.fillStyle=C('#a86f3a');g.fillRect(-.7,-3.6,1.4,1.4);g.restore()}
   g.restore();
-  if(p.cls==='knight'&&p.plume&&!P.rot){g.save();g.scale(p.face,1);g.scale(p.face,1);ribbon(g,p.plume,2.4,.6,'#7a2228','#5a0e16',ox,oy);g.restore()}
+  if(fam(p)==='knight'&&p.plume&&!P.rot){g.save();g.scale(p.face,1);g.scale(p.face,1);ribbon(g,p.plume,2.4,.6,'#7a2228','#5a0e16',ox,oy);g.restore()}
   return J;
 }

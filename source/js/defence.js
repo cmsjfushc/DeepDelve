@@ -14,17 +14,17 @@ function perfectDodge(p,fromX){
   if(fxOn.slow())slowT=Math.max(slowT,FEEL.perfectSlow);if(fxOn.flash())flashW=Math.max(flashW,5);
   rings.push({x,y,r:30,t:0,c:'160,220,255'});burst(x,y,'#bfe8ff',18,{sp:2.6,glow:1,life:22,g:0,streak:1});
   let msg='Perfect dodge';
-  if(p.cls==='knight'){p.pdNext=1;msg+=' · next hit staggers'}
-  else if(p.cls==='ranger'){p.pdCrit=1;msg+=' · next arrow crits'}
-  else if(p.cls==='pyro'){const r=Math.round(p.st.spCd*FEEL.perfectRefund);p.scd=Math.max(0,p.scd-r);msg+=' · special recharged'}
-  else if(p.cls==='cave'){rageUp(p,3);msg+=' · angry'}
-  else if(p.cls==='rogue'){p.invis=Math.max(p.invis||0,FEEL.perfectInvis);p.amb=1;msg+=' · vanished'}
+  if(fam(p)==='knight'){p.pdNext=1;msg+=' · next hit staggers'}
+  else if(fam(p)==='ranger'){p.pdCrit=1;msg+=' · next arrow crits'}
+  else if(fam(p)==='pyro'){const r=Math.round(p.st.spCd*FEEL.perfectRefund);p.scd=Math.max(0,p.scd-r);msg+=' · special recharged'}
+  else if(fam(p)==='cave'){rageUp(p,3);msg+=' · angry'}
+  else if(fam(p)==='rogue'){p.invis=Math.max(p.invis||0,FEEL.perfectInvis);p.amb=1;msg+=' · vanished'}
   num(x,p.y-16,msg,'#bfe8ff',.9);
   if(typeof cardOnPerfect==='function')cardOnPerfect(p);
 }
 /* the Knight's perfect dodge reward: the next melee hit breaks poise outright */
 {const _de=damageEnemy;damageEnemy=function(e,d,dir,kb,o={}){
-  if(pl&&pl.pdNext&&!o.dot&&!o.ranged&&!e.dead&&pl.cls==='knight'){pl.pdNext=0;const r=_de(e,d,dir,kb,o);if(r!=='blocked'&&!e.dead&&!(e.stag>0)){initPoise(e);breakPoise(e,dir)}return r}
+  if(pl&&pl.pdNext&&!o.dot&&!o.ranged&&!e.dead&&fam(pl)==='knight'){pl.pdNext=0;const r=_de(e,d,dir,kb,o);if(r!=='blocked'&&!e.dead&&!(e.stag>0)){initPoise(e);breakPoise(e,dir)}return r}
   return _de(e,d,dir,kb,o)}}
 /* low-health heartbeat */
 let beatT=0;

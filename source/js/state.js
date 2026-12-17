@@ -12,6 +12,8 @@ const CLS={
  cave:{name:'Caveman',hp:130,armor:1,dmg:10,spd:1.8,rollCd:72,spCd:480,special:'Primal Roar',desc:'Big club. Big smash. Throws boulders, and every hit makes him angrier.',
    weps:['Big stick','Knobbly club','Giant bone','Stone hammer','Fire rock','Star rock']}
 };
+/* a hero's fighting family: new heroes fight like one of the first five (CLS[k].base); everything else is their own */
+const fam=p=>{const c=p&&CLS[p.cls];return c&&c.base||p&&p.cls};
 const TREE={
  knight:[
   {n:'Blade',c:'#9e2a36',s:[{id:'k_edge',n:'Keen Edge',d:'+15% damage per rank.',m:3},{id:'k_cleave',n:'Cleave',d:'Combo finisher hits wider and deals +40% damage.',m:1},{id:'k_blood',n:'Bloodlust',d:'Heal 3 health per kill, per rank.',m:2}]},
@@ -37,11 +39,11 @@ const TREE={
 function stats(p){
   const c=CLS[p.cls],r=id=>p.ranks[id]||0;
   const s={dmg:1,armor:c.armor+p.bArmor,hp:c.hp+p.bHp,crit:.1,spd:c.spd,rollCd:c.rollCd,spCd:c.spCd,spDmg:1,life:0,pierce:0,arrows:0,cleave:0,sw:0,burn:0,poison:0,radius:1,blink:0,phoenix:0,cyclone:0};
-  if(p.cls==='knight'){s.dmg+=.15*r('k_edge');s.cleave=r('k_cleave');s.life=3*r('k_blood');s.armor+=2*r('k_iron');s.hp+=15*r('k_vit');s.sw=r('k_wind');s.spDmg+=.25*r('k_ww');s.spCd*=1-.2*r('k_wwcd');s.cyclone=r('k_cyc')}
-  if(p.cls==='ranger'){s.dmg+=.15*r('r_eye');s.pierce=r('r_pierce');s.crit+=.08*r('r_head');s.spd*=1+.08*r('r_fleet');s.rollCd*=1-.2*r('r_evade');s.hp+=12*r('r_vit');s.arrows=2*r('r_more');s.spCd*=1-.2*r('r_quick');s.poison=r('r_poison')}
-  if(p.cls==='rogue'){s.dmg+=.15*r('g_edge');s.flurry=r('g_flurry');s.bleed=r('g_bleed');s.back=1.75+.5*r('g_back');s.crit+=.08*r('g_crit');s.vanish=r('g_vanish');s.cloud=r('g_cloud');s.spCd*=1-.2*r('g_qs');s.choke=r('g_choke')}
-  if(p.cls==='pyro'){s.dmg+=.15*r('p_kind');s.radius+=.3*r('p_comb');s.burn=r('p_burn');s.armor+=2*r('p_ward');s.hp+=12*r('p_vit');s.blink=r('p_blink');s.spDmg+=.25*r('p_inf');s.spCd*=1-.2*r('p_qn');s.phoenix=r('p_phx')}
-  if(p.cls==='cave'){s.dmg+=.15*r('c_might');s.crit+=.08*r('c_luck');s.quake=r('c_quake');s.armor+=2*r('c_hide');s.hp+=15*r('c_vit');s.skull=r('c_skull');s.rage=.01*r('c_rage');s.spCd*=1-.2*r('c_lungs');s.feast=r('c_feast')}
+  if(fam(p)==='knight'){s.dmg+=.15*r('k_edge');s.cleave=r('k_cleave');s.life=3*r('k_blood');s.armor+=2*r('k_iron');s.hp+=15*r('k_vit');s.sw=r('k_wind');s.spDmg+=.25*r('k_ww');s.spCd*=1-.2*r('k_wwcd');s.cyclone=r('k_cyc')}
+  if(fam(p)==='ranger'){s.dmg+=.15*r('r_eye');s.pierce=r('r_pierce');s.crit+=.08*r('r_head');s.spd*=1+.08*r('r_fleet');s.rollCd*=1-.2*r('r_evade');s.hp+=12*r('r_vit');s.arrows=2*r('r_more');s.spCd*=1-.2*r('r_quick');s.poison=r('r_poison')}
+  if(fam(p)==='rogue'){s.dmg+=.15*r('g_edge');s.flurry=r('g_flurry');s.bleed=r('g_bleed');s.back=1.75+.5*r('g_back');s.crit+=.08*r('g_crit');s.vanish=r('g_vanish');s.cloud=r('g_cloud');s.spCd*=1-.2*r('g_qs');s.choke=r('g_choke')}
+  if(fam(p)==='pyro'){s.dmg+=.15*r('p_kind');s.radius+=.3*r('p_comb');s.burn=r('p_burn');s.armor+=2*r('p_ward');s.hp+=12*r('p_vit');s.blink=r('p_blink');s.spDmg+=.25*r('p_inf');s.spCd*=1-.2*r('p_qn');s.phoenix=r('p_phx')}
+  if(fam(p)==='cave'){s.dmg+=.15*r('c_might');s.crit+=.08*r('c_luck');s.quake=r('c_quake');s.armor+=2*r('c_hide');s.hp+=15*r('c_vit');s.skull=r('c_skull');s.rage=.01*r('c_rage');s.spCd*=1-.2*r('c_lungs');s.feast=r('c_feast')}
   s.dmg+=p.rdmg||0;s.spCd*=p.rspc||1;
   if(typeof applyCards==='function')applyCards(s,p);s.hp=Math.max(20,s.hp);
   return s;

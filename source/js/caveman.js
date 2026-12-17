@@ -12,11 +12,11 @@ const CSW=[
  {w:4,a:6,r:11,d:1.4,kb:2.6,lunge:0,reach:28,air:1,A:[3.3,3.2,4.1],B:[.5,.2,-.3],L:[-.25,.4]}];
 
 /* ---------- Rage ---------- */
-function rageUp(p,n){if(p.cls!=='cave')return;n*=p.st.rageFast?2:1;const was=p.rage||0;p.rage=Math.min(CAVE.rageMax,was+n);p.rageT=CAVE.rageHold;
+function rageUp(p,n){if(fam(p)!=='cave')return;n*=p.st.rageFast?2:1;const was=p.rage||0;p.rage=Math.min(CAVE.rageMax,was+n);p.rageT=CAVE.rageHold;
   if(p.rage===CAVE.rageMax&&was<CAVE.rageMax){num(p.x+5,p.y-16,'RAGE!','#ff7a4a',1.2);sfx('grunt');burst(p.x+5,p.y+8,'#ff6a3a',16,{sp:2,glow:1,g:-.05,life:26})}}
 const rageMul=p=>p.rage?1+p.rage*(CAVE.ragePow+(p.st.rage||0)):1;
-{const _h=hurtPlayer;hurtPlayer=function(d,fromX,trap){const p=pl,st=p.state,t=p.t,sw=p.cls==='cave'&&st==='atk'?CSW[p.ci]:null,r=_h(d,fromX,trap);
-  if(r===true&&p.cls==='cave'&&p.state==='hurt'){rageUp(p,1);
+{const _h=hurtPlayer;hurtPlayer=function(d,fromX,trap){const p=pl,st=p.state,t=p.t,sw=fam(p)==='cave'&&st==='atk'?CSW[p.ci]:null,r=_h(d,fromX,trap);
+  if(r===true&&fam(p)==='cave'&&p.state==='hurt'){rageUp(p,1);
     // Thick Skull: a smash on its way down doesn't stop for anybody
     if(sw&&sw.big&&p.st.skull&&t<sw.w+sw.a){p.state=st;p.t=t;p.vx*=.3;p.vy=0}}
   return r}}
@@ -89,7 +89,7 @@ function bellowTick(p){p.vx*=.8;
       if(!solid(c,r))wproj.push({k:'rock',pid:p.pid,hot:1,x:mx,y:r*TS+8,vx:p.face*.4,vy:1+i*.4,d:baseDmg()*1.3,r:CAVE.rockR*(p.st.boulder?1.5:1),life:170,rot:i})}}
   if(p.t>=CAVE.roarEnd)p.state='normal'}
 
-{const _up=updatePlayer;updatePlayer=function(){_up();const p=pl;if(!p||p.cls!=='cave'||p.state==='dead')return;
+{const _up=updatePlayer;updatePlayer=function(){_up();const p=pl;if(!p||fam(p)!=='cave'||p.state==='dead')return;
   if(p.state==='bellow')bellowTick(p);else if(p.state==='hurl')hurlTick(p);
   if(p.rage>0){if(p.rageT>0)p.rageT--;else{p.rage--;p.rageT=CAVE.rageFade}
     if(p.rage===CAVE.rageMax&&tk%5===0)burst(p.x+5+rf(-5,5),p.y+rf(2,20),'#ff7a3a',1,{sp:.4,up:.7,g:-.04,glow:1,life:18})}}}
@@ -132,12 +132,12 @@ RIG.cave={th:6,sh:5.9,tor:9,hr:3.5,hsc:.9,ua:4.9,la:4.7,lw:3.3,aw:3.1,legF:SKIN,
    g.beginPath();g.moveTo(-1.2,1.4);g.lineTo(4.8,1.6);g.lineTo(4.6,4.4);g.lineTo(3.2,6.6);g.lineTo(2,5.2);g.lineTo(.6,6.8);g.lineTo(-1.4,4.6);g.closePath();shape(g,lg(g,0,1,0,7,'#4a2e1a','#2a180e'),.9);
    g.fillStyle=C('#c08a64');el(g,4.6,.6,1.2,1);g.fill();
    g.fillStyle=C('#2a180e');g.beginPath();g.moveTo(.6,-1.9);g.lineTo(4.9,-1.3);g.lineTo(4.7,-.3);g.lineTo(.6,-.8);g.closePath();g.fill();
-   if(!TINT){const mad=pl&&pl.cls==='cave'&&pl.rage>=CAVE.rageMax;g.fillStyle=mad?'#ff5a2a':'#f4ead6';g.fillRect(1.8,-.5,.9,.8);g.fillRect(3.4,-.4,.8,.8);if(!mad){g.fillStyle='#1a100a';g.fillRect(2.3,-.4,.4,.6);g.fillRect(3.8,-.3,.4,.6)}}
+   if(!TINT){const mad=pl&&fam(pl)==='cave'&&pl.rage>=CAVE.rageMax;g.fillStyle=mad?'#ff5a2a':'#f4ead6';g.fillRect(1.8,-.5,.9,.8);g.fillRect(3.4,-.4,.8,.8);if(!mad){g.fillStyle='#1a100a';g.fillRect(2.3,-.4,.4,.6);g.fillRect(3.8,-.3,.4,.6)}}
    limb(g,[[-3.4,-6.8],[2.4,-5.4]],.8,'#e6dcc0');for(const[x,y]of[[-3.8,-7.2],[-3.7,-6.3],[2.8,-5.8],[2.7,-4.9]]){el(g,x,y,.8,.7);g.fillStyle=C('#e6dcc0');g.fill()}})},
  wpn(g,J,P){inW(g,J.hF,P.wpn??3.6,()=>club(g,CWT[WT]||CWT[0]))}};
 CAPE.cave=['#5a3c20','#2e1c10',6,3.6];
 
-{const _hp=heroPose;heroPose=function(p,al){const P=_hp(p,al);if(p.cls!=='cave')return P;const st=p.state,t=p.t+al,R=[.3,1.25,2.55];
+{const _hp=heroPose;heroPose=function(p,al){const P=_hp(p,al);if(fam(p)!=='cave')return P;const st=p.state,t=p.t+al,R=[.3,1.25,2.55];
   if(st==='normal'||st==='atk'){if(p.onGround&&Math.abs(p.vx)>.3){P.au1=R[0]+Math.sin(p.run||0)*.12;P.al1=R[1];P.wpn=R[2];P.lean+=.1}else{[P.au1,P.al1,P.wpn]=R;if(p.onGround){P.lt1+=.1;P.lt2-=.1;P.bob+=.5}}}
   if(st==='atk'){const s=CSW[p.ci]||CSW[0],th=p.aimA||0;let v;
     if(t<s.w){const q=ease(t/s.w);v=mix(R,s.A,q);P.lean=s.L[0]*q}

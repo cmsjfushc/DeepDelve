@@ -348,7 +348,7 @@ DRAW.pharaoh=(g,e,al)=>{g.scale(e.face,1);const t=tk+al+e.ph,s=e.st,b=Math.sin(t
 /* the reflection: your own hero, cut out of black glass */
 function mirrorFig(g,cls,P,al){const R=RIG[cls]||RIG.knight,T0=TINT;g.globalAlpha*=al;for(const[dx,dy]of[[-.9,0],[.9,0],[0,-.9],[0,.6]]){g.save();g.translate(dx,dy);TINT='#eef3ff';drawRig(g,R,P);g.restore()}TINT='#0c0e20';const J=drawRig(g,R,P);TINT=T0;g.globalAlpha/=al;
   if(!T0){g.save();g.globalCompositeOperation='lighter';dGlow(g,J.head[0]+1.6,J.head[1],5,'255,255,255',.9);g.fillStyle='#fff';g.fillRect(J.head[0]+.8,J.head[1]-.5,2.8,1);g.restore()}return J}
-DRAW.mirror=(g,e,al)=>{const P=enemyPose(e,al);P.cast=1;if(P.dead)g.rotate(-P.dead*1.45*e.face);g.scale(e.face*1.3,1.3);const c=e.cls||pl&&pl.cls||'knight',m=CUR_E&&CUR_E.st;if(c==='ranger')P.aim=/volley/.test(m||'')?1.57:P.wpn;
+DRAW.mirror=(g,e,al)=>{const P=enemyPose(e,al);P.cast=1;if(P.dead)g.rotate(-P.dead*1.45*e.face);g.scale(e.face*1.3,1.3);const c=e.cls||pl&&pl.cls||'knight',m=CUR_E&&CUR_E.st;if((CLS[c]&&CLS[c].base||c)==='ranger')P.aim=/volley/.test(m||'')?1.57:P.wpn;
   if(TINT){drawRig(g,RIG[c]||RIG.knight,P);return}dGlow(g,0,-14,26,'200,215,255',.35);if(Math.abs(e.vx)>1.4)for(let i=2;i>0;i--){g.save();g.translate(-i*6,0);mirrorFig(g,c,P,.22/i);g.restore()}mirrorFig(g,c,P,1);
   if(tk%50<4){g.fillStyle='rgba(255,255,255,.8)';g.fillRect(-8,-30+hr(tk>>2,1,1)*26,16,.8)}};
 

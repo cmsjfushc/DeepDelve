@@ -1,9 +1,12 @@
 /* Deepdelve: Vector rigs, weapons, hero and enemy rigs, poses and cloth. */
 /* =========================== vector rigs =========================== */
-const OUT='#050407';let TINT=null,HSC=1;const C=c=>TINT||c;
+const OUT='#050407';let TINT=null,HSC=1,PALF=null;/* PALF: a hero's colour rule while it is drawn (new heroes recolour a first-five rig) */
+let SOULFX=false;/* the Necromancer's effects: fire colours turn soul-green while they play */
+const PALC=new Map(),PAL=c=>{if(!PALF||typeof c!=='string')return c;if(c.startsWith('rgb')){const m=c.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);if(!m)return c;const h=PAL('#'+[m[1],m[2],m[3]].map(v=>(+v).toString(16).padStart(2,'0')).join('')),n=parseInt(h.slice(1),16);return'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+(m[4]??1)+')'}if(c[0]!=='#')return c;const k=PALF.id+c;let v=PALC.get(k);if(!v){v=PALF(c);PALC.set(k,v)}return v};
+const C=c=>TINT||PAL(c);
 function limb(g,pts,w,c){g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)g.lineTo(pts[i][0],pts[i][1]);g.strokeStyle=OUT;g.lineWidth=w+.9;g.stroke();g.strokeStyle=C(c);g.lineWidth=w;g.stroke()}
-function shape(g,fill,lw=1.3){g.strokeStyle=OUT;g.lineWidth=lw*.7;g.lineJoin='round';g.stroke();g.fillStyle=TINT||fill;g.fill()}
-function lg(g,x0,y0,x1,y1,...s){if(TINT)return TINT;const gr=g.createLinearGradient(x0,y0,x1,y1);s.forEach((c,i)=>gr.addColorStop(i/(s.length-1),c));return gr}
+function shape(g,fill,lw=1.3){g.strokeStyle=OUT;g.lineWidth=lw*.7;g.lineJoin='round';g.stroke();g.fillStyle=TINT||PAL(fill);g.fill()}
+function lg(g,x0,y0,x1,y1,...s){if(TINT)return TINT;const gr=g.createLinearGradient(x0,y0,x1,y1);s.forEach((c,i)=>gr.addColorStop(i/(s.length-1),PAL(c)));return gr}
 function el(g,x,y,rx,ry,r=0){g.beginPath();g.ellipse(x,y,rx,ry,r,0,6.283)}
 function rig(cf,P){
   const leg=(t,s)=>{const k=[Math.sin(t)*cf.th,Math.cos(t)*cf.th];return[k,[k[0]+Math.sin(s)*cf.sh,k[1]+Math.cos(s)*cf.sh]]};
@@ -84,10 +87,10 @@ function staff(g,cast){
   if(st.claw){g.strokeStyle=OUT;g.lineWidth=1.3;g.beginPath();g.moveTo(-1.4,12);g.quadraticCurveTo(-4.6,15,-3.6,19.6);g.moveTo(1.4,12);g.quadraticCurveTo(4.6,15,3.6,19.6);g.stroke();g.strokeStyle=C(WT>=5?'#e6ebf2':'#6a6a70');g.lineWidth=.6;g.stroke()}
   if(WT>=2){g.fillStyle=C('#a8843e');g.fillRect(-1.1,2,2.2,1);g.fillRect(-1.1,7,2.2,1)}
   const r=st.r+(cast?.8:0)+Math.sin(tk*.2)*.2;
-  if(!TINT){const gr=g.createRadialGradient(0,16.6,0,0,16.6,r);gr.addColorStop(0,c[0]);gr.addColorStop(.5,c[1]);gr.addColorStop(1,c[2]);g.fillStyle=gr}else g.fillStyle=TINT;
+  if(!TINT){const gr=g.createRadialGradient(0,16.6,0,0,16.6,r);gr.addColorStop(0,PAL(c[0]));gr.addColorStop(.5,PAL(c[1]));gr.addColorStop(1,PAL(c[2]));g.fillStyle=gr}else g.fillStyle=TINT;
   g.beginPath();g.arc(0,16.6,r,0,6.283);g.fill();
-  if(st.ring&&!TINT){g.strokeStyle=hot;g.globalAlpha=.7;g.lineWidth=.4;for(let i=0;i<st.ring;i++){g.beginPath();g.ellipse(0,16.6,r+1.6+i*1.4,(r+1.6+i*1.4)*.35,tk*.04*(i?-1:1),0,6.283);g.stroke()}g.globalAlpha=1}
-  if(!TINT){g.globalCompositeOperation='lighter';const gl=g.createRadialGradient(0,16.6,0,0,16.6,r*4);gl.addColorStop(0,WT>=5?'rgba(120,190,255,.45)':'rgba(255,140,50,.45)');gl.addColorStop(1,'rgba(255,140,50,0)');g.fillStyle=gl;g.fillRect(-r*4,16.6-r*4,r*8,r*8);g.globalCompositeOperation='source-over'}
+  if(st.ring&&!TINT){g.strokeStyle=PAL(hot);g.globalAlpha=.7;g.lineWidth=.4;for(let i=0;i<st.ring;i++){g.beginPath();g.ellipse(0,16.6,r+1.6+i*1.4,(r+1.6+i*1.4)*.35,tk*.04*(i?-1:1),0,6.283);g.stroke()}g.globalAlpha=1}
+  if(!TINT){g.globalCompositeOperation='lighter';const gl=g.createRadialGradient(0,16.6,0,0,16.6,r*4);gl.addColorStop(0,PAL(WT>=5?'rgba(120,190,255,.45)':'rgba(255,140,50,.45)'));gl.addColorStop(1,PAL('rgba(255,140,50,0)'));g.fillStyle=gl;g.fillRect(-r*4,16.6-r*4,r*8,r*8);g.globalCompositeOperation='source-over'}
 }
 
 /* --- hero rigs --- */
@@ -206,7 +209,7 @@ const KSW=[
 ];
 const mix=(a,b,q)=>a.map((v,i)=>v+(b[i]-v)*q);
 function heroPose(p,al){
-  const c=p.cls,st=p.state,t=p.t+al,ph=lerp(p.runP,p.run,al);
+  const c=fam(p),st=p.state,t=p.t+al,ph=lerp(p.runP,p.run,al);
   const P=basePose(p.onGround,p.vx,p.vy,ph,tk+al,1.9);
   if(c==='knight'){if(p.onGround&&Math.abs(p.vx)>.3){P.wpn=2.35;}else if(p.onGround){P.au1=.5;P.al1=1.3;P.wpn=2.05}else P.wpn=2.5}
   if(c==='ranger'){P.aim=.9+(p.onGround&&Math.abs(p.vx)>.3?.2:0);if(p.onGround&&Math.abs(p.vx)<.3){P.au1=.35;P.al1=.75}}

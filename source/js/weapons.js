@@ -56,7 +56,7 @@ function altCast(p,a,cr){const d=Math.round(baseDmg()*(cr?1.7:1)*rf(.9,1.1));
   else{wproj.push({k:'spark',x:p.x+5+p.face*10,y:p.y+8,vx:Math.cos(a)*7.5*p.face,vy:Math.sin(a)*7.5,d:Math.round(d*.8),crit:cr,life:50});sfx('zap')}}
 function throwKnives(p,big){const a=p.aimA||0,n=big?3:2;for(let i=0;i<n;i++){const o=(i-(n-1)/2)*.1;
   wproj.push({k:'knife',x:p.x+5+p.face*8,y:p.y+9,vx:Math.cos(a+o)*7*p.face,vy:Math.sin(a+o)*7,d:Math.round(baseDmg()*(big?1.05:.72)*rf(.9,1.1)),crit:Math.random()<p.st.crit,life:55,rot:0})}sfx('throw')}
-function hitW(e,a,dir){const back=pl.cls==='rogue'&&e.face===Math.sign(a.vx)&&!ET[e.k].fly;
+function hitW(e,a,dir){const back=fam(pl)==='rogue'&&e.face===Math.sign(a.vx)&&!ET[e.k].fly;
   const r=damageEnemy(e,Math.round(a.d*(back?(pl.st.back||1.75):1)),dir,a.k==='knife'?1.2:.8,{crit:a.crit||back,small:1,ranged:1,back});
   if(back&&r!=='blocked')num(e.x+e.w/2,e.y-12,'Backstab','#c9a2ff',.9);return r}
 function chainFrom(e,d,n,seen){const cx=e.x+e.w/2,cy=e.y+e.h/2;let best=null,bd=90;
@@ -113,7 +113,7 @@ for(const c of['knight','ranger','pyro','rogue','cave']){const R=RIG[c],_w=R.wpn
   const ang=c==='ranger'?(P.aim??1.2):(P.wpn??1.9);inW(g,J.hF,ang,()=>altArt(g,ALTD,P))}}
 function drawAltIcon(g,id,x,y){g.save();g.translate(x,y);g.rotate(-.75);g.scale(.6,.6);const keep=WT;WT=2;altArt(g,id,{pull:0});WT=keep;g.restore()}
 {const _di=drawItem;drawItem=function(g,k,x,y,it){if(k==='altw'&&it){g.save();g.globalCompositeOperation='lighter';const gr=g.createRadialGradient(x+5,y+5,0,x+5,y+5,13);gr.addColorStop(0,'rgba(230,220,190,.35)');gr.addColorStop(1,'rgba(230,220,190,0)');g.fillStyle=gr;g.fillRect(x-8,y-8,26,26);g.restore();
-  if(it.wid==='base'){g.save();g.translate(x+5,y+5);g.rotate(-.75);g.scale(.6,.6);WT=pl.wep|0;const R=RIG[pl.cls];g.translate(0,-6);if(pl.cls==='ranger')bow(g,8,0,'#4e3a26',false,BWT[WT]);else if(pl.cls==='pyro')staff(g,0);else if(pl.cls==='rogue')dagger(g,DWT[WT]||DWT[0]);else if(pl.cls==='cave')club(g,CWT[WT]||CWT[0]);else sword(g,16,1.9,false,SWT[WT]);g.restore()}
+  if(it.wid==='base'){g.save();g.translate(x+5,y+5);g.rotate(-.75);g.scale(.6,.6);WT=pl.wep|0;const R=RIG[pl.cls];g.translate(0,-6);if(fam(pl)==='ranger')bow(g,8,0,'#4e3a26',false,BWT[WT]);else if(fam(pl)==='pyro')staff(g,0);else if(fam(pl)==='rogue')dagger(g,DWT[WT]||DWT[0]);else if(fam(pl)==='cave')club(g,CWT[WT]||CWT[0]);else sword(g,16,1.9,false,SWT[WT]);g.restore()}
   else drawAltIcon(g,it.wid,x+5,y-2);return}return _di(g,k,x,y,it)}}
 function drawRack(g){if(!RACK)return;const x=RACK.x,y=RACK.y;
   g.fillStyle='#2a1c12';g.fillRect(x-9,y-20,2,20);g.fillRect(x+7,y-20,2,20);g.fillStyle='#3e2a1a';g.fillRect(x-10,y-18,20,2);g.fillRect(x-10,y-8,20,2);g.strokeStyle='#120c08';g.lineWidth=.5;g.strokeRect(x-10,y-18,20,2);g.strokeRect(x-10,y-8,20,2);

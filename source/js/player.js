@@ -25,7 +25,7 @@ function hurtPlayer(d,fromX,trap){
   sfx('hurt');p.state='hurt';p.t=0;p.vx=Math.sign(p.x+5-fromX||1)*FEEL.hurtKbX;p.vy=-FEEL.hurtKbY;
   return true;
 }
-function startAttack(i){const p=pl;p.pb=0;p.atkAir=!p.onGround;if(p.invis>0&&!p.st.vanish)p.invis=0;p.state='atk';p.t=0;p.ci=i;p.ab=0;p.hitSet=new Set();p.shot=false;if(held.L||held.R)p.face=held.R?1:-1;if(p.cls==='knight'||p.cls==='rogue'||p.cls==='cave'){const ma=aimFor(p);p.aimA=ma!==null?clamp(ma,-1.1,1.1):0}}
+function startAttack(i){const p=pl;p.pb=0;p.atkAir=!p.onGround;if(p.invis>0&&!p.st.vanish)p.invis=0;p.state='atk';p.t=0;p.ci=i;p.ab=0;p.hitSet=new Set();p.shot=false;if(held.L||held.R)p.face=held.R?1:-1;if(fam(p)==='knight'||fam(p)==='rogue'||fam(p)==='cave'){const ma=aimFor(p);p.aimA=ma!==null?clamp(ma,-1.1,1.1):0}}
 function startRoll(){
   const p=pl;p.rb=0;p.rcd=Math.round(p.st.rollCd);p.rollStart=tk;if(p.st.shadowstep){p.invis=Math.max(p.invis||0,60);p.amb=1}
   if(p.st.blink){const d=p.face;let n=0;burst(p.x+5,p.y+13,'#ff9a4a',18,{sp:1.6,glow:1,life:24,g:-.02});
@@ -36,8 +36,8 @@ function startRoll(){
 }
 function startSpecial(){
   const p=pl;p.sb=0;p.scd=Math.round(p.st.spCd);p.t=0;p.hitSet=new Set();
-  p.state={knight:'spin',ranger:'volley',pyro:'nova',rogue:'smoke',cave:'bellow'}[p.cls];
-  if(p.cls==='knight')toast('Whirlwind');
+  p.state={knight:'spin',ranger:'volley',pyro:'nova',rogue:'smoke',cave:'bellow'}[fam(p)];
+  if(fam(p)==='knight')toast(CLS[p.cls].special);
 }
 
 function updatePlayer(){
@@ -50,8 +50,8 @@ function updatePlayer(){
   const dir=(held.R?1:0)-(held.L?1:0);
   if(p.state==='hurt'&&p.t>=FEEL.hurtStun)p.state='normal';
   if(p.state==='parry'){p.vx*=.8;if(p.t>=(p.parried?FEEL.parryHoldHit:FEEL.parryHold)){p.state='normal';if(!p.parried)p.pcd=FEEL.parryCd}}
-  if(p.pb&&p.cls==='knight'&&!p.pcd&&(p.state==='normal'||p.state==='atk'&&p.t>4||p.state==='spin'&&p.t>20))startParry();
-  else if(p.pb===5&&p.cls!=='knight'&&parryHint++<2)toast('Only the Knight can parry');
+  if(p.pb&&fam(p)==='knight'&&!p.pcd&&(p.state==='normal'||p.state==='atk'&&p.t>4||p.state==='spin'&&p.t>20))startParry();
+  else if(p.pb===5&&fam(p)!=='knight'&&parryHint++<2)toast('Only the Knight can parry');
   if(p.state==='roll'&&p.ab&&p.t>=FEEL.rollLen-FEEL.rollAtkCancel){p.state='normal';p.vx=p.face*FEEL.rollExit}
   if(p.state==='roll'){p.vx=p.face*FEEL.rollSpd*(p.t<FEEL.rollFast?1:FEEL.rollSlow);if(p.t%3===0)ghosts.push({x:p.x,y:p.y,face:p.face,P:heroPose(p,0),life:rollIF(p)?14:7,c:rollIF(p)?'rgba(170,225,255,1)':'rgba(70,70,86,1)'});if(p.t>=FEEL.rollLen){p.state='normal';p.vx=p.face*FEEL.rollExit}}
   if(p.state==='drink'){p.vx*=.8;if(p.t===14){sfx('drink');const h=Math.round(p.max*.45*(p.st.flaskX||1));p.hp=Math.min(p.max,p.hp+h);num(p.x+5,p.y-4,'+'+h,'#7dff8a',1.1);burst(p.x+5,p.y+8,'#7dff8a',22,{sp:1.2,g:-.06,up:.5,glow:1,life:40})}if(p.t>=26)p.state='normal'}
@@ -120,13 +120,13 @@ function capeTick(){
   const p=pl,J=rig(RIG[p.cls],heroPose(p,0)),f=p.face,bx=p.x+5,by=p.y+p.h;
   const ax=bx+f*(J.sB[0]-.6),ay=by+J.sB[1]+1;
   updChain(p.cape,ax,ay,-p.vx*.06-f*.05,.24,by-.5);
-  if(p.cls==='knight'){const hx=bx+f*(J.head[0]-1.6),hy=by+J.head[1]-4;updChain(p.plume,hx,hy,-p.vx*.08-f*.12,.12,by)}
+  if(fam(p)==='knight'){const hx=bx+f*(J.head[0]-1.6),hy=by+J.head[1]-4;updChain(p.plume,hx,hy,-p.vx*.08-f*.12,.12,by)}
 }
-function atkActiveEnd(p){if(p.cls==='knight'){const s=KSW[p.ci];return s.w+s.a}if(p.cls==='rogue'||p.cls==='cave'){const s=curRSW(p);return s.w+s.a}return p.cls==='ranger'?(p.shot?p.relT+1:0):FEEL.pyroCast+1}
+function atkActiveEnd(p){if(fam(p)==='knight'){const s=KSW[p.ci];return s.w+s.a}if(fam(p)==='rogue'||fam(p)==='cave'){const s=curRSW(p);return s.w+s.a}return fam(p)==='ranger'?(p.shot?p.relT+1:0):FEEL.pyroCast+1}
 /* attack phases for cancel rules: wind-up and recovery can be cancelled, the active frames commit you */
-function atkPhase(p){if(p.cls==='ranger')return p.shot&&p.t-p.relT<2?'active':p.shot?'rec':'wind';
-  if(p.cls==='pyro')return p.t<FEEL.pyroCast?'wind':p.t===FEEL.pyroCast?'active':'rec';
-  const s=p.cls==='knight'?KSW[p.ci]:curRSW(p);return p.t<s.w?'wind':p.t<s.w+s.a?'active':'rec'}
+function atkPhase(p){if(fam(p)==='ranger')return p.shot&&p.t-p.relT<2?'active':p.shot?'rec':'wind';
+  if(fam(p)==='pyro')return p.t<FEEL.pyroCast?'wind':p.t===FEEL.pyroCast?'active':'rec';
+  const s=fam(p)==='knight'?KSW[p.ci]:curRSW(p);return p.t<s.w?'wind':p.t<s.w+s.a?'active':'rec'}
 /* roll cancels: from standing, wind-ups and recoveries, late in a hurt stagger, and after a special's big moment */
 function canRoll(p){const st=p.state,t=p.t;return st==='normal'||st==='atk'&&atkPhase(p)!=='active'||st==='hurt'&&t>6||st==='spin'&&t>10||st==='volley'&&t>10||st==='nova'&&t>14||st==='smoke'&&t>7||st==='bellow'&&t>20||st==='hurl'&&t>10||st==='drink'&&t>14||st==='charge'||st==='flame'||st==='cleave'&&t>FEEL.cleaveWind+5||st==='lunge'&&t>FEEL.lungeLen||(st==='kick'||st==='fburst')&&t>8}
 const CHG=FEEL.bowCharge;// frames to fully draw the bow
@@ -140,8 +140,8 @@ function autoAim(p,range){
   return clamp(best,-.8,.8);
 }
 function attackTick(p,dir){
-  const s=p.st;if(p.cls==='rogue')return rogueAttack(p,dir);if(p.cls==='cave')return caveAttack(p);
-  if(p.cls==='knight'){
+  const s=p.st;if(fam(p)==='rogue')return rogueAttack(p,dir);if(fam(p)==='cave')return caveAttack(p);
+  if(fam(p)==='knight'){
     const sw=KSW[p.ci],end=sw.w+sw.a+sw.r;
     if(p.t<sw.w)p.vx*=.6;
     else if(p.t<sw.w+sw.a){
@@ -155,7 +155,7 @@ function attackTick(p,dir){
     }else if(p.t<end){p.vx*=.75;if(p.ab&&p.ci<2&&p.t>=sw.w+sw.a+1)startAttack(p.ci+1);else if(p.ab&&p.ci===3&&!p.onGround&&p.t>=sw.w+sw.a+3)startAttack(0)}
     else p.state='normal';
   }
-  if(p.cls==='ranger'){
+  if(fam(p)==='ranger'){
     // tap to loose a quick arrow, hold to draw a charged shot; arrows aim at the nearest foe ahead, low or high
     if(!p.shot){
       p.vx=p.onGround?appr(p.vx,dir*s.spd*.35,.3):p.vx*.97;
@@ -174,12 +174,12 @@ function attackTick(p,dir){
       }
     }else if(p.t-p.relT>=(p.alt==='xbow'?22:p.alt==='short'?4:9))p.state='normal';
   }
-  if(p.cls==='pyro'){
+  if(fam(p)==='pyro'){
     p.vx*=p.onGround?.8:.97;
     if(p.t<=FEEL.pyroCast){const ma=aimFor(p);p.aimA=ma!==null?ma:p.onGround?lerp(p.aimA||0,autoAim(p,260),.35):FEEL.pyroAirAim}
     if(p.t===FEEL.pyroCast&&!p.onGround&&(p.airHops||0)<2){p.vy=Math.min(p.vy,-FEEL.pyroAirHop);p.airHops=(p.airHops||0)+1}
     if(p.t===FEEL.pyroCast&&(p.alt==='frost'||p.alt==='storm')){const cr=Math.random()<s.crit;altCast(p,p.aimA,cr);burst(p.x+5+p.face*12,p.y+8,p.alt==='frost'?'#bfe8ff':'#c8b8ff',8,{sp:1.4,glow:1,life:12,g:0})}
-    else if(p.t===FEEL.pyroCast){sfx('cast');const cr=Math.random()<s.crit,a=p.aimA;proj.push({k:'bolt',own:1,x:p.x+5+p.face*10,y:p.y+8,w:7,h:7,vx:Math.cos(a)*4.6*p.face,vy:Math.sin(a)*4.6,g:0,d:Math.round(baseDmg()*(cr?1.7:1)*rf(.9,1.1)),crit:cr,life:110});burst(p.x+5+p.face*12,p.y+8,'#ffb04a',8,{sp:1.4,glow:1,life:12,g:0});muzzle(p.x+5+p.face*12,p.y+8,p.face>0?a:Math.PI-a,'255,150,50',cr)}
+    else if(p.t===FEEL.pyroCast){sfx('cast');const cr=Math.random()<s.crit,a=p.aimA;proj.push({k:'bolt',own:1,x:p.x+5+p.face*10,y:p.y+8,w:7,h:7,vx:Math.cos(a)*4.6*p.face,vy:Math.sin(a)*4.6,g:0,d:Math.round(baseDmg()*(cr?1.7:1)*rf(.9,1.1)),crit:cr,life:110,soul:p.cls==='necro'?1:0});burst(p.x+5+p.face*12,p.y+8,p.cls==='necro'?'#7dff9a':'#ffb04a',8,{sp:1.4,glow:1,life:12,g:0});muzzle(p.x+5+p.face*12,p.y+8,p.face>0?a:Math.PI-a,'255,150,50',cr)}
     if(p.t>=FEEL.pyroEnd)p.state='normal';
   }
 }

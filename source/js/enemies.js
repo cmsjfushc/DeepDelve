@@ -78,11 +78,11 @@ function updProj(){
         for(const c of chests)if(!c.open&&ov(a,c)){openChest(c);a.dead=1}pl=_o}
       else eachP(q=>{if(!a.dead&&ov(a,q)&&hurtPlayer(a.d,a.x))a.dead=1});
     }else if(a.k==='bolt'){
-      a.x+=a.vx;a.y+=a.vy||0;if(tk%1===0)burst(a.x+3,a.y+3,pick(['#ffb04a','#ff7a2a','#ffe9a0']),2,{sp:.6,g:-.04,up:.2,glow:1,life:16});
+      a.x+=a.vx;a.y+=a.vy||0;if(tk%1===0)burst(a.x+3,a.y+3,pick(a.soul?['#7dff9a','#2aff6a','#e0ffe8']:['#ffb04a','#ff7a2a','#ffe9a0']),2,{sp:.6,g:-.04,up:.2,glow:1,life:16});
       let boom=solid(Math.floor((a.x+3)/TS),Math.floor((a.y+3)/TS))||a.life<=0;
       if(!boom)for(const e of enemies)if(!e.dead&&ov(a,e)){boom=true;break}
       if(!boom)for(const c of chests)if(!c.open&&ov(a,c))boom=true;
-      if(boom){const _o=pl,_w=ownerOf(a);if(_w)pl=_w;try{explode(a.x+3,a.y+3,20*pl.st.radius,a.d,2.2,false,1)}finally{pl=_o}a.dead=1}
+      if(boom){const _o=pl,_w=ownerOf(a);if(_w)pl=_w;SOULFX=!!a.soul;try{explode(a.x+3,a.y+3,20*pl.st.radius,a.d,2.2,false,1)}finally{pl=_o;SOULFX=false}a.dead=1}
     }else{
       a.x+=a.vx;
       const tx=Math.floor((a.x+a.w/2+Math.sign(a.vx)*6)/TS),ty=Math.floor((a.y+a.h+2)/TS);

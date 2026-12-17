@@ -7,7 +7,7 @@ Object.assign(CLS.ranger,{hp:105,armor:1});
 Object.assign(CLS.pyro,{hp:105,armor:1});
 Object.assign(CLS.rogue,{hp:100,dmg:8});
 /* arrows always pass through one foe, so a swarm of rats can't shield a boss */
-{const _st=stats;stats=function(p){const s=_st(p);if(p.cls==='ranger')s.pierce+=1;return s}}
+{const _st=stats;stats=function(p){const s=_st(p);if(fam(p)==='ranger')s.pierce+=1;return s}}
 /* light heroes shrug off a share of every blow, and more of it the deeper they go: flat armor and a small health bar alone
    stop mattering once bosses hit hard. d = floors below the crypt (0 to 10) */
 const TOUGH={knight:()=>1,ranger:d=>.74-.015*d,pyro:d=>.74-.016*d,rogue:d=>.88,cave:d=>1+.015*d};

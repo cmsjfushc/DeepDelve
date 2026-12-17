@@ -7,7 +7,7 @@ const sndT={};const once=(k,n=5)=>{if(sndT[k]>tk)return false;sndT[k]=tk+n;retur
 {const _as=addStatus;addStatus=function(e,k,n){const had=!!(e&&e.sts&&e.sts[k]);_as(e,k,n);if(!had&&e&&!e.dead&&once('s'+k,6))sfx('st_'+k,e.x)}}
 {const _de=damageEnemy;damageEnemy=function(e,d,dir,kb,o={}){const r=_de(e,d,dir,kb,o);if(o.status==='burn'&&once('crk',8))sfx('crackle',e.x);else if(o.status==='poison'&&once('bub',8))sfx('bubble',e.x);return r}}
 /* whiff: a melee swing whose active frames hit nothing */
-{const _up=updatePlayer;updatePlayer=function(){const p=pl,was=p&&p.state==='atk'&&(p.cls==='knight'||p.cls==='rogue')?atkPhase(p):'';_up();
+{const _up=updatePlayer;updatePlayer=function(){const p=pl,was=p&&p.state==='atk'&&(fam(p)==='knight'||fam(p)==='rogue')?atkPhase(p):'';_up();
   if(was==='active'&&p.state==='atk'&&atkPhase(p)==='rec'&&p.hitSet&&p.hitSet.size===0)sfx('whiff')}}
 Object.assign(SFX,{
  clank(){nz(.08,'bandpass',3200*vr(),2400,6,.4);tn('square',760*vr(),640,.14,.06);tn('triangle',1900,1700,.2,.05);nz(.12,'lowpass',900,200,1,.2)},

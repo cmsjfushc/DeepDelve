@@ -59,7 +59,7 @@ let rhythmN=0;
   const r=_de(e,d,dir,kb,o);if(!mine||r==='blocked')return r;
   if(p.st.critBleed&&o.crit&&!e.dead)addStatus(e,'bleed',1);
   if(hasCard('rvenom')&&o.ranged&&o.heavy&&!e.dead)addStatus(e,'poison',4);
-  if(p.st.frostfire&&p.cls==='pyro'&&!e.dead&&Math.random()<.35)addStatus(e,'chill',1);
+  if(p.st.frostfire&&fam(p)==='pyro'&&!e.dead&&Math.random()<.35)addStatus(e,'chill',1);
   if(hasCard('rshadow')&&o.back&&bleeding&&!e.dead&&e.sts&&e.sts.bleed){delete e.sts.bleed;bleedBurst(e)}
   if(alive&&e.dead&&hasCard('reaper')&&(o.crit||o.fin)){const x=e.x+e.w/2,y=e.y+e.h/2;rings.push({x,y,r:40,t:0,c:'255,236,190'});burst(x,y,'#fff3c0',16,{sp:3,glow:1,life:16,streak:1});
     for(const q of nearFoes(x,y,40,e))damageEnemy(q,Math.round(baseDmg()*1.2),Math.sign(q.x-e.x)||1,3,{big:1,env:1})}

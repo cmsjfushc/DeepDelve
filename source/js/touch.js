@@ -28,7 +28,7 @@ function tovStyle(){TOV.style.setProperty('--ts',SET.tsize/100);TOV.style.setPro
 let tovShown=null;
 function tovSync(force){const show=tovOn()&&pl&&!titleOn&&!introOn&&(mode==='play'||mode==='trans')&&!(typeof atCamp==='function'&&atCamp());
   document.body.classList.toggle('tov-on',tovOn());if(show!==tovShown||force){tovShown=show;TOV.hidden=!show;tovStyle()}
-  const parry=TOV.querySelector('.tparry');if(parry)parry.hidden=!(pl&&pl.cls==='knight')}
+  const parry=TOV.querySelector('.tparry');if(parry)parry.hidden=!(pl&&fam(pl)==='knight')}
 {const _t=tick;tick=function(){const r=_t();if(tk%6===0)tovSync();return r}}
 tovSync(true);
 /* settings */
