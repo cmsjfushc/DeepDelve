@@ -17,7 +17,7 @@
    One palette: soot panels, bone text, a single ember accent for actions and selection.
    Pirata One for big titles only; Alegreya Sans for everything you read. */
 :root{color-scheme:dark;--bg:#161a22;--p1:#1d222c;--p2:#232936;--p3:#2b3241;--ln:#363d4b;--ln2:#4a5263;
-  --ink:#ece2cb;--mute:#aaa290;--dim:#7a7666;--acc:#bf9a4a;--acc2:#d8b664;--gold:#e2c272;--hp:#b32535;--ember:#cf4f2c;--brassInk:#1d170a;
+  --ink:#ece2cb;--mute:#aaa290;--dim:#a39e8c;--acc:#bf9a4a;--acc2:#d8b664;--gold:#e2c272;--hp:#b32535;--ember:#cf4f2c;--brassInk:#1d170a;
   --ui:"Alegreya Sans",system-ui,sans-serif;--disp:"Pirata One",serif}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--ui);overflow-x:clip}
@@ -527,6 +527,30 @@ button.ctab.sel{color:var(--gold)}
 button.go.descend{min-height:44px;font-size:21px}
 button.mcard{min-height:160px;justify-content:flex-start}button.mcard .cdesc{flex:1}
 @media (prefers-reduced-motion:reduce){button.mcard,button.go{transition:none}}
+
+/* ---------- impeccable critique fixes ---------- */
+/* F1 health: lost health is a dark track with a short ember trail, the number outlined */
+#hud .bar{background:#0b0d12}
+#hpGhost{background:#7e2a1e}
+#hpTxt{text-shadow:0 0 2px #000,0 1px 1px #000,0 0 4px #000}
+/* F3 and F4: the HUD on a stone strip; facts in parchment, gold for gold, ember when you are out of flasks, brass when an ability is ready */
+#hud{background:rgba(22,26,34,.66);border:1px solid rgba(74,82,99,.55);border-radius:3px;padding:6px 8px}
+#lvlT,#floorT{color:var(--mute)}#flasks{color:var(--ink)}#flasks.out{color:#f08a64}#goldT{color:var(--gold)}
+#sp,#rl{background:rgba(22,26,34,.9);border-color:var(--ln2);color:var(--mute);border-radius:2px}
+#sp i,#rl i{background:rgba(191,154,74,.16)}
+#sp.rdy,#rl.rdy{border-color:var(--acc);color:var(--gold)}
+#rl.cd,#sp.cd{color:var(--dim)}
+#wpnT[hidden]{display:none}#wpnT{color:var(--mute)}
+body.mplay #hud{background:none;border:0;padding:0}
+/* F2: the whole game fits the window's height (short laptops and Chromebooks), and the Descend bar stays in view while the Forge list scrolls */
+.wrap{max-width:min(1240px,calc((100vh - 76px)*16/9 + 34px))}
+#ov.camp .cfoot{position:sticky;bottom:0;z-index:3;background:var(--p1);border-top:1px solid var(--ln)}
+/* F6: touch targets of at least 44px on touch screens */
+@media (pointer:coarse){#ov.camp button.lnk,#ov.camp button.ctab,#ov.camp .hbtns button,#ov.camp .chb button,#ov .shop .ware button.go{min-height:44px}#ov.camp button.lnk{padding:0 8px}}
+/* F9: why some title items are greyed out */
+.tnote{margin:2px 0 0;font:500 13px/1.3 var(--ui);color:var(--mute);text-align:center}
+/* F11: jump links at the top of Settings */
+.sjump{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}.sjump button{background:none;border:1px solid var(--ln2);color:var(--mute);border-radius:2px;font:500 13px var(--ui);padding:4px 10px;min-height:32px;cursor:pointer}.sjump button:hover{color:var(--ink);border-color:var(--mute)}
 </style></head>
 <body>
 <div class="wrap">
@@ -2800,7 +2824,7 @@ function hud(){
   const w=100*pl.hp/pl.max+'%';$('hpFill').style.width=w;$('hpGhost').style.width=w;
   $('hpTxt').textContent=`${Math.max(0,pl.hp)} / ${pl.max}`;
   $('xpFill').style.width=100*pl.xp/need(pl.lvl)+'%';
-  $('lvlT').textContent='Lv '+pl.lvl;$('flasks').textContent=`Flask ${pl.pot}/${pl.potMax}`;$('goldT').textContent=`Gold ${pl.gold}`;$('floorT').textContent=`Floor ${depth}/${FINAL} · ${daily?'Daily Run':DIF.n}`;
+  $('lvlT').textContent='Lv '+pl.lvl;$('flasks').textContent=`Flask ${pl.pot}/${pl.potMax}`;$('goldT').textContent=`Gold ${pl.gold}`;$('floorT').textContent=daily?`Daily run, floor ${depth} of ${FINAL}`:`Floor ${depth} of ${FINAL}`;
   {const rc=pl.rcd;$('rl').classList.toggle('cd',rc>0);$('rlName').textContent=rc>0?'Roll '+(rc/60).toFixed(1)+'s':'Roll ready'+kx(kp('O'));$('rlFill').style.width=(rc>0?100*(1-rc/pl.st.rollCd):100)+'%'}
   $('spName').textContent=CLS[pl.cls].special+(sc?' '+sc+'s':' ready'+kx(kp('S')));$('spFill').style.width=(sc?100*(1-pl.scd/pl.st.spCd):100)+'%';
   $('pts').hidden=!pl.pts;$('pts').textContent=`${pl.pts} skill point${pl.pts>1?'s':''}${onTouch()?' · tap':kx(kp('T'))}`;
@@ -5163,7 +5187,7 @@ $('ov').hidden=true;buildTitle();
 {const _cs=closeSettings;closeSettings=function(){_cs();if(titleOn)$('title').querySelector('button')?.focus()}}
 {const _ca=closeAch;closeAch=function(){_ca();if(titleOn)$('title').querySelector('button')?.focus()}}
 $('frame').addEventListener('pointerdown',e=>{if(introOn&&!e.target.closest('button'))introNext()});
-{const _bh=buildHub;buildHub=function(){_bh();const r=$('hub').querySelector('.hbtns');if(r&&!r.querySelector('.ttl')){const b=mkBtn('Title'+kx(onPad()?padName(1):kp('P')),'go alt ttl',showTitle);r.prepend(b)}}}
+{const _bh=buildHub;buildHub=function(){_bh();const r=$('hub').querySelector('.hbtns');if(r&&!r.querySelector('.ttl')){const b=mkBtn('Title'+kx(onPad()?padName(1):'Esc'),'go alt ttl',showTitle);r.prepend(b)}}}
 /* ---------- title music: a slow bell over a low drone ---------- */
 const TMOTIF=[74,0,72,69,65,0,67,69,70,0,69,65,62,0,0,0,74,0,76,77,76,0,74,72,69,0,67,65,62,0,0,0];
 function bell(m,t,v){const o=AC.createOscillator(),o2=AC.createOscillator(),g=AC.createGain(),g2=AC.createGain();o.type='sine';o2.type='sine';o.frequency.value=mf(m);o2.frequency.value=mf(m)*2.76;g2.gain.value=.25;
@@ -5297,9 +5321,9 @@ function drawFloorCard(){
   const B=bio(),W=cv.width,H=cv.height,s=K,cy=H*.34;X.setTransform(1,0,0,1,0,0);X.globalAlpha=a;
   const band=X.createLinearGradient(0,cy-40*s,0,cy+34*s);band.addColorStop(0,'rgba(0,0,0,0)');band.addColorStop(.3,'rgba(0,0,0,.6)');band.addColorStop(.7,'rgba(0,0,0,.6)');band.addColorStop(1,'rgba(0,0,0,0)');X.fillStyle=band;X.fillRect(0,cy-40*s,W,74*s);
   X.textAlign='center';X.textBaseline='alphabetic';try{X.letterSpacing=5*s+'px'}catch(e){}
-  X.font=`700 ${8*s}px Rubik,sans-serif`;X.fillStyle='#000';X.fillText('FLOOR '+ROMAN[depth],W/2+s,cy-27*s+s);X.fillStyle=`rgb(${B.col})`;X.fillText('FLOOR '+ROMAN[depth],W/2,cy-27*s);
-  const sl=eOut(clamp(t/24,0,1));try{X.letterSpacing=(2+sl*3)*s+'px'}catch(e){}
-  X.font=`${30*s}px "Pirata One",serif`;X.fillStyle='#000';X.fillText(B.n.toUpperCase(),W/2+2*s,cy+2*s);X.shadowColor=`rgba(${B.col},.7)`;X.shadowBlur=16*s;X.fillStyle='#ece2cc';X.fillText(B.n.toUpperCase(),W/2,cy);X.shadowBlur=0;
+  try{X.letterSpacing='0px'}catch(e){}X.font=`600 ${7.5*s}px Rubik,sans-serif`;{const fl='Floor '+depth+' of '+FINAL;X.fillStyle='#000';X.fillText(fl,W/2+s,cy+31*s+s);X.fillStyle=`rgb(${B.col})`;X.fillText(fl,W/2,cy+31*s)}
+  const sl=eOut(clamp(t/24,0,1));try{X.letterSpacing=(sl*1.5)*s+'px'}catch(e){}
+  X.font=`${30*s}px "Pirata One",serif`;X.fillStyle='#000';X.fillText(B.n,W/2+2*s,cy+2*s);X.shadowColor=`rgba(${B.col},.7)`;X.shadowBlur=16*s;X.fillStyle='#ece2cc';X.fillText(B.n,W/2,cy);X.shadowBlur=0;
   X.fillStyle=`rgba(${B.col},.8)`;X.fillRect(W/2-sl*120*s,cy+6*s,sl*240*s,.9*s);
   try{X.letterSpacing='1px'}catch(e){}X.font=`italic 500 ${8*s}px Rubik,sans-serif`;X.fillStyle='rgba(230,220,200,.85)';X.fillText(B.tag,W/2,cy+18*s);try{X.letterSpacing='0px'}catch(e){}
   X.globalAlpha=1;
@@ -5908,7 +5932,7 @@ function drawWproj(g){
 /* ---------- HUD: what you're holding ---------- */
 let wKey='';
 function updWKey(){if(!pl)return;const k=pl.wpns.join()+pl.wi+pl.wep+kp('W');if(k===wKey)return;wKey=k;let el=$('wpnT');if(!el){el=document.createElement('div');el.id='wpnT';el.className='hudrow';$('hud').append(el)}
-  const cur=wName(pl,pl.wpns[pl.wi]),oth=pl.wpns.length>1?wName(pl,pl.wpns[1-pl.wi]):null;el.textContent='⚔ '+cur+(oth?'   ⇄ '+oth+kx(kp('W')):'')}
+  const cur=wName(pl,pl.wpns[pl.wi]),oth=pl.wpns.length>1?wName(pl,pl.wpns[1-pl.wi]):null;el.hidden=!oth;el.textContent=oth?cur+', swap to '+oth+kx(kp('W')):''}
 Object.assign(SFX,{swap(){nz(.12,'bandpass',1800,600,2,.25);tn('triangle',520,780,.08,.05,.05)},
   ice(){nz(.18,'highpass',5000,2500,2,.3);tn('sine',1400,900,.12,.06)},
   zap(){nz(.2,'bandpass',3000,600,6,.35);tn('square',900,180,.12,.06);tn('sawtooth',1600,300,.08,.04,.03)},
@@ -10699,8 +10723,8 @@ const fLvl=id=>(save&&save.forge&&save.forge[id])||0;
   const shop=document.querySelector('#ov .shop');if(!shop||shop.querySelector('.ware.f2'))return r;
   for(const f of FORGE2){const l=fLvl(f.id),max=f.p.length,d=document.createElement('div');d.className='ware f2';
     const s=document.createElement('small');s.textContent=f.t;const n=document.createElement('b');const ds=document.createElement('span');const b=document.createElement('button');b.className='go';
-    if(l>=max){n.textContent=f.n(l)+' · full';ds.textContent='The finest there is.';b.textContent='Owned';b.disabled=true}
-    else{n.textContent=f.n(l+1)+' · level '+(l+1)+' of '+max;ds.textContent=f.d+(l?' Now: '+f.n(l)+'.':'');const pr=f.p[l];b.textContent=pr+' gold';b.disabled=save.gold<pr;
+    if(l>=max){n.textContent=f.n(l)+', the most there is';ds.textContent='The finest there is.';b.textContent='Owned';b.disabled=true}
+    else{n.textContent=f.n(l+1)+', level '+(l+1)+' of '+max;ds.textContent=f.d+(l?' Now: '+f.n(l)+'.':'');const pr=f.p[l];b.textContent=pr+' gold';b.disabled=save.gold<pr;
       b.onclick=()=>{if(save.gold<pr)return;save.gold-=pr;save.forge=save.forge||{};save.forge[f.id]=l+1;saveGame();sfx('level');buildHub();toast(f.t,f.n(l+1))}}
     d.append(s,n,ds,b);shop.append(d)}
   const lead=document.querySelector('#ov .plead');if(lead&&!/upgrades/.test(lead.textContent))lead.textContent='Better gear for every run. Weapons are for this hero; armour, flasks and the other upgrades are shared.';
@@ -11013,6 +11037,19 @@ const weightOf=e=>{const T=ET[e.k];if(!T||T.fly)return 0;return clamp(T.w*T.h/14
   const a=Math.min(1,age/8,(BUB.life-age)/20),x=e.x+e.w/2,y=e.y-8+(e.yo||0);g.save();g.globalAlpha=a;g.font='600 7px "Alegreya Sans",sans-serif';const w=Math.min(170,g.measureText(BUB.txt).width+10),bx=clamp(x-w/2,cam.x+4,cam.x+VW-w-4);
   g.fillStyle='rgba(12,10,9,.86)';g.strokeStyle='rgba('+((BOSSES.find(B=>B.k===e.k)||{}).col||'230,220,200')+',.8)';g.lineWidth=.6;g.beginPath();g.roundRect?g.roundRect(bx,y-12,w,11,2):g.rect(bx,y-12,w,11);g.fill();g.stroke();
   g.fillStyle='#f2eadc';g.textAlign='center';g.fillText(BUB.txt,bx+w/2,y-4,w-6);g.restore();return r}}
+
+</script><script>/* js/uipolish.js */
+/* Deepdelve: fixes from the impeccable critique of the menus and HUD (the CSS is at the end of index.html's styles).
+   Ready abilities glow brass, an empty flask count turns ember, the title screen says why some choices are greyed
+   out, and Settings gets jump links to its groups. */
+{const _h=hud;hud=function(){const r=_h.apply(this,arguments);if(!pl)return r;
+  const sp=$('sp'),rl=$('rl'),f=$('flasks');if(sp){sp.classList.toggle('rdy',!(pl.scd>0));sp.classList.toggle('cd',pl.scd>0)}if(rl)rl.classList.toggle('rdy',!(pl.rcd>0));if(f)f.classList.toggle('out',pl.pot<=0);return r}}
+{const _bt=buildTitle;buildTitle=function(){const r=_bt.apply(this,arguments);try{const t=$('title'),dis=[...t.querySelectorAll('button.tbtn[disabled]')];
+  if(dis.length&&!t.querySelector('.tnote')){const n=cEl('p','tnote',typeof choosing!=='undefined'&&choosing?'New Run and Daily Run open once you begin a save.':'Daily Run opens again tomorrow.');dis.at(-1).after(n)}}catch(e){}return r}}
+{const _bs=buildSettings;buildSettings=function(){const r=_bs.apply(this,arguments);try{const st=$('settings'),hs=[...st.querySelectorAll('h3')];if(hs.length>2&&!st.querySelector('.sjump')){
+  const nav=cEl('div','sjump');for(const h of hs){const b=document.createElement('button');b.textContent=h.textContent;b.onclick=()=>h.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});nav.append(b)}hs[0].before(nav)}}catch(e){}return r}}
+// the pause line names the weapon, now that the HUD shows it only when you carry two
+{const _bp=buildPause;buildPause=function(){const r=_bp.apply(this,arguments);try{const sub=$('pause').querySelector('.psub');if(sub&&pl&&!/ with /.test(sub.textContent)){const w=CLS[pl.cls].weps[pl.wep];sub.textContent=sub.textContent.replace(/\. /,', with the '+(w||'').toLowerCase()+'. ')}}catch(e){}return r}}
 
 </script><script>/* js/suggest.js */
 /* Deepdelve: suggestions. Players send an idea, a bug or anything else from camp (Suggest). It goes to the

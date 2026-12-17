@@ -117,9 +117,9 @@ function drawFloorCard(){
   const B=bio(),W=cv.width,H=cv.height,s=K,cy=H*.34;X.setTransform(1,0,0,1,0,0);X.globalAlpha=a;
   const band=X.createLinearGradient(0,cy-40*s,0,cy+34*s);band.addColorStop(0,'rgba(0,0,0,0)');band.addColorStop(.3,'rgba(0,0,0,.6)');band.addColorStop(.7,'rgba(0,0,0,.6)');band.addColorStop(1,'rgba(0,0,0,0)');X.fillStyle=band;X.fillRect(0,cy-40*s,W,74*s);
   X.textAlign='center';X.textBaseline='alphabetic';try{X.letterSpacing=5*s+'px'}catch(e){}
-  X.font=`700 ${8*s}px Rubik,sans-serif`;X.fillStyle='#000';X.fillText('FLOOR '+ROMAN[depth],W/2+s,cy-27*s+s);X.fillStyle=`rgb(${B.col})`;X.fillText('FLOOR '+ROMAN[depth],W/2,cy-27*s);
-  const sl=eOut(clamp(t/24,0,1));try{X.letterSpacing=(2+sl*3)*s+'px'}catch(e){}
-  X.font=`${30*s}px "Pirata One",serif`;X.fillStyle='#000';X.fillText(B.n.toUpperCase(),W/2+2*s,cy+2*s);X.shadowColor=`rgba(${B.col},.7)`;X.shadowBlur=16*s;X.fillStyle='#ece2cc';X.fillText(B.n.toUpperCase(),W/2,cy);X.shadowBlur=0;
+  try{X.letterSpacing='0px'}catch(e){}X.font=`600 ${7.5*s}px Rubik,sans-serif`;{const fl='Floor '+depth+' of '+FINAL;X.fillStyle='#000';X.fillText(fl,W/2+s,cy+31*s+s);X.fillStyle=`rgb(${B.col})`;X.fillText(fl,W/2,cy+31*s)}
+  const sl=eOut(clamp(t/24,0,1));try{X.letterSpacing=(sl*1.5)*s+'px'}catch(e){}
+  X.font=`${30*s}px "Pirata One",serif`;X.fillStyle='#000';X.fillText(B.n,W/2+2*s,cy+2*s);X.shadowColor=`rgba(${B.col},.7)`;X.shadowBlur=16*s;X.fillStyle='#ece2cc';X.fillText(B.n,W/2,cy);X.shadowBlur=0;
   X.fillStyle=`rgba(${B.col},.8)`;X.fillRect(W/2-sl*120*s,cy+6*s,sl*240*s,.9*s);
   try{X.letterSpacing='1px'}catch(e){}X.font=`italic 500 ${8*s}px Rubik,sans-serif`;X.fillStyle='rgba(230,220,200,.85)';X.fillText(B.tag,W/2,cy+18*s);try{X.letterSpacing='0px'}catch(e){}
   X.globalAlpha=1;

@@ -161,7 +161,7 @@ $('ov').hidden=true;buildTitle();
 {const _cs=closeSettings;closeSettings=function(){_cs();if(titleOn)$('title').querySelector('button')?.focus()}}
 {const _ca=closeAch;closeAch=function(){_ca();if(titleOn)$('title').querySelector('button')?.focus()}}
 $('frame').addEventListener('pointerdown',e=>{if(introOn&&!e.target.closest('button'))introNext()});
-{const _bh=buildHub;buildHub=function(){_bh();const r=$('hub').querySelector('.hbtns');if(r&&!r.querySelector('.ttl')){const b=mkBtn('Title'+kx(onPad()?padName(1):kp('P')),'go alt ttl',showTitle);r.prepend(b)}}}
+{const _bh=buildHub;buildHub=function(){_bh();const r=$('hub').querySelector('.hbtns');if(r&&!r.querySelector('.ttl')){const b=mkBtn('Title'+kx(onPad()?padName(1):'Esc'),'go alt ttl',showTitle);r.prepend(b)}}}
 /* ---------- title music: a slow bell over a low drone ---------- */
 const TMOTIF=[74,0,72,69,65,0,67,69,70,0,69,65,62,0,0,0,74,0,76,77,76,0,74,72,69,0,67,65,62,0,0,0];
 function bell(m,t,v){const o=AC.createOscillator(),o2=AC.createOscillator(),g=AC.createGain(),g2=AC.createGain();o.type='sine';o2.type='sine';o.frequency.value=mf(m);o2.frequency.value=mf(m)*2.76;g2.gain.value=.25;
