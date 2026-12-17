@@ -253,6 +253,13 @@ The biggest update yet. The keep has new places to explore, new things trying to
 - The camp has four new folk to spend Ember Shards with, and there's a Wardrobe of capes and weapon glows to unlock.
 - Two animated endings with credits, touch controls for tablets, and a full balance pass.
 
+## Co-op and duel fixes
+- The second player can now start boss fights, wake mini-bosses, take weapons and use events like the gambling skull.
+- Players are no longer frozen as "away" while playing, and a hero brought back to the group lands on solid ground.
+- Ranged attacks can't keep a melee player stunned forever in duels.
+- No gold cards in duels.
+- Room codes use a clear, easy-to-read font.
+
 ## Floor 16: the Sunless Deep
 - A new last floor below the Last Throne, with its own look, music, foes and traps.
 - A new final boss, **The Black Sun**, the hunger the First King was feeding. Flares, lashes, falling stars, a spinning corona of beams, and a third phase.
