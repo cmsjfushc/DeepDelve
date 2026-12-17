@@ -137,3 +137,9 @@ function keepBoons(){if(!pl||!save||daily||(typeof duelOn==='function'&&duelOn()
   if(L.length){for(const id of L){pl.cards.push(id);CARD[id].once?.(pl)}restat();pl.hp=pl.max;
     setTimeout(()=>toast(L.length+' boon'+(L.length>1?'s':'')+' kept','They came with you from your last runs'),900)}
   return r}}
+// camp shows the boons this hero keeps
+{const _bh=buildHub;buildHub=function(){const r=_bh.apply(this,arguments);try{const kit=$('ov').querySelector('.ckit');if(!kit||kit.querySelector('.kboons'))return r;
+  const L=((save.keep&&save.keep[selCls])||[]).map(id=>CARD[id]).filter(Boolean);
+  const dd=cEl('dd','kboons');if(!L.length)dd.textContent='None yet. Boons you find are kept for your next runs.';
+  else for(const c of L){const s=cEl('span','kchip rar-'+c.r,c.n);s.title=c.d;dd.append(s)}
+  kit.append(cEl('dt','','Boons ('+L.length+')'),dd)}catch(e){}return r}}

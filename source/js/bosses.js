@@ -160,7 +160,7 @@ Object.assign(AI,{
   else if(e.st==='charge'){e.vx=e.face*(rage?5:4.4);strike(e,e,e.dmg);if(tk%2===0)burst(e.x+e.w/2,fy,'#4a4040',1,{sp:1,life:12});
     if(e.hw||e.t>=46){if(e.hw){doShake(8);sfx('smash',e.x)}e.st='rest';e.t=0;e.vx=-e.face*1.4}}
   else if(e.st==='summonW'){e.vx=appr(e.vx,0,.3);if(e.t===6){sfx('screech',e.x);doShake(6)}
-    if(e.t>=40){const n=rage?3:2;for(let i=0;i<n;i++){const sx=i%2?ARN.r-24:ARN.l+10;spawn('rat',sx,fy-8);enemies[enemies.length-1].aggro=true;burst(sx,fy-4,'#3a3034',8,{sp:1.6,up:1,life:18})}e.st='rest';e.t=0}}
+    if(e.t>=40){const n=rage?3:2;for(let i=0;i<n;i++){const sx=i%2?Math.min(ARN.r-24,cam.x+VW-26):Math.max(ARN.l+10,cam.x+10);/* on screen: the arena is wider than the view */spawn('rat',sx,fy-8);enemies[enemies.length-1].aggro=true;burst(sx,fy-4,'#3a3034',8,{sp:1.6,up:1,life:18})}e.st='rest';e.t=0}}
   else{e.vx=appr(e.vx,0,.25);if(e.t>=(rage?22:36)){e.st='walk';e.t=0}}},
  abbot(e,dx,dy,adx){
   const rage=e.hp<e.max*DIF.rage,cx=e.x+e.w/2,px=pl.x+5,py=pl.y+pl.h/2,fy=ARN.fy*TS;
