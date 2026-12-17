@@ -74,11 +74,20 @@ function asSrc(f){const d=depth,F=ABYF(d);if(!inAbyss()||!F)return f();const s=F
   if(DBG)for(const k of['sky','far','mid'])if(DBG[k])DBG[k].width=DBG[k].height=0;const S=DEEPBG[F.src],keep=depth;depth=F.src;
   try{DBG={d,sky:turnCanvas(mk(VW,VH,S.sky),F.o),far:turnCanvas(mk(640,VH,S.far),F.o),mid:turnCanvas(mk(384,VH,S.mid),F.o)}}finally{depth=keep}return DBG}}
 {const _db=drawBack;drawBack=function(ox,oy){const F=inAbyss()&&ABYF(depth);if(!F)return _db(ox,oy);const b=bgFor(depth),S=DEEPBG[F.src],src=F.src;
-  const lv=()=>{X.save();X.setTransform(K,0,0,K,0,0);if('filter'in X)X.filter=`hue-rotate(${F.o.h}deg) saturate(${F.o.s}) brightness(${F.o.l})`;try{asSrc(()=>S.live(X,ox,RM?600:tk))}finally{X.filter='none';X.restore()}X.globalCompositeOperation='source-over';X.globalAlpha=1};
+  const lv=()=>{X.save();X.setTransform(K,0,0,K,0,0);try{asSrc(()=>S.live(turnedCtx(X,F.o),ox,RM?600:tk))}finally{X.restore()}X.globalCompositeOperation='source-over';X.globalAlpha=1};
   X.setTransform(1,0,0,1,0,0);X.drawImage(b.sky,0,0);const front=src===10||src===13||src===11||src===8;if(!front)lv();drawPar(b.far,ox*.15,-oy*.08+10);if(front)lv();drawPar(b.mid,ox*.45,-oy*.25+30);}}
 {const _pc=paintChunk;paintChunk=function(ci){return asSrc(()=>_pc(ci))}}
 {const _a=ambTick;ambTick=function(){return asSrc(()=>_a())}}
 {const _mp=musPlay;musPlay=function(step,t){return asSrc(()=>_mp(step,t))}}
+
+/* the moving layer of the scenery is drawn through a stand-in for the canvas that turns each colour as it is set
+   (a canvas filter did the same, but froze some phones and Chromebooks for seconds at a time) */
+const TURNC=new Map();let TCX=null,TCO=null;
+function turnedCtx(g,o){if(TCX&&TCX.g===g&&TCO===o)return TCX.p;const key=o.h+'|'+o.s+'|'+o.l,tc=c=>{if(typeof c!=='string')return c;const k=key+c;let v=TURNC.get(k);if(v===undefined){v=rotCol(c,o);if(TURNC.size>4000)TURNC.clear();TURNC.set(k,v)}return v};
+  const grad=gr=>{const a=gr.addColorStop.bind(gr);gr.addColorStop=(at,c)=>a(at,tc(c));return gr};
+  const p=new Proxy(g,{get(t,k){if(k==='createLinearGradient'||k==='createRadialGradient')return(...a)=>grad(t[k](...a));const v=t[k];return typeof v==='function'?v.bind(t):v},
+    set(t,k,v){t[k]=(k==='fillStyle'||k==='strokeStyle'||k==='shadowColor')?tc(v):v;return true}});
+  TCX={g,p};TCO=o;return p}
 
 /* ---------- the floor rules ---------- */
 let DEB=[];const DEBK={ember:{c:'#ff8a3a',g:'255,140,60',n:'ember'},rock:{c:'#6a6070',g:'200,190,180',n:'rock'},quake:{c:'#6a6070',g:'200,190,180',n:'rock'},star:{c:'#d8e8ff',g:'200,225,255',n:'bolt'},hail:{c:'#e6f6ff',g:'200,235,255',n:'ice'}};
