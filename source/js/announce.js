@@ -16,3 +16,29 @@ function annDraw(){let el=document.getElementById('ann');const a=ANN.list.find(x
 async function annLoad(){if(!glOn())return;let a;try{a=await csCall('announcements_now',{})}catch(e){return}
   if(!Array.isArray(a))return;ANN.list=a.filter(x=>x&&typeof x.id==='number'&&typeof x.msg==='string'&&x.msg.length<=300);annDraw()}
 setTimeout(annLoad,2500);setInterval(()=>{if(!document.hidden)annLoad()},600000);setInterval(annDraw,700);
+
+/* ---------- temporary announcements (/tempannounce): a few seconds, shown at once, in menus and in a run ----------
+   While the game is open and visible it listens on the public Realtime channel 'deepdelve-news'. A message there is only
+   a ping: the game then asks the database (temp_announcement) for the words, so a fake ping can't put text on screen.
+   School networks that block websockets just never get the ping. */
+const ANT={ws:null,tries:0,hb:0,shown:0,last:0,hide:0};
+{const st=document.createElement('style');st.textContent='#annt{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:70;width:min(560px,92vw);box-sizing:border-box;padding:10px 14px;background:var(--p1);border:1px solid var(--acc);border-radius:3px;box-shadow:0 10px 30px rgba(0,0,0,.55);text-align:left;pointer-events:none}#annt b{color:var(--acc);font-weight:500;margin-right:10px}#annt span{line-height:1.35}';document.head.append(st)}
+async function antPing(){const now=Date.now();if(now-ANT.last<1500)return;ANT.last=now;let a;try{a=await csCall('temp_announcement',{})}catch(e){return}
+  if(!a||typeof a.msg!=='string'||a.id===ANT.shown||a.msg.length>300)return;ANT.shown=a.id;
+  let el=document.getElementById('annt');if(!el){el=document.createElement('div');el.id='annt';el.setAttribute('role','status');document.body.append(el)}
+  const t=document.createElement('b'),s=document.createElement('span');t.textContent='Heads up';s.textContent=a.msg;el.replaceChildren(t,s);el.hidden=false;
+  clearTimeout(ANT.hide);ANT.hide=setTimeout(()=>{el.hidden=true},Math.min(15,Math.max(3,+a.secs||10))*1000)}
+function antOpen(){if(!glOn()||typeof WebSocket==='undefined'||typeof GLB==='undefined'||ANT.ws||document.hidden)return;
+  let ws;try{ws=new WebSocket(GLB.url.replace(/^http/,'ws')+'/realtime/v1/websocket?apikey='+encodeURIComponent(GLB.key)+'&vsn=1.0.0')}catch(e){return}
+  ANT.ws=ws;const topic='realtime:deepdelve-news';let ref=0;
+  ws.onopen=()=>{ws.send(JSON.stringify({topic,event:'phx_join',payload:{config:{broadcast:{self:false,ack:false},presence:{key:''},private:false}},ref:String(++ref)}));
+    ANT.hb=setInterval(()=>{if(ws.readyState===1)ws.send(JSON.stringify({topic:'phoenix',event:'heartbeat',payload:{},ref:String(++ref)}))},25000)};
+  ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}
+    if(m.event==='phx_reply'&&m.payload&&m.payload.status==='ok')ANT.tries=0;if(m.event==='broadcast')antPing()};
+  ws.onerror=()=>{};
+  ws.onclose=()=>{clearInterval(ANT.hb);if(ANT.ws===ws)ANT.ws=null;if(document.hidden)return;ANT.tries++;setTimeout(antOpen,Math.min(300000,4000*2**Math.min(ANT.tries,6)))}}
+/* closed a minute after the tab is hidden (so a forgotten tab costs nothing), opened again when it is shown */
+let antHideT=0;document.addEventListener('visibilitychange',()=>{clearTimeout(antHideT);
+  if(document.hidden)antHideT=setTimeout(()=>{if(document.hidden&&ANT.ws){const w=ANT.ws;ANT.ws=null;try{w.close()}catch(e){}}},60000);
+  else{ANT.tries=0;antOpen()}});
+setTimeout(antOpen,3500);

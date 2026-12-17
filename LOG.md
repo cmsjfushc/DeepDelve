@@ -9,6 +9,9 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-17 /tempannounce (live)
+- A 10 second message to everyone who has the game open: a 'temp' row plus a ping on Realtime channel deepdelve-news, games fetch the words and show a box for the seconds left (menus and runs). Each open game holds one websocket (closed a minute after the tab is hidden); the free plan allows about 200 at once, shared with co-op's backup route. Skill .claude/skills/tempannounce. Nothing sent yet.
+
 ## 2026-12-17 Public game announcements, PGA (live)
 - /announce posts a message every player sees as a banner in the menus (title and camp) until it ends (7 days by default) or they close it. js/announce.js, public.announcements, announcements_now() (migration announcements, tools/announcements.sql), skill .claude/skills/announce. Nothing is posted yet. Only post with the user's exact words or OK.
 

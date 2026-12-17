@@ -21,3 +21,7 @@ revoke execute on function public.announcements_now() from authenticated;
 -- post one:      insert into public.announcements (msg) values ('Version 3.1 is out: ...');
 -- a warning:     insert into public.announcements (lvl, msg, until) values ('warn', '...', now() + interval '1 day');
 -- end it early:  update public.announcements set until = now() where id = 3;
+
+-- temporary announcements (/tempannounce): migration "temp_announcements". Level 'temp' lasts seconds; the game hears a ping
+-- on the public Realtime channel 'deepdelve-news' (realtime.send('{}'::jsonb, 'ping', 'deepdelve-news', false)) and then
+-- reads the words with temp_announcement(). announcements_now() leaves 'temp' rows out.
