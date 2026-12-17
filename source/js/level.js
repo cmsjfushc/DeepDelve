@@ -7,7 +7,7 @@ const standable=(tx,ty)=>{const t=tAt(tx,ty);return t===1||t===2||t===5};
 function genLevel(){
   LW=140+Math.min(depth,5)*25+Math.max(0,depth-5)*5;vq=null;bi=null;seedL=ri(1,1e6);
   tl=new Uint8Array(LW*LH);gnd=new Int16Array(LW).fill(-1);ceil=new Int16Array(LW);
-  enemies=[];proj=[];coins=[];pickups=[];chests=[];torches=[];plats=[];banners=[];parts=[];texts=[];ghosts=[];boss=null;chunks=new Map();decals=[];
+  enemies=[];proj=[];coins=[];pickups=[];chests=[];torches=[];plats=[];banners=[];parts=[];texts=[];ghosts=[];boss=null;for(const c of chunks.values())c.width=c.height=0;chunks=new Map();decals=[];
   const set=(x,y,v)=>{if(x>=0&&x<LW&&y>=0&&y<LH)tl[y*LW+x]=v};
   let c=2;for(let x=0;x<LW;x++){if(Math.random()<.15)c=clamp(c+ri(-1,1),1,4);ceil[x]=c;for(let y=0;y<=c;y++)set(x,y,1)}
   let g=15,x=0;
@@ -41,6 +41,12 @@ function genLevel(){
 
 /* ---------- level art: painted in chunks at full resolution, cached ---------- */
 function chunk(ci){let c=chunks.get(ci);if(!c){c=paintChunk(ci);chunks.set(ci,c)}return c}
+/* paint the stretch you are walking toward in a quiet moment, before it comes on screen, so walking into it doesn't
+   stall a frame. One stretch per quiet moment; the level it was meant for must still be the one you are in. */
+let chunkIdle=0;
+function chunkAhead(c0,c1){if(chunkIdle||!tl||!pl)return;const want=[c1+1,c0-1,c1+2].find(ci=>ci>=0&&ci*CH<LW&&!chunks.has(ci));if(want===undefined)return;
+  const lv=tl;chunkIdle=1;const go=()=>{chunkIdle=0;if(tl!==lv||chunks.has(want))return;try{chunks.set(want,paintChunk(want))}catch(e){}};
+  if(window.requestIdleCallback)requestIdleCallback(go,{timeout:400});else setTimeout(go,60)}
 function paintChunk(ci){
   const c=document.createElement('canvas');c.width=CH*TS*K;c.height=LH*TS*K;const g=c.getContext('2d');
   g.scale(K,K);const x0=ci*CH*TS;g.translate(-x0,0);

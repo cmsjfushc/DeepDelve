@@ -77,7 +77,8 @@ function render(al){
   // level chunks
   const c0=Math.floor(ox/(CH*TS)),c1=Math.floor((ox+VW)/(CH*TS));
   for(let ci=c0;ci<=c1;ci++)if(ci>=0&&ci*CH<LW)g.drawImage(chunk(ci),ci*CH*TS,0,CH*TS,LH*TS);
-  for(const k of chunks.keys())if(k<c0-2||k>c1+2)chunks.delete(k);
+  for(const[k,c]of chunks)if(k<c0-2||k>c1+2){c.width=c.height=0;chunks.delete(k)}
+  chunkAhead(c0,c1);
   // torches
   const FC=depth>5&&bio().flame||['#d8462a','#ff9a36','#ffe9a0'];
   for(const t of torches){if(t.x<ox-20||t.x>ox+VW+20)continue;

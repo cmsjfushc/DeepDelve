@@ -84,7 +84,7 @@ const DEEPBG={
    live:(g,ox,t)=>{const x=VW*.5-ox*.015%80,y=84;g.globalCompositeOperation='lighter';for(let i=0;i<14;i++){const a=i/14*6.283+t*.002,L=120+Math.sin(t*.02+i*2)*26;dPoly(g,[x+Math.cos(a-.07)*40,y+Math.sin(a-.07)*40,x+Math.cos(a)*L,y+Math.sin(a)*L,x+Math.cos(a+.07)*40,y+Math.sin(a+.07)*40],'rgba(255,170,50,.10)')}dGlow(g,x,y,120,'255,170,60',.5);g.globalCompositeOperation='source-over';g.fillStyle='#050103';g.beginPath();g.arc(x,y,42,0,6.283);g.fill();g.strokeStyle='rgba(255,226,140,.95)';g.lineWidth=1.8;g.stroke()}}
 };
 let DBG=null;// painted canvases of the floor you're on
-{const _bg=bgFor;bgFor=function(d){if(d<DEEP0)return _bg(d);if(DBG&&DBG.d===d)return DBG;const S=DEEPBG[Math.min(d,RUNLEN)];DBG={d,sky:mk(VW,VH,S.sky),far:mk(640,VH,S.far),mid:mk(384,VH,S.mid)};return DBG}}
+{const _bg=bgFor;bgFor=function(d){if(d<DEEP0)return _bg(d);if(DBG&&DBG.d===d)return DBG;if(DBG)for(const k of['sky','far','mid'])if(DBG[k])DBG[k].width=DBG[k].height=0;const S=DEEPBG[Math.min(d,RUNLEN)];DBG={d,sky:mk(VW,VH,S.sky),far:mk(640,VH,S.far),mid:mk(384,VH,S.mid)};return DBG}}
 {const _db=drawBack;drawBack=function(ox,oy){if(depth<DEEP0)return _db(ox,oy);const b=bgFor(depth),S=DEEPBG[Math.min(depth,RUNLEN)],lv=()=>{X.save();X.setTransform(K,0,0,K,0,0);S.live(X,ox,RM?600:tk);X.restore();X.globalCompositeOperation='source-over';X.globalAlpha=1};
   X.setTransform(1,0,0,1,0,0);X.drawImage(b.sky,0,0);const front=depth===10||depth===13||depth===11||depth===8;if(!front)lv();drawPar(b.far,ox*.15,-oy*.08+10);if(front)lv();drawPar(b.mid,ox*.45,-oy*.25+30)}}
 
@@ -146,9 +146,12 @@ const DEEPLOW={
 };
 const dTmp=document.createElement('canvas');
 {const _pc=paintChunk;paintChunk=function(ci){const c=_pc(ci);if(!deepOn())return c;const g=c.getContext('2d'),W=c.width,H=c.height,B=bio(),D=Math.min(depth,RUNLEN),x0=ci*CH*TS;
-  dTmp.width=W;dTmp.height=H;const t=dTmp.getContext('2d');
-  // recolour only what is painted: blend a same-shaped sheet of colour over the stone
-  for(const[op,col]of[['color',B.hue],['screen',B.lift]]){t.globalCompositeOperation='source-over';t.clearRect(0,0,W,H);t.drawImage(c,0,0);t.globalCompositeOperation='source-in';t.fillStyle=col;t.fillRect(0,0,W,H);g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation=op;g.drawImage(dTmp,0,0)}
+  if(dTmp.width!==W||dTmp.height!==H){dTmp.width=W;dTmp.height=H}const t=dTmp.getContext('2d');
+  // recolour only what is painted: keep a copy of the stone's shape, blend the colours straight over the whole
+  // picture, then cut it back to that shape (one copy and two fills, instead of two copies per colour)
+  t.globalCompositeOperation='source-over';t.setTransform(1,0,0,1,0,0);t.clearRect(0,0,W,H);t.drawImage(c,0,0);
+  g.setTransform(1,0,0,1,0,0);for(const[op,col]of[['color',B.hue],['screen',B.lift]]){g.globalCompositeOperation=op;g.fillStyle=col;g.fillRect(0,0,W,H)}
+  g.globalCompositeOperation='destination-in';g.drawImage(dTmp,0,0)
   g.globalCompositeOperation='source-over';g.setTransform(K,0,0,K,-x0*K,0);
   const a=Math.max(1,ci*CH),b=Math.min(LW-1,ci*CH+CH),top=DEEPTOP[D],low=DEEPLOW[D];
   for(let ty=1;ty<LH-1;ty++)for(let tx=a;tx<b;tx++){if(tl[ty*LW+tx]!==1)continue;if(low&&!solid(tx,ty+1)&&tAt(tx,ty+1)!==3)low(g,tx*TS,ty*TS+TS,hr(tx,ty,seedL+80),hr(tx,ty,seedL+81));if(!solid(tx,ty-1))top(g,tx*TS,ty*TS,hr(tx,ty,seedL+82),hr(tx,ty,seedL+83),tx)}

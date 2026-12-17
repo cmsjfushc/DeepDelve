@@ -61,5 +61,5 @@ function tidyLevel(){
   enemies=enemies.filter(e=>!e.gone);
   for(const c of chests)if(!c.wall){const x=Math.floor((c.x+8)/TS);let y=Math.floor((c.y+c.h+2)/TS);while(y<LH-2&&!standable(x,y)&&tAt(x,y)!==3)y++;if(standable(x,y))c.y=y*TS-c.h}
   // the ceiling may have moved: redraw everything from the final tiles
-  chunks=new Map()}
+  for(const c of chunks.values())c.width=c.height=0;chunks=new Map()}
 {const _gl=genLevel;genLevel=function(){const r=_gl.apply(this,arguments);tidyLevel();return r}}
