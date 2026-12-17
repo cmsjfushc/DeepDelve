@@ -37,6 +37,7 @@ Side-scrolling medieval action roguelite on an HTML canvas. Plain classic script
 
 ## Decisions
 - No couch co-op: it was removed on request.
+- A save stays locked to one hero for good, even for heroes added later: the user chose not to let old saves switch.
 - Keep the user updated in short, plain language. They are often on a phone or Chromebook.
 
 ## Not tested yet
