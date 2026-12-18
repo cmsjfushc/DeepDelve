@@ -166,7 +166,10 @@ function render(al){
   grade();
   // numbers
   X.setTransform(K,0,0,K,-ox*K,-oy*K);X.textAlign='center';X.lineJoin='round';
-  for(const t of texts){const q=t.life/46,pop=t.life>40?1+(t.life-40)*.07:1;X.globalAlpha=Math.min(1,t.life/14);X.font=`700 ${Math.round(8*t.sc*pop*10)/10}px Rubik,sans-serif`;X.lineWidth=2.6;X.strokeStyle='#07050a';X.strokeText(t.s,t.x,t.y);X.fillStyle=t.c;X.fillText(t.s,t.x,t.y)}
+  {const many=texts.length>12;let sz='';X.lineWidth=2.6;X.strokeStyle='#07050a';
+  for(const t of texts){const pop=t.life>40?1+(t.life-40)*.07:1;X.globalAlpha=Math.min(1,t.life/14);
+    const f=`700 ${Math.round(8*t.sc*pop*2)/2}px Rubik,sans-serif`;if(f!==sz){X.font=f;sz=f}   /* few distinct sizes: changing the font is the slow part */
+    if(!many||t.sc>1.2)X.strokeText(t.s,t.x,t.y);X.fillStyle=t.c;X.fillText(t.s,t.x,t.y)}}
   X.globalAlpha=1;
   X.setTransform(1,0,0,1,0,0);
   X.drawImage(vig,0,0);

@@ -41,10 +41,10 @@ function blocked(e,dir){
 /* ---------- effects ---------- */
 function burst(x,y,c,n,o={}){
   const{sp=2.2,g=.14,life=30,s=1,glow=0,up=1,fric=.96,streak=0}=o;
-  for(let i=0;i<n&&parts.length<800;i++){const a=Math.random()*6.283,v=sp*(.3+Math.random()*.7);
+  const cap=enemies.length>14?380:800;for(let i=0;i<n&&parts.length<cap;i++){const a=Math.random()*6.283,v=sp*(.3+Math.random()*.7);
     parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-up,g,life:Math.round(life*(.6+Math.random()*.6)),max:life,c,s:s*(.6+Math.random()*.8),glow,fric,streak})}
 }
-function num(x,y,v,c,sc=1){texts.push({x,y,s:String(v),c,sc,life:46,vy:-1.3})}
+function num(x,y,v,c,sc=1){if(texts.length>=36)texts.shift();texts.push({x,y,s:String(v),c,sc,life:46,vy:-1.3})}
 function doShake(a){if(a>=3)padRumble(Math.min(1,a/16),60+a*12,Math.min(1,a/9));if(!RM&&SET.shake)shake=Math.max(shake,a)}
 function toast(t,sub=''){const el=$('toast');el.textContent=t;if(sub){const s=document.createElement('small');s.textContent=sub;el.append(s)}el.classList.remove('on');void el.offsetWidth;el.classList.add('on')}
 function dropCoins(x,y,n){n=Math.round(n*((pl&&pl.st&&pl.st.goldX)||1));for(let i=0;i<n;i++)coins.push({x,y,w:4,h:4,vx:rf(-1.6,1.6),vy:rf(-3.5,-1.5),t:0,px:x,py:y,sp:Math.random()*6})}

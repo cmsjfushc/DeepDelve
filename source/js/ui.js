@@ -41,7 +41,7 @@ function buildTree(){
       const nb=document.createElement('b');nb.textContent=n.n;const ds=document.createElement('small');ds.textContent=n.d;
       const pp=document.createElement('span');pp.className='pp';pp.textContent='●'.repeat(have)+'○'.repeat(n.m-have)+(open?'':'  locked');
       bt.append(ic,nb,ds,pp);
-      bt.onclick=()=>{if(!can)return;r[n.id]=have+1;tt.pts--;if(tt===pl){restat();syncPl();toast(n.n+(n.m>1?' '+(have+1):''),'Skill learned')}else saveGame();buildTree();$('tree').querySelector('.node.av, .go')?.focus()};
+      bt.onclick=()=>{if(!can)return;r[n.id]=have+1;tt.pts--;if(tt===pl){restat();syncPl();toast(n.n+(n.m>1?' '+(have+1):''),'Skill learned')}else saveGame();const kp0=$('tree').querySelector('.tbox'),sy=kp0?kp0.scrollTop:0,ix=[...$('tree').querySelectorAll('.node')].indexOf(bt);buildTree();const nb2=$('tree').querySelector('.tbox');if(nb2)nb2.scrollTop=sy;($('tree').querySelectorAll('.node')[ix]||$('tree').querySelector('.go'))?.focus({preventScroll:true});if(nb2)nb2.scrollTop=sy};
       s.append(bt)});
     cols.append(s)});
   const hint=document.createElement('p');hint.className='thint';hint.textContent='Each point raises one skill by a rank. A skill opens once the one above it has a rank. Kill foes to earn XP and level up.';

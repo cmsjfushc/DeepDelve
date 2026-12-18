@@ -40,7 +40,17 @@ function takeW(id,x,y){const p=pl;let dropped=null;
 const altOk=(cls,id)=>ALTW[cls][0].id===id||!!(save&&save.altU&&save.altU[id]);
 const altFor=p=>ALTW[p.cls].map(w=>w.id).filter(id=>!p.wpns.includes(id)&&altOk(p.cls,id));
 /* pickups and chests */
-{const _g=grab;grab=function(it){if(it.k==='altw'){const d=takeW(it.wid,it.x+5,it.y+5);if(d)pickups.push({x:it.x,y:it.y-4,w:10,h:10,vy:-3,k:'altw',wid:d,t:-40});return}return _g(it)}}
+/* A weapon you already carry stays on the floor (it used to be eaten, and players lost it). Playing alone, a find also
+   waits for S / Down instead of equipping itself the moment you walk over it. */
+const altSolo=()=>!(typeof PLAYERS!=='undefined'&&PLAYERS.length);
+{const _g=grab;grab=function(it){if(it.k==='altw'){const p=pl;
+  if(p.wpns.includes(it.wid)){it.got=0;it.t=-90;if(tk-(p.dupT||-999)>150){p.dupT=tk;toast('You already carry the '+AW[it.wid].n)}return}
+  if(altSolo()&&!it.take){it.got=0;return}
+  const d=takeW(it.wid,it.x+5,it.y+5);if(d)pickups.push({x:it.x,y:it.y-4,w:10,h:10,vy:-3,k:'altw',wid:d,t:-40});return}return _g(it)}}
+const altNear=()=>altSolo()&&pl&&pickups.find(i=>i.k==='altw'&&!i.got&&i.t>20&&ov(i,pl)&&!pl.wpns.includes(i.wid));
+function drawAltPrompt(g){const it=altNear();if(!it||mode!=='play')return;useHint=tk;
+  const nm=AW[it.wid].n,t=(onTouch()?'Use':onPad()?'↓':'S / ↓')+'  Take '+nm,x=it.x+5,y=it.y-8;
+  g.save();g.font='bold 6px Rubik,sans-serif';g.textAlign='center';g.fillStyle='rgba(0,0,0,.7)';g.fillText(t,x+.5,y+.5);g.fillStyle=`rgba(232,208,150,${.6+Math.sin(tk*.12)*.3})`;g.fillText(t,x,y);g.restore()}
 {const _oc=openChest;openChest=function(c){const was=c.open;_oc(c);if(was||c.wall||!c.open||!pl)return;const L=altFor(pl);if(L.length&&Math.random()<(c.rich?.22:.07))pickups.push({x:c.x+3,y:c.y-10,w:10,h:10,vy:-3.6,k:'altw',wid:pick(L),t:0})}}
 /* weapon racks */
 let RACK=null;
@@ -89,7 +99,8 @@ function updWproj(){
   const sw=pressed.has('W'),pd=pressed.has('D')&&!pressed.has('J');const r=_t();
   if(!pl||mode!=='play'||paused||titleOn||(typeof shopOpen!=='undefined'&&shopOpen))return r;
   if(sw)swapW();
-  if(RACK&&rackNear()&&pd&&pl.state==='normal'){const d=takeW(RACK.w,RACK.x,RACK.y-12);if(d){RACK.w=d}else RACK.w=null;if(!RACK.w)RACK.empty=1}
+  if(RACK&&RACK.w&&rackNear()&&pd&&pl.state==='normal'){if(pl.wpns.includes(RACK.w)){if(tk-(pl.dupT||-999)>150){pl.dupT=tk;toast('You already carry the '+AW[RACK.w].n)}}else{const d=takeW(RACK.w,RACK.x,RACK.y-12);if(d){RACK.w=d}else RACK.w=null;if(!RACK.w)RACK.empty=1}}
+  else if(pd&&pl.state==='normal'&&altSolo()&&!(RACK&&rackNear())){const it=altNear();if(it){it.take=1;it.got=1;grab(it)}}
   if(stop<=0)updWproj();updWKey();return r}}
 /* ---------- art ---------- */
 let ALTD=null;
@@ -131,7 +142,7 @@ function drawWproj(g){
   g.globalCompositeOperation='lighter';for(const b of bolts){const al=b.t/12;g.strokeStyle=`rgba(210,190,255,${al})`;g.lineWidth=1.4;g.beginPath();g.moveTo(b.x1,b.y1);let r=b.seed;
     for(let i=1;i<6;i++){const q=i/6;r=(r*9301+49297)%233280;g.lineTo(lerp(b.x1,b.x2,q)+(r/233280-.5)*8,lerp(b.y1,b.y2,q)+((r*7)%233280/233280-.5)*8)}g.lineTo(b.x2,b.y2);g.stroke();g.strokeStyle=`rgba(255,255,255,${al})`;g.lineWidth=.5;g.stroke()}
   g.globalCompositeOperation='source-over'}
-{const _f=drawFxq;drawFxq=function(g){drawRack(g);drawWproj(g);return _f(g)}}
+{const _f=drawFxq;drawFxq=function(g){drawRack(g);drawAltPrompt(g);drawWproj(g);return _f(g)}}
 /* ---------- HUD: what you're holding ---------- */
 let wKey='';
 function updWKey(){if(!pl)return;const k=pl.wpns.join()+pl.wi+pl.wep+kp('W');if(k===wKey)return;wKey=k;let el=$('wpnT');if(!el){el=document.createElement('div');el.id='wpnT';el.className='hudrow';$('hud').append(el)}

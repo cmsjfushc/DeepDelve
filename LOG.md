@@ -9,6 +9,14 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-18 v3.2: fixes and ideas from 15 player reports (live)
+- Weapons: a weapon you already carry is no longer eaten from the floor or rack; a weapon found on the floor now waits for S / Down (alone; co-op keeps the old pickup).
+- HUD scales with the window (it covered half a small screen); Settings > HUD size (Small, Medium, Large). Skill tree keeps its scroll after buying. Sellsword wording fixed.
+- Harder: foes +3.5% health per floor from floor 4; bosses +3% health per boon carried (up to +100%) and +1.5% per floor from floor 3 (js/hardness.js).
+- Forge: the stronger steps wait for a floor (js/forgegate.js), and six more shared upgrades (js/forge3.js). Bestiary button in the pause menu. Bone Market gets crumbling floors. Mouse aim has a dead zone near the player.
+- Lag when hitting a crowd: sounds capped per instant, fewer particles with many foes, damage numbers cheaper. Could only be measured in a headless browser, so not proven on a real Chromebook.
+- Not fixed: report 63 (foes teleporting on respawn) could not be reproduced; ask Davis Cook which floor. Report 64 ("no falling trap on sand") was unclear; I read it as adding one.
+
 ## 2026-12-18 Supabase queries no longer ask for approval
 - Added permissions.allow mcp__Supabase__execute_sql to .claude/settings.json (the user asked). It can run any SQL on the live database, so only run what a command or the user's request calls for; never delete or change player data unasked. Applies to new sessions with this repository.
 

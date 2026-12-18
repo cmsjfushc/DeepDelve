@@ -73,3 +73,6 @@ addEventListener('keydown',e=>{if(bestOpen&&e.key==='Escape'){e.preventDefault()
 {const _bh=buildHub;buildHub=function(){_bh();const row=$('hub').querySelector('.hbtns');if(row){const n=BEAST.filter(b=>save.seen&&save.seen[b[0]]).length;const b=mkBtn('Bestiary '+n+'/'+BEAST.length,'go alt',()=>openBestiary());const a=[...row.children].find(x=>/^Achievements/.test(x.textContent));a?a.after(b):row.prepend(b)}}}
 /* older saves: anything already killed counts as seen */
 if(save&&save.ach){save.seen=save.seen||{};if(save.ach.first)save.seen.rat=save.seen.rat||0;if(save.ach.gaoler||save.ach.win)for(const k of['gaoler','rat','goblin','xbow','hound','bat','shaman'])save.seen[k]=save.seen[k]||1;if(save.ach.vermin)save.seen.vermin=1;if(save.ach.abbot)save.seen.abbot=1;if(save.ach.win)save.seen.boss=1;for(const k in save.seen)if(!save.seen[k])delete save.seen[k];saveGame()}
+/* a Bestiary button in the pause menu too, so it is not only in camp (a player found it hard to reach) */
+{const _bp=buildPause;buildPause=function(){_bp.apply(this,arguments);const col=$('pause').querySelector('.pcol');
+  if(col&&!col.querySelector('.bestb')){const b=mkBtn('Bestiary','go alt bestb',()=>openBestiary());const s=[...col.children].find(x=>/^Settings/.test(x.textContent));s?s.after(b):col.append(b)}}}

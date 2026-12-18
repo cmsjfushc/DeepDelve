@@ -23,3 +23,9 @@ document.addEventListener('click',ev=>{const b=ev.target&&ev.target.closest&&ev.
 /* each boss roars in its own voice when it changes phase */
 {const _ue=updEnemy;updEnemy=function(e){const was=e&&e.ph2;_ue(e);try{if(e===boss&&!was&&e.ph2&&typeof AC!=='undefined'&&AC&&!muted){const P=typeof PERS!=='undefined'&&PERS[e.k],v=P?P.v:120,s=SV;SV=(SET.voice??100)/100;
   tn('sawtooth',v*.5,v*.32,1.1,.16);tn('square',v*.75,v*.45,.9,.05,.05);nz(.9,'bandpass',v*3,v*1.2,1.4,.25);SV=s}}catch(err){}}}
+
+/* Hitting a crowd played dozens of sounds in one frame (each is several audio nodes) and slowed weak machines.
+   Cap the sounds per instant: at most 9 in any 60 ms, and 2 of the same kind. */
+{const _sfx=sfx,per={};let win=0,cnt=0;
+ sfx=function(n,x){const t=performance.now();if(t-win>60){win=t;cnt=0;for(const k in per)per[k]=0}
+  if(++cnt>9)return;if((per[n]=(per[n]||0)+1)>2)return;return _sfx(n,x)}}

@@ -15,7 +15,7 @@ function remoteHeroes(){return PLAYERS.filter(p=>!p.gone&&p.inp&&p.inp.src==='ne
   const keep=pl;try{for(const p of remoteHeroes()){pl=p;
     if(ARN&&!bi&&boss&&boss.sleep&&p.x>ARN.trig&&p.state!=='roll'&&p.state!=='cine'){startIntro();break}
     if(typeof MINI!=='undefined'&&MINI&&MINI.e&&!MINI.on&&!MINI.done&&Math.abs(p.x-(MINI.e.x+MINI.e.w/2))<170&&Math.abs(p.y-MINI.e.y)<120)miniWake();
-    if(typeof RACK!=='undefined'&&RACK&&RACK.w&&p.inp.pressed&&p.inp.pressed.has('D')&&p.state==='normal'&&rackNear()){const d=takeW(RACK.w,RACK.x,RACK.y-12);RACK.w=d||null;if(!RACK.w)RACK.empty=1}}}
+    if(typeof RACK!=='undefined'&&RACK&&RACK.w&&p.inp.pressed&&p.inp.pressed.has('D')&&p.state==='normal'&&rackNear()&&!p.wpns.includes(RACK.w)){const d=takeW(RACK.w,RACK.x,RACK.y-12);RACK.w=d||null;if(!RACK.w)RACK.empty=1}}}
   finally{pl=keep}return r}}
 
 /* ---------- 2. events for guests ---------- */

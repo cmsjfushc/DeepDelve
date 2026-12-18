@@ -56,7 +56,7 @@ function remoteInteract(){if(MP.kind!=='host'||mode!=='play')return;
   for(const p of PLAYERS){const I=p.inp;if(!I||I.src!=='net'||p.gone||p.state==='dead')continue;
     const o=pl;pl=p;try{
       if(I.pressed.has('W')&&typeof swapW==='function')swapW();
-      if(I.pressed.has('D')&&!I.pressed.has('J')&&typeof RACK!=='undefined'&&RACK&&RACK.w&&rackNear()&&p.state==='normal'){const w=RACK.w,d=takeW(RACK.w,RACK.x,RACK.y-12);if(d)RACK.w=d;else RACK.w=null;if(!RACK.w)RACK.empty=1;toastAll(p.name+' took the '+(AW[w]?AW[w].n:'weapon'))}
+      if(I.pressed.has('D')&&!I.pressed.has('J')&&typeof RACK!=='undefined'&&RACK&&RACK.w&&rackNear()&&p.state==='normal'&&!p.wpns.includes(RACK.w)){const w=RACK.w,d=takeW(RACK.w,RACK.x,RACK.y-12);if(d)RACK.w=d;else RACK.w=null;if(!RACK.w)RACK.empty=1;toastAll(p.name+' took the '+(AW[w]?AW[w].n:'weapon'))}
     }catch(e){}finally{pl=o}}}
 
 /* ---------- bosses: spread the pressure ---------- */

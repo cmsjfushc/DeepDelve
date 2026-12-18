@@ -28,7 +28,7 @@ const ABY=[
  FL('The Ember Orchard','Fruit of fire hangs heavy on black trees',10,25,1.1,1,['spark',4],['imp','imp','hound','golem','shaman','revenant','ogre'],[['col',5,'gold'],['spur',4,'spear']],'ember'),
  FL('The Hall of Hounds','They still remember the scent of the living',9,-12,.9,.95,['spark',6],['hound','hound','hound','skeleton','xbow','shield','ogre'],[['press',5],['crumble',3]],'haste'),
  FL('The Glass Sea','A frozen tide that sings when you walk on it',14,45,1,1.05,['shard',7],['wisp','wisp','golem','drowned','banshee','xbow','revenant'],[['icicle',6,'glass'],['spur',4,'crystal']],'glass'),
- FL('The Bone Market','Everything here was someone. Everything is for sale',13,-25,.8,1,['sand',2],['skeleton','skeleton','revenant','shield','xbow','burrower','golem'],[['spur',6,'spear'],['press',3]],'gold'),
+ FL('The Bone Market','Everything here was someone. Everything is for sale',13,-25,.8,1,['sand',2],['skeleton','skeleton','revenant','shield','xbow','burrower','golem'],[['spur',6,'spear'],['press',3],['crumble',3]],'gold'),
  FL('The Moth Chapel','A thousand wings around one candle',11,60,.9,.9,['mote',5],['wisp','wisp','banshee','imp','shaman','wraith','revenant'],[['col',5,'light'],['icicle',4,'lamp']],'dark'),
  FL('The Rusted Choir','The machines learned to sing hymns',9,140,.8,.95,['spark',5],['golem','golem','shield','xbow','imp','ogre','hound'],[['press',6],['blade',2]],'rock'),
  FL('The Sleeping Giant','You are walking on his back',15,-30,.85,.95,['gold',5],['golem','golem','ogre','ogre','drowned','revenant','shield'],[['crumble',4],['spur',4,'spear']],'quake'),
