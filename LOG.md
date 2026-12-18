@@ -9,6 +9,9 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-18 v4.8: re-send every player's best score once (live once pushed)
+- The database now has no deeper record than floor 15: runs past it were refused by the old score cap (fixed in the database), and the game treated a refused score as delivered (`ok=a!=='busy'`), so it never tried again. Each device now queues its best score once more (`LB.rs`) so floors past 14 appear after players open the game.
+
 ## 2026-12-18 leaderboard fix (database only, live now)
 - Players said the leaderboard wasn't updating. The database was taking scores (13 updates today), but `submit_score` refused any run with more than 3,000 kills or whose score was more than 20,000 over floors x 1,000 + kills x 15. A score adds the gold you carry, so long 50-floor runs with lots of gold were refused ('invalid') and never reached the board; the game kept retrying forever. Now kills up to 20,000 and 200,000 of room (migration `submit_score_allow_long_runs`; `tools/global-scores.sql` matches). Already-stuck scores go up the next time a player opens the game (the game keeps them due).
 - Not known for sure that this was the player's case: I couldn't see their score. If a board still looks stale, ask for the hero, floor and what the screen shows.

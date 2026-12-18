@@ -28,4 +28,6 @@ async function glSetShare(on){LB.noShare=!on;lbSave();if(on){glDue();return}
   glLoad()}
 {const _a=lbAdd;lbAdd=function(e){const r=_a(e);glDue();return r}}
 {const _o=openBoard;openBoard=function(again){if(!again&&glOn()){lbTab='world';if(Date.now()-GLS.at>5000||GLS.st==='err')glLoad()}return _o(again)}}
+/* v4.8: until now the board refused long 50-floor runs (the score cap was too tight) and the game dropped them from its queue as if sent; once, send everyone's best again */
+if(glOn()&&LB.all[LB.id]&&LB.rs!==2){LB.rs=2;LB.due=(LB.due||0)+1;lbSave()}
 if(glOn()){if(LB.due==null&&LB.all[LB.id])LB.due=1;glSend()}

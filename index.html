@@ -5324,7 +5324,7 @@ function renderIntro(){
   const fo=it.i===STORY.length-1?0:0;X.fillStyle=`rgba(0,0,0,${1-fi+fo})`;X.fillRect(0,0,cv.width,cv.height);
 }
 /* ---------- title menu ---------- */
-const DD_VERSION='4.7';
+const DD_VERSION='4.8';
 {const d=document.createElement('div');d.id='title';d.className='over';$('stage').append(d)}
 function buildTitle(){
   const box=document.createElement('div');box.className='tmenu';const fresh=typeof choosing!=='undefined'&&choosing;
@@ -8590,7 +8590,7 @@ const MPF={
   timeoutMs:8000,     // ms without any message before a peer counts as gone
   correctSnap:48,     // px: own-hero error above this snaps instead of blending
   correctBlend:.25,   // share of a small own-hero error corrected per frame
-  version:'4.7',      // must match between host and client
+  version:'4.8',      // must match between host and client
   /* ---------- couch co-op ---------- */
   maxPlayers:4,
   leash:VW*.78,       // px: heroes further apart than this get pulled back towards the group
@@ -10460,6 +10460,8 @@ async function glSetShare(on){LB.noShare=!on;lbSave();if(on){glDue();return}
   glLoad()}
 {const _a=lbAdd;lbAdd=function(e){const r=_a(e);glDue();return r}}
 {const _o=openBoard;openBoard=function(again){if(!again&&glOn()){lbTab='world';if(Date.now()-GLS.at>5000||GLS.st==='err')glLoad()}return _o(again)}}
+/* v4.8: until now the board refused long 50-floor runs (the score cap was too tight) and the game dropped them from its queue as if sent; once, send everyone's best again */
+if(glOn()&&LB.all[LB.id]&&LB.rs!==2){LB.rs=2;LB.due=(LB.due||0)+1;lbSave()}
 if(glOn()){if(LB.due==null&&LB.all[LB.id])LB.due=1;glSend()}
 </script><script>/* js/mp/cloudsave.js */
 /* Deepdelve: accounts and cloud saves. Sign in with a username and password on the website, itch.io or any device,
