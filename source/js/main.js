@@ -45,12 +45,15 @@ if(location.hash==='#dbg')window.DD={get pl(){return pl},get boss(){return boss}
 /* ---------- fixed-timestep loop: 60 game steps per second on every screen ---------- */
 let acc=0,last=performance.now();
 // One bad frame must never stop the game: the next frame is always asked for first.
-let loopErr=0;
+let loopErr=0,perfEma=16.7,perfSlow=0,perfTold=false;
+function perfWatch(now){const dt=now-(perfWatch.l||now);perfWatch.l=now;if(dt>0&&dt<500)perfEma=perfEma*.97+dt*.03;if(perfEma>30&&mode==='play'&&!paused)perfSlow++;else if(perfEma<=30)perfSlow=Math.max(0,perfSlow-2);
+  if(perfSlow>400&&!perfTold){perfTold=true;try{if(K>2)toast('Running slowly?','Settings has a Low graphics switch that makes the game smoother.')}catch(e){}}}
 function loop(now){
   requestAnimationFrame(loop);
   try{
     acc+=Math.min(250,now-last)*(slowT>0&&fxOn.slow()?.38:1);last=now;
-    while(acc>=STEP){tick();acc-=STEP}
+    let n_=0;while(acc>=STEP&&n_<4){tick();acc-=STEP;n_++}if(acc>STEP*4)acc=STEP;/* a slow computer drops to slow motion instead of running a pile of catch-up steps per frame */
+    perfWatch(now);
     render(acc/STEP);hud();
     if(!$('ov').hidden)drawPreviews();
   }catch(e){acc=0;if(loopErr++<5)console.error(e)}

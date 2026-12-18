@@ -668,7 +668,8 @@ body:not(.mplay) #hud #lvlT{display:none}
 #hud .xp{height:5px;background:#07080b;border:1px solid var(--iron);box-shadow:0 0 0 1px rgba(106,82,40,.6);border-radius:2px}
 #xpFill{background:linear-gradient(90deg,#3c7ac8,#8ac8ff)!important}
 #flasks{display:inline-flex;gap:3px;align-items:flex-end}
-#flasks .fl{display:inline-block;width:10px;height:14px;background:#2a2f3a;clip-path:polygon(34% 0,66% 0,66% 28%,100% 52%,100% 100%,0 100%,0 52%,34% 28%);box-shadow:inset 0 0 0 1px #000}
+#flasks .fl{flex:0 0 auto;display:inline-block;width:10px;height:14px;background:#2a2f3a;clip-path:polygon(34% 0,66% 0,66% 28%,100% 52%,100% 100%,0 100%,0 52%,34% 28%);box-shadow:inset 0 0 0 1px #000}
+#flasks .flc{align-self:center;margin-left:3px;font:600 12px/1 Rubik,sans-serif;color:var(--ink)}
 #flasks .fl.on{background:linear-gradient(#c8d6e6 0 26%,#ff6a78 26%,#c42a3a 70%,#7a1422)}
 #goldT{color:var(--gold);font-weight:700}
 #goldT::before{content:'';display:inline-block;width:11px;height:11px;margin-right:5px;vertical-align:-1px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff2b0,#e2b84a 45%,#8a6424);box-shadow:0 0 0 1px #3a2a0c}
@@ -741,7 +742,7 @@ const DEVBUILD=/(^|[#&])dbg/.test(location.hash)||/[?&]ns=/.test(location.search
 </script><script>/* js/core.js */
 /* Deepdelve: Engine helpers and input. */
 /* =========================== engine =========================== */
-const VW=480,VH=270,TS=16,STEP=1000/60,K=3,LH=22,CH=24;let FINAL=4;
+const VW=480,VH=270,TS=16,STEP=1000/60,K=(()=>{try{return localStorage.getItem('deepdelve-gfx')==='low'?2:3}catch(e){return 3}})(),LH=22,CH=24;let FINAL=4;
 const $=id=>document.getElementById(id);
 const cv=$('cv'),X=cv.getContext('2d');cv.width=VW*K;cv.height=VH*K;
 const lc=document.createElement('canvas');lc.width=VW;lc.height=VH;const LX=lc.getContext('2d');
@@ -1040,12 +1041,14 @@ function buildSettings(){
     toggle('Heartbeat when low on health',SET.heart!==false,()=>{SET.heart=SET.heart===false;saveSettings();buildSettings()}),
     toggle('Screen shake',SET.shake,()=>{SET.shake=!SET.shake;saveSettings();buildSettings();st.querySelector('.tog')?.focus()}),
     toggle('Fullscreen',!!document.fullscreenElement,toggleFullscreen));
+  const gfxRow=()=>{let low=false;try{low=localStorage.getItem('deepdelve-gfx')==='low'}catch(e){}
+    const r=toggle('Low graphics (smoother on slow computers)',low,()=>{try{localStorage.setItem('deepdelve-gfx',low?'std':'low')}catch(e){}toast(low?'Standard graphics':'Low graphics','Takes effect the next time you open the game.');buildSettings()});r.querySelector('button').dataset.set='gfx';return r};
   const combat=document.createElement('div');combat.className='sgrid';
   const cyc=(label,key,opts,names)=>{const row=document.createElement('div');row.className='srow';const n=document.createElement('span');n.textContent=label;const cur=SET[key];
     const b=mkBtn(names[opts.indexOf(cur)]||names[0],'tog'+(cur!==opts[0]?' on':''),()=>{SET[key]=opts[(opts.indexOf(SET[key])+1)%opts.length];saveSettings();buildSettings();st.querySelector('[data-set='+key+']')?.focus()});b.dataset.set=key;row.append(n,b);return row};
   const tg=(label,key)=>{const r=toggle(label,SET[key]!==false,()=>{SET[key]=SET[key]===false;saveSettings();buildSettings();st.querySelector('[data-set='+key+']')?.focus()});r.querySelector('button').dataset.set=key;return r};
   combat.append(cyc('Hit freeze (hitstop)','hitstop',['off','low','full'],['Off','Low','Full']),tg('Screen flashes','flash'),tg('Slow motion','slowmo'),tg('Damage numbers','nums'),tg('Enemy health bars','hpbars'),
-    cyc('Aim assist (bow, fire)','aim',['off','low','full'],['Off','Low','Full']),cyc('Mini-bosses','minis',['off','on'],['Off','On']),cyc('Attacks go','attackDir',['mouse','face'],['Toward the mouse','Where you face']),tg('Hold attack to charge','charge'),tg('Skill bar on 1 to 4','hotbar'),cyc('HUD size','hud',['m','s','l'],['Medium','Small','Large']),tg('Tips for new players','tips'));
+    cyc('Aim assist (bow, fire)','aim',['off','low','full'],['Off','Low','Full']),cyc('Mini-bosses','minis',['off','on'],['Off','On']),cyc('Attacks go','attackDir',['mouse','face'],['Toward the mouse','Where you face']),tg('Hold attack to charge','charge'),tg('Skill bar on 1 to 4','hotbar'),gfxRow(),cyc('HUD size','hud',['m','s','l'],['Medium','Small','Large']),tg('Tips for new players','tips'));
   if(RM){const m=document.createElement('p');m.className='snote';m.textContent='Your device asks for reduced motion, so shake, flashes and slow motion stay off.';combat.append(m)}
   if(muted){const m=document.createElement('p');m.className='snote';m.textContent='Sound is muted.'+(onPad()||onTouch()?'':` Press ${kp('M')} to turn it back on.`);audio.append(m,mkBtn('Turn sound on','tog',()=>{toggleMute();buildSettings()}))}
   if(onPad()){box.append(head,sec('Controller'),...padSettings(cyc),sec('Sound and screen'),audio,sec('Combat'),combat);const y=st.scrollTop;st.replaceChildren(box);st.scrollTop=y;return}
@@ -2123,7 +2126,11 @@ function burst(x,y,c,n,o={}){
 function num(x,y,v,c,sc=1){if(texts.length>=36)texts.shift();texts.push({x,y,s:String(v),c,sc,life:46,vy:-1.3})}
 function doShake(a){if(a>=3)padRumble(Math.min(1,a/16),60+a*12,Math.min(1,a/9));if(!RM&&SET.shake)shake=Math.max(shake,a)}
 function toast(t,sub=''){const el=$('toast');el.textContent=t;if(sub){const s=document.createElement('small');s.textContent=sub;el.append(s)}el.classList.remove('on');void el.offsetWidth;el.classList.add('on')}
-function dropCoins(x,y,n){n=Math.round(n*((pl&&pl.st&&pl.st.goldX)||1));for(let i=0;i<n;i++)coins.push({x,y,w:4,h:4,vx:rf(-1.6,1.6),vy:rf(-3.5,-1.5),t:0,px:x,py:y,sp:Math.random()*6})}
+/* a big drop is a few fat coins, not hundreds of loose ones: each coin carries a value `v` (many coins on a floor lagged slow computers) */
+function dropCoins(x,y,n){n=Math.round(n*((pl&&pl.st&&pl.st.goldX)||1));if(n<=0)return;const k=Math.min(n,10),base=Math.floor(n/k);let extra=n-base*k;
+  for(let i=0;i<k;i++){const v=base+(i<extra?1:0);if(!v)continue;
+    if(coins.length>=60){const q=coins[(Math.random()*coins.length)|0];q.v=(q.v||1)+v;continue}
+    coins.push({x,y,w:4,h:4,vx:rf(-1.6,1.6),vy:rf(-3.5,-1.5),t:0,px:x,py:y,sp:Math.random()*6,v})}}
 
 </script>
 <script>/* js/player.js */
@@ -2474,7 +2481,7 @@ function updCoins(){
     c.t++;c.sp+=.25;const tp=nearP(c.x,c.y),dx=tp.x+5-c.x,dy=tp.y+10-c.y,d=Math.hypot(dx,dy)||1;
     if((c.free||c.t>28&&d<80)&&tp.state!=='dead'){c.vx+=dx/d*.5;c.vy+=dy/d*.5;c.vx*=.9;c.vy*=.9;c.x+=c.vx;c.y+=c.vy}
     else{c.vy=Math.min(c.vy+.25,5);const vy=c.vy;moveEnt(c);if(c.onGround&&vy>1.2)c.vy=-vy*.45;c.vx*=c.onGround?.8:.98}
-    if(d<9&&c.t>10){c.got=1;if(PLAYERS.length){for(const q of PLAYERS)if(!q.gone)q.gold++}else pl.gold++;if(RS)RS.gold++;if(tk-lastCoin>3){lastCoin=tk;sfx('coin')}burst(c.x,c.y,'#c9a24a',2,{sp:.8,glow:1,life:10,g:0})}
+    if(d<9&&c.t>10){c.got=1;const cv_=c.v||1;if(PLAYERS.length){for(const q of PLAYERS)if(!q.gone)q.gold+=cv_}else pl.gold+=cv_;if(RS)RS.gold+=cv_;if(tk-lastCoin>3){lastCoin=tk;sfx('coin')}burst(c.x,c.y,'#c9a24a',2,{sp:.8,glow:1,life:10,g:0})}
   }
   coins=coins.filter(c=>!c.got);
   for(const it of pickups){it.t++;if(it.vy!==0){it.vy=Math.min(it.vy+.2,4);it.y+=it.vy;if(it.vy<0){const cy=Math.floor(it.y/TS);if(solid(Math.floor((it.x+5)/TS),cy)&&!solid(Math.floor((it.x+5)/TS),cy+1)){it.y=(cy+1)*TS;it.vy=.1}}const ty=Math.floor((it.y+it.h)/TS);if(it.vy>0&&standable(Math.floor((it.x+5)/TS),ty)){it.y=ty*TS-it.h;it.vy=0}}
@@ -2842,7 +2849,7 @@ function render(al){
     g.fillStyle='#a8843e';g.fillRect(7,-3.6,2,3.6);g.restore();
     if(!c.open&&(tk>>4)%6===0){g.fillStyle='#fff6c8';g.beginPath();g.arc(x+3,y+1,.8,0,6.283);g.fill()}}
   for(const it of pickups){const y=it.y+Math.sin((it.t+al)/12)*2;drawItem(g,it.k,it.x,y,it)}
-  for(const c of coins){const x=lerp(c.px,c.x,al),y=lerp(c.py,c.y,al),w=Math.abs(Math.cos(c.sp))*2+.4;el(g,x,y,w,2.2);shape(g,lg(g,x-2,y,x+2,y,'#d8c088','#8a6a28'),.8)}
+  for(const c of coins){const x=lerp(c.px,c.x,al),y=lerp(c.py,c.y,al),w=(Math.abs(Math.cos(c.sp))*2+.4)*((c.v||1)>4?1.35:(c.v||1)>1?1.15:1);el(g,x,y,w,2.2*((c.v||1)>4?1.35:1));shape(g,(c.v||1)>1?'#e8c85a':'#c9a24a',.8)}
   // enemies
   for(const e of enemies)drawEnemy(g,e,al);CUR_E=null;
   drawIntroFx(g);
@@ -5177,12 +5184,15 @@ if(location.hash==='#dbg')window.DD={get pl(){return pl},get boss(){return boss}
 /* ---------- fixed-timestep loop: 60 game steps per second on every screen ---------- */
 let acc=0,last=performance.now();
 // One bad frame must never stop the game: the next frame is always asked for first.
-let loopErr=0;
+let loopErr=0,perfEma=16.7,perfSlow=0,perfTold=false;
+function perfWatch(now){const dt=now-(perfWatch.l||now);perfWatch.l=now;if(dt>0&&dt<500)perfEma=perfEma*.97+dt*.03;if(perfEma>30&&mode==='play'&&!paused)perfSlow++;else if(perfEma<=30)perfSlow=Math.max(0,perfSlow-2);
+  if(perfSlow>400&&!perfTold){perfTold=true;try{if(K>2)toast('Running slowly?','Settings has a Low graphics switch that makes the game smoother.')}catch(e){}}}
 function loop(now){
   requestAnimationFrame(loop);
   try{
     acc+=Math.min(250,now-last)*(slowT>0&&fxOn.slow()?.38:1);last=now;
-    while(acc>=STEP){tick();acc-=STEP}
+    let n_=0;while(acc>=STEP&&n_<4){tick();acc-=STEP;n_++}if(acc>STEP*4)acc=STEP;/* a slow computer drops to slow motion instead of running a pile of catch-up steps per frame */
+    perfWatch(now);
     render(acc/STEP);hud();
     if(!$('ov').hidden)drawPreviews();
   }catch(e){acc=0;if(loopErr++<5)console.error(e)}
@@ -5314,7 +5324,7 @@ function renderIntro(){
   const fo=it.i===STORY.length-1?0:0;X.fillStyle=`rgba(0,0,0,${1-fi+fo})`;X.fillRect(0,0,cv.width,cv.height);
 }
 /* ---------- title menu ---------- */
-const DD_VERSION='4.2';
+const DD_VERSION='4.3';
 {const d=document.createElement('div');d.id='title';d.className='over';$('stage').append(d)}
 function buildTitle(){
   const box=document.createElement('div');box.className='tmenu';const fresh=typeof choosing!=='undefined'&&choosing;
@@ -8580,7 +8590,7 @@ const MPF={
   timeoutMs:8000,     // ms without any message before a peer counts as gone
   correctSnap:48,     // px: own-hero error above this snaps instead of blending
   correctBlend:.25,   // share of a small own-hero error corrected per frame
-  version:'4.2',      // must match between host and client
+  version:'4.3',      // must match between host and client
   /* ---------- couch co-op ---------- */
   maxPlayers:4,
   leash:VW*.78,       // px: heroes further apart than this get pulled back towards the group
@@ -12209,7 +12219,8 @@ function uiPortrait(){const p=pl;if(!p||!UIV2.pg)return;const key=p.cls+'|'+p.we
 {const _h=hud;hud=function(){const r=_h.apply(this,arguments);try{if(!pl)return r;const p=pl;
   const lv=document.getElementById('hlv');if(lv&&lv.textContent!==String(p.lvl))lv.textContent=p.lvl;
   const f=document.getElementById('flasks');if(f){const k=p.pot+'/'+p.potMax;if(f.dataset.k!==k||!f.querySelector('.fl')&&p.potMax>0){f.dataset.k=k;f.setAttribute('aria-label',`Flasks ${p.pot} of ${p.potMax}`);f.title=`Flasks: ${p.pot} of ${p.potMax}`;
-    f.replaceChildren(...Array.from({length:Math.max(0,p.potMax)},(_,i)=>{const s=document.createElement('i');s.className='fl'+(i<p.pot?' on':'');return s}))}}
+    if(p.potMax>8){const s=document.createElement('i');s.className='fl'+(p.pot>0?' on':'');const t=document.createElement('span');t.className='flc';t.textContent=p.pot+'/'+p.potMax;f.replaceChildren(s,t)}
+    else f.replaceChildren(...Array.from({length:Math.max(0,p.potMax)},(_,i)=>{const s=document.createElement('i');s.className='fl'+(i<p.pot?' on':'');return s}))}}
   const gT=document.getElementById('goldT');if(gT){const t=String(p.gold);if(gT.textContent!==t){gT.dataset.k=t;gT.textContent=t;gT.setAttribute('aria-label',`Gold ${t}`);gT.title='Gold'}}
   const hp=document.getElementById('hpFill');if(hp)hp.parentElement.classList.toggle('low',p.hp<p.max*.3)}catch(e){}return r}}
 {const _t=tick;tick=function(){const r=_t.apply(this,arguments);try{if(pl&&mode==='play'&&tk%2===0)uiPortrait()}catch(e){}return r}}
@@ -12580,12 +12591,15 @@ const ANN={list:[],shown:0,seen:0};
 const annSeen=()=>{let n=0;try{n=+localStorage.getItem('deepdelve-annseen')||0}catch(e){}return Math.max(n,ANN.seen||0)};
 {const st=document.createElement('style');st.textContent='#ann{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:60;width:min(560px,92vw);box-sizing:border-box;display:flex;gap:12px;align-items:flex-start;padding:10px 12px;background:var(--p1);border:1px solid var(--acc);border-radius:3px;box-shadow:0 10px 30px rgba(0,0,0,.55);text-align:left}#ann.warn{border-color:var(--ember)}#ann b{color:var(--acc);font-weight:500;white-space:nowrap}#ann.warn b{color:var(--ember)}#ann p{margin:0;flex:1;line-height:1.35}#ann button{flex:none}';document.head.append(st)}
 function annDraw(){let el=document.getElementById('ann');const a=ANN.list.find(x=>x.id>annSeen());
+  /* a banner left open for 30 seconds closes itself, so a slow or stuck screen can never be held hostage by it */
+  if(a&&ANN.at&&el&&el.dataset.id===String(a.id)&&!el.hidden&&Date.now()-ANN.at>30000){ANN.seen=Math.max(ANN.seen||0,a.id);try{localStorage.setItem('deepdelve-annseen',String(a.id))}catch(e){}el.hidden=true;return}
   const menu=typeof mode!=='undefined'&&mode!=='play';
   if(!a||!menu||(typeof achOpen!=='undefined'&&achOpen)){if(el)el.hidden=true;return}
   if(!el){el=document.createElement('div');el.id='ann';el.setAttribute('role','status');document.body.append(el)}
   if(el.dataset.id!==String(a.id)){el.dataset.id=a.id;el.className=a.lvl==='warn'?'warn':'';
     const t=document.createElement('b'),p=document.createElement('p'),x=document.createElement('button');t.textContent=a.lvl==='warn'?'Notice':'News';p.textContent=a.msg;
-    x.className='go alt';x.textContent='Close';x.onclick=()=>{ANN.seen=Math.max(ANN.seen||0,a.id);try{localStorage.setItem('deepdelve-annseen',String(a.id))}catch(e){}el.hidden=true;annDraw()};
+    x.className='go alt';x.textContent='Close';const shut=()=>{ANN.seen=Math.max(ANN.seen||0,a.id);try{localStorage.setItem('deepdelve-annseen',String(a.id))}catch(e){}el.hidden=true;annDraw()};
+    x.onpointerdown=ev=>{ev.preventDefault();shut()};x.onclick=shut;x.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();shut()}};ANN.at=Date.now();
     el.replaceChildren(t,p,x)}
   el.hidden=false}
 async function annLoad(){if(!glOn())return;let a;try{a=await csCall('announcements_now',{})}catch(e){return}
@@ -13291,6 +13305,13 @@ setInterval(hudFit,400);addEventListener('resize',hudFit);
 {const hold=()=>{try{if(mode==='play'&&ARN&&!bi&&boss&&boss.sleep&&pl&&ARN.trig<1e8){const st=pl.state;
   if(st!=='normal'&&st!=='roll'&&st!=='dead'&&st!=='cine'&&pl.x>ARN.trig-2){pl.x=ARN.trig-2;if(pl.vx>0)pl.vx=0}}}catch(e){}};
   const _t=tick;tick=function(){hold();const r=_t.apply(this,arguments);hold();return r}}
+
+/* v4.3: Sword and Shield has a picture of its own (ground, rack and menus), and a big flask belt shows as one flask and a count */
+{const _art=altArt;altArt=function(g,id,P){if(id!=='shield')return _art.apply(this,arguments);
+  g.save();g.rotate(.5);g.translate(-3,0);sword(g,16,1.8);g.restore();
+  g.save();g.translate(6,3);g.beginPath();g.moveTo(-6,-7);g.lineTo(6,-7);g.lineTo(6,1);g.quadraticCurveTo(6,8,0,12);g.quadraticCurveTo(-6,8,-6,1);g.closePath();shape(g,lg(g,-6,-7,6,12,'#8a6a40','#4a3018'),1.2);
+  g.beginPath();g.moveTo(-4.2,-5.2);g.lineTo(4.2,-5.2);g.lineTo(4.2,.8);g.quadraticCurveTo(4.2,6,0,9);g.quadraticCurveTo(-4.2,6,-4.2,.8);g.closePath();g.fillStyle=(typeof CAPE!=='undefined'&&pl&&CAPE[pl.cls]?CAPE[pl.cls][0]:'#a02c2c');g.fill();
+  g.fillStyle='#e8d4a0';g.beginPath();g.arc(0,0,1.7,0,6.283);g.fill();g.restore()}}
 
 </script><script>/* js/mobile.js */
 /* Deepdelve: the phone and tablet layer. Builds on touch.js (the on-screen controls) and makes playing on a

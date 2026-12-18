@@ -93,3 +93,10 @@
 {const hold=()=>{try{if(mode==='play'&&ARN&&!bi&&boss&&boss.sleep&&pl&&ARN.trig<1e8){const st=pl.state;
   if(st!=='normal'&&st!=='roll'&&st!=='dead'&&st!=='cine'&&pl.x>ARN.trig-2){pl.x=ARN.trig-2;if(pl.vx>0)pl.vx=0}}}catch(e){}};
   const _t=tick;tick=function(){hold();const r=_t.apply(this,arguments);hold();return r}}
+
+/* v4.3: Sword and Shield has a picture of its own (ground, rack and menus), and a big flask belt shows as one flask and a count */
+{const _art=altArt;altArt=function(g,id,P){if(id!=='shield')return _art.apply(this,arguments);
+  g.save();g.rotate(.5);g.translate(-3,0);sword(g,16,1.8);g.restore();
+  g.save();g.translate(6,3);g.beginPath();g.moveTo(-6,-7);g.lineTo(6,-7);g.lineTo(6,1);g.quadraticCurveTo(6,8,0,12);g.quadraticCurveTo(-6,8,-6,1);g.closePath();shape(g,lg(g,-6,-7,6,12,'#8a6a40','#4a3018'),1.2);
+  g.beginPath();g.moveTo(-4.2,-5.2);g.lineTo(4.2,-5.2);g.lineTo(4.2,.8);g.quadraticCurveTo(4.2,6,0,9);g.quadraticCurveTo(-4.2,6,-4.2,.8);g.closePath();g.fillStyle=(typeof CAPE!=='undefined'&&pl&&CAPE[pl.cls]?CAPE[pl.cls][0]:'#a02c2c');g.fill();
+  g.fillStyle='#e8d4a0';g.beginPath();g.arc(0,0,1.7,0,6.283);g.fill();g.restore()}}

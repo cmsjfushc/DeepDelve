@@ -16,7 +16,8 @@ function uiPortrait(){const p=pl;if(!p||!UIV2.pg)return;const key=p.cls+'|'+p.we
 {const _h=hud;hud=function(){const r=_h.apply(this,arguments);try{if(!pl)return r;const p=pl;
   const lv=document.getElementById('hlv');if(lv&&lv.textContent!==String(p.lvl))lv.textContent=p.lvl;
   const f=document.getElementById('flasks');if(f){const k=p.pot+'/'+p.potMax;if(f.dataset.k!==k||!f.querySelector('.fl')&&p.potMax>0){f.dataset.k=k;f.setAttribute('aria-label',`Flasks ${p.pot} of ${p.potMax}`);f.title=`Flasks: ${p.pot} of ${p.potMax}`;
-    f.replaceChildren(...Array.from({length:Math.max(0,p.potMax)},(_,i)=>{const s=document.createElement('i');s.className='fl'+(i<p.pot?' on':'');return s}))}}
+    if(p.potMax>8){const s=document.createElement('i');s.className='fl'+(p.pot>0?' on':'');const t=document.createElement('span');t.className='flc';t.textContent=p.pot+'/'+p.potMax;f.replaceChildren(s,t)}
+    else f.replaceChildren(...Array.from({length:Math.max(0,p.potMax)},(_,i)=>{const s=document.createElement('i');s.className='fl'+(i<p.pot?' on':'');return s}))}}
   const gT=document.getElementById('goldT');if(gT){const t=String(p.gold);if(gT.textContent!==t){gT.dataset.k=t;gT.textContent=t;gT.setAttribute('aria-label',`Gold ${t}`);gT.title='Gold'}}
   const hp=document.getElementById('hpFill');if(hp)hp.parentElement.classList.toggle('low',p.hp<p.max*.3)}catch(e){}return r}}
 {const _t=tick;tick=function(){const r=_t.apply(this,arguments);try{if(pl&&mode==='play'&&tk%2===0)uiPortrait()}catch(e){}return r}}

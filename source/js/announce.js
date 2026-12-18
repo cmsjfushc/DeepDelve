@@ -6,12 +6,15 @@ const ANN={list:[],shown:0,seen:0};
 const annSeen=()=>{let n=0;try{n=+localStorage.getItem('deepdelve-annseen')||0}catch(e){}return Math.max(n,ANN.seen||0)};
 {const st=document.createElement('style');st.textContent='#ann{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:60;width:min(560px,92vw);box-sizing:border-box;display:flex;gap:12px;align-items:flex-start;padding:10px 12px;background:var(--p1);border:1px solid var(--acc);border-radius:3px;box-shadow:0 10px 30px rgba(0,0,0,.55);text-align:left}#ann.warn{border-color:var(--ember)}#ann b{color:var(--acc);font-weight:500;white-space:nowrap}#ann.warn b{color:var(--ember)}#ann p{margin:0;flex:1;line-height:1.35}#ann button{flex:none}';document.head.append(st)}
 function annDraw(){let el=document.getElementById('ann');const a=ANN.list.find(x=>x.id>annSeen());
+  /* a banner left open for 30 seconds closes itself, so a slow or stuck screen can never be held hostage by it */
+  if(a&&ANN.at&&el&&el.dataset.id===String(a.id)&&!el.hidden&&Date.now()-ANN.at>30000){ANN.seen=Math.max(ANN.seen||0,a.id);try{localStorage.setItem('deepdelve-annseen',String(a.id))}catch(e){}el.hidden=true;return}
   const menu=typeof mode!=='undefined'&&mode!=='play';
   if(!a||!menu||(typeof achOpen!=='undefined'&&achOpen)){if(el)el.hidden=true;return}
   if(!el){el=document.createElement('div');el.id='ann';el.setAttribute('role','status');document.body.append(el)}
   if(el.dataset.id!==String(a.id)){el.dataset.id=a.id;el.className=a.lvl==='warn'?'warn':'';
     const t=document.createElement('b'),p=document.createElement('p'),x=document.createElement('button');t.textContent=a.lvl==='warn'?'Notice':'News';p.textContent=a.msg;
-    x.className='go alt';x.textContent='Close';x.onclick=()=>{ANN.seen=Math.max(ANN.seen||0,a.id);try{localStorage.setItem('deepdelve-annseen',String(a.id))}catch(e){}el.hidden=true;annDraw()};
+    x.className='go alt';x.textContent='Close';const shut=()=>{ANN.seen=Math.max(ANN.seen||0,a.id);try{localStorage.setItem('deepdelve-annseen',String(a.id))}catch(e){}el.hidden=true;annDraw()};
+    x.onpointerdown=ev=>{ev.preventDefault();shut()};x.onclick=shut;x.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();shut()}};ANN.at=Date.now();
     el.replaceChildren(t,p,x)}
   el.hidden=false}
 async function annLoad(){if(!glOn())return;let a;try{a=await csCall('announcements_now',{})}catch(e){return}

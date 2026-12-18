@@ -1,6 +1,6 @@
 /* Deepdelve: Engine helpers and input. */
 /* =========================== engine =========================== */
-const VW=480,VH=270,TS=16,STEP=1000/60,K=3,LH=22,CH=24;let FINAL=4;
+const VW=480,VH=270,TS=16,STEP=1000/60,K=(()=>{try{return localStorage.getItem('deepdelve-gfx')==='low'?2:3}catch(e){return 3}})(),LH=22,CH=24;let FINAL=4;
 const $=id=>document.getElementById(id);
 const cv=$('cv'),X=cv.getContext('2d');cv.width=VW*K;cv.height=VH*K;
 const lc=document.createElement('canvas');lc.width=VW;lc.height=VH;const LX=lc.getContext('2d');

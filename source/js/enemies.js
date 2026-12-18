@@ -99,7 +99,7 @@ function updCoins(){
     c.t++;c.sp+=.25;const tp=nearP(c.x,c.y),dx=tp.x+5-c.x,dy=tp.y+10-c.y,d=Math.hypot(dx,dy)||1;
     if((c.free||c.t>28&&d<80)&&tp.state!=='dead'){c.vx+=dx/d*.5;c.vy+=dy/d*.5;c.vx*=.9;c.vy*=.9;c.x+=c.vx;c.y+=c.vy}
     else{c.vy=Math.min(c.vy+.25,5);const vy=c.vy;moveEnt(c);if(c.onGround&&vy>1.2)c.vy=-vy*.45;c.vx*=c.onGround?.8:.98}
-    if(d<9&&c.t>10){c.got=1;if(PLAYERS.length){for(const q of PLAYERS)if(!q.gone)q.gold++}else pl.gold++;if(RS)RS.gold++;if(tk-lastCoin>3){lastCoin=tk;sfx('coin')}burst(c.x,c.y,'#c9a24a',2,{sp:.8,glow:1,life:10,g:0})}
+    if(d<9&&c.t>10){c.got=1;const cv_=c.v||1;if(PLAYERS.length){for(const q of PLAYERS)if(!q.gone)q.gold+=cv_}else pl.gold+=cv_;if(RS)RS.gold+=cv_;if(tk-lastCoin>3){lastCoin=tk;sfx('coin')}burst(c.x,c.y,'#c9a24a',2,{sp:.8,glow:1,life:10,g:0})}
   }
   coins=coins.filter(c=>!c.got);
   for(const it of pickups){it.t++;if(it.vy!==0){it.vy=Math.min(it.vy+.2,4);it.y+=it.vy;if(it.vy<0){const cy=Math.floor(it.y/TS);if(solid(Math.floor((it.x+5)/TS),cy)&&!solid(Math.floor((it.x+5)/TS),cy+1)){it.y=(cy+1)*TS;it.vy=.1}}const ty=Math.floor((it.y+it.h)/TS);if(it.vy>0&&standable(Math.floor((it.x+5)/TS),ty)){it.y=ty*TS-it.h;it.vy=0}}

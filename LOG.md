@@ -9,6 +9,13 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-18 v4.3: lag, news popup, flask bar, Sword and Shield picture (live once pushed)
+- Gold lag: a drop is now at most 10 coins that each carry a value (`c.v`), and at most 60 coins exist on a floor (extra value merges into existing coins). Same gold, far fewer things to update and draw. Coins are drawn flat (no gradient per coin).
+- Slow computers: the game loop runs at most 4 steps per frame (slow motion instead of a spiral of catch-up steps); a Settings switch "Low graphics" renders at 960x540 instead of 1440x810 (`K` in core.js, read from `deepdelve-gfx`, takes effect next time the game opens); if the game stays slow for several seconds a toast points to it. Not measured on a real Chromebook: headless Chromium has no GPU, so frame timings here weren't meaningful.
+- News popup: Close now also works on pointer-down and keyboard, and the banner closes itself after 30 seconds. I could not reproduce the stuck popup (Close worked in tests at 1366 and 1100 wide), so the cause may have been lag.
+- Flask bar: with more than 8 flasks it shows one flask and a count; flasks no longer shrink.
+- Sword and Shield has a ground/rack/menu picture.
+
 ## 2026-12-18 v4.2: five more player reports (live once pushed)
 - Treasure Map now pays back 1.8 times its price (it paid 18 gold for a 40+ gold ware).
 - Drowning: it was meant to hit every 40 ticks but the hurt-flash immunity (60 ticks) swallowed most hits, so it really hit about every 80. Now 4% of max health every 10 ticks, ignoring that immunity (about 20% of max health per 2 seconds under water).
