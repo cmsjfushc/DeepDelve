@@ -9,6 +9,11 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-18 v3.3: news Close, Boss Rush off, Ember Shards go further (live)
+- News banner: Close now also works when the browser blocks storage (the banner used to come straight back). I could not reproduce the player's problem, so this is the likely cause, not proven.
+- Boss Rush is turned off (rushOpen() is false in rush.js; menu buttons gone, co-op run type removed); old clears and achievements stay.
+- Ember Shards: more drop (boss 4, deep boss 6, mini-boss 3, elites 40%) and eleven new camp-folk upgrades (js/shards2.js).
+
 ## 2026-12-18 v3.2: fixes and ideas from 15 player reports (live)
 - Weapons: a weapon you already carry is no longer eaten from the floor or rack; a weapon found on the floor now waits for S / Down (alone; co-op keeps the old pickup).
 - HUD scales with the window (it covered half a small screen); Settings > HUD size (Small, Medium, Large). Skill tree keeps its scroll after buying. Sellsword wording fixed.

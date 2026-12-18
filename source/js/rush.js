@@ -1,7 +1,7 @@
 /* Deepdelve: Boss Rush. Unlocked by the true ending. All five bosses back to back, each floor starting at its
    arena gate, with a boon pick and a partial heal between fights and a timer to beat. */
 let RUSH=false,rushT=0,rushSkipEnd=false;
-const rushOpen=()=>!!(save&&save.trueEnd);
+const rushOpen=()=>false;/* Boss Rush is turned off (a player found it unbalanced); was: !!(save&&save.trueEnd) */
 ACH.push({id:'rush',n:'Gauntlet',d:'Finish a Boss Rush.',i:'⚔'},{id:'rush_fast',n:'Swift Executioner',d:'Finish a Boss Rush in under 6 minutes.',i:'⌛'});
 function fmtT(t){const s=Math.floor(t/60),m=Math.floor(s/60);return m+':'+String(s%60).padStart(2,'0')}
 function startRush(){if(!rushOpen())return;save.crypt=1;RUSH=true;rushT=0;startRun(selCls,1);toast('Boss Rush','Five bosses. No rest.')}
