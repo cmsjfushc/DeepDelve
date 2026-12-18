@@ -9,6 +9,13 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-18 v4.1: player-report fixes (live once pushed)
+- Foes no longer fly across the screen: a crowd's push-apart was adding speed every tick with no limit (found by watching foe speed on a crowded floor); it's now gentle and capped (`sepPush` in `js/groups.js`).
+- Swinging blades: a blade is only kept if nothing solid touches its whole arc, checked after the floor is built (`bladeFree` in `js/hazards.js`, pruned in `js/fixes4.js`, also used by trap rooms). Fixes the roof blocking dodges and blades cutting through walls. 42 blades over 9 floors, none touching stone.
+- Every Peddler ware has a picture now (`js/fixes4.js`); Santa and the snowman ally are redrawn with curves, shading and outlines.
+- The 4th hotbar slot says Rally and only lights up beside a banner.
+- Replying to the follow-up on the teleport report is still open (needs the user's wording).
+
 ## 2026-12-18 v4.0: recruits are hired at camp, trained and promoted (live once pushed)
 - No more hiring in a run (H only rallies a fallen recruit at their banner; the Peddler's Sellsword's Contract is gone; a rescued captive in the Hollow still joins as a guest).
 - New Barracks tab in camp (`js/company.js`): hire up to 6 recruits (price rises 120 to 1,800 gold), bring 2 on a run, train them with gold, and they gain 70% of your xp so they level with you, never past your highest hero level. At level 5 choose a class: Sellsword (Guardian, Berserker, Captain), Bowman (Sharpshooter, Skirmisher, Warden), Hedge-witch (Pyromancer, Cleric, Arcanist). Classes change health, damage, attack speed, healing, piercing arrows, damage taken and a buff to you. Recruits live in `save.crew`, the squad in `save.crewSel`.

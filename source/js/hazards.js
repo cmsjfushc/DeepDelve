@@ -21,7 +21,7 @@ function genHazards(arena){
   hazards=[];crumb=new Map();fx2=[];
   const spots=(n,r,minGap,need)=>{const out=[];for(let tries=0;tries<400&&out.length<n;tries++){const x=ri(30,arena-10);if(!flatAt(x,r)||!need(x))continue;if(out.some(o=>Math.abs(o-x)<minGap))continue;out.push(x)}return out.sort((a,b)=>a-b)};
   if(depth===1){ // pendulum blades hung from the vault
-    for(const x of spots(2,3,40,x=>gnd[x]-ceil[x]>=8)){const py=(ceil[x]+1)*TS,len=gnd[x]*TS-py-13;
+    for(const x of spots(2,3,40,x=>gnd[x]-ceil[x]>=8&&bladeFree(x))){const py=(ceil[x]+1)*TS,len=gnd[x]*TS-py-13;
       hazards.push({k:'blade',x:x*TS+8,y:py,len,per:Math.round(ri(130,165)*BLADE_SLOW),ph:ri(0,160),amp:rf(.9,1.05),a:0,pa:0,hit:0})}
   }
   if(depth===2){ // spike pits get a crumbling stone bridge
@@ -167,3 +167,11 @@ function hazLights(hole,ox,oy){
     if(h.k==='bones'){const c=(tk+h.ph)%h.per;if(c>=120)hole(h.x+h.w/2-ox,h.y-8-oy,34,.5)}
     if(h.k==='blade'&&h.bx!==undefined)hole(h.bx-ox,h.by-oy,44,.6)}
 }
+
+/* a blade's whole swing must be clear: no stone anywhere inside the arc it sweeps (pivot under the roof, reach down to the floor) */
+function bladeFree(x,row){if(row===undefined)row=gnd[x];if(row<0||x<2||x>=LW-2)return false;const px=x*TS+8,py=(ceil[x]+1)*TS,len=row*TS-py-13;if(len<30)return false;
+  const R=len+14,n=Math.ceil(R/TS)+1;
+  for(let c=x-n;c<=x+n;c++)for(let ty=ceil[x]+1;ty<=Math.min(LH-1,Math.ceil((py+R)/TS));ty++){if(tAt(c,ty)<=0)continue;
+    const dx=c*TS+8-px,dy=ty*TS+8-py;if(dy<TS*.5&&Math.abs(dx)<TS*1.2){continue}
+    const d=Math.hypot(dx,dy);if(d>R+6)continue;if(Math.atan2(Math.abs(dx),dy)<=1.2||dy<0&&Math.abs(dx)<R*.9&&false)return false}
+  return true}

@@ -77,7 +77,7 @@ function layRooms(x0,arena,g0){
 /* trap rooms: each 'h' becomes this floor's own trap */
 function roomHazards(){if(!RM_MARK)return;const d=Math.min(depth,4);
   for(const m of RM_MARK.h){const x=m.x,row=m.y;if(hazards.some(h=>Math.abs(h.x-x*TS)<5*TS))continue;
-    if(d===1){if(row-ceil[x]<8)continue;const py=(ceil[x]+1)*TS;hazards.push({k:'blade',x:x*TS+8,y:py,len:row*TS-py-13,per:Math.round(ri(130,165)*BLADE_SLOW),ph:ri(0,160),amp:rf(.9,1.05),a:0,pa:0,hit:0})}
+    if(d===1){if(row-ceil[x]<8||(typeof bladeFree==='function'&&!bladeFree(x,row)))continue;const py=(ceil[x]+1)*TS;hazards.push({k:'blade',x:x*TS+8,y:py,len:row*TS-py-13,per:Math.round(ri(130,165)*BLADE_SLOW),ph:ri(0,160),amp:rf(.9,1.05),a:0,pa:0,hit:0})}
     if(d===2){for(let i=x-1;i<=x+1;i++){if(gnd[i]!==row)continue;for(let y=row;y<LH;y++)tl[y*LW+i]=0;tl[(LH-2)*LW+i]=3;tl[(LH-1)*LW+i]=1;tl[row*LW+i]=5;crumb.set(row*LW+i,{tx:i,ty:row,st:0,t:0});gnd[i]=-1}}
     if(d===3)hazards.push({k:'bones',x:x*TS-TS,y:row*TS,w:2*TS,per:210,ph:ri(0,209),h:0});
     if(d===4&&row-ceil[x]>=6)hazards.push({k:'vent',x:x*TS+2,y:row*TS,w:12,per:200,ph:ri(0,199),f:0})}}

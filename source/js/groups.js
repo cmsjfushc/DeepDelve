@@ -22,14 +22,16 @@ function waitTick(e){
   if(Math.abs(tx-cx)>6)walk(e,Math.sign(tx-cx),(T.spd||1)*.8);else{e.vx=appr(e.vx,0,.2);e.face=Math.sign(px-cx)||e.face}
   if(e.wait===0)e.side=0;
 }
+/* a crowd nudges foes apart gently: a push never speeds a foe past 2.2 (it used to stack up and fling them across the screen) */
+function sepPush(o,dv){if(o.stun>0)return;const nv=o.vx+dv;if(Math.abs(nv)>Math.abs(o.vx)&&Math.abs(nv)>2.2)return;o.vx=nv}
 function separate(){
   const L=enemies.filter(e=>!e.dead&&!e.sleep&&!e.hide&&!ET[e.k].isBoss);
   for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];if(!!ET[a.k].fly!==!!ET[b.k].fly)continue;
     const dx=(b.x+b.w/2)-(a.x+a.w/2),min=(a.w+b.w)*.45;if(Math.abs(dx)<min&&Math.abs((a.y+a.h)-(b.y+b.h))<12){const s=Math.sign(dx)||(a.id<b.id?1:-1),f=FEEL.separate*(1-Math.abs(dx)/min);
-      if(!(a.stun>0))a.vx-=s*f;if(!(b.stun>0))b.vx+=s*f;
+      sepPush(a,-s*f);sepPush(b,s*f);
       if(ET[a.k].fly){a.vy-=.05;b.vy+=.05}}}
 }
-{const _ue=updEnemy;updEnemy=function(e){_ue(e);if(!e.dead&&!e.sleep&&!(e.stun>0)&&e.aggro)waitTick(e)}}
+{const _ue=updEnemy;updEnemy=function(e){_ue(e);if(!e.dead&&!e.sleep&&!(e.stun>0)&&e.aggro)waitTick(e);if(!e.dead&&!ET[e.k].isBoss&&!(e.stun>0)&&Math.abs(e.vx)>12)e.vx=Math.sign(e.vx)*12}}
 {const _up=updProj;updProj=function(){_up();if(mode==='play')separate()}}
 /* edge warnings for enemy shots and wind-ups just off-screen */
 function drawEdgeWarn(){
