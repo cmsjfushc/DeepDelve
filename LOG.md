@@ -9,6 +9,9 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-18 v4.7: Necromancer servants fight like their foes (live once pushed)
+- Cause: an ally's attack is chosen by its kind (`sell` swings, `bow` shoots, anything else throws fire), and servants had kind `skel`, so every one threw fireballs. Now melee foes become `sell` (sword swings) and foes that shoot become `bow` (arrows); the risen boss swings. Test: a rat, goblin and skeleton servant became sell, sell, bow, and only arrows were fired.
+
 ## 2026-12-18 v4.6: announcement banner closes more ways (live once pushed)
 - A press or tap anywhere on the banner, the Close button, Enter on it, or Escape now closes it; it sits above everything (z-index 9999) and closes itself after 15 seconds. I could not reproduce a banner that wouldn't close (the live site closed fine on desktop, phone and touch laptop), so this is a safety net; if it still sticks, ask which device and which screen it was on.
 

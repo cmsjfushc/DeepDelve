@@ -5324,7 +5324,7 @@ function renderIntro(){
   const fo=it.i===STORY.length-1?0:0;X.fillStyle=`rgba(0,0,0,${1-fi+fo})`;X.fillRect(0,0,cv.width,cv.height);
 }
 /* ---------- title menu ---------- */
-const DD_VERSION='4.6';
+const DD_VERSION='4.7';
 {const d=document.createElement('div');d.id='title';d.className='over';$('stage').append(d)}
 function buildTitle(){
   const box=document.createElement('div');box.className='tmenu';const fresh=typeof choosing!=='undefined'&&choosing;
@@ -8590,7 +8590,7 @@ const MPF={
   timeoutMs:8000,     // ms without any message before a peer counts as gone
   correctSnap:48,     // px: own-hero error above this snaps instead of blending
   correctBlend:.25,   // share of a small own-hero error corrected per frame
-  version:'4.6',      // must match between host and client
+  version:'4.7',      // must match between host and client
   /* ---------- couch co-op ---------- */
   maxPlayers:4,
   leash:VW*.78,       // px: heroes further apart than this get pulled back towards the group
@@ -13330,19 +13330,20 @@ const SOUL_CD=60*90,SOUL_TTL=60*28;
 let SOULSRC=null;const RECENT=[];
 const bossName=k=>(typeof BOSSES!=='undefined'&&(BOSSES.find(b=>b.k===k)||{}).name)||(typeof DB!=='undefined'&&DB[k]&&DB[k].name)||(typeof ABOSS!=='undefined'&&(ABOSS.find(b=>b.k===k)||{}).name)||k;
 const soulCase=s=>String(s).toLowerCase().replace(/(^|[\s'-])(\w)/g,(m,a,b)=>a+b.toUpperCase()).replace(/\bOf\b/g,'of').replace(/\bThe\b/g,'the');
-function morphSoul(a,k){const T=ET[k];if(!a||!T)return;a.src=k;a.cls=(typeof FEEL!=='undefined'&&FEEL.rangedFoes&&FEEL.rangedFoes.includes(k))?'ranger':'knight';
+/* what an ally does is decided by its kind: 'sell' swings a sword, 'bow' shoots arrows, anything else throws fire (the old servants all threw fire) */
+function morphSoul(a,k){const T=ET[k];if(!a||!T)return;a.src=k;const far=typeof FEEL!=='undefined'&&FEEL.rangedFoes&&FEEL.rangedFoes.includes(k);a.cls=far?'ranger':'knight';a.k=far?'bow':'sell';
   const f=clamp(Math.sqrt(T.hp/30),.6,1.8);a.max=a.hp=Math.round(a.max*f);a.dm=clamp(T.dmg/9,.6,2)}
 /* every kill is remembered, and a foe that dies as the necromancer's kill rises as itself */
 {const _k=killEnemy;killEnemy=function(e){const was=e.dead,ok=!was&&pl&&pl.cls==='necro'&&!(typeof training!=='undefined'&&training);if(ok&&!ET[e.k].isBoss&&e.k!=='dummy'&&!e.small){SOULSRC=e.k;RECENT.push(e.k);if(RECENT.length>6)RECENT.shift()}
   try{_k(e)}finally{SOULSRC=null}
   if(ok&&e.dead&&ET[e.k].isBoss){pl.soul=e.k;pl.soulCd=Math.min(pl.soulCd||0,tk+60*20);toast('Soul taken: '+soulCase(bossName(e.k)),kpress('H')+' to raise it as your servant');sfx('relic')}}}
-{const _rs=raiseSkel;raiseSkel=function(x,y){const n0=allies.length;_rs.apply(this,arguments);if(allies.length>n0){const a=allies[allies.length-1];if(a&&a.skel){const k=SOULSRC||(RECENT.length?RECENT[(Math.random()*RECENT.length)|0]:null);if(k)morphSoul(a,k)}}}}
+{const _rs=raiseSkel;raiseSkel=function(x,y){const n0=allies.length;_rs.apply(this,arguments);if(allies.length>n0){const a=allies[allies.length-1];if(a&&a.skel){const k=SOULSRC||(RECENT.length?RECENT[(Math.random()*RECENT.length)|0]:null);if(k)morphSoul(a,k);else a.k='sell'}}}}
 function summonSoul(){const p=pl;if(!p||p.cls!=='necro'||mode!=='play'||p.state==='dead'||bi)return false;
   if(typeof training!=='undefined'&&training){toast('No souls in the yard','Raise a boss soul in a real run');return true}
   if(!p.soul){toast('No soul to raise','Slay a boss and take its soul');sfx('deny');return true}
   if(tk<(p.soulCd||0)){toast('The soul is still gathering',Math.ceil((p.soulCd-tk)/60)+' seconds');sfx('deny');return true}
   if(allies.some(a=>a.bossSoul&&a.state!=='dead')){toast('A soul already walks beside you');return true}
-  const a=newAlly('skel',allySpot(),p.y-34,true);a.skel=1;a.bossSoul=1;a.src=p.soul;a.cls='knight';a.ttl=Math.round(SOUL_TTL*((p.st&&p.st.boneT)||14)/14);
+  const a=newAlly('skel',allySpot(),p.y-34,true);a.skel=1;a.bossSoul=1;a.src=p.soul;a.cls='knight';a.k='sell';a.ttl=Math.round(SOUL_TTL*((p.st&&p.st.boneT)||14)/14);
   a.max=a.hp=Math.round((300+depth*40)*((p.st&&p.st.boneHp)||1));a.dm=2.4;a.inv=40;a.w=12;
   p.soulCd=tk+SOUL_CD;sfx('legend');flashW=8;burst(a.x+5,a.y+13,'#6cff9a',50,{sp:3.4,glow:1,g:-.04,life:44});rings.push({x:a.x+5,y:a.y+13,r:70,t:0,c:'108,255,154'});
   toast('Risen: '+soulCase(bossName(p.soul)),'It fights for you for '+Math.round(a.ttl/60)+' seconds');return true}
