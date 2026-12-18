@@ -9,6 +9,11 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-18 v3.7: the Endless Web is the skill tree, one per hero (live once pushed)
+- The old skill branches are gone from the screen. Their effects are removed and every point spent in them was refunded once (`webMig`, flag `wbm` in the hero's ranks; also runs on cloud-synced saves when the tree opens).
+- Each hero has its own web in `WEBC` (js/web.js): five themes with their own stats and bonuses, their own name words and four keystones of their own, plus four keystones all heroes share. Each step offers three different themes.
+- Open: some class signature skills from the old tree (for example the Ranger's pierce, the Necromancer's rot) are no longer buyable. Ask players if they miss them.
+
 ## 2026-12-18 v3.6: the Endless Web, a skill tree that never ends (live once pushed)
 - New `js/web.js`: under the normal skills every hero gets a Web. Each step offers 3 skills made from a seed (hero + step), pick one with a point and the next step appears, forever. Every 5th step is a notable, every 10th a keystone with a price. Five themes give a bonus for every 4 skills of one theme. Picks are saved as `wb<step>` in the hero's ranks. Run speed is capped at 1.6x so it can't run away. It is a rule-based generator, not a learning AI.
 
