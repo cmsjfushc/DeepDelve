@@ -9,6 +9,11 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-18 v4.4: the Necromancer's dead rise as themselves (live once pushed)
+- A foe the Necromancer kills now rises as that foe: its own body (scaled to servant size, green soul-glow), health and damage scaled from the foe's own stats, and bow-foes shoot. Soul Nova calls servants shaped like recent kills (`js/necro2.js`).
+- Killing a boss takes its soul. H (R3 on a pad, the Raise button on touch, hotbar slot 4) raises it as a risen mini-boss: about 300 health plus 40 a floor, 2.4 times servant damage, 28 seconds, then a 90 second wait. It doesn't count toward the three-servant cap. The soul stays until the next boss replaces it.
+- Tested by script (raised types and stats, boss soul, cooldown, no second boss at once, drawing); not played by hand, so balance is a first guess.
+
 ## 2026-12-18 v4.3: lag, news popup, flask bar, Sword and Shield picture (live once pushed)
 - Gold lag: a drop is now at most 10 coins that each carry a value (`c.v`), and at most 60 coins exist on a floor (extra value merges into existing coins). Same gold, far fewer things to update and draw. Coins are drawn flat (no gradient per coin).
 - Slow computers: the game loop runs at most 4 steps per frame (slow motion instead of a spiral of catch-up steps); a Settings switch "Low graphics" renders at 960x540 instead of 1440x810 (`K` in core.js, read from `deepdelve-gfx`, takes effect next time the game opens); if the game stays slow for several seconds a toast points to it. Not measured on a real Chromebook: headless Chromium has no GPU, so frame timings here weren't meaningful.

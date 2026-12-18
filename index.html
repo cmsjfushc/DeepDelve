@@ -5324,7 +5324,7 @@ function renderIntro(){
   const fo=it.i===STORY.length-1?0:0;X.fillStyle=`rgba(0,0,0,${1-fi+fo})`;X.fillRect(0,0,cv.width,cv.height);
 }
 /* ---------- title menu ---------- */
-const DD_VERSION='4.3';
+const DD_VERSION='4.4';
 {const d=document.createElement('div');d.id='title';d.className='over';$('stage').append(d)}
 function buildTitle(){
   const box=document.createElement('div');box.className='tmenu';const fresh=typeof choosing!=='undefined'&&choosing;
@@ -7093,7 +7093,7 @@ const HIRE={
   witch:{n:'Hedge-witch',cls:'pyro',hp:45,cape:['#4a2e7a','#22143e'],d:'Throws fire and mends your wounds.',pow:.8}};
 const HIRE_ORDER=['sell','bow','witch'],HIRE_MAX=2;
 let allies=[],hireRun=0,hireRot=0,comOrder='follow',curAlly=null;
-const hirePow=()=>(8+5*depth+WDMG[pl.wep]*.5)*((pl.cls==='necro'&&pl.st&&pl.st.dread)||1)*(curAlly&&typeof allyMul==='function'?allyMul(curAlly):1);
+const hirePow=()=>(8+5*depth+WDMG[pl.wep]*.5)*((pl.cls==='necro'&&pl.st&&pl.st.dread)||1)*(curAlly&&typeof allyMul==='function'?allyMul(curAlly):1)*((curAlly&&curAlly.dm)||1);
 const hireCost=()=>Math.round((30+15*(depth-1))*(1+.35*hireRun)/5)*5;
 ACH.push({id:'hire1',n:'Coin for Steel',d:'Hire your first hireling.',i:'⚑'},{id:'hire10',n:'Company Captain',d:'Hire 10 hirelings.',i:'⚔'});
 /* controls: H on the keyboard (rebindable), R3 on a controller, a Hire button on touch screens */
@@ -8590,7 +8590,7 @@ const MPF={
   timeoutMs:8000,     // ms without any message before a peer counts as gone
   correctSnap:48,     // px: own-hero error above this snaps instead of blending
   correctBlend:.25,   // share of a small own-hero error corrected per frame
-  version:'4.3',      // must match between host and client
+  version:'4.4',      // must match between host and client
   /* ---------- couch co-op ---------- */
   maxPlayers:4,
   leash:VW*.78,       // px: heroes further apart than this get pulled back towards the group
@@ -11848,7 +11848,7 @@ addEventListener('keydown',ev=>{if(!pl||mode!=='play'||paused||ev.repeat)return;
 {const _t=tick;tick=function(){const r=_t.apply(this,arguments);try{const hb=document.getElementById('hotbar');if(!hb)return r;
   const show=!!(pl&&mode==='play'&&inputMode==='kb'&&!(typeof training!=='undefined'&&training&&false)&&SET.hotbar!==false);if(hb.hidden===show)hb.hidden=!show;if(!show||tk%4)return r;
   const p=pl,B=hb.children;
-  const st=[[p.scd>0?p.scd/p.st.spCd:0,p.scd>0],[p.pot>0?0:1,p.pot<1],[0,!(p.wpns&&p.wpns.length>1)],[0,!(typeof nearGrave==='function'&&nearGrave())]];
+  const st=[[p.scd>0?p.scd/p.st.spCd:0,p.scd>0],[p.pot>0?0:1,p.pot<1],[0,!(p.wpns&&p.wpns.length>1)],[0,!((typeof nearGrave==='function'&&nearGrave())||(p.cls==='necro'&&p.soul&&tk>=(p.soulCd||0)))]];
   for(let i=0;i<4;i++){const b=B[i],[cd,off]=st[i];const lab=HOT[i][1]()+(i===1?' '+p.pot:'');
     if(b.lastChild.textContent!==lab)b.lastChild.textContent=lab;b.firstChild.style.height=(cd*100).toFixed(0)+'%';b.classList.toggle('off',!!off)}}catch(e){}return r}}
 /* the Bestiary and boss names follow */
@@ -12737,7 +12737,7 @@ const markOf=p=>p&&p.mk?enemies.find(q=>q.id===p.mk&&!q.dead):null;
   const max=p.st.snares||2;H3.snares=H3.snares.filter(s=>!s.dead);if(H3.snares.length>=max)H3.snares.shift();
   H3.snares.push({x:p.x+5-p.face*8,y:p.y+p.h,t:900,arm:24,d:Math.round(baseDmg()*.9*(p.st.barbs||1))});burst(p.x+5,p.y+p.h,'#9aa4b4',6,{sp:1,up:.4,life:14})}}
 /* ---------- Necromancer ---------- */
-const skels=()=>allies.filter(a=>a.skel&&a.state!=='dead');
+const skels=()=>allies.filter(a=>a.skel&&!a.bossSoul&&a.state!=='dead');
 function raiseSkel(x,y){if(!pl||pl.cls!=='necro'||(typeof training!=='undefined'&&training))return;const cap=pl.st.legion||3;if(skels().length>=cap)return;
   const a=newAlly('skel',x-5,y-20,true);a.skel=1;a.ttl=Math.round(60*(pl.st.boneT||14));a.max=a.hp=Math.round(a.max*.5*(pl.st.boneHp||1));a.inv=20;
   burst(x,y,'#6cff9a',16,{sp:2,glow:1,g:-.04,life:26});rings.push({x,y:y+8,r:24,t:0,c:'110,255,160'});sfx('hex',x)}
@@ -13313,6 +13313,52 @@ setInterval(hudFit,400);addEventListener('resize',hudFit);
   g.beginPath();g.moveTo(-4.2,-5.2);g.lineTo(4.2,-5.2);g.lineTo(4.2,.8);g.quadraticCurveTo(4.2,6,0,9);g.quadraticCurveTo(-4.2,6,-4.2,.8);g.closePath();g.fillStyle=(typeof CAPE!=='undefined'&&pl&&CAPE[pl.cls]?CAPE[pl.cls][0]:'#a02c2c');g.fill();
   g.fillStyle='#e8d4a0';g.beginPath();g.arc(0,0,1.7,0,6.283);g.fill();g.restore()}}
 
+</script><script>/* js/necro2.js */
+/* v4.4: the Necromancer's dead rise as themselves. A slain foe comes back as that foe (its own body, its size, its
+   strength; a bow-foe shoots), and a slain boss leaves a soul you can call back (H) as a risen mini-boss, with a long wait. */
+const SOUL_CD=60*90,SOUL_TTL=60*28;
+let SOULSRC=null;const RECENT=[];
+const bossName=k=>(typeof BOSSES!=='undefined'&&(BOSSES.find(b=>b.k===k)||{}).name)||(typeof DB!=='undefined'&&DB[k]&&DB[k].name)||(typeof ABOSS!=='undefined'&&(ABOSS.find(b=>b.k===k)||{}).name)||k;
+const soulCase=s=>String(s).toLowerCase().replace(/(^|[\s'-])(\w)/g,(m,a,b)=>a+b.toUpperCase()).replace(/\bOf\b/g,'of').replace(/\bThe\b/g,'the');
+function morphSoul(a,k){const T=ET[k];if(!a||!T)return;a.src=k;a.cls=(typeof FEEL!=='undefined'&&FEEL.rangedFoes&&FEEL.rangedFoes.includes(k))?'ranger':'knight';
+  const f=clamp(Math.sqrt(T.hp/30),.6,1.8);a.max=a.hp=Math.round(a.max*f);a.dm=clamp(T.dmg/9,.6,2)}
+/* every kill is remembered, and a foe that dies as the necromancer's kill rises as itself */
+{const _k=killEnemy;killEnemy=function(e){const was=e.dead,ok=!was&&pl&&pl.cls==='necro'&&!(typeof training!=='undefined'&&training);if(ok&&!ET[e.k].isBoss&&e.k!=='dummy'&&!e.small){SOULSRC=e.k;RECENT.push(e.k);if(RECENT.length>6)RECENT.shift()}
+  try{_k(e)}finally{SOULSRC=null}
+  if(ok&&e.dead&&ET[e.k].isBoss){pl.soul=e.k;pl.soulCd=Math.min(pl.soulCd||0,tk+60*20);toast('Soul taken: '+soulCase(bossName(e.k)),kpress('H')+' to raise it as your servant');sfx('relic')}}}
+{const _rs=raiseSkel;raiseSkel=function(x,y){const n0=allies.length;_rs.apply(this,arguments);if(allies.length>n0){const a=allies[allies.length-1];if(a&&a.skel){const k=SOULSRC||(RECENT.length?RECENT[(Math.random()*RECENT.length)|0]:null);if(k)morphSoul(a,k)}}}}
+function summonSoul(){const p=pl;if(!p||p.cls!=='necro'||mode!=='play'||p.state==='dead'||bi)return false;
+  if(typeof training!=='undefined'&&training){toast('No souls in the yard','Raise a boss soul in a real run');return true}
+  if(!p.soul){toast('No soul to raise','Slay a boss and take its soul');sfx('deny');return true}
+  if(tk<(p.soulCd||0)){toast('The soul is still gathering',Math.ceil((p.soulCd-tk)/60)+' seconds');sfx('deny');return true}
+  if(allies.some(a=>a.bossSoul&&a.state!=='dead')){toast('A soul already walks beside you');return true}
+  const a=newAlly('skel',allySpot(),p.y-34,true);a.skel=1;a.bossSoul=1;a.src=p.soul;a.cls='knight';a.ttl=Math.round(SOUL_TTL*((p.st&&p.st.boneT)||14)/14);
+  a.max=a.hp=Math.round((300+depth*40)*((p.st&&p.st.boneHp)||1));a.dm=2.4;a.inv=40;a.w=12;
+  p.soulCd=tk+SOUL_CD;sfx('legend');flashW=8;burst(a.x+5,a.y+13,'#6cff9a',50,{sp:3.4,glow:1,g:-.04,life:44});rings.push({x:a.x+5,y:a.y+13,r:70,t:0,c:'108,255,154'});
+  toast('Risen: '+soulCase(bossName(p.soul)),'It fights for you for '+Math.round(a.ttl/60)+' seconds');return true}
+{const _h=hire;hire=function(){if(pl&&pl.cls==='necro'&&!(typeof nearGrave==='function'&&nearGrave())&&summonSoul())return;return _h.apply(this,arguments)}}
+{const i=ACTIONS.findIndex(a=>a[0]==='H');if(i>=0)ACTIONS[i][1]='Rally a fallen recruit (Necromancer: raise a boss soul)'}
+/* drawn as the foe it was: the real body of that foe, scaled to a servant's size, with a green soul-glow */
+{const _da=drawAlly;drawAlly=function(g,a,al){if(!a.skel||!a.src||!ET[a.src])return _da.apply(this,arguments);
+  const T=ET[a.src],x=lerp(a.px,a.x,al)+5,y=lerp(a.py,a.y,al)+a.h;if(x<cam.x-70||x>cam.x+VW+70)return;
+  const dead=a.state==='dead';if(a.inv>0&&!dead&&(tk>>2)%2)return;
+  const s=a.bossSoul?Math.min(.8,64/T.h):Math.min(1,36/T.h),fx=x-T.w/2,fy=y-T.h,moving=Math.abs(a.vx)>.2;
+  const fake={k:a.src,w:T.w,h:T.h,x:fx,y:fy,px:fx,py:fy,face:a.face||1,st:'walk',t:tk,vx:a.vx,vy:a.vy,onGround:a.onGround,ph:(a.id*37)%100,hp:a.bossSoul?1:a.hp,max:a.bossSoul?1:a.max,flash:0,dead:false,dt:0,sq:0,alpha:1,sleep:false,hide:false,aggro:true,guard:0,alert:0,ash:0,stag:0,dot:null,id:a.id};
+  g.save();g.globalAlpha=dead?Math.max(0,1-a.t/40):1;
+  try{g.save();g.translate(x,y);g.scale(s,s);g.translate(-x,-y);drawEnemy(g,fake,al);g.restore()}catch(e){g.restore();g.restore();return _da.apply(this,arguments)}
+  if(!dead){g.save();g.globalCompositeOperation='lighter';const r=Math.max(T.w,T.h)*s*.8,cy=y-T.h*s*.5,gr=g.createRadialGradient(x,cy,0,x,cy,r);gr.addColorStop(0,'rgba(108,255,154,'+(a.bossSoul?.26:.18)+')');gr.addColorStop(1,'rgba(108,255,154,0)');g.fillStyle=gr;g.fillRect(x-r,cy-r,r*2,r*2);g.restore();
+    if(a.bossSoul){const w=26,by=y-T.h*s-8;g.fillStyle='#07050a';g.fillRect(x-w/2-.8,by-.8,w+1.6,3.2);g.fillStyle='#6cff9a';g.fillRect(x-w/2,by,w*Math.max(0,a.hp/a.max),1.6)}}
+  g.restore()}}
+/* a small prompt for the keyboard and pad: which soul you hold and when it can rise */
+{const _r=render;render=function(al){_r(al);if(!pl||pl.cls!=='necro'||!pl.soul||mode!=='play'||titleOn||(typeof introOn!=='undefined'&&introOn)||paused)return;
+  const left=Math.max(0,((pl.soulCd||0)-tk)/60),nm=soulCase(bossName(pl.soul)).replace(/^./,c=>c.toUpperCase()),t=left>0?nm+', ready in '+Math.ceil(left)+'s':kp('H')+': raise '+nm;
+  X.save();X.setTransform(1,0,0,1,0,0);X.font='600 '+(6*K)+'px Rubik,sans-serif';X.textAlign='center';X.lineWidth=2.4*K/3;X.strokeStyle='#07050a';X.strokeText(t,cv.width/2,cv.height-6*K);X.fillStyle=left>0?'rgba(190,205,195,.7)':'#8cffb4';X.fillText(t,cv.width/2,cv.height-6*K);X.restore()}}
+{const T=['Tap attack: soul bolt (drains life from kills)','Foes you kill rise as themselves and fight for you for 14 seconds (three at a time)','Hold attack: a stream of soul fire','{S}: Soul Nova (calls two servants, heals you for each foe it hits)','{H}: after a boss dies, raise its soul as a risen mini-boss for 28 seconds (long wait)'];MOVES.necro=T;
+  if(CLS.necro)CLS.necro.desc='A pale mage of the grave. Foes you kill rise as themselves to fight for you, and a slain boss can be raised as a servant. Soul Nova calls more and heals you for each foe it touches.';
+  if(typeof NEWHEROES!=='undefined'&&NEWHEROES.necro&&NEWHEROES.necro.moves)NEWHEROES.necro.moves=T}
+
+HOT[3][1]=()=>pl&&pl.cls==='necro'&&pl.soul?'Raise':'Rally';
+
 </script><script>/* js/mobile.js */
 /* Deepdelve: the phone and tablet layer. Builds on touch.js (the on-screen controls) and makes playing on a
    touch screen feel good:
@@ -13393,9 +13439,10 @@ function tovLive(){if(!pl||TOV.hidden)return;const p=pl,show=(b,v)=>{if(b.hidden
   show(TB.W,p.wpns&&p.wpns.length>1);show(TB.B,fam(p)==='knight');
   show(TB.D,tk-useHint<8);
   const duel=typeof DUEL!=='undefined'&&DUEL&&DUEL.on,yard=typeof training!=='undefined'&&training;
-  show(TB.H,!duel&&!yard&&typeof nearGrave==='function'&&!!nearGrave());
+  const soulH=!duel&&!yard&&p.cls==='necro'&&!!p.soul;show(TB.H,!duel&&!yard&&((typeof nearGrave==='function'&&!!nearGrave())||soulH));
   if(TB.Y){show(TB.Y,!duel&&!yard&&typeof comOrder!=='undefined'&&allies.some(a=>a.state!=='dead'&&!a.snow));TB.Y.querySelector('.tl').textContent=typeof ORDERS!=='undefined'?ORDERS[comOrder].n:'Orders'}
-  if(!TB.H.hidden){const c=rallyCost(),full=allies.filter(a=>a.state!=='dead'&&!a.snow&&!a.skel).length>=HIRE_MAX;TB.H.querySelector('.tl').textContent=full?'Full':'Rally '+c+'g';TB.H.classList.toggle('dim',full||p.gold<c)}
+  if(!TB.H.hidden&&soulH&&!(typeof nearGrave==='function'&&nearGrave())){const w=Math.max(0,Math.ceil(((p.soulCd||0)-tk)/60));TB.H.querySelector('.tl').textContent=w>0?'Soul '+w+'s':'Raise';TB.H.classList.toggle('dim',w>0)}
+  else if(!TB.H.hidden){const c=rallyCost(),full=allies.filter(a=>a.state!=='dead'&&!a.snow&&!a.skel).length>=HIRE_MAX;TB.H.querySelector('.tl').textContent=full?'Full':'Rally '+c+'g';TB.H.classList.toggle('dim',full||p.gold<c)}
   show(TB.T,p.pts>0);
   if(!mTip&&document.body.classList.contains('mplay')&&innerHeight>innerWidth){mTip=true;setTimeout(()=>{if(pl&&mode==='play')toast('Tip','Turn your phone sideways for a bigger view')},2500)}}
 {const _t=tick;tick=function(){const r=_t();if(tk%3===0&&!TOV.hidden)tovLive();return r}}

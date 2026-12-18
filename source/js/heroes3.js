@@ -49,7 +49,7 @@ const markOf=p=>p&&p.mk?enemies.find(q=>q.id===p.mk&&!q.dead):null;
   const max=p.st.snares||2;H3.snares=H3.snares.filter(s=>!s.dead);if(H3.snares.length>=max)H3.snares.shift();
   H3.snares.push({x:p.x+5-p.face*8,y:p.y+p.h,t:900,arm:24,d:Math.round(baseDmg()*.9*(p.st.barbs||1))});burst(p.x+5,p.y+p.h,'#9aa4b4',6,{sp:1,up:.4,life:14})}}
 /* ---------- Necromancer ---------- */
-const skels=()=>allies.filter(a=>a.skel&&a.state!=='dead');
+const skels=()=>allies.filter(a=>a.skel&&!a.bossSoul&&a.state!=='dead');
 function raiseSkel(x,y){if(!pl||pl.cls!=='necro'||(typeof training!=='undefined'&&training))return;const cap=pl.st.legion||3;if(skels().length>=cap)return;
   const a=newAlly('skel',x-5,y-20,true);a.skel=1;a.ttl=Math.round(60*(pl.st.boneT||14));a.max=a.hp=Math.round(a.max*.5*(pl.st.boneHp||1));a.inv=20;
   burst(x,y,'#6cff9a',16,{sp:2,glow:1,g:-.04,life:26});rings.push({x,y:y+8,r:24,t:0,c:'110,255,160'});sfx('hex',x)}
