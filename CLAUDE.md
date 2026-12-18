@@ -1,6 +1,6 @@
 # Deepdelve: notes for Claude
 
-Side-scrolling medieval action roguelite on an HTML canvas. Plain classic scripts, no build step. Current version: v3.5 (1,152 more boons in `js/boons4.js`; v3.4 the Paladin, Huntress and Necromancer get their own mechanics; v3.3 Boss Rush off, more Ember Shard uses, news Close fix; v3.2 player-report fixes: weapon pickups, HUD size, tougher foes and bosses, Forge gates; v3.1 cracked walls and chests fixed; v3.0 drowning and water jets; v2.9 every run is 50 floors, no Abyss choice; v2.8 floors 17-46 and living bosses; v2.7 a bigger Forge; v2.6 the Paladin, Huntress, Necromancer). History is in WHATS_NEW.md.
+Side-scrolling medieval action roguelite on an HTML canvas. Plain classic scripts, no build step. Current version: v3.6 (the Endless Web, an endless skill tree in `js/web.js`; v3.5 1,152 more boons in `js/boons4.js`; v3.4 the Paladin, Huntress and Necromancer get their own mechanics; v3.3 Boss Rush off, more Ember Shard uses, news Close fix; v3.2 player-report fixes: weapon pickups, HUD size, tougher foes and bosses, Forge gates; v3.1 cracked walls and chests fixed; v3.0 drowning and water jets; v2.9 every run is 50 floors, no Abyss choice; v2.8 floors 17-46 and living bosses; v2.7 a bigger Forge; v2.6 the Paladin, Huntress, Necromancer). History is in WHATS_NEW.md.
 
 ## This repository
 - `source/` is the game project. Edit the game there, never the root `index.html` by hand.

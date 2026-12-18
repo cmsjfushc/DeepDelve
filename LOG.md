@@ -9,6 +9,9 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-18 v3.6: the Endless Web, a skill tree that never ends (live once pushed)
+- New `js/web.js`: under the normal skills every hero gets a Web. Each step offers 3 skills made from a seed (hero + step), pick one with a point and the next step appears, forever. Every 5th step is a notable, every 10th a keystone with a price. Five themes give a bonus for every 4 skills of one theme. Picks are saved as `wb<step>` in the hero's ranks. Run speed is capped at 1.6x so it can't run away. It is a rule-based generator, not a learning AI.
+
 ## 2026-12-18 v3.5: 1,152 more boons (live once pushed)
 - New `js/boons4.js`: 1,080 trigger boons (15 triggers such as a kill, a roll or standing still, times 24 effects, in Common, Rare and Legendary) and 72 stance boons (a condition like full health or in the air gives a stat). Every name and every description is different. Chests give the Common ones, boss and vault picks are unchanged.
 - Balance is a first guess; some combinations (Legendary elite kill + lightning) may be too strong.
