@@ -9,6 +9,10 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-18 v3.5: 1,152 more boons (live once pushed)
+- New `js/boons4.js`: 1,080 trigger boons (15 triggers such as a kill, a roll or standing still, times 24 effects, in Common, Rare and Legendary) and 72 stance boons (a condition like full health or in the air gives a stat). Every name and every description is different. Chests give the Common ones, boss and vault picks are unchanged.
+- Balance is a first guess; some combinations (Legendary elite kill + lightning) may be too strong.
+
 ## 2026-12-18 v3.4: the Paladin, Huntress and Necromancer play differently (live)
 - Players said the newer heroes were reskins. Each now has its own mechanic (js/heroes3.js) and a fourth skill branch: Paladin Faith and Smite plus Consecrated Ground, Huntress Hunter's Mark plus Snares on roll, Necromancer Raise Dead skeletons (allies with a.skel, not counted as hirelings).
 - Tested each mechanic in the game with real inputs; the look of the effects was only checked by eye in a script, not on a real device. Balance is a first guess: watch for reports.

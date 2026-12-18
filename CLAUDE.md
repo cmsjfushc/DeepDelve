@@ -1,6 +1,6 @@
 # Deepdelve: notes for Claude
 
-Side-scrolling medieval action roguelite on an HTML canvas. Plain classic scripts, no build step. Current version: v3.4 (the Paladin, Huntress and Necromancer get their own mechanics; v3.3 Boss Rush off, more Ember Shard uses, news Close fix; v3.2 player-report fixes: weapon pickups, HUD size, tougher foes and bosses, Forge gates; v3.1 cracked walls and chests fixed; v3.0 drowning and water jets; v2.9 every run is 50 floors, no Abyss choice; v2.8 floors 17-46 and living bosses; v2.7 a bigger Forge; v2.6 the Paladin, Huntress, Necromancer). History is in WHATS_NEW.md.
+Side-scrolling medieval action roguelite on an HTML canvas. Plain classic scripts, no build step. Current version: v3.5 (1,152 more boons in `js/boons4.js`; v3.4 the Paladin, Huntress and Necromancer get their own mechanics; v3.3 Boss Rush off, more Ember Shard uses, news Close fix; v3.2 player-report fixes: weapon pickups, HUD size, tougher foes and bosses, Forge gates; v3.1 cracked walls and chests fixed; v3.0 drowning and water jets; v2.9 every run is 50 floors, no Abyss choice; v2.8 floors 17-46 and living bosses; v2.7 a bigger Forge; v2.6 the Paladin, Huntress, Necromancer). History is in WHATS_NEW.md.
 
 ## This repository
 - `source/` is the game project. Edit the game there, never the root `index.html` by hand.
@@ -27,6 +27,7 @@ Side-scrolling medieval action roguelite on an HTML canvas. Plain classic script
 - `js/tree3.js`: three more branches of five skills for every hero (120 skills, `TREE3`, ids `t3_<hero>_<branch>_<n>`), each a small stat boost written as a spec like 'dmg:.03'; floors on damage taken and on the special and roll recharge.
 - `js/hardness.js` (foe health by floor, boss health by boons carried), `js/forgegate.js` (floor needed for stronger Forge steps), `js/forge3.js` (six more shared upgrades), `js/hudsize.js` (HUD scales with the window, Settings > HUD size).
 - `js/heroes3.js`: own mechanics for the three newer heroes (Paladin Faith/Smite/Consecrated Ground, Huntress Hunter's Mark/Snares, Necromancer Raise Dead skeletons as allies with `a.skel`; each has a fourth skill branch). Fighting still goes through `fam(p)`; these hooks check `p.cls`.
+- `js/boons4.js`: 1,152 generated boons (`g4_*` trigger boons: trigger x effect x rarity; `g4s_*` stance boons), engine wraps damageEnemy, killEnemy, hurtPlayer, updatePlayer, openChest, genLevel and tick; they join the normal offers (about 40%).
 - `js/shards2.js`: more Ember Shard drops and 11 more camp-folk upgrades; Boss Rush is off (`rushOpen()` is false in rush.js).
 - `js/chestfix.js`, `js/crackfix.js` (loaded last): chests always end on flat stone floor (not platforms, bridges, pits or spikes); cracked secret walls are drawn again after the floors' own painting from floor 6 down.
 - `js/xmas.js`: Christmas (1 Dec to 10 Jan): Frost the snowman's visit, the Santa Claus fight (`BOSSES[depth-1]` swapped while it's on) and the Warrior Snowman ally (`a.snow`, not counted toward the 2 hirelings).
