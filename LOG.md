@@ -9,6 +9,9 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-18 v4.6: announcement banner closes more ways (live once pushed)
+- A press or tap anywhere on the banner, the Close button, Enter on it, or Escape now closes it; it sits above everything (z-index 9999) and closes itself after 15 seconds. I could not reproduce a banner that wouldn't close (the live site closed fine on desktop, phone and touch laptop), so this is a safety net; if it still sticks, ask which device and which screen it was on.
+
 ## 2026-12-18 v4.5: gold stacks (live once pushed)
 - Coins that settle near each other now pile into one bigger coin (same gold), every few ticks. A drop is at most 6 coins (4 from floor 17), and a floor holds at most 30. A test of 8,000 gold dropped on floor 30 left 10 coins on the floor and no gold lost.
 
