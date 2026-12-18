@@ -9,6 +9,12 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-18 v4.0: recruits are hired at camp, trained and promoted (live once pushed)
+- No more hiring in a run (H only rallies a fallen recruit at their banner; the Peddler's Sellsword's Contract is gone; a rescued captive in the Hollow still joins as a guest).
+- New Barracks tab in camp (`js/company.js`): hire up to 6 recruits (price rises 120 to 1,800 gold), bring 2 on a run, train them with gold, and they gain 70% of your xp so they level with you, never past your highest hero level. At level 5 choose a class: Sellsword (Guardian, Berserker, Captain), Bowman (Sharpshooter, Skirmisher, Warden), Hedge-witch (Pyromancer, Cleric, Arcanist). Classes change health, damage, attack speed, healing, piercing arrows, damage taken and a buff to you. Recruits live in `save.crew`, the squad in `save.crewSel`.
+- The old camp-folk Hirelings picker is hidden. Camp tabs no longer wrap on phones.
+- Open: the prices, the 8% per level and the class numbers are a first guess. Existing saves start with an empty barracks.
+
 ## 2026-12-18 v3.9: your company, hirelings that feel like allies (live once pushed)
 - New `js/company.js` (+ small edits in allies.js, mobile.js, gamepad.js): hirelings have names, voices (speech bubbles for arriving, kills, you hurt, a boss waking, new floors), ranks (Recruit, Soldier, Veteran, Champion: +20% health, +12% hit strength each, earned from foes that fall near them and floors survived) and now grow with the floors.
 - Orders on Y (L3 on a pad, Orders on touch): Follow, Hold, Charge.

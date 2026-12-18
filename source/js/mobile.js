@@ -77,9 +77,9 @@ function tovLive(){if(!pl||TOV.hidden)return;const p=pl,show=(b,v)=>{if(b.hidden
   show(TB.W,p.wpns&&p.wpns.length>1);show(TB.B,fam(p)==='knight');
   show(TB.D,tk-useHint<8);
   const duel=typeof DUEL!=='undefined'&&DUEL&&DUEL.on,yard=typeof training!=='undefined'&&training;
-  show(TB.H,!duel&&!yard&&typeof hireCost==='function');
+  show(TB.H,!duel&&!yard&&typeof nearGrave==='function'&&!!nearGrave());
   if(TB.Y){show(TB.Y,!duel&&!yard&&typeof comOrder!=='undefined'&&allies.some(a=>a.state!=='dead'&&!a.snow));TB.Y.querySelector('.tl').textContent=typeof ORDERS!=='undefined'?ORDERS[comOrder].n:'Orders'}
-  if(!TB.H.hidden){const c=hireCost(),full=allies.filter(a=>a.state!=='dead').length>=HIRE_MAX;TB.H.querySelector('.tl').textContent=full?'Full':'Hire '+c+'g';TB.H.classList.toggle('dim',full||p.gold<c)}
+  if(!TB.H.hidden){const c=rallyCost(),full=allies.filter(a=>a.state!=='dead'&&!a.snow&&!a.skel).length>=HIRE_MAX;TB.H.querySelector('.tl').textContent=full?'Full':'Rally '+c+'g';TB.H.classList.toggle('dim',full||p.gold<c)}
   show(TB.T,p.pts>0);
   if(!mTip&&document.body.classList.contains('mplay')&&innerHeight>innerWidth){mTip=true;setTimeout(()=>{if(pl&&mode==='play')toast('Tip','Turn your phone sideways for a bigger view')},2500)}}
 {const _t=tick;tick=function(){const r=_t();if(tk%3===0&&!TOV.hidden)tovLive();return r}}
