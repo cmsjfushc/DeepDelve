@@ -9,6 +9,12 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-18 v3.8: each hero's web is built around how they play (live once pushed)
+- `js/web.js`: every hero has a sixth theme about their own mechanic (Knight Riposte parry, Ranger Barrage pierce and arrows, Pyro Conflagration blasts, Rogue Backstab, Caveman Rage, Paladin Faith and Smite, Huntress Mark and Snares, Necromancer Legion skeletons). Repeating signature skills add up with fading returns (`SIG`), so they keep helping but never break the game.
+- The old signature skills come back as unlocks (`UNL`: Second Wind, Cleave, Cyclone, Venom Tips, Blink, Phoenix, Flurry, Vanish, Choking Smoke, Ground Shaker, Sanctuary, Dread and more), one offered at a time on steps 5, 15, 25...
+- Special-move wording uses the hero's own special's name.
+- Tested: all eight heroes, 150 picks each, no NaN or errors.
+
 ## 2026-12-18 v3.7: the Endless Web is the skill tree, one per hero (live once pushed)
 - The old skill branches are gone from the screen. Their effects are removed and every point spent in them was refunded once (`webMig`, flag `wbm` in the hero's ranks; also runs on cloud-synced saves when the tree opens).
 - Each hero has its own web in `WEBC` (js/web.js): five themes with their own stats and bonuses, their own name words and four keystones of their own, plus four keystones all heroes share. Each step offers three different themes.
