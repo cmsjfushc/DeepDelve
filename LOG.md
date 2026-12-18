@@ -9,6 +9,14 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-18 v4.2: five more player reports (live once pushed)
+- Treasure Map now pays back 1.8 times its price (it paid 18 gold for a 40+ gold ware).
+- Drowning: it was meant to hit every 40 ticks but the hurt-flash immunity (60 ticks) swallowed most hits, so it really hit about every 80. Now 4% of max health every 10 ticks, ignoring that immunity (about 20% of max health per 2 seconds under water).
+- Santa's arms have round shoulders and bent sleeves, so they sit on the coat; a far arm was added.
+- A swing, spin or special can no longer carry you over the line that wakes a boss (`js/fixes4.js`): only walking or rolling wakes it.
+- Holy Storm's Consecrated Ground lands on the floor below even when cast in the air (`zGround` in `js/heroes3.js`).
+- "Amulet boss ... spawn by swings" was read as the boss waking when a swing's lunge crossed the trigger line; ask the player if it was something else.
+
 ## 2026-12-18 v4.1: player-report fixes (live once pushed)
 - Foes no longer fly across the screen: a crowd's push-apart was adding speed every tick with no limit (found by watching foe speed on a crowded floor); it's now gentle and capped (`sepPush` in `js/groups.js`).
 - Swinging blades: a blade is only kept if nothing solid touches its whole arc, checked after the floor is built (`bladeFree` in `js/hazards.js`, pruned in `js/fixes4.js`, also used by trap rooms). Fixes the roof blocking dodges and blades cutting through walls. 42 blades over 9 floors, none touching stone.

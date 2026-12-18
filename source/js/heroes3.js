@@ -31,8 +31,10 @@ const faithNeed=()=>Math.max(3,(pl.st&&pl.st.faithNeed)||8);
   return r}}
 {const _sa=startAttack;startAttack=function(i){const p=pl,go=p&&p.cls==='paladin'&&(p.faith||0)>=faithNeed()&&p.state!=='dead';_sa.apply(this,arguments);
   if(go){p.faith=0;const x=p.x+5+p.face*10,y=p.y+p.h-2;H3.smites.push({x,y,dir:p.face,t:0,w:8,hit:new Set(),d:Math.round(baseDmg()*1.5*(p.st.smiteX||1))});burst(x,y,'#fff3c0',14,{sp:2.4,glow:1,life:22});sfx('swoop',p.x)}}}
+/* Consecrated Ground always lands on the floor below, even when Holy Storm is cast in the air */
+function zGround(x,y){const tx=Math.floor(x/TS);for(let ty=Math.max(0,Math.floor((y-2)/TS));ty<LH;ty++)if(tAt(tx,ty)>0)return ty*TS;return y}
 {const _up=updatePlayer;updatePlayer=function(){const p=pl,was=p&&p.state;_up();if(!p||p.cls!=='paladin'||p.state!=='spin'||was==='spin')return;
-  const R=Math.round(62*(p.st.groundX||1)),T=Math.round(300*(p.st.groundX||1));H3.zones.push({x:p.x+5,y:p.y+p.h,r:R,t:T,max:T,k:p.st.sanct?2:1})}}
+  const R=Math.round(62*(p.st.groundX||1)),T=Math.round(300*(p.st.groundX||1));H3.zones.push({x:p.x+5,y:zGround(p.x+5,p.y+p.h),r:R,t:T,max:T,k:p.st.sanct?2:1})}}
 /* ---------- Huntress ---------- */
 const markOf=p=>p&&p.mk?enemies.find(q=>q.id===p.mk&&!q.dead):null;
 {const _de=damageEnemy;damageEnemy=function(e,d,dir,kb,o={}){const p=pl;let mark=false;

@@ -40,9 +40,15 @@
     // belt and buckle
     g.beginPath();g.moveTo(-20,-30+b);g.quadraticCurveTo(0,-24+b,20,-30+b);g.lineTo(20,-24+b);g.quadraticCurveTo(0,-18+b,-20,-24+b);g.closePath();shape(g,lg(g,0,-30,0,-20,'#2a2220','#0c0908'),1);
     g.beginPath();g.rect(-5,-30+b,10,9);shape(g,lg(g,0,-30,0,-20,'#ffe7a0','#b88a24'),1);g.fillStyle='#14100a';g.fillRect(-2.4,-27.4+b,4.8,4);
-    // near arm
-    const sw=/W$/.test(e.st||'')?-.9:Math.sin(tk*.08)*.15;g.save();g.translate(13,-48+b);g.rotate(sw);g.beginPath();g.moveTo(-4,0);g.quadraticCurveTo(-6,12,-3,23);g.lineTo(5,23);g.quadraticCurveTo(7,12,5,0);g.closePath();shape(g,lg(g,-4,0,6,0,'#a01616','#d83030'),1.2);
-    g.beginPath();g.rect(-4.6,19,10.4,4.4);shape(g,'#f4f2ec',1);E(g,.6,27,4.6,4.6);shape(g,lg(g,0,23,0,31,'#2a2220','#0c0908'),1);g.restore();
+    // far arm (behind the coat) and near arm: round shoulders sit on the coat, the sleeve bends at the elbow, so nothing hangs loose
+    const sw=/W$/.test(e.st||'')?-.9:Math.sin(tk*.08)*.12,arm=(sx,sy,ang,bend,front)=>{g.save();g.translate(sx,sy);g.rotate(ang);
+      g.beginPath();g.moveTo(-4.4,-1);g.quadraticCurveTo(-6.4,10,-3.6,13);g.lineTo(5.6,13);g.quadraticCurveTo(7,6,5,-1);g.closePath();shape(g,lg(g,-5,0,6,0,front?'#a01616':'#7a0e0e',front?'#d83030':'#a81c1c'),1.2);
+      g.translate(0,12.4);g.rotate(bend);g.beginPath();g.moveTo(-3.8,0);g.lineTo(-3.4,10);g.lineTo(4.8,10);g.lineTo(4.4,0);g.closePath();shape(g,lg(g,-4,0,5,0,front?'#a01616':'#7a0e0e',front?'#d83030':'#a81c1c'),1.2);
+      g.beginPath();g.rect(-4.4,8,9.6,4);shape(g,'#f4f2ec',1);E(g,.4,15.4,4.4,4.4);shape(g,lg(g,0,11,0,20,'#2a2220','#0c0908'),1);g.restore()};
+    arm(-13,-49+b,.28-sw*.4,-.35,false);
+    g.beginPath();g.arc(-13,-49+b,5.4,0,6.283);shape(g,lg(g,-18,-54,-8,-44,'#c42222','#8a1212'),1.2);
+    g.beginPath();g.arc(14,-49+b,5.6,0,6.283);shape(g,lg(g,9,-54,19,-44,'#e03a3a','#a01616'),1.2);
+    arm(14,-49+b,-.26+sw,-.5,true);
     // head
     E(g,2,-65+b,9.4,9.6);shape(g,lg(g,0,-75,0,-55,'#f8d8bc','#d49a78'),1.2);
     g.fillStyle='rgba(210,90,90,.5)';E(g,7,-63+b,2.4,1.8);g.fill();
@@ -82,3 +88,8 @@
 /* after the whole floor is built, drop any swinging blade whose arc touches stone (roofs, walls, platforms added late) */
 {const _gl=genLevel;genLevel=function(){const r=_gl.apply(this,arguments);try{if(typeof hazards!=='undefined'&&typeof bladeFree==='function')for(let i=hazards.length-1;i>=0;i--){const h=hazards[i];if(h.k!=='blade')continue;
   const x=Math.round((h.x-8)/TS),row=Math.round((h.y+h.len+13)/TS);if(!bladeFree(x,row))hazards.splice(i,1)}}catch(e){}return r}}
+
+/* a swing, spin or special can't carry you over the line that wakes the boss: only walking (or a roll) does */
+{const hold=()=>{try{if(mode==='play'&&ARN&&!bi&&boss&&boss.sleep&&pl&&ARN.trig<1e8){const st=pl.state;
+  if(st!=='normal'&&st!=='roll'&&st!=='dead'&&st!=='cine'&&pl.x>ARN.trig-2){pl.x=ARN.trig-2;if(pl.vx>0)pl.vx=0}}}catch(e){}};
+  const _t=tick;tick=function(){hold();const r=_t.apply(this,arguments);hold();return r}}

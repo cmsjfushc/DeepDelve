@@ -5314,7 +5314,7 @@ function renderIntro(){
   const fo=it.i===STORY.length-1?0:0;X.fillStyle=`rgba(0,0,0,${1-fi+fo})`;X.fillRect(0,0,cv.width,cv.height);
 }
 /* ---------- title menu ---------- */
-const DD_VERSION='4.1';
+const DD_VERSION='4.2';
 {const d=document.createElement('div');d.id='title';d.className='over';$('stage').append(d)}
 function buildTitle(){
   const box=document.createElement('div');box.className='tmenu';const fresh=typeof choosing!=='undefined'&&choosing;
@@ -8580,7 +8580,7 @@ const MPF={
   timeoutMs:8000,     // ms without any message before a peer counts as gone
   correctSnap:48,     // px: own-hero error above this snaps instead of blending
   correctBlend:.25,   // share of a small own-hero error corrected per frame
-  version:'4.1',      // must match between host and client
+  version:'4.2',      // must match between host and client
   /* ---------- couch co-op ---------- */
   maxPlayers:4,
   leash:VW*.78,       // px: heroes further apart than this get pulled back towards the group
@@ -12132,10 +12132,10 @@ const WARES3=[
  {k:'x_boots',n:'Oiled Boots',d:'+6% run speed for the rest of this run.',b:70,go:()=>{(pl.rx=pl.rx||{}).spd=(pl.rx.spd||0)+.06}},
  {k:'x_leech',n:'Leech Jar',d:'Every kill heals 2 for the rest of this run.',b:90,go:()=>{(pl.rx=pl.rx||{}).life=(pl.rx.life||0)+2}},
  {k:'x_merc',n:'Sellsword\'s Contract',d:'Pay once and a hireling fights beside you.',b:60,go:()=>{if(typeof newAlly==='function')newAlly(save.hirePick&&HIRE[save.hirePick]?save.hirePick:pick(['sell','bow','witch']),pl.x-14,pl.y-20)}},
- {k:'x_map',n:'Treasure Map',d:'A pile of gold, right now.',b:40,go:()=>{dropCoins(pl.x+5,pl.y-6,18)}}];
+ {k:'x_map',n:'Treasure Map',d:'Leads to buried gold: you get back nearly twice what you paid.',b:40,go:it=>{const n=Math.round((it&&it.p?it.p:40)*1.8*((pl.st&&pl.st.goldX)||1));pl.gold+=n;num(pl.x+5,pl.y-22,'+'+n+' gold','#ffd24a',1.1);dropCoins(pl.x+5,pl.y-6,6)}}];
 {const _ms=merStock;merStock=function(){const L=_ms.apply(this,arguments);try{const W=WARES3.slice(),out=[];while(out.length<2&&W.length){const w=W.splice(ri(0,W.length-1),1)[0];out.push({k:w.k,n:w.n,d:w.d,p:merPrice(w.b)})}L.push(...out)}catch(e){}return L}}
 {const _bw=buyWare;buyWare=function(i){const it=MER&&MER.stock[i];const W=it&&!it.sold&&WARES3.find(w=>w.k===it.k);if(!W)return _bw.apply(this,arguments);
-  if(pl.gold<it.p){merLine('poor');sfx('deny');buildShop();return}pl.gold-=it.p;it.sold=1;sfx('coin');sfx('level');W.go();restat();hudKey='';toast(W.n,W.d);buildShop()}}
+  if(pl.gold<it.p){merLine('poor');sfx('deny');buildShop();return}pl.gold-=it.p;it.sold=1;sfx('coin');sfx('level');W.go(it);restat();hudKey='';toast(W.n,W.d);buildShop()}}
 
 </script><script>/* js/tree3.js */
 /* Deepdelve: a much bigger skill tree (a player found the old one too easy to max out). Every hero gets three new
@@ -12235,7 +12235,7 @@ const submerged=p=>WATER&&p&&p.state!=='dead'&&!(ARN&&p.x>ARN.l-20)&&p.y>waterY(
       pl.breath=Math.max(0,pl.breath-1);
       if(tk%14===0)parts.push({x:pl.x+rf(1,pl.w-1),y:pl.y+2,vx:rf(-.1,.1),vy:-rf(.5,.9),g:0,life:28,max:28,c:'rgba(210,245,250,.7)',s:1.3,fric:1});
       if(pl.breath===60)sfx('gurgle',pl.x);
-      if(pl.breath<=0&&tk%40===0){sfx('splash',pl.x);hurtPlayer(Math.max(1,Math.round(pl.max*.09)),pl.x,true);if(pl.state==='dead')pl.cause=floorCause.drown;
+      if(pl.breath<=0&&tk%10===0){sfx('splash',pl.x);{const pi=pl.inv;pl.inv=0;hurtPlayer(Math.max(1,Math.round(pl.max*.04)),pl.x,true);if(pl.state!=='dead')pl.inv=pi}if(pl.state==='dead')pl.cause=floorCause.drown;
         burst(pl.x+pl.w/2,pl.y+2,'#d8f6ff',6,{sp:1.2,up:1.2,life:20})}}
     else pl.breath=Math.min(BREATH,pl.breath+4)}
   else if(pl&&!WATER)pl.breath=undefined;
@@ -12705,8 +12705,10 @@ const faithNeed=()=>Math.max(3,(pl.st&&pl.st.faithNeed)||8);
   return r}}
 {const _sa=startAttack;startAttack=function(i){const p=pl,go=p&&p.cls==='paladin'&&(p.faith||0)>=faithNeed()&&p.state!=='dead';_sa.apply(this,arguments);
   if(go){p.faith=0;const x=p.x+5+p.face*10,y=p.y+p.h-2;H3.smites.push({x,y,dir:p.face,t:0,w:8,hit:new Set(),d:Math.round(baseDmg()*1.5*(p.st.smiteX||1))});burst(x,y,'#fff3c0',14,{sp:2.4,glow:1,life:22});sfx('swoop',p.x)}}}
+/* Consecrated Ground always lands on the floor below, even when Holy Storm is cast in the air */
+function zGround(x,y){const tx=Math.floor(x/TS);for(let ty=Math.max(0,Math.floor((y-2)/TS));ty<LH;ty++)if(tAt(tx,ty)>0)return ty*TS;return y}
 {const _up=updatePlayer;updatePlayer=function(){const p=pl,was=p&&p.state;_up();if(!p||p.cls!=='paladin'||p.state!=='spin'||was==='spin')return;
-  const R=Math.round(62*(p.st.groundX||1)),T=Math.round(300*(p.st.groundX||1));H3.zones.push({x:p.x+5,y:p.y+p.h,r:R,t:T,max:T,k:p.st.sanct?2:1})}}
+  const R=Math.round(62*(p.st.groundX||1)),T=Math.round(300*(p.st.groundX||1));H3.zones.push({x:p.x+5,y:zGround(p.x+5,p.y+p.h),r:R,t:T,max:T,k:p.st.sanct?2:1})}}
 /* ---------- Huntress ---------- */
 const markOf=p=>p&&p.mk?enemies.find(q=>q.id===p.mk&&!q.dead):null;
 {const _de=damageEnemy;damageEnemy=function(e,d,dir,kb,o={}){const p=pl;let mark=false;
@@ -13236,9 +13238,15 @@ setInterval(hudFit,400);addEventListener('resize',hudFit);
     // belt and buckle
     g.beginPath();g.moveTo(-20,-30+b);g.quadraticCurveTo(0,-24+b,20,-30+b);g.lineTo(20,-24+b);g.quadraticCurveTo(0,-18+b,-20,-24+b);g.closePath();shape(g,lg(g,0,-30,0,-20,'#2a2220','#0c0908'),1);
     g.beginPath();g.rect(-5,-30+b,10,9);shape(g,lg(g,0,-30,0,-20,'#ffe7a0','#b88a24'),1);g.fillStyle='#14100a';g.fillRect(-2.4,-27.4+b,4.8,4);
-    // near arm
-    const sw=/W$/.test(e.st||'')?-.9:Math.sin(tk*.08)*.15;g.save();g.translate(13,-48+b);g.rotate(sw);g.beginPath();g.moveTo(-4,0);g.quadraticCurveTo(-6,12,-3,23);g.lineTo(5,23);g.quadraticCurveTo(7,12,5,0);g.closePath();shape(g,lg(g,-4,0,6,0,'#a01616','#d83030'),1.2);
-    g.beginPath();g.rect(-4.6,19,10.4,4.4);shape(g,'#f4f2ec',1);E(g,.6,27,4.6,4.6);shape(g,lg(g,0,23,0,31,'#2a2220','#0c0908'),1);g.restore();
+    // far arm (behind the coat) and near arm: round shoulders sit on the coat, the sleeve bends at the elbow, so nothing hangs loose
+    const sw=/W$/.test(e.st||'')?-.9:Math.sin(tk*.08)*.12,arm=(sx,sy,ang,bend,front)=>{g.save();g.translate(sx,sy);g.rotate(ang);
+      g.beginPath();g.moveTo(-4.4,-1);g.quadraticCurveTo(-6.4,10,-3.6,13);g.lineTo(5.6,13);g.quadraticCurveTo(7,6,5,-1);g.closePath();shape(g,lg(g,-5,0,6,0,front?'#a01616':'#7a0e0e',front?'#d83030':'#a81c1c'),1.2);
+      g.translate(0,12.4);g.rotate(bend);g.beginPath();g.moveTo(-3.8,0);g.lineTo(-3.4,10);g.lineTo(4.8,10);g.lineTo(4.4,0);g.closePath();shape(g,lg(g,-4,0,5,0,front?'#a01616':'#7a0e0e',front?'#d83030':'#a81c1c'),1.2);
+      g.beginPath();g.rect(-4.4,8,9.6,4);shape(g,'#f4f2ec',1);E(g,.4,15.4,4.4,4.4);shape(g,lg(g,0,11,0,20,'#2a2220','#0c0908'),1);g.restore()};
+    arm(-13,-49+b,.28-sw*.4,-.35,false);
+    g.beginPath();g.arc(-13,-49+b,5.4,0,6.283);shape(g,lg(g,-18,-54,-8,-44,'#c42222','#8a1212'),1.2);
+    g.beginPath();g.arc(14,-49+b,5.6,0,6.283);shape(g,lg(g,9,-54,19,-44,'#e03a3a','#a01616'),1.2);
+    arm(14,-49+b,-.26+sw,-.5,true);
     // head
     E(g,2,-65+b,9.4,9.6);shape(g,lg(g,0,-75,0,-55,'#f8d8bc','#d49a78'),1.2);
     g.fillStyle='rgba(210,90,90,.5)';E(g,7,-63+b,2.4,1.8);g.fill();
@@ -13278,6 +13286,11 @@ setInterval(hudFit,400);addEventListener('resize',hudFit);
 /* after the whole floor is built, drop any swinging blade whose arc touches stone (roofs, walls, platforms added late) */
 {const _gl=genLevel;genLevel=function(){const r=_gl.apply(this,arguments);try{if(typeof hazards!=='undefined'&&typeof bladeFree==='function')for(let i=hazards.length-1;i>=0;i--){const h=hazards[i];if(h.k!=='blade')continue;
   const x=Math.round((h.x-8)/TS),row=Math.round((h.y+h.len+13)/TS);if(!bladeFree(x,row))hazards.splice(i,1)}}catch(e){}return r}}
+
+/* a swing, spin or special can't carry you over the line that wakes the boss: only walking (or a roll) does */
+{const hold=()=>{try{if(mode==='play'&&ARN&&!bi&&boss&&boss.sleep&&pl&&ARN.trig<1e8){const st=pl.state;
+  if(st!=='normal'&&st!=='roll'&&st!=='dead'&&st!=='cine'&&pl.x>ARN.trig-2){pl.x=ARN.trig-2;if(pl.vx>0)pl.vx=0}}}catch(e){}};
+  const _t=tick;tick=function(){hold();const r=_t.apply(this,arguments);hold();return r}}
 
 </script><script>/* js/mobile.js */
 /* Deepdelve: the phone and tablet layer. Builds on touch.js (the on-screen controls) and makes playing on a

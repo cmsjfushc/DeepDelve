@@ -18,7 +18,7 @@ const submerged=p=>WATER&&p&&p.state!=='dead'&&!(ARN&&p.x>ARN.l-20)&&p.y>waterY(
       pl.breath=Math.max(0,pl.breath-1);
       if(tk%14===0)parts.push({x:pl.x+rf(1,pl.w-1),y:pl.y+2,vx:rf(-.1,.1),vy:-rf(.5,.9),g:0,life:28,max:28,c:'rgba(210,245,250,.7)',s:1.3,fric:1});
       if(pl.breath===60)sfx('gurgle',pl.x);
-      if(pl.breath<=0&&tk%40===0){sfx('splash',pl.x);hurtPlayer(Math.max(1,Math.round(pl.max*.09)),pl.x,true);if(pl.state==='dead')pl.cause=floorCause.drown;
+      if(pl.breath<=0&&tk%10===0){sfx('splash',pl.x);{const pi=pl.inv;pl.inv=0;hurtPlayer(Math.max(1,Math.round(pl.max*.04)),pl.x,true);if(pl.state!=='dead')pl.inv=pi}if(pl.state==='dead')pl.cause=floorCause.drown;
         burst(pl.x+pl.w/2,pl.y+2,'#d8f6ff',6,{sp:1.2,up:1.2,life:20})}}
     else pl.breath=Math.min(BREATH,pl.breath+4)}
   else if(pl&&!WATER)pl.breath=undefined;
