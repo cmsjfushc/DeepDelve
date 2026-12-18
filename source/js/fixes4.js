@@ -100,3 +100,9 @@
   g.save();g.translate(6,3);g.beginPath();g.moveTo(-6,-7);g.lineTo(6,-7);g.lineTo(6,1);g.quadraticCurveTo(6,8,0,12);g.quadraticCurveTo(-6,8,-6,1);g.closePath();shape(g,lg(g,-6,-7,6,12,'#8a6a40','#4a3018'),1.2);
   g.beginPath();g.moveTo(-4.2,-5.2);g.lineTo(4.2,-5.2);g.lineTo(4.2,.8);g.quadraticCurveTo(4.2,6,0,9);g.quadraticCurveTo(-4.2,6,-4.2,.8);g.closePath();g.fillStyle=(typeof CAPE!=='undefined'&&pl&&CAPE[pl.cls]?CAPE[pl.cls][0]:'#a02c2c');g.fill();
   g.fillStyle='#e8d4a0';g.beginPath();g.arc(0,0,1.7,0,6.283);g.fill();g.restore()}}
+
+/* v4.5: coins that have settled near each other pile into one fatter coin (same gold), so late floors never fill up with loose coins */
+{const _uc=updCoins;updCoins=function(){_uc();if(tk%8||coins.length<3)return;
+  const rest=coins.filter(c=>c.onGround&&!c.free&&c.t>40&&!c.got);
+  for(let i=0;i<rest.length;i++){const a=rest[i];if(a.got)continue;for(let j=i+1;j<rest.length;j++){const b=rest[j];if(b.got)continue;if(Math.abs(a.x-b.x)<22&&Math.abs(a.y-b.y)<14){a.v=(a.v||1)+(b.v||1);b.got=1;a.x=(a.x+b.x)/2;a.px=a.x}}}
+  if(rest.some(c=>c.got))coins=coins.filter(c=>!c.got)}}

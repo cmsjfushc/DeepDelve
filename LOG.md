@@ -9,6 +9,9 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-18 v4.5: gold stacks (live once pushed)
+- Coins that settle near each other now pile into one bigger coin (same gold), every few ticks. A drop is at most 6 coins (4 from floor 17), and a floor holds at most 30. A test of 8,000 gold dropped on floor 30 left 10 coins on the floor and no gold lost.
+
 ## 2026-12-18 v4.4: the Necromancer's dead rise as themselves (live once pushed)
 - A foe the Necromancer kills now rises as that foe: its own body (scaled to servant size, green soul-glow), health and damage scaled from the foe's own stats, and bow-foes shoot. Soul Nova calls servants shaped like recent kills (`js/necro2.js`).
 - Killing a boss takes its soul. H (R3 on a pad, the Raise button on touch, hotbar slot 4) raises it as a risen mini-boss: about 300 health plus 40 a floor, 2.4 times servant damage, 28 seconds, then a 90 second wait. It doesn't count toward the three-servant cap. The soul stays until the next boss replaces it.

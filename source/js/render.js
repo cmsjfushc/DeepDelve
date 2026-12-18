@@ -104,7 +104,7 @@ function render(al){
     g.fillStyle='#a8843e';g.fillRect(7,-3.6,2,3.6);g.restore();
     if(!c.open&&(tk>>4)%6===0){g.fillStyle='#fff6c8';g.beginPath();g.arc(x+3,y+1,.8,0,6.283);g.fill()}}
   for(const it of pickups){const y=it.y+Math.sin((it.t+al)/12)*2;drawItem(g,it.k,it.x,y,it)}
-  for(const c of coins){const x=lerp(c.px,c.x,al),y=lerp(c.py,c.y,al),w=(Math.abs(Math.cos(c.sp))*2+.4)*((c.v||1)>4?1.35:(c.v||1)>1?1.15:1);el(g,x,y,w,2.2*((c.v||1)>4?1.35:1));shape(g,(c.v||1)>1?'#e8c85a':'#c9a24a',.8)}
+  for(const c of coins){const x=lerp(c.px,c.x,al),y=lerp(c.py,c.y,al),w=(Math.abs(Math.cos(c.sp))*2+.4)*((c.v||1)>20?1.7:(c.v||1)>4?1.35:(c.v||1)>1?1.15:1);el(g,x,y,w,2.2*((c.v||1)>20?1.7:(c.v||1)>4?1.35:1));shape(g,(c.v||1)>1?'#e8c85a':'#c9a24a',.8)}
   // enemies
   for(const e of enemies)drawEnemy(g,e,al);CUR_E=null;
   drawIntroFx(g);

@@ -2127,9 +2127,9 @@ function num(x,y,v,c,sc=1){if(texts.length>=36)texts.shift();texts.push({x,y,s:S
 function doShake(a){if(a>=3)padRumble(Math.min(1,a/16),60+a*12,Math.min(1,a/9));if(!RM&&SET.shake)shake=Math.max(shake,a)}
 function toast(t,sub=''){const el=$('toast');el.textContent=t;if(sub){const s=document.createElement('small');s.textContent=sub;el.append(s)}el.classList.remove('on');void el.offsetWidth;el.classList.add('on')}
 /* a big drop is a few fat coins, not hundreds of loose ones: each coin carries a value `v` (many coins on a floor lagged slow computers) */
-function dropCoins(x,y,n){n=Math.round(n*((pl&&pl.st&&pl.st.goldX)||1));if(n<=0)return;const k=Math.min(n,10),base=Math.floor(n/k);let extra=n-base*k;
+function dropCoins(x,y,n){n=Math.round(n*((pl&&pl.st&&pl.st.goldX)||1));if(n<=0)return;const k=Math.min(n,depth>=17?4:6),base=Math.floor(n/k);let extra=n-base*k;
   for(let i=0;i<k;i++){const v=base+(i<extra?1:0);if(!v)continue;
-    if(coins.length>=60){const q=coins[(Math.random()*coins.length)|0];q.v=(q.v||1)+v;continue}
+    if(coins.length>=30){const q=coins[(Math.random()*coins.length)|0];q.v=(q.v||1)+v;continue}
     coins.push({x,y,w:4,h:4,vx:rf(-1.6,1.6),vy:rf(-3.5,-1.5),t:0,px:x,py:y,sp:Math.random()*6,v})}}
 
 </script>
@@ -2849,7 +2849,7 @@ function render(al){
     g.fillStyle='#a8843e';g.fillRect(7,-3.6,2,3.6);g.restore();
     if(!c.open&&(tk>>4)%6===0){g.fillStyle='#fff6c8';g.beginPath();g.arc(x+3,y+1,.8,0,6.283);g.fill()}}
   for(const it of pickups){const y=it.y+Math.sin((it.t+al)/12)*2;drawItem(g,it.k,it.x,y,it)}
-  for(const c of coins){const x=lerp(c.px,c.x,al),y=lerp(c.py,c.y,al),w=(Math.abs(Math.cos(c.sp))*2+.4)*((c.v||1)>4?1.35:(c.v||1)>1?1.15:1);el(g,x,y,w,2.2*((c.v||1)>4?1.35:1));shape(g,(c.v||1)>1?'#e8c85a':'#c9a24a',.8)}
+  for(const c of coins){const x=lerp(c.px,c.x,al),y=lerp(c.py,c.y,al),w=(Math.abs(Math.cos(c.sp))*2+.4)*((c.v||1)>20?1.7:(c.v||1)>4?1.35:(c.v||1)>1?1.15:1);el(g,x,y,w,2.2*((c.v||1)>20?1.7:(c.v||1)>4?1.35:1));shape(g,(c.v||1)>1?'#e8c85a':'#c9a24a',.8)}
   // enemies
   for(const e of enemies)drawEnemy(g,e,al);CUR_E=null;
   drawIntroFx(g);
@@ -5324,7 +5324,7 @@ function renderIntro(){
   const fo=it.i===STORY.length-1?0:0;X.fillStyle=`rgba(0,0,0,${1-fi+fo})`;X.fillRect(0,0,cv.width,cv.height);
 }
 /* ---------- title menu ---------- */
-const DD_VERSION='4.4';
+const DD_VERSION='4.5';
 {const d=document.createElement('div');d.id='title';d.className='over';$('stage').append(d)}
 function buildTitle(){
   const box=document.createElement('div');box.className='tmenu';const fresh=typeof choosing!=='undefined'&&choosing;
@@ -8590,7 +8590,7 @@ const MPF={
   timeoutMs:8000,     // ms without any message before a peer counts as gone
   correctSnap:48,     // px: own-hero error above this snaps instead of blending
   correctBlend:.25,   // share of a small own-hero error corrected per frame
-  version:'4.4',      // must match between host and client
+  version:'4.5',      // must match between host and client
   /* ---------- couch co-op ---------- */
   maxPlayers:4,
   leash:VW*.78,       // px: heroes further apart than this get pulled back towards the group
@@ -13312,6 +13312,12 @@ setInterval(hudFit,400);addEventListener('resize',hudFit);
   g.save();g.translate(6,3);g.beginPath();g.moveTo(-6,-7);g.lineTo(6,-7);g.lineTo(6,1);g.quadraticCurveTo(6,8,0,12);g.quadraticCurveTo(-6,8,-6,1);g.closePath();shape(g,lg(g,-6,-7,6,12,'#8a6a40','#4a3018'),1.2);
   g.beginPath();g.moveTo(-4.2,-5.2);g.lineTo(4.2,-5.2);g.lineTo(4.2,.8);g.quadraticCurveTo(4.2,6,0,9);g.quadraticCurveTo(-4.2,6,-4.2,.8);g.closePath();g.fillStyle=(typeof CAPE!=='undefined'&&pl&&CAPE[pl.cls]?CAPE[pl.cls][0]:'#a02c2c');g.fill();
   g.fillStyle='#e8d4a0';g.beginPath();g.arc(0,0,1.7,0,6.283);g.fill();g.restore()}}
+
+/* v4.5: coins that have settled near each other pile into one fatter coin (same gold), so late floors never fill up with loose coins */
+{const _uc=updCoins;updCoins=function(){_uc();if(tk%8||coins.length<3)return;
+  const rest=coins.filter(c=>c.onGround&&!c.free&&c.t>40&&!c.got);
+  for(let i=0;i<rest.length;i++){const a=rest[i];if(a.got)continue;for(let j=i+1;j<rest.length;j++){const b=rest[j];if(b.got)continue;if(Math.abs(a.x-b.x)<22&&Math.abs(a.y-b.y)<14){a.v=(a.v||1)+(b.v||1);b.got=1;a.x=(a.x+b.x)/2;a.px=a.x}}}
+  if(rest.some(c=>c.got))coins=coins.filter(c=>!c.got)}}
 
 </script><script>/* js/necro2.js */
 /* v4.4: the Necromancer's dead rise as themselves. A slain foe comes back as that foe (its own body, its size, its
