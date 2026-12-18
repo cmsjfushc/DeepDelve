@@ -9,6 +9,10 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-18 leaderboard fix (database only, live now)
+- Players said the leaderboard wasn't updating. The database was taking scores (13 updates today), but `submit_score` refused any run with more than 3,000 kills or whose score was more than 20,000 over floors x 1,000 + kills x 15. A score adds the gold you carry, so long 50-floor runs with lots of gold were refused ('invalid') and never reached the board; the game kept retrying forever. Now kills up to 20,000 and 200,000 of room (migration `submit_score_allow_long_runs`; `tools/global-scores.sql` matches). Already-stuck scores go up the next time a player opens the game (the game keeps them due).
+- Not known for sure that this was the player's case: I couldn't see their score. If a board still looks stale, ask for the hero, floor and what the screen shows.
+
 ## 2026-12-18 v4.7: Necromancer servants fight like their foes (live once pushed)
 - Cause: an ally's attack is chosen by its kind (`sell` swings, `bow` shoots, anything else throws fire), and servants had kind `skel`, so every one threw fireballs. Now melee foes become `sell` (sword swings) and foes that shoot become `bow` (arrows); the risen boss swings. Test: a rat, goblin and skeleton servant became sell, sell, bow, and only arrows were fired.
 

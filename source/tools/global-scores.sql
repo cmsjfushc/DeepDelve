@@ -39,7 +39,7 @@ begin
      or p_score is null or p_score < 1 or p_won is null
      or p_hero is null or p_hero not in ('knight', 'ranger', 'pyro', 'rogue', 'cave', 'paladin', 'huntress', 'necro')
      or p_floor is null or p_floor not between 1 and 50 or (p_won and p_floor < 4)
-     or p_kills is null or p_kills not between 0 and 3000
+     or p_kills is null or p_kills not between 0 and 20000
      or p_diff is null or p_diff not between 0 and 3
      or p_heat is null or p_heat not between 0 and 7
      or p_heroes is null or p_heroes not between 1 and 4 then
@@ -47,7 +47,8 @@ begin
   end if;
   -- the most a run like this could be worth, with generous room for gold
   mult := (array[0.75, 1, 1.4, 1.8])[p_diff + 1] * (1 + 0.1 * p_heat);
-  cap := (p_floor * 1000 + p_kills * 15 + 20000 + case when p_won then 8000 else 0 end) * mult;
+  -- the score adds the gold you carry, which grows a lot over a 50-floor run, so the room above floors and kills is wide
+  cap := (p_floor * 1000 + p_kills * 15 + 200000 + case when p_won then 8000 else 0 end) * mult;
   if p_score > cap then return 'invalid'; end if;
 
   select * into old from public.scores where id = p_id for update;
