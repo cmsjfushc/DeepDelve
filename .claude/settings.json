@@ -9,5 +9,10 @@
   },
   "enabledPlugins": {
     "plan-progress@zycck-mods": true
+  },
+  "permissions": {
+    "allow": [
+      "mcp__Supabase__execute_sql"
+    ]
   }
 }

@@ -9,6 +9,9 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-18 Supabase queries no longer ask for approval
+- Added permissions.allow mcp__Supabase__execute_sql to .claude/settings.json (the user asked). It can run any SQL on the live database, so only run what a command or the user's request calls for; never delete or change player data unasked. Applies to new sessions with this repository.
+
 ## 2026-12-17 /tempannounce (live)
 - A 10 second message to everyone who has the game open: a 'temp' row plus a ping on Realtime channel deepdelve-news, games fetch the words and show a box for the seconds left (menus and runs). Each open game holds one websocket (closed a minute after the tab is hidden); the free plan allows about 200 at once, shared with co-op's backup route. Skill .claude/skills/tempannounce. Nothing sent yet.
 
