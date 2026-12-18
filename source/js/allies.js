@@ -7,8 +7,8 @@ const HIRE={
   bow:{n:'Bowman',cls:'ranger',hp:50,cape:['#2e6a7a','#16363e'],d:'Shoots from behind you.',pow:.75},
   witch:{n:'Hedge-witch',cls:'pyro',hp:45,cape:['#4a2e7a','#22143e'],d:'Throws fire and mends your wounds.',pow:.8}};
 const HIRE_ORDER=['sell','bow','witch'],HIRE_MAX=2;
-let allies=[],hireRun=0,hireRot=0;
-const hirePow=()=>(8+5*depth+WDMG[pl.wep]*.5)*((pl.cls==='necro'&&pl.st&&pl.st.dread)||1);
+let allies=[],hireRun=0,hireRot=0,comOrder='follow',curAlly=null;
+const hirePow=()=>(8+5*depth+WDMG[pl.wep]*.5)*((pl.cls==='necro'&&pl.st&&pl.st.dread)||1)*(curAlly?1+.12*(curAlly.rank||0):1);
 const hireCost=()=>Math.round((30+15*(depth-1))*(1+.35*hireRun)/5)*5;
 ACH.push({id:'hire1',n:'Coin for Steel',d:'Hire your first hireling.',i:'⚑'},{id:'hire10',n:'Company Captain',d:'Hire 10 hirelings.',i:'⚔'});
 /* controls: H on the keyboard (rebindable), R3 on a controller, a Hire button on touch screens */
@@ -46,8 +46,8 @@ function hire(){const p=pl;
   save.hired=(save.hired||0)+1;grant('hire1');if(save.hired>=10)grant('hire10');saveGame()}
 /* ---------- thinking ---------- */
 function allyTarget(a){let best=null,bd=1e9;const ax=a.x+5,ay=a.y+13;
-  for(const e of enemies){if(e.dead||e.sleep||e.hide||(e.alpha??1)<.4||e.k==='dummy'||e.k==='spar')continue;const dx=e.x+e.w/2-ax,dy=e.y+e.h/2-ay;if(Math.abs(dx)>230||Math.abs(dy)>90)continue;
-    if(!e.aggro&&Math.abs(e.x-pl.x)>180)continue;const d=Math.abs(dx)+Math.abs(dy)*1.5;if(d<bd){bd=d;best=e}}
+  for(const e of enemies){if(e.dead||e.sleep||e.hide||(e.alpha??1)<.4||e.k==='dummy'||e.k==='spar')continue;const dx=e.x+e.w/2-ax,dy=e.y+e.h/2-ay;const ch=comOrder==='charge',hd=comOrder==='hold';if(Math.abs(dx)>(ch?360:hd?150:230)||Math.abs(dy)>(ch?130:90))continue;
+    if(!ch&&!e.aggro&&Math.abs(e.x-pl.x)>180)continue;const d=Math.abs(dx)+Math.abs(dy)*1.5;if(d<bd){bd=d;best=e}}
   return best}
 /* walk one way. Hops steps and blocks up to 3 high, jumps a gap only when there is floor within reach, and otherwise stops
    at the edge (a.wait counts how long). `back`: stepping away from a foe, which never jumps anything */
@@ -79,13 +79,13 @@ function updAlly(a){
     a.lost=pit||inWall||dx>320||dy>150?(a.lost||0)+1:0;if(a.wait>0)a.wait--;if(a.ign>0)a.ign--;
     // no closer to the hero for a while, with nothing to fight: stuck
     const apart=dx>46||dy>44;if(!apart||a.state!=='normal'||a.busy){a.stuck=0;a.near=1e9}else{const d=dx+dy;if(d<a.near-5){a.near=d;a.stuck=0}else a.stuck=(a.stuck||0)+1}
-    if(safe&&(pit&&a.lost>12||dx>520||a.lost>60||a.wait>40&&apart&&!a.busy||a.stuck>55))allyWarp(a)}
+    if(safe&&(pit&&a.lost>12||comOrder!=='hold'&&(dx>520||a.lost>60||a.wait>40&&apart&&!a.busy||a.stuck>55)))allyWarp(a)}
   const idle=bi||(typeof HOL!=='undefined'&&HOL&&HOL.intro)||pl.state==='dead'||mode!=='play';
   const T=idle||a.ign>0?null:allyTarget(a),H=HIRE[a.k];a.busy=T?1:0;
   // can't get to that foe (it is across a gap): leave it and stay with the hero
   if(T&&a.k==='sell'&&a.wait>30){a.ign=150;a.wait=0}
   if(a.state==='normal'){
-    if(!T){if(idle)a.vx=appr(a.vx,0,.3);else allyFollow(a,2.1)}
+    if(!T){if(idle||comOrder==='hold')a.vx=appr(a.vx,0,.3);else allyFollow(a,2.1)}
     else{const dx=T.x+T.w/2-(a.x+5),ad=Math.abs(dx),dir=Math.sign(dx)||a.face;
       if(a.k==='sell'){if(ad>T.w/2+15)allyGo(a,dir,1.8);else{a.vx=appr(a.vx,0,.35);a.face=dir;if(a.cd<=0&&Math.abs(T.y+T.h-(a.y+a.h))<40){a.state='atk';a.t=0;a.ci=a.combo%3}}}
       else{const want=a.k==='bow'?100:90;

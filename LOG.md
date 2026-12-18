@@ -9,6 +9,13 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-18 v3.9: your company, hirelings that feel like allies (live once pushed)
+- New `js/company.js` (+ small edits in allies.js, mobile.js, gamepad.js): hirelings have names, voices (speech bubbles for arriving, kills, you hurt, a boss waking, new floors), ranks (Recruit, Soldier, Veteran, Champion: +20% health, +12% hit strength each, earned from foes that fall near them and floors survived) and now grow with the floors.
+- Orders on Y (L3 on a pad, Orders on touch): Follow, Hold, Charge.
+- A fallen recruit leaves a banner; H beside it rallies them for about half the price with their name and rank.
+- Company list with names, rank and health in the top right.
+- Open: the speech lines and rank numbers are a first guess; ask players how it feels. Not tested with a real controller or on a phone by hand.
+
 ## 2026-12-18 v3.8: each hero's web is built around how they play (live once pushed)
 - `js/web.js`: every hero has a sixth theme about their own mechanic (Knight Riposte parry, Ranger Barrage pierce and arrows, Pyro Conflagration blasts, Rogue Backstab, Caveman Rage, Paladin Faith and Smite, Huntress Mark and Snares, Necromancer Legion skeletons). Repeating signature skills add up with fading returns (`SIG`), so they keep helping but never break the game.
 - The old signature skills come back as unlocks (`UNL`: Second Wind, Cleave, Cyclone, Venom Tips, Blink, Phoenix, Flurry, Vanish, Choking Smoke, Ground Shaker, Sanctuary, Dread and more), one offered at a time on steps 5, 15, 25...

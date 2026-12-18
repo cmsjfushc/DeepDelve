@@ -41,7 +41,7 @@ const TB={};// action -> button
     b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up)}
   cl.append(mk('A','Attack','tk-a big'),mk('J','Jump','tk-j big'),mk('O','Roll','tk-o'),mk('S','Special','tk-s'),mk('W','Swap','tk-w sm'),mk('F','Flask','tk-f sm'),mk('B','Parry','tk-b sm'),mk('D','Use','tk-u'));
   const fb=document.createElement('b');fb.className='tbadge';TB.F.append(fb);
-  top.replaceChildren(mk('H','Hire','tk-h top'),mk('T','Skills','tk-t top'),mk('P','Pause','tk-p top'));
+  top.replaceChildren(mk('H','Hire','tk-h top'),mk('Y','Orders','tk-y top'),mk('T','Skills','tk-t top'),mk('P','Pause','tk-p top'));
   TOV.querySelector('.tbtns').replaceWith(cl);
   for(const b of TOV.querySelectorAll('button'))b.addEventListener('pointerdown',tapBuzz)}
 // Pause opens the pause menu; Skills opens the tree straight away (touch.js wired Pause; the others press keys)
@@ -78,6 +78,7 @@ function tovLive(){if(!pl||TOV.hidden)return;const p=pl,show=(b,v)=>{if(b.hidden
   show(TB.D,tk-useHint<8);
   const duel=typeof DUEL!=='undefined'&&DUEL&&DUEL.on,yard=typeof training!=='undefined'&&training;
   show(TB.H,!duel&&!yard&&typeof hireCost==='function');
+  if(TB.Y){show(TB.Y,!duel&&!yard&&typeof comOrder!=='undefined'&&allies.some(a=>a.state!=='dead'&&!a.snow));TB.Y.querySelector('.tl').textContent=typeof ORDERS!=='undefined'?ORDERS[comOrder].n:'Orders'}
   if(!TB.H.hidden){const c=hireCost(),full=allies.filter(a=>a.state!=='dead').length>=HIRE_MAX;TB.H.querySelector('.tl').textContent=full?'Full':'Hire '+c+'g';TB.H.classList.toggle('dim',full||p.gold<c)}
   show(TB.T,p.pts>0);
   if(!mTip&&document.body.classList.contains('mplay')&&innerHeight>innerWidth){mTip=true;setTimeout(()=>{if(pl&&mode==='play')toast('Tip','Turn your phone sideways for a bigger view')},2500)}}

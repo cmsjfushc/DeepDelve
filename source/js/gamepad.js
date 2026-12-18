@@ -21,7 +21,7 @@ const padStyle=()=>Object.hasOwn(PADNAMES,SET.padIcons)?SET.padIcons:padAuto;
 const padName=i=>PADNAMES[padStyle()][i]||'Button '+(i+1);
 
 /* what each button does in play. 12-15, 8 and 9 are fixed; the rest can be changed in Settings */
-const PADDEF={0:'J',1:'O',2:'A',3:'S',4:'F',5:'B',6:'W',7:'A',8:'T',9:'P',11:'H',12:'J',13:'D',14:'L',15:'R',17:'T'};
+const PADDEF={0:'J',1:'O',2:'A',3:'S',4:'F',5:'B',6:'W',7:'A',8:'T',9:'P',10:'Y',11:'H',12:'J',13:'D',14:'L',15:'R',17:'T'};
 const PADFREE=[0,1,2,3,4,5,6,7,10,11];
 const PADB={};
 function applyPad(){for(const k in PADB)delete PADB[k];Object.assign(PADB,PADDEF);
