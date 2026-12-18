@@ -8,7 +8,7 @@ const HIRE={
   witch:{n:'Hedge-witch',cls:'pyro',hp:45,cape:['#4a2e7a','#22143e'],d:'Throws fire and mends your wounds.',pow:.8}};
 const HIRE_ORDER=['sell','bow','witch'],HIRE_MAX=2;
 let allies=[],hireRun=0,hireRot=0;
-const hirePow=()=>8+5*depth+WDMG[pl.wep]*.5;
+const hirePow=()=>(8+5*depth+WDMG[pl.wep]*.5)*((pl.cls==='necro'&&pl.st&&pl.st.dread)||1);
 const hireCost=()=>Math.round((30+15*(depth-1))*(1+.35*hireRun)/5)*5;
 ACH.push({id:'hire1',n:'Coin for Steel',d:'Hire your first hireling.',i:'⚑'},{id:'hire10',n:'Company Captain',d:'Hire 10 hirelings.',i:'⚔'});
 /* controls: H on the keyboard (rebindable), R3 on a controller, a Hire button on touch screens */
@@ -35,9 +35,9 @@ function allyWarp(a){const puff=(n,s)=>burst(a.x+5,a.y+13,'#9ab8ff',n,{sp:s,glow
 function hire(){const p=pl;
   if(!p||mode!=='play'||p.state==='dead'||bi||(typeof HOL!=='undefined'&&HOL&&HOL.intro))return;
   if(typeof training!=='undefined'&&training){toast('No hirelings in the yard','Practice on your own');return}
-  if(allies.filter(a=>a.state!=='dead'&&!a.snow).length>=HIRE_MAX){toast('Your company is full','Two hirelings at a time');sfx('deny');return}
+  if(allies.filter(a=>a.state!=='dead'&&!a.snow&&!a.skel).length>=HIRE_MAX){toast('Your company is full','Two hirelings at a time');sfx('deny');return}
   const cost=hireCost();if(p.gold<cost){toast('Not enough gold','A hireling costs '+cost+' gold right now');sfx('deny');return}
-  p.gold-=cost;hireRun++;const have=new Set(allies.filter(a=>a.state!=='dead'&&!a.snow).map(a=>a.k));
+  p.gold-=cost;hireRun++;const have=new Set(allies.filter(a=>a.state!=='dead'&&!a.snow&&!a.skel).map(a=>a.k));
   let k=HIRE_ORDER[hireRot%3];for(let i=0;i<3&&have.has(k);i++){hireRot++;k=HIRE_ORDER[hireRot%3]}hireRot++;
   if(save.hirePick&&HIRE[save.hirePick])k=save.hirePick;// chosen in camp (Camp folk): always this kind
   const a=newAlly(k,allySpot(),p.y-34);a.vy=1;
@@ -113,7 +113,7 @@ function updAlly(a){
 /* they get hurt by swings they stand in and arrows they stop */
 function hurtAlly(a,d,fromX){if(a.inv>0||a.state==='dead')return false;d=Math.max(1,Math.round(d));a.hp-=d;a.inv=40;num(a.x+5,a.y-4,d,'#9ab8ff',.9);burst(a.x+5,a.y+10,'#6a0e16',8,{sp:2});sfx('hit',a.x);
   a.vx=Math.sign(a.x+5-fromX||1)*1.6;a.vy=-1.6;if(a.state!=='atk'||a.k!=='sell'){a.state='hurt';a.t=0}
-  if(a.hp<=0){a.hp=0;a.state='dead';a.t=0;a.vy=-2.6;burst(a.x+5,a.y+10,'#b3192c',24,{sp:2.8,life:40});toast('Your '+HIRE[a.k].n.toLowerCase()+' has fallen');sfx('kill',a.x)}return true}
+  if(a.hp<=0){a.hp=0;a.state='dead';a.t=0;a.vy=-2.6;burst(a.x+5,a.y+10,'#b3192c',24,{sp:2.8,life:40});if(!a.skel)toast('Your '+HIRE[a.k].n.toLowerCase()+' has fallen');sfx('kill',a.x)}return true}
 function allyHurtTick(a){if(a.inv>0||a.state==='dead')return;const box={x:a.x-6,y:a.y,w:a.w+12,h:a.h};
   for(const e of enemies){if(e.dead||e.sleep||e.hide||!e.aggro||e.stun>0||(e.alpha??1)<.5)continue;if(/^(walk|rest|intro|roar|phase|sunk|emerge|crouch|kneel|rise|appear|mv)$|W$|^(wind|draw|swell)/.test(e.st||'walk'))continue;if(ET[e.k].dmg<=0)continue;
     if(ov(box,e)){hurtAlly(a,e.dmg*.6,e.x+e.w/2);return}}
@@ -129,7 +129,7 @@ function allyCape(a){const J=rig(RIG[a.cls],heroPose(a,0)),f=a.face,bx=a.x+5,by=
 /* a new run starts alone; a new floor brings your company down the stairs with you, a little rested */
 {const _sr=startRun;startRun=function(...a){allies=[];hireRun=0;hireRot=0;const r=_sr(...a);
   if(pl&&!save.hireTip&&!daily){save.hireTip=1;saveGame();setTimeout(()=>{if(pl&&mode==='play')toast('New: hirelings',kpress('H')+' to spend gold on a sellsword, bowman or hedge-witch')},3200)}return r}}
-{const _gl=genLevel;genLevel=function(){const r=_gl.apply(this,arguments);allies=allies.filter(a=>a.state!=='dead'&&!a.snow);
+{const _gl=genLevel;genLevel=function(){const r=_gl.apply(this,arguments);allies=allies.filter(a=>a.state!=='dead'&&!a.snow&&!a.skel);
   for(const a of allies){a.x=allySpot();a.y=pl.y-4;a.px=a.x;a.py=a.y;a.vx=a.vy=0;a.state='normal';a.t=0;a.lost=a.wait=a.stuck=a.ign=0;a.near=1e9;a.hp=Math.min(a.max,a.hp+Math.round(a.max*.4));a.cape=mkChain(7,a.x,a.y+6,3.1)}return r}}
 /* ---------- drawing: the heroes' own rigs in company colours ---------- */
 function drawAlly(g,a,al){const x=lerp(a.px,a.x,al)+5,y=lerp(a.py,a.y,al)+a.h;if(x<cam.x-40||x>cam.x+VW+40)return;
@@ -145,6 +145,6 @@ function drawAlly(g,a,al){const x=lerp(a.px,a.x,al)+5,y=lerp(a.py,a.y,al)+a.h;if
 {const _f=drawIntroFx;drawIntroFx=function(g){const r=_f(g);if(allies.length&&pl&&mode!=='camp'){const al=0;for(const a of allies)drawAlly(g,a,al)}return r}}
 /* HUD: cost and company size */
 {const _r=render;render=function(al){_r(al);if(!pl||(typeof TOV!=='undefined'&&!TOV.hidden&&onTouch())||titleOn||introOn||(typeof atCamp==='function'&&atCamp())||mode!=='play'||$('hud').style.opacity==='0'||$('hud').hidden||(typeof DUEL!=='undefined'&&DUEL&&DUEL.on))return;
-  const n=allies.filter(a=>a.state!=='dead'&&!a.snow).length,c=hireCost();X.setTransform(1,0,0,1,0,0);X.font=`600 ${6.5*K}px Rubik,sans-serif`;X.textAlign='right';
+  const n=allies.filter(a=>a.state!=='dead'&&!a.snow&&!a.skel).length,c=hireCost();X.setTransform(1,0,0,1,0,0);X.font=`600 ${6.5*K}px Rubik,sans-serif`;X.textAlign='right';
   X.fillStyle=pl.gold>=c&&n<HIRE_MAX?'#e2c272':'rgba(220,214,200,.78)';X.fillText(n>=HIRE_MAX?`Hirelings ${n} of ${HIRE_MAX}`:`Hire for ${c} gold${kx(kp('H'))}, ${n} of ${HIRE_MAX}`,cv.width-10*K,(pl.shards?28:18)*K)}}
 /* the hedge-witch's heal sound exists already (shaman); keep the bell for arrivals */

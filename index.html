@@ -5302,7 +5302,7 @@ function renderIntro(){
   const fo=it.i===STORY.length-1?0:0;X.fillStyle=`rgba(0,0,0,${1-fi+fo})`;X.fillRect(0,0,cv.width,cv.height);
 }
 /* ---------- title menu ---------- */
-const DD_VERSION='3.3';
+const DD_VERSION='3.4';
 {const d=document.createElement('div');d.id='title';d.className='over';$('stage').append(d)}
 function buildTitle(){
   const box=document.createElement('div');box.className='tmenu';const fresh=typeof choosing!=='undefined'&&choosing;
@@ -7071,7 +7071,7 @@ const HIRE={
   witch:{n:'Hedge-witch',cls:'pyro',hp:45,cape:['#4a2e7a','#22143e'],d:'Throws fire and mends your wounds.',pow:.8}};
 const HIRE_ORDER=['sell','bow','witch'],HIRE_MAX=2;
 let allies=[],hireRun=0,hireRot=0;
-const hirePow=()=>8+5*depth+WDMG[pl.wep]*.5;
+const hirePow=()=>(8+5*depth+WDMG[pl.wep]*.5)*((pl.cls==='necro'&&pl.st&&pl.st.dread)||1);
 const hireCost=()=>Math.round((30+15*(depth-1))*(1+.35*hireRun)/5)*5;
 ACH.push({id:'hire1',n:'Coin for Steel',d:'Hire your first hireling.',i:'⚑'},{id:'hire10',n:'Company Captain',d:'Hire 10 hirelings.',i:'⚔'});
 /* controls: H on the keyboard (rebindable), R3 on a controller, a Hire button on touch screens */
@@ -7098,9 +7098,9 @@ function allyWarp(a){const puff=(n,s)=>burst(a.x+5,a.y+13,'#9ab8ff',n,{sp:s,glow
 function hire(){const p=pl;
   if(!p||mode!=='play'||p.state==='dead'||bi||(typeof HOL!=='undefined'&&HOL&&HOL.intro))return;
   if(typeof training!=='undefined'&&training){toast('No hirelings in the yard','Practice on your own');return}
-  if(allies.filter(a=>a.state!=='dead'&&!a.snow).length>=HIRE_MAX){toast('Your company is full','Two hirelings at a time');sfx('deny');return}
+  if(allies.filter(a=>a.state!=='dead'&&!a.snow&&!a.skel).length>=HIRE_MAX){toast('Your company is full','Two hirelings at a time');sfx('deny');return}
   const cost=hireCost();if(p.gold<cost){toast('Not enough gold','A hireling costs '+cost+' gold right now');sfx('deny');return}
-  p.gold-=cost;hireRun++;const have=new Set(allies.filter(a=>a.state!=='dead'&&!a.snow).map(a=>a.k));
+  p.gold-=cost;hireRun++;const have=new Set(allies.filter(a=>a.state!=='dead'&&!a.snow&&!a.skel).map(a=>a.k));
   let k=HIRE_ORDER[hireRot%3];for(let i=0;i<3&&have.has(k);i++){hireRot++;k=HIRE_ORDER[hireRot%3]}hireRot++;
   if(save.hirePick&&HIRE[save.hirePick])k=save.hirePick;// chosen in camp (Camp folk): always this kind
   const a=newAlly(k,allySpot(),p.y-34);a.vy=1;
@@ -7176,7 +7176,7 @@ function updAlly(a){
 /* they get hurt by swings they stand in and arrows they stop */
 function hurtAlly(a,d,fromX){if(a.inv>0||a.state==='dead')return false;d=Math.max(1,Math.round(d));a.hp-=d;a.inv=40;num(a.x+5,a.y-4,d,'#9ab8ff',.9);burst(a.x+5,a.y+10,'#6a0e16',8,{sp:2});sfx('hit',a.x);
   a.vx=Math.sign(a.x+5-fromX||1)*1.6;a.vy=-1.6;if(a.state!=='atk'||a.k!=='sell'){a.state='hurt';a.t=0}
-  if(a.hp<=0){a.hp=0;a.state='dead';a.t=0;a.vy=-2.6;burst(a.x+5,a.y+10,'#b3192c',24,{sp:2.8,life:40});toast('Your '+HIRE[a.k].n.toLowerCase()+' has fallen');sfx('kill',a.x)}return true}
+  if(a.hp<=0){a.hp=0;a.state='dead';a.t=0;a.vy=-2.6;burst(a.x+5,a.y+10,'#b3192c',24,{sp:2.8,life:40});if(!a.skel)toast('Your '+HIRE[a.k].n.toLowerCase()+' has fallen');sfx('kill',a.x)}return true}
 function allyHurtTick(a){if(a.inv>0||a.state==='dead')return;const box={x:a.x-6,y:a.y,w:a.w+12,h:a.h};
   for(const e of enemies){if(e.dead||e.sleep||e.hide||!e.aggro||e.stun>0||(e.alpha??1)<.5)continue;if(/^(walk|rest|intro|roar|phase|sunk|emerge|crouch|kneel|rise|appear|mv)$|W$|^(wind|draw|swell)/.test(e.st||'walk'))continue;if(ET[e.k].dmg<=0)continue;
     if(ov(box,e)){hurtAlly(a,e.dmg*.6,e.x+e.w/2);return}}
@@ -7192,7 +7192,7 @@ function allyCape(a){const J=rig(RIG[a.cls],heroPose(a,0)),f=a.face,bx=a.x+5,by=
 /* a new run starts alone; a new floor brings your company down the stairs with you, a little rested */
 {const _sr=startRun;startRun=function(...a){allies=[];hireRun=0;hireRot=0;const r=_sr(...a);
   if(pl&&!save.hireTip&&!daily){save.hireTip=1;saveGame();setTimeout(()=>{if(pl&&mode==='play')toast('New: hirelings',kpress('H')+' to spend gold on a sellsword, bowman or hedge-witch')},3200)}return r}}
-{const _gl=genLevel;genLevel=function(){const r=_gl.apply(this,arguments);allies=allies.filter(a=>a.state!=='dead'&&!a.snow);
+{const _gl=genLevel;genLevel=function(){const r=_gl.apply(this,arguments);allies=allies.filter(a=>a.state!=='dead'&&!a.snow&&!a.skel);
   for(const a of allies){a.x=allySpot();a.y=pl.y-4;a.px=a.x;a.py=a.y;a.vx=a.vy=0;a.state='normal';a.t=0;a.lost=a.wait=a.stuck=a.ign=0;a.near=1e9;a.hp=Math.min(a.max,a.hp+Math.round(a.max*.4));a.cape=mkChain(7,a.x,a.y+6,3.1)}return r}}
 /* ---------- drawing: the heroes' own rigs in company colours ---------- */
 function drawAlly(g,a,al){const x=lerp(a.px,a.x,al)+5,y=lerp(a.py,a.y,al)+a.h;if(x<cam.x-40||x>cam.x+VW+40)return;
@@ -7208,7 +7208,7 @@ function drawAlly(g,a,al){const x=lerp(a.px,a.x,al)+5,y=lerp(a.py,a.y,al)+a.h;if
 {const _f=drawIntroFx;drawIntroFx=function(g){const r=_f(g);if(allies.length&&pl&&mode!=='camp'){const al=0;for(const a of allies)drawAlly(g,a,al)}return r}}
 /* HUD: cost and company size */
 {const _r=render;render=function(al){_r(al);if(!pl||(typeof TOV!=='undefined'&&!TOV.hidden&&onTouch())||titleOn||introOn||(typeof atCamp==='function'&&atCamp())||mode!=='play'||$('hud').style.opacity==='0'||$('hud').hidden||(typeof DUEL!=='undefined'&&DUEL&&DUEL.on))return;
-  const n=allies.filter(a=>a.state!=='dead'&&!a.snow).length,c=hireCost();X.setTransform(1,0,0,1,0,0);X.font=`600 ${6.5*K}px Rubik,sans-serif`;X.textAlign='right';
+  const n=allies.filter(a=>a.state!=='dead'&&!a.snow&&!a.skel).length,c=hireCost();X.setTransform(1,0,0,1,0,0);X.font=`600 ${6.5*K}px Rubik,sans-serif`;X.textAlign='right';
   X.fillStyle=pl.gold>=c&&n<HIRE_MAX?'#e2c272':'rgba(220,214,200,.78)';X.fillText(n>=HIRE_MAX?`Hirelings ${n} of ${HIRE_MAX}`:`Hire for ${c} gold${kx(kp('H'))}, ${n} of ${HIRE_MAX}`,cv.width-10*K,(pl.shards?28:18)*K)}}
 /* the hedge-witch's heal sound exists already (shaman); keep the bell for arrivals */
 
@@ -8572,7 +8572,7 @@ const MPF={
   timeoutMs:8000,     // ms without any message before a peer counts as gone
   correctSnap:48,     // px: own-hero error above this snaps instead of blending
   correctBlend:.25,   // share of a small own-hero error corrected per frame
-  version:'3.3',      // must match between host and client
+  version:'3.4',      // must match between host and client
   /* ---------- couch co-op ---------- */
   maxPlayers:4,
   leash:VW*.78,       // px: heroes further apart than this get pulled back towards the group
@@ -11830,7 +11830,7 @@ addEventListener('keydown',ev=>{if(!pl||mode!=='play'||paused||ev.repeat)return;
 {const _t=tick;tick=function(){const r=_t.apply(this,arguments);try{const hb=document.getElementById('hotbar');if(!hb)return r;
   const show=!!(pl&&mode==='play'&&inputMode==='kb'&&!(typeof training!=='undefined'&&training&&false)&&SET.hotbar!==false);if(hb.hidden===show)hb.hidden=!show;if(!show||tk%4)return r;
   const p=pl,B=hb.children;
-  const st=[[p.scd>0?p.scd/p.st.spCd:0,p.scd>0],[p.pot>0?0:1,p.pot<1],[0,!(p.wpns&&p.wpns.length>1)],[0,!(allies&&typeof hireCost==='function')||(p.gold<hireCost())||allies.filter(a=>a.state!=='dead'&&!a.snow).length>=HIRE_MAX]];
+  const st=[[p.scd>0?p.scd/p.st.spCd:0,p.scd>0],[p.pot>0?0:1,p.pot<1],[0,!(p.wpns&&p.wpns.length>1)],[0,!(allies&&typeof hireCost==='function')||(p.gold<hireCost())||allies.filter(a=>a.state!=='dead'&&!a.snow&&!a.skel).length>=HIRE_MAX]];
   for(let i=0;i<4;i++){const b=B[i],[cd,off]=st[i];const lab=HOT[i][1]()+(i===1?' '+p.pot:'');
     if(b.lastChild.textContent!==lab)b.lastChild.textContent=lab;b.firstChild.style.height=(cd*100).toFixed(0)+'%';b.classList.toggle('off',!!off)}}catch(e){}return r}}
 /* the Bestiary and boss names follow */
@@ -12040,7 +12040,7 @@ const RUNKEEP=['hp','gold','pot','potMax','kills','cards','rel','relics','wpns',
 function runSaveOk(){return pl&&mode==='play'&&pl.state!=='dead'&&!daily&&!(typeof training!=='undefined'&&training)&&!(typeof RUSH!=='undefined'&&RUSH)&&!(typeof duelOn==='function'&&duelOn())&&!(typeof NET!=='undefined'&&NET.role)&&!(typeof XM!=='undefined'&&XM&&XM.active)}
 function runSave(){if(!runSaveOk())return false;const P={};for(const k of RUNKEEP)if(pl[k]!==undefined)P[k]=JSON.parse(JSON.stringify(pl[k]));
   save.run={cls:pl.cls,depth,FINAL,at:Date.now(),pl:P,RS:RS?JSON.parse(JSON.stringify(RS)):null,heat:typeof RUNHEAT!=='undefined'?RUNHEAT.slice():[],snow:!!(typeof XM!=='undefined'&&XM&&XM.snow),
-    hire:(typeof allies!=='undefined'?allies.filter(a=>a.state!=='dead'&&!a.snow).map(a=>a.k):[])};saveGame();return true}
+    hire:(typeof allies!=='undefined'?allies.filter(a=>a.state!=='dead'&&!a.snow&&!a.skel).map(a=>a.k):[])};saveGame();return true}
 {const _cf=cardOnFloor;cardOnFloor=function(){const r=_cf.apply(this,arguments);try{runSave()}catch(e){}return r}}
 addEventListener('pagehide',()=>{try{runSave()}catch(e){}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)try{runSave()}catch(e){}});
@@ -12662,6 +12662,101 @@ for(const F of FOLK){const add=FOLKADD[F.k];if(add){const o=F.ups;F.ups=()=>o().
   if(metaHas('fl5')){pl.potMax++;pl.pot++}if(metaHas('ct5'))pl.gold+=60;if(metaHas('ct4')&&fl===1)pl.reroll=(pl.reroll||0)+1;return r}}
 {const _de=damageEnemy;damageEnemy=function(e,d,dir,kb,o={}){if(metaHas('lb6')&&typeof d==='number'&&(e.elN||e.mini||ET[e.k].isBoss))d=Math.round(d*1.06);return _de(e,d,dir,kb,o)}}
 {const _gx=gainXp;gainXp=function(n){return _gx(metaHas('lb5')?Math.round(n*1.1):n)}}
+
+</script><script>/* js/heroes3.js */
+/* Deepdelve: the Paladin, Huntress and Necromancer stop being reskins. Each keeps its base fighting style (see heroes2.js)
+   but gets a mechanic only they have, shown on screen and with its own skill branch:
+   - Paladin: FAITH. Every melee hit builds Faith. At full Faith the next swing sends a Smite, a wave of light that rolls
+     along the floor and hits everything in its path. Holy Storm leaves Consecrated Ground: foes standing in it burn, you heal.
+   - Huntress: HUNTER'S MARK. Your first arrow marks a foe: it takes 35% more damage from you, and killing it cuts your
+     Arrow Storm recharge and passes the mark on. Rolling drops a Snare that stuns and cuts the first foe to step on it.
+   - Necromancer: RAISE DEAD. Foes you (or your minions) kill rise as skeletons that fight for you for 14 seconds (three
+     at a time), and Soul Nova calls two more. */
+HIRE.skel={n:'Risen Dead',cls:'knight',hp:26,cape:['#1a3a22','#08150c'],d:'A skeleton raised to fight for you.',pow:.4};
+const H3={smites:[],zones:[],snares:[]};
+const isH3=c=>pl&&pl.cls===c;
+const ranks3=id=>(pl&&pl.ranks&&pl.ranks[id])||0;
+/* skill branches */
+{const add=(k,br)=>{TREE[k].push(br);for(const n of br.s)T2AP[n.id]=n.ap};
+ add('paladin',{n:'Light',c:'#fff0b0',s:[T2('pa_fervor','Fervor','Smite needs 1 fewer hit per rank.',3,(s,r)=>{s.faithNeed=(s.faithNeed||8)-r}),T2('pa_wide','Wide Smite','Smite deals +40% damage per rank.',2,(s,r)=>{s.smiteX=(s.smiteX||1)+.4*r}),T2('pa_ground','Hallowed Ground','Consecrated Ground lasts 40% longer and is wider, per rank.',2,(s,r)=>{s.groundX=(s.groundX||1)+.4*r}),T2('pa_sanct','Sanctuary','Consecrated Ground heals twice as much.',1,(s,r)=>{s.sanct=1})]});
+ add('huntress',{n:'Hunt',c:'#ff9a8a',s:[T2('hu_deadeye','Deadeye','Your mark adds +15% more damage per rank.',3,(s,r)=>{s.markX=(s.markX||.35)+.15*r}),T2('hu_jaws','Iron Jaws','You can lay one more Snare per rank.',2,(s,r)=>{s.snares=(s.snares||2)+r}),T2('hu_thrill','Thrill','Killing your mark recharges Arrow Storm 15% more, per rank.',2,(s,r)=>{s.thrill=(s.thrill||.3)+.15*r}),T2('hu_barbs','Barbs','Snares hit 50% harder per rank.',2,(s,r)=>{s.barbs=(s.barbs||1)+.5*r})]});
+ add('necro',{n:'Legion',c:'#6cff9a',s:[T2('ne_legion','Legion','Raise one more skeleton at a time, per rank.',2,(s,r)=>{s.legion=(s.legion||3)+r}),T2('ne_bonearm','Bone Armour','Skeletons have 40% more health per rank.',3,(s,r)=>{s.boneHp=(s.boneHp||1)+.4*r}),T2('ne_chill','Grave Chill','Skeletons last 4 seconds longer per rank.',2,(s,r)=>{s.boneT=(s.boneT||14)+4*r}),T2('ne_dread','Dread','Skeletons hit 60% harder.',1,(s,r)=>{s.dread=1.6})]})}
+/* new text for the hero cards and move lists */
+for(const[k,t]of Object.entries({
+ paladin:'A holy warrior. Every blow builds Faith; at full Faith your next swing sends a Smite along the floor. Holy Storm leaves Consecrated Ground that burns foes and heals you.',
+ huntress:'A winter hunter. Your first arrow marks a foe for extra damage; killing it recharges your Arrow Storm. Roll to drop Snares that stun and cut.',
+ necro:'A pale mage of the grave. Foes that die rise as skeletons that fight for you. Soul Nova calls more, and heals you for each foe it touches.'}))CLS[k].desc=t;
+if(typeof MOVES!=='undefined'){
+ MOVES.paladin=['Tap attack: 3-hit mace combo. Every hit builds Faith','At full Faith your next swing also sends a Smite along the floor','{B}: parry a white-glow blow just before it lands','{S}: Holy Storm (heals you, leaves Consecrated Ground)'];
+ MOVES.huntress=['Tap attack: frost arrow. The first one marks a foe (+35% damage, and a kill recharges Arrow Storm)','Hold attack: full draw, pierces everything','Roll: drops a Snare that stuns and cuts the first foe to step on it','{S}: Arrow Storm'];
+ MOVES.necro=['Tap attack: soul bolt (drains life from kills)','Foes that die rise as skeletons for 14 seconds (three at a time)','Hold attack: a stream of soul fire','{S}: Soul Nova (calls two skeletons, heals you for each foe it hits)']}
+/* ---------- Paladin ---------- */
+const faithNeed=()=>Math.max(3,(pl.st&&pl.st.faithNeed)||8);
+{const _de=damageEnemy;damageEnemy=function(e,d,dir,kb,o={}){const p=pl,r=_de(e,d,dir,kb,o);
+  if(p&&p.cls==='paladin'&&!o.dot&&!o.ranged&&!o.smite&&!o.zone&&!o.env&&r!=='blocked'&&p.state!=='dead'){const n=faithNeed();if((p.faith||0)<n){p.faith=(p.faith||0)+1;if(p.faith>=n){p.faithFull=tk;sfx('relic');num(p.x+5,p.y-22,'Smite ready','#fff0b0',1.1);rings.push({x:p.x+5,y:p.y+12,r:30,t:0,c:'255,236,170'})}}}
+  return r}}
+{const _sa=startAttack;startAttack=function(i){const p=pl,go=p&&p.cls==='paladin'&&(p.faith||0)>=faithNeed()&&p.state!=='dead';_sa.apply(this,arguments);
+  if(go){p.faith=0;const x=p.x+5+p.face*10,y=p.y+p.h-2;H3.smites.push({x,y,dir:p.face,t:0,w:8,hit:new Set(),d:Math.round(baseDmg()*1.5*(p.st.smiteX||1))});burst(x,y,'#fff3c0',14,{sp:2.4,glow:1,life:22});sfx('swoop',p.x)}}}
+{const _up=updatePlayer;updatePlayer=function(){const p=pl,was=p&&p.state;_up();if(!p||p.cls!=='paladin'||p.state!=='spin'||was==='spin')return;
+  const R=Math.round(62*(p.st.groundX||1)),T=Math.round(300*(p.st.groundX||1));H3.zones.push({x:p.x+5,y:p.y+p.h,r:R,t:T,max:T,k:p.st.sanct?2:1})}}
+/* ---------- Huntress ---------- */
+const markOf=p=>p&&p.mk?enemies.find(q=>q.id===p.mk&&!q.dead):null;
+{const _de=damageEnemy;damageEnemy=function(e,d,dir,kb,o={}){const p=pl;let mark=false;
+  if(p&&p.cls==='huntress'&&!o.dot&&!o.env&&e.id===p.mk&&!e.dead){d=Math.round(d*(1+(p.st.markX||.35)));mark=true}
+  const r=_de(e,d,dir,kb,o);
+  if(p&&p.cls==='huntress'&&!o.dot&&!o.env&&r!=='blocked'){
+    if(o.ranged&&!e.dead&&!markOf(p)&&e.k!=='dummy'){p.mk=e.id;rings.push({x:e.x+e.w/2,y:e.y+e.h/2,r:22,t:0,c:'255,120,110'});sfx('lock')}
+    if(mark&&e.dead){const t=Math.min(.9,p.st.thrill||.3);p.scd=Math.floor((p.scd||0)*(1-t));num(p.x+5,p.y-22,'Mark claimed','#ff9a8a',1);
+      let best=null,bd=220;for(const q of enemies)if(!q.dead&&!q.hide&&!q.sleep&&q!==e){const dd=Math.abs(q.x-e.x)+Math.abs(q.y-e.y);if(dd<bd){bd=dd;best=q}}p.mk=best?best.id:0}}
+  return r}}
+{const _up=updatePlayer;updatePlayer=function(){const p=pl,was=p&&p.state;_up();if(!p||p.cls!=='huntress'||p.state!=='roll'||was==='roll')return;
+  const max=p.st.snares||2;H3.snares=H3.snares.filter(s=>!s.dead);if(H3.snares.length>=max)H3.snares.shift();
+  H3.snares.push({x:p.x+5-p.face*8,y:p.y+p.h,t:900,arm:24,d:Math.round(baseDmg()*.9*(p.st.barbs||1))});burst(p.x+5,p.y+p.h,'#9aa4b4',6,{sp:1,up:.4,life:14})}}
+/* ---------- Necromancer ---------- */
+const skels=()=>allies.filter(a=>a.skel&&a.state!=='dead');
+function raiseSkel(x,y){if(!pl||pl.cls!=='necro'||(typeof training!=='undefined'&&training))return;const cap=pl.st.legion||3;if(skels().length>=cap)return;
+  const a=newAlly('skel',x-5,y-20,true);a.skel=1;a.ttl=Math.round(60*(pl.st.boneT||14));a.max=a.hp=Math.round(a.max*.5*(pl.st.boneHp||1));a.inv=20;
+  burst(x,y,'#6cff9a',16,{sp:2,glow:1,g:-.04,life:26});rings.push({x,y:y+8,r:24,t:0,c:'110,255,160'});sfx('hex',x)}
+{const _k=killEnemy;killEnemy=function(e){const was=e.dead;_k(e);if(was||!e.dead||!pl||pl.cls!=='necro'||ET[e.k].isBoss||e.k==='dummy'||e.small)return;raiseSkel(e.x+e.w/2,e.y+e.h)}}
+{const _up=updatePlayer;updatePlayer=function(){const p=pl,was=p&&p.state;_up();if(!p||p.cls!=='necro'||p.state!=='nova'||was==='nova')return;raiseSkel(p.x-14,p.y+p.h);raiseSkel(p.x+24,p.y+p.h)}}
+{const _da=drawAlly;drawAlly=function(g,a,al){if(!a.skel)return _da.apply(this,arguments);const was=PALF;PALF=NEWHEROES.necro.pal;try{return _da.apply(this,arguments)}finally{PALF=was}}}
+/* ---------- the tick: smites, ground, snares, minion timers ---------- */
+{const _t=tick;tick=function(){const r=_t.apply(this,arguments);
+  if(!pl||mode!=='play'||paused||titleOn||stop>0)return r;
+  for(const s of H3.smites){if(s.w>0){s.w--;continue}s.t++;s.x+=s.dir*3.4;const nx=Math.floor((s.x+s.dir*6)/TS),ny=Math.floor((s.y-4)/TS);if(s.t>58||solid(nx,ny)){s.dead=1;burst(s.x,s.y-8,'#fff3c0',10,{sp:2,glow:1,life:18});continue}
+    if(s.t%3===0)burst(s.x,s.y-6,'#ffe9a0',2,{sp:1,glow:1,g:-.03,life:14});
+    const box={x:s.x-6,y:s.y-30,w:12,h:34};for(const e of enemies)if(!e.dead&&!e.hide&&!e.sleep&&!s.hit.has(e)&&ov(box,e)){s.hit.add(e);damageEnemy(e,s.d,s.dir,2.2,{big:1,smite:1});burst(e.x+e.w/2,e.y+e.h/2,'#fff3c0',12,{sp:2.6,glow:1,life:20});doShake(3)}}
+  H3.smites=H3.smites.filter(s=>!s.dead);
+  for(const z of H3.zones){z.t--;if(z.t%20===0){const p=pl;
+      if(Math.abs(p.x+5-z.x)<z.r&&Math.abs(p.y+p.h-z.y)<40&&p.state!=='dead'){const h=Math.ceil(p.max*.012*z.k);p.hp=Math.min(p.max,p.hp+h);hudKey=''}
+      for(const e of enemies)if(!e.dead&&!e.hide&&!e.sleep&&Math.abs(e.x+e.w/2-z.x)<z.r+e.w/2&&Math.abs(e.y+e.h-z.y)<46)damageEnemy(e,Math.max(1,Math.round(baseDmg()*.3)),0,0,{dot:1,zone:1,small:1,c:'#ffe9a0'})}}
+  H3.zones=H3.zones.filter(z=>z.t>0);
+  for(const s of H3.snares){s.t--;if(s.arm>0){s.arm--;continue}
+    for(const e of enemies)if(!e.dead&&!e.hide&&!e.sleep&&!ET[e.k].fly&&Math.abs(e.x+e.w/2-s.x)<9+e.w/2&&Math.abs(e.y+e.h-s.y)<10){
+      damageEnemy(e,s.d,Math.sign(e.x-s.x)||1,.4,{small:1,snare:1});if(!e.dead){e.stun=ET[e.k].isBoss?30:110;addStatus(e,'bleed',2)}burst(s.x,s.y-3,'#c8ccd6',14,{sp:2.2,glow:1,life:20});sfx('hit',s.x);s.dead=1;break}}
+  H3.snares=H3.snares.filter(s=>!s.dead&&s.t>0);
+  for(const a of allies)if(a.skel&&a.state!=='dead'&&--a.ttl<=0){a.hp=0;a.state='dead';a.t=0;a.vy=-2;burst(a.x+5,a.y+10,'#6cff9a',14,{sp:2,glow:1,life:26})}
+  return r}}
+/* a new floor clears everything laid or summoned */
+{const _gl=genLevel;genLevel=function(){H3.smites=[];H3.zones=[];H3.snares=[];if(pl)pl.mk=0;const r=_gl.apply(this,arguments);allies=allies.filter(a=>!a.skel);return r}}
+/* ---------- drawing ---------- */
+{const _f=drawFxq;drawFxq=function(g){const r=_f(g);
+  g.save();g.globalCompositeOperation='lighter';
+  for(const z of H3.zones){const q=Math.min(1,z.t/40),pul=.5+Math.sin(tk*.1)*.15;
+    const gr=g.createRadialGradient(z.x,z.y,2,z.x,z.y,z.r);gr.addColorStop(0,`rgba(255,236,170,${.34*q*pul})`);gr.addColorStop(.7,`rgba(255,220,120,${.16*q})`);gr.addColorStop(1,'rgba(255,220,120,0)');
+    g.fillStyle=gr;g.beginPath();g.ellipse(z.x,z.y,z.r,z.r*.28,0,0,6.283);g.fill();
+    g.strokeStyle=`rgba(255,240,190,${.5*q})`;g.lineWidth=1;g.beginPath();g.ellipse(z.x,z.y,z.r*.92,z.r*.24,0,0,6.283);g.stroke();
+    for(let i=0;i<5;i++){const a=i*1.26+tk*.012,x=z.x+Math.cos(a)*z.r*.7,h=10+Math.sin(tk*.08+i*2)*5;g.fillStyle=`rgba(255,240,190,${.22*q})`;g.fillRect(x-.6,z.y-h,1.2,h)}}
+  for(const s of H3.smites){if(s.w>0)continue;const gr=g.createRadialGradient(s.x,s.y-12,1,s.x,s.y-12,22);gr.addColorStop(0,'rgba(255,248,210,.85)');gr.addColorStop(.5,'rgba(255,226,140,.4)');gr.addColorStop(1,'rgba(255,220,120,0)');
+    g.fillStyle=gr;g.beginPath();g.ellipse(s.x,s.y-12,10,22,0,0,6.283);g.fill();g.fillStyle='rgba(255,252,230,.9)';g.fillRect(s.x-1,s.y-30,2,30)}
+  g.restore();
+  for(const s of H3.snares){const a=s.arm>0?.5:1;g.save();g.globalAlpha=a;g.translate(s.x,s.y-1.5);g.strokeStyle='#8a92a4';g.fillStyle='#3a3f4a';g.lineWidth=1;g.beginPath();g.ellipse(0,0,6,2,0,0,6.283);g.fill();g.stroke();
+    g.fillStyle='#c8ccd6';for(let i=-2;i<=2;i++){g.beginPath();g.moveTo(i*2.2-1,0);g.lineTo(i*2.2,-3.4);g.lineTo(i*2.2+1,0);g.fill()}g.restore()}
+  const p=pl;if(p&&mode==='play'&&p.state!=='dead'){
+    if(p.cls==='paladin'){const n=faithNeed(),f=Math.min(n,p.faith||0);if(f>0){const w=n*4.2,x0=p.x+5-w/2+1,y=p.y-9;g.save();for(let i=0;i<n;i++){const on=i<f,full=f>=n;g.fillStyle=on?(full?`rgba(255,${230+Math.sin(tk*.3)*20},150,1)`:'#ffe08a'):'rgba(20,16,10,.6)';g.fillRect(x0+i*4.2,y,3,2.2)}g.restore()}}
+    if(p.cls==='huntress'&&markOf(p)){const e=markOf(p),x=e.x+e.w/2,y=e.y-8-Math.sin(tk*.12)*1.5;g.save();g.strokeStyle='#ff6a5a';g.fillStyle='#ff6a5a';g.lineWidth=1.1;g.beginPath();g.arc(x,y,3.6,0,6.283);g.stroke();
+      g.beginPath();g.moveTo(x-6,y);g.lineTo(x-2.4,y);g.moveTo(x+2.4,y);g.lineTo(x+6,y);g.moveTo(x,y-6);g.lineTo(x,y-2.4);g.moveTo(x,y+2.4);g.lineTo(x,y+6);g.stroke();g.restore()}}
+  return r}}
 
 </script><script>/* js/forgegate.js */
 /* Deepdelve: the stronger Forge upgrades wait until you have been deep enough (a player asked for this so nobody gets

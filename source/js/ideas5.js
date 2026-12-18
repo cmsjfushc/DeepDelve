@@ -60,7 +60,7 @@ addEventListener('keydown',ev=>{if(!pl||mode!=='play'||paused||ev.repeat)return;
 {const _t=tick;tick=function(){const r=_t.apply(this,arguments);try{const hb=document.getElementById('hotbar');if(!hb)return r;
   const show=!!(pl&&mode==='play'&&inputMode==='kb'&&!(typeof training!=='undefined'&&training&&false)&&SET.hotbar!==false);if(hb.hidden===show)hb.hidden=!show;if(!show||tk%4)return r;
   const p=pl,B=hb.children;
-  const st=[[p.scd>0?p.scd/p.st.spCd:0,p.scd>0],[p.pot>0?0:1,p.pot<1],[0,!(p.wpns&&p.wpns.length>1)],[0,!(allies&&typeof hireCost==='function')||(p.gold<hireCost())||allies.filter(a=>a.state!=='dead'&&!a.snow).length>=HIRE_MAX]];
+  const st=[[p.scd>0?p.scd/p.st.spCd:0,p.scd>0],[p.pot>0?0:1,p.pot<1],[0,!(p.wpns&&p.wpns.length>1)],[0,!(allies&&typeof hireCost==='function')||(p.gold<hireCost())||allies.filter(a=>a.state!=='dead'&&!a.snow&&!a.skel).length>=HIRE_MAX]];
   for(let i=0;i<4;i++){const b=B[i],[cd,off]=st[i];const lab=HOT[i][1]()+(i===1?' '+p.pot:'');
     if(b.lastChild.textContent!==lab)b.lastChild.textContent=lab;b.firstChild.style.height=(cd*100).toFixed(0)+'%';b.classList.toggle('off',!!off)}}catch(e){}return r}}
 /* the Bestiary and boss names follow */

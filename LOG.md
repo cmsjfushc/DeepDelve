@@ -9,6 +9,10 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-18 v3.4: the Paladin, Huntress and Necromancer play differently (live)
+- Players said the newer heroes were reskins. Each now has its own mechanic (js/heroes3.js) and a fourth skill branch: Paladin Faith and Smite plus Consecrated Ground, Huntress Hunter's Mark plus Snares on roll, Necromancer Raise Dead skeletons (allies with a.skel, not counted as hirelings).
+- Tested each mechanic in the game with real inputs; the look of the effects was only checked by eye in a script, not on a real device. Balance is a first guess: watch for reports.
+
 ## 2026-12-18 v3.3: news Close, Boss Rush off, Ember Shards go further (live)
 - News banner: Close now also works when the browser blocks storage (the banner used to come straight back). I could not reproduce the player's problem, so this is the likely cause, not proven.
 - Boss Rush is turned off (rushOpen() is false in rush.js; menu buttons gone, co-op run type removed); old clears and achievements stay.

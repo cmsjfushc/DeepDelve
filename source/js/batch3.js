@@ -34,7 +34,7 @@ const RUNKEEP=['hp','gold','pot','potMax','kills','cards','rel','relics','wpns',
 function runSaveOk(){return pl&&mode==='play'&&pl.state!=='dead'&&!daily&&!(typeof training!=='undefined'&&training)&&!(typeof RUSH!=='undefined'&&RUSH)&&!(typeof duelOn==='function'&&duelOn())&&!(typeof NET!=='undefined'&&NET.role)&&!(typeof XM!=='undefined'&&XM&&XM.active)}
 function runSave(){if(!runSaveOk())return false;const P={};for(const k of RUNKEEP)if(pl[k]!==undefined)P[k]=JSON.parse(JSON.stringify(pl[k]));
   save.run={cls:pl.cls,depth,FINAL,at:Date.now(),pl:P,RS:RS?JSON.parse(JSON.stringify(RS)):null,heat:typeof RUNHEAT!=='undefined'?RUNHEAT.slice():[],snow:!!(typeof XM!=='undefined'&&XM&&XM.snow),
-    hire:(typeof allies!=='undefined'?allies.filter(a=>a.state!=='dead'&&!a.snow).map(a=>a.k):[])};saveGame();return true}
+    hire:(typeof allies!=='undefined'?allies.filter(a=>a.state!=='dead'&&!a.snow&&!a.skel).map(a=>a.k):[])};saveGame();return true}
 {const _cf=cardOnFloor;cardOnFloor=function(){const r=_cf.apply(this,arguments);try{runSave()}catch(e){}return r}}
 addEventListener('pagehide',()=>{try{runSave()}catch(e){}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)try{runSave()}catch(e){}});
