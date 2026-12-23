@@ -87,7 +87,9 @@ function updAlly(a){
   if(a.state==='normal'){
     if(!T){if(idle||comOrder==='hold')a.vx=appr(a.vx,0,.3);else allyFollow(a,2.1)}
     else{const dx=T.x+T.w/2-(a.x+5),ad=Math.abs(dx),dir=Math.sign(dx)||a.face;
-      if(a.k==='sell'){if(ad>T.w/2+15)allyGo(a,dir,1.8);else{a.vx=appr(a.vx,0,.35);a.face=dir;if(a.cd<=0&&Math.abs(T.y+T.h-(a.y+a.h))<40){a.state='atk';a.t=0;a.ci=a.combo%3}}}
+      if(a.k==='sell'){if(ad>T.w/2+15)allyGo(a,dir,1.8);else{a.vx=appr(a.vx,0,.35);a.face=dir;if(a.cd<=0&&Math.abs(T.y+T.h-(a.y+a.h))<40){a.state='atk';a.t=0;a.ci=a.combo%3}
+          // a flier out of reach overhead: jump up at it
+          else if(a.cd<=0&&a.onGround&&ET[T.k].fly&&!(a.hopT>tk)){const up=a.y+a.h-T.y-T.h;if(up>=40&&up<115&&!solid(Math.floor((a.x+5)/TS),Math.floor(a.y/TS)-1)){a.vy=-Math.min(7.6,Math.sqrt(.64*(up-14)));a.jsq=7;a.hopT=tk+50}}}}
       else{const want=a.k==='bow'?100:90;
         if(ad<want-36)allyGo(a,-dir,1.6,true);else if(ad>want+70)allyGo(a,dir,1.8);else{a.vx=appr(a.vx,0,.3);a.face=dir}
         if(a.cd<=0&&ad<240&&a.onGround){a.face=dir;a.state='atk';a.t=0;a.shot=false;a.tgt=T.id;a.aimA=clamp(Math.atan2(T.y+T.h/2-(a.y+8),ad),-.8,.8)}}}}
