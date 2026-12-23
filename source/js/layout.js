@@ -22,7 +22,7 @@ function layCamp(){
   const f1=find(/^Start from floor 1/);
   if(res){
     const row=cEl('div','resbtns');
-    row.append(mkBtn('Return to camp','go alt',()=>{$('runstats').hidden=true;ov.querySelector('.rushres')?.remove();buildHub();ov.querySelector('.cfoot .go')?.focus()}));
+    row.append(mkBtn('Return to camp','go alt',()=>{$('runstats').hidden=true;ov.querySelector('.rushres')?.remove();buildHub();ov.scrollTop=0;ov.querySelector('.cfoot .descend')?.focus({preventScroll:true})}));
     if(go){go.textContent=go.textContent.replace(/^Descend as \w+/,'Descend again');row.append(go)}
     hub.replaceChildren(row);return}
   const r=save.cls[selCls],c=CLS[selCls];

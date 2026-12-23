@@ -87,7 +87,7 @@ MPH.evp=(L,m)=>{if(!isHost()||!Array.isArray(EVS))return;const p=PLAYERS.find(q=
   return r}}
 // the stock isn't in snapshots: the guest asks for it when they walk up
 let mpStock=null;
-MPH.shop=(L,m)=>{if(!isHost()||!MER||!MER.stock)return;netSend(L,{t:'shopr',s:MER.stock.map(it=>({k:it.k,n:it.n,d:it.d,p:it.p,sold:it.sold?1:0,cursed:it.cursed?1:0,card:it.card?{r:it.card.r,n:it.card.n,d:it.card.d}:null}))})};
+MPH.shop=(L,m)=>{if(!isHost()||!MER||!MER.stock)return;netSend(L,{t:'shopr',s:MER.stock.map(it=>({k:it.k,n:it.n,d:it.d,p:it.p,rid:it.rid,sold:it.sold?1:0,cursed:it.cursed?1:0,card:it.card?{r:it.card.r,n:it.card.n,d:it.card.d}:null}))})};
 MPH.shopr=(L,m)=>{if(!isClient()||!MER||!Array.isArray(m.s))return;mpStock=m.s;MER.stock=mpStock;if(!shopOpen)openShop();else buildShop()};
 {const _bs=buildShop;buildShop=function(){if(isClient()&&MER&&mpStock)MER.stock=mpStock;return _bs.apply(this,arguments)}}
 {const _bw=buyWare;buyWare=function(i){

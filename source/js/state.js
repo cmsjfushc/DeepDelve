@@ -1,9 +1,9 @@
 /* Deepdelve: Classes, skills, saved progress, difficulty and game state. */
 /* =========================== classes & skills =========================== */
 const CLS={
- knight:{name:'Knight',hp:120,armor:2,dmg:10,spd:1.9,rollCd:66,spCd:360,special:'Whirlwind',desc:'Sword and steel. Three-hit combos, a spinning Whirlwind and the heaviest armor.',
+ knight:{name:'Knight',hp:120,armor:2,dmg:10,spd:1.9,rollCd:66,spCd:360,special:'Whirlwind',desc:'Sword and steel. Three-hit combos, a spinning Whirlwind, and a parry that turns blows aside.',
    weps:['Old sword','Broadsword',"Knight's blade",'Runed longsword','Ember sword','Starsteel blade']},
- ranger:{name:'Ranger',hp:90,armor:0,dmg:8,spd:2.05,rollCd:48,spCd:300,special:'Volley',desc:'Fast and deadly at range. Rapid arrows, a raining Volley and the quickest roll.',
+ ranger:{name:'Ranger',hp:90,armor:0,dmg:8,spd:2.05,rollCd:48,spCd:300,special:'Volley',desc:'Fast and deadly at range. Rapid arrows, a raining Volley and a quick roll.',
    weps:['Hunting bow','Yew longbow','Recurve bow','Elven bow','Storm bow','Starshot bow']},
  pyro:{name:'Pyromancer',hp:80,armor:0,dmg:15,spd:1.85,rollCd:66,spCd:420,special:'Flame Nova',desc:'Firebolts that burst on impact and a Flame Nova that scorches everything near.',
    weps:['Ash staff','Ember rod','Cinder staff','Blazewood staff','Sunfire staff','Phoenix staff']},
@@ -59,8 +59,31 @@ const SLOT=1;try{const o=+localStorage.getItem('deepdelve-slot')||1;
   if(o===2||o===3)for(const k of[slotKey,bestKey]){const a=localStorage.getItem(k(1)),b=localStorage.getItem(k(o));
     if(b===null)localStorage.removeItem(k(1));else localStorage.setItem(k(1),b);if(a===null)localStorage.removeItem(k(o));else localStorage.setItem(k(o),a)}
   localStorage.removeItem('deepdelve-slot')}catch(e){}
-let save=null;try{save=JSON.parse(localStorage.getItem(slotKey(SLOT)))}catch(e){}
-if(!save||typeof save!=='object'||!save.cls)save={gold:0,armor:0,belt:0,runs:0,cls:{}};
+/* a save that can't be read is never thrown away: its text is put aside (…-broken) and the copy made the last time the
+   game opened (…-bak) is used instead. Fields of the wrong kind are mended here, too-big ones once all scripts have loaded */
+const parseSave=t=>{let s=null;try{s=JSON.parse(t)}catch(e){}return s&&typeof s==='object'&&!Array.isArray(s)&&(s.cls||s.runs>0||s.gold>0)?s:null};
+const whole=(v,d=0,hi=1e12)=>{v=Math.floor(+v);return v>=0?Math.min(v,hi):d};
+function fixSave(s){for(const k of['gold','armor','belt','runs'])s[k]=whole(s[k]);for(const k of['crewId','eliteKills','evDone','hired','hollowKills','kingSlain','miniKills','rushWins','secrets','shards','crypt','trueEnd'])if(k in s)s[k]=whole(s[k]);if('t'in s)s.t=whole(s.t,0,8e15);
+  for(const k of['ach','altU','cos','cosSel','cp','daily','duel','forge','heatWins','kc','keep','lock','lore','mast','meta','relicsSeen','run','seen','sigils','tamer','tut','week'])if(k in s&&(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k])))delete s[k];
+  for(const k of['crew','crewSel','heat','hist'])if(k in s&&!Array.isArray(s[k]))delete s[k];if(s.crew)s.crew=s.crew.filter(m=>m&&m.id);for(const k in s.keep||{})if(!Array.isArray(s.keep[k]))delete s.keep[k];
+  if('diff'in s&&!DIFF_OK(s.diff))delete s.diff;if(s.lock&&!DIFF_OK(s.lock.diff))s.lock.diff=s.diff??1;
+  if(!s.cls||typeof s.cls!=='object'||Array.isArray(s.cls))s.cls={};
+  for(const k of Object.keys(s.cls)){const c=s.cls[k];if(!c||typeof c!=='object'){delete s.cls[k];continue}c.cls=k;c.lvl=Math.max(1,whole(c.lvl,1,9999));c.xp=whole(c.xp);c.pts=whole(c.pts,0,9999);c.wep=whole(c.wep,0,99);if(!c.ranks||typeof c.ranks!=='object')c.ranks={}}return s}
+const DIFF_OK=d=>[0,1,2,3].includes(d);
+let save=null,SAVEBAD='';try{const t=localStorage.getItem(slotKey(SLOT)),bk=slotKey(SLOT)+'-bak';save=parseSave(t);
+  if(save)localStorage.setItem(bk,t);else if(t){localStorage.setItem(slotKey(SLOT)+'-broken',t);save=parseSave(localStorage.getItem(bk));SAVEBAD=save?'old':'new'}}catch(e){if(!save)SAVEBAD='off'}
+save=save?fixSave(save):{gold:0,armor:0,belt:0,runs:0,cls:{}};
+document.addEventListener('DOMContentLoaded',()=>{const s=save;s.armor=Math.min(s.armor,ARM.length-1);s.belt=Math.min(s.belt,BELT.length);for(const k in s.cls)if(CLS[k])s.cls[k].wep=Math.min(s.cls[k].wep,CLS[k].weps.length-1);
+  for(const k in s.cp||{})s.cp[k]=Math.max(1,whole(s.cp[k],1,ABYSSEND));if(s.lock&&!CLS[s.lock.cls])s.lock.cls=Object.keys(CLS).sort((a,b)=>s.cls[b].lvl-s.cls[a].lvl)[0];
+  if(s.run&&!(CLS[s.run.cls]&&s.run.depth>=1&&s.run.depth<=ABYSSEND&&s.run.pl&&typeof s.run.pl==='object'))delete s.run;
+  if(SAVEBAD)setTimeout(()=>SAVEBAD==='old'?toast('Your save was damaged','An older copy of it was loaded. You may be missing your last session.'):SAVEBAD==='new'?toast('Your save could not be read','A new game was started. If you downloaded a save file, load it from Save in camp.'):
+    toast('This browser is not keeping saves','Private windows and blocked storage forget your progress. Open Save in camp and download it before you leave.'),1500)});
+/* the game open in two tabs: the one that is not in a run takes over what the other saved, so an old copy never overwrites new progress */
+let TABWARN=0;
+addEventListener('storage',e=>{if(e.key!==(window.TEST_NS?'ns:'+window.TEST_NS+':':'')+slotKey(SLOT)||!e.newValue)return;
+  if(mode==='play'||mode==='trans'){if(Date.now()-TABWARN>120000){TABWARN=Date.now();toast('Deepdelve is open in another tab','Close one of them, so they don\'t save over each other.')}return}
+  const s=parseSave(e.newValue);if(!s)return;save=fixSave(s);for(const k of Object.keys(CLS))if(!save.cls[k])save.cls[k]={cls:k,lvl:1,xp:0,pts:0,ranks:{},wep:0};pl=null;
+  if(typeof choosing!=='undefined')choosing=freshSave(save);if(atCamp()){if(treeOpen)tt=save.cls[selCls];buildHub()}});
 for(const k of Object.keys(CLS))if(!save.cls[k])save.cls[k]={cls:k,lvl:1,xp:0,pts:0,ranks:{},wep:0};
 let saveFailAt=0;
 function saveGame(){try{localStorage.setItem(slotKey(SLOT),JSON.stringify(save))}catch(e){if(Date.now()-saveFailAt>60000){saveFailAt=Date.now();try{toast('Couldn\'t save','Your browser\'s storage is full or blocked. Open Save in camp and download your save to keep it.')}catch(e2){}}}}

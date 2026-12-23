@@ -1,41 +1,47 @@
 /* Deepdelve: event rooms. Small set pieces with a choice: shrines, a trapped adventurer, cursed chests, a gambling
    skull, a strange fountain and more. Walk up, press Down, pick one of 2-3 choices (buttons, number keys or the pad). */
+/* event gold grows with the floor, like prices do (the same step the reliquary asks), so a purse is still worth having far down */
+const evGrow=()=>1+.35*Math.min(4,depth-1)+.1*Math.max(0,depth-5),evGold=n=>Math.round(n*evGrow());
+/* what an event gave you, said in its own window (the toast is hidden behind it, and a co-op guest never sees one) */
+const evGot=R=>R?'\n'+R.n+': '+R.d:'';
+/* a relic from an event; with none left to find, a boon instead, never nothing */
+const evRelic=()=>{const id=randRelic(false);if(id){giveRelic(id,EV.x,EV.y-12);return evGot(RELIC[id])}return evGot(giveCard('l'))};
 const EVT={
  blood:{n:'The Blood Shrine',d:'A basin of old blood under a stone face with no eyes. Something wants to be fed.',col:'200,60,60',
   ch:[{n:'Feed it',d:'−15 max health. +15% damage for this run.',go:()=>{pl.bHp=(pl.bHp||0)-15;pl.rdmg=(pl.rdmg||0)+.15;restat();evFx('#c03030');return 'The basin drinks. Your arm feels heavier, and stronger.'}},
       {n:'Leave',d:'Walk on.',go:()=>null}]},
  trapped:{n:'Pinned Under Rubble',d:'An adventurer lies under a fallen beam, begging you to lift it. His eyes keep flicking to the shadows.',col:'200,170,110',
-  ch:[{n:'Lift the beam',d:'He may reward you. Or he may not be alone.',go:()=>{if(Math.random()<.6){const r=Math.random();if(r<.4){dropCoins(EV.x,EV.y-10,24);return 'He presses a purse into your hand and limps away.'}const id=randRelic(false);if(id){giveRelic(id,EV.x,EV.y-12);return 'He gives you a trinket he found below. "It kept me alive. Mostly."'}giveCard('r');return 'He teaches you a trick that saved his life.'}
+  ch:[{n:'Lift the beam',d:'He may reward you. Or he may not be alone.',go:()=>{if(Math.random()<.6){const r=Math.random();if(r<.4){dropCoins(EV.x,EV.y-10,evGold(24));return 'He presses a purse into your hand and limps away.'}if(randRelic(false))return 'He gives you a trinket he found below. "It kept me alive. Mostly."'+evRelic();return 'He teaches you a trick that saved his life.'+evGot(giveCard('r'))}
         evAmbush(['goblin','goblin','hound']);return 'He grins and whistles. It was bait.'}},
-      {n:'Search his pack',d:'Take what he has. He can\'t stop you.',go:()=>{dropCoins(EV.x,EV.y-10,14);evCurse();return 'You take his coin. He curses you, and you feel it settle on you.'}},
+      {n:'Search his pack',get d(){return 'Take about '+evGold(30)+' gold. His curse comes with it.'},go:()=>{dropCoins(EV.x,EV.y-10,evGold(30));return 'You take his coin. He curses you, and you feel it settle on you.'+evCurse()}},
       {n:'Leave him',d:'Not your problem.',go:()=>null}]},
  cchest:{n:'The Cursed Chest',d:'A chest bound in black chain. The lock is warm. Gold glitters through the cracks.',col:'170,90,200',
-  ch:[{n:'Break it open',d:'Great treasure. And a curse comes with it.',go:()=>{dropCoins(EV.x,EV.y-10,40);const id=randRelic(false);if(id)giveRelic(id,EV.x,EV.y-12);evCurse();return 'Gold spills out, and something cold climbs up your arm.'}},
+  ch:[{n:'Break it open',get d(){return 'About '+evGold(40)+' gold and a relic. And a curse comes with it.'},go:()=>{dropCoins(EV.x,EV.y-10,evGold(40));return 'Gold spills out, and something cold climbs up your arm.'+evRelic()+evCurse()}},
       {n:'Leave it shut',d:'Some things stay locked for a reason.',go:()=>null}]},
  skull:{n:'The Gambling Skull',d:'A grinning skull on a stake, three dice in its jaw. "Double or nothing, little hero?"',col:'230,200,120',
-  ch:[{n:'Bet 40 gold',d:'Even odds: win 80, or lose your stake.',need:40,go:()=>evBet(40)},
-      {n:'Bet half your gold',d:'Even odds. High stakes.',need:2,go:()=>evBet(Math.floor(pl.gold/2))},
+  ch:[{n:'Bet 40 gold',d:'Even odds: win 40 gold, or lose 40.',need:40,go:()=>evBet(40)},
+      {n:'Bet half your gold',get d(){const h=Math.floor(pl.gold/2);return h?'Even odds: win '+h+' gold, or lose '+h+'.':'You have no gold to bet.'},need:2,go:()=>evBet(Math.floor(pl.gold/2))},
       {n:'Walk away',d:'The skull laughs at you anyway.',go:()=>null}]},
  fountain:{n:'The Pale Fountain',d:'Clear water rises from a cracked basin, though no pipe feeds it. It smells faintly sweet.',col:'120,200,220',
-  ch:[{n:'Drink deep',d:'Most who drink are healed. Some are not.',go:()=>{if(Math.random()<.65){pl.hp=pl.max;evFx('#7dd8ff');return 'Cold and clean. Every wound closes.'}pl.hp=Math.max(1,pl.hp-Math.round(pl.max*.15));pAddStatus('poison',3);return 'Sweet, then bitter. You retch. Poison.'}},
+  ch:[{n:'Drink deep',d:'Most who drink are fully healed. Some are poisoned instead.',go:()=>{if(Math.random()<.65){pl.hp=pl.max;evFx('#7dd8ff');return 'Cold and clean. Every wound closes.'}pl.hp=Math.max(1,pl.hp-Math.round(pl.max*.15));pAddStatus('poison',3);return 'Sweet, then bitter. You retch. Poison.'}},
       {n:'Fill a flask',d:'+1 flask, if you have room.',go:()=>{if(pl.pot<pl.potMax){pl.pot++;hudKey='';return 'You fill an empty flask.'}pl.hp=Math.min(pl.max,pl.hp+20);return 'Your flasks are full, so you drink a little. +20 health.'}},
       {n:'Leave',d:'Better thirsty than dead.',go:()=>null}]},
  grave:{n:'The Hanged Knight',d:'A knight in rusted mail hangs from a chain. His sword is still on his belt.',col:'150,160,170',
-  ch:[{n:'Search the body',d:'Gold, maybe a weapon. The dead don\'t always stay dead here.',go:()=>{dropCoins(EV.x,EV.y-14,16);if(Math.random()<.35&&typeof ALTW!=='undefined'){const L=altFor(pl);if(L.length)pickups.push({x:EV.x,y:EV.y-14,w:10,h:10,vy:-3,k:'altw',t:0,wid:pick(L)})}
+  ch:[{n:'Search the body',d:'Gold, maybe a weapon. The dead don\'t always stay dead here.',go:()=>{dropCoins(EV.x,EV.y-14,evGold(16));if(Math.random()<.35&&typeof ALTW!=='undefined'){const L=altFor(pl);if(L.length)pickups.push({x:EV.x,y:EV.y-14,w:10,h:10,vy:-3,k:'altw',t:0,wid:pick(L)})}
         if(Math.random()<.4){evAmbush(['revenant']);return 'His jaw opens. He was waiting for you.'}return 'You cut him down and take what he had.'}},
       {n:'Bury him',d:'+10 max health for this run.',go:()=>{pl.bHp=(pl.bHp||0)+10;restat();pl.hp=Math.min(pl.max,pl.hp+10);evFx('#d8d0b8');return 'You lay him down properly. You feel steadier.'}},
       {n:'Leave',d:'He\'ll keep.',go:()=>null}]},
  reliquary:{n:'The Sealed Reliquary',d:'A glass case on an altar, sealed with wax. A relic rests inside. A slot below reads: OFFERINGS.',col:'240,200,90',
-  ch:[{n:'Make an offering',d:'Pay gold for the relic.',need:0,price:()=>Math.round(110*(1+.35*Math.min(4,depth-1)+.1*Math.max(0,depth-5))),go:c=>{const p=c.price();if(pl.gold<p)return '__poor';pl.gold-=p;const id=randRelic(false);if(id)giveRelic(id,EV.x,EV.y-12);return 'The wax melts by itself. The case opens.'}},
-      {n:'Smash the glass',d:'Take it, and take 30% of your health in cuts.',go:()=>{const id=randRelic(false);if(id)giveRelic(id,EV.x,EV.y-12);pl.hp=Math.max(1,pl.hp-Math.round(pl.max*.3));pAddStatus('bleed',2);sfx('crack');doShake(6);return 'Glass everywhere. You bleed, but it\'s yours.'}},
+  ch:[{n:'Make an offering',d:'Pay gold for the relic.',need:0,price:()=>evGold(110),go:c=>{const p=c.price();if(pl.gold<p)return '__poor';pl.gold-=p;return 'The wax melts by itself. The case opens.'+evRelic()}},
+      {n:'Smash the glass',d:'Take it, and take 30% of your health in cuts.',go:()=>{const got=evRelic();pl.hp=Math.max(1,pl.hp-Math.round(pl.max*.3));pAddStatus('bleed',2);sfx('crack');doShake(6);return 'Glass everywhere. You bleed, but it\'s yours.'+got}},
       {n:'Leave',d:'',go:()=>null}]},
  well:{n:'The Whispering Well',d:'Voices rise out of a dry well, too faint to understand. A copper glints at the bottom.',col:'140,190,160',
-  ch:[{n:'Throw in 25 gold',d:'Make a wish: a random boon.',need:25,go:()=>{if(pl.gold<25)return '__poor';pl.gold-=25;giveCard(Math.random()<.2?'l':'r');return 'The voices hush. Something answers.'}},
+  ch:[{n:'Throw in 25 gold',d:'Make a wish: a random boon.',need:25,go:()=>{if(pl.gold<25)return '__poor';pl.gold-=25;return 'The voices hush. Something answers.'+evGot(giveCard(Math.random()<.2?'l':'r'))}},
       {n:'Listen',d:'Learn something. Heal a little.',go:()=>{pl.hp=Math.min(pl.max,pl.hp+15);const L=LORE.filter(l=>!save.lore[l.id]),l=L.length?pick(L):pick(LORE);save.lore[l.id]=1;saveGame();setTimeout(()=>showLore(l),200);return 'You lean in and listen.'}},
       {n:'Leave',d:'',go:()=>null}]},
  pilgrim:{n:'The Starving Pilgrim',d:'An old pilgrim sits against the wall, too weak to stand. "Water... anything..."',col:'210,180,140',
-  ch:[{n:'Give him a flask',d:'Lose a flask. He may repay you.',need:0,needPot:1,go:()=>{if(pl.pot<1)return '__noflask';pl.pot--;hudKey='';if(!(pl.rel||[]).includes('bell'))giveRelic('bell',EV.x,EV.y-12);else{pl.bHp=(pl.bHp||0)+15;restat()}return 'He drinks, and presses a small bell into your palm. "It rang for me. Now it rings for you."'}},
-      {n:'Rob him',d:'+30 gold. He won\'t forget.',go:()=>{dropCoins(EV.x,EV.y-10,10);pl.gold+=20;evCurse();return 'He doesn\'t even fight back. You feel worse than you expected.'}},
+  ch:[{n:'Give him a flask',d:'Lose a flask. He will repay you with a gift.',need:0,needPot:1,go:()=>{if(pl.pot<1)return '__noflask';pl.pot--;hudKey='';if((pl.rel||[]).includes('bell')){pl.bHp=(pl.bHp||0)+15;restat();return 'He drinks, and blesses you with a shaking hand. +15 max health.'}giveRelic('bell',EV.x,EV.y-12);return 'He drinks, and presses a small bell into your palm. "It rang for me. Now it rings for you."'+evGot(RELIC.bell)}},
+      {n:'Rob him',get d(){return '+'+evGold(30)+' gold. His curse comes with it.'},go:()=>{pl.gold+=evGold(30);sfx('coin');return 'He doesn\'t even fight back. You feel worse than you expected.'+evCurse()}},
       {n:'Leave',d:'',go:()=>null}]}
 };
 const EVK=Object.keys(EVT);
@@ -55,7 +61,7 @@ function placeEvents(){EVS=[];EV=null;evOpen=false;if(typeof training!=='undefin
 {const _gl=genLevel;genLevel=function(){const r=_gl.apply(this,arguments);seeded('events'+depth,placeEvents);return r}}
 {const _sr=startRun;startRun=function(...a){EVS=[];EV=null;evOpen=false;return _sr(...a)}}
 function evFx(c){burst(pl.x+5,pl.y+8,c,22,{sp:2,glow:1,g:-.04,life:34});rings.push({x:pl.x+5,y:pl.y+8,r:30,t:0,c:'230,220,200'});sfx('level')}
-function evCurse(){const own=new Set(pl.cards),L=CARDS.filter(c=>c.t==='pact'&&!own.has(c.id));if(L.length){const c=pick(L);pl.cards.push(c.id);c.once?.(pl);restat();toast('Cursed: '+c.n,c.d)}sfx('hex');burst(pl.x+5,pl.y+8,'#a050c8',20,{sp:1.6,glow:1,life:30})}
+function evCurse(){const own=new Set(pl.cards),L=CARDS.filter(c=>c.t==='pact'&&!own.has(c.id)),c=L.length?pick(L):null;if(c){pl.cards.push(c.id);c.once?.(pl);restat();toast('Cursed: '+c.n,c.d)}sfx('hex');burst(pl.x+5,pl.y+8,'#a050c8',20,{sp:1.6,glow:1,life:30});return c?'\nCursed: '+c.n+'. '+c.d:''}
 function evBet(st){if(st<1||pl.gold<st)return '__poor';if(Math.random()<.5){pl.gold+=st;sfx('coin');sfx('legend');dropCoins(EV.x,EV.y-10,0);return `The dice come up bones. You win ${st} gold.`}pl.gold-=st;sfx('deny');return `The skull cackles. You lose ${st} gold.`}
 function evAmbush(ks){for(const k of ks){const x=EV.x+pick([-1,1])*rf(50,90),tx=Math.floor(x/TS),fy=(gnd[tx]>0?gnd[tx]:EV.g)*TS;spawn(k,x,fy-ET[k].h);const e=enemies.at(-1);e.aggro=true;burst(x,fy,'#6b6478',12,{sp:2,up:1.4,life:22})}sfx('growl');doShake(6)}
 /* opening the scene */
@@ -64,9 +70,9 @@ function openEv(E){EV=E;evOpen=true;pl.vx=0;sfx('pickup');buildEv()}
 function closeEv(){if(!evOpen)return;evOpen=false;$('pick').hidden=true}
 function buildEv(msg){const D=EVT[EV.k],el=$('pick'),box=document.createElement('div');box.className='pbox evbox';box.style.setProperty('--ec',D.col);
   const cv2=document.createElement('canvas');cv2.width=480;cv2.height=200;cv2.className='evscene';drawScene(cv2.getContext('2d'),EV.k,480,200);
-  const h=document.createElement('h2');h.textContent=D.n;const p=document.createElement('p');p.className='psub';p.textContent=msg||D.d;
+  const h=document.createElement('h2');h.textContent=D.n;const p=document.createElement('p');p.className='psub';p.textContent=msg||D.d;if(msg)p.style.whiteSpace='pre-line';
   box.append(cv2,h,p);
-  if(msg){const g=document.createElement('p');g.className='sgold';g.textContent='Gold: '+pl.gold+' · Health: '+pl.hp+'/'+pl.max;box.append(g,live(mkBtn('','go',closeEv),()=>'Continue'+kx(onPad()?padName(0):'Esc')))}
+  if(msg){const g=document.createElement('p');g.className='sgold';g.textContent='Gold: '+pl.gold+', health: '+pl.hp+'/'+pl.max;box.append(g,live(mkBtn('','go',closeEv),()=>'Continue'+kx(onPad()?padName(0):'Esc')))}
   else{const row=document.createElement('div');row.className='evrow';D.ch.forEach((c,i)=>{const b=document.createElement('button');b.className='evch';
       const pr=c.price?c.price():c.need||0;const n=document.createElement('b');n.textContent=c.n+(c.price?` (${pr} gold)`:'');const d=document.createElement('span');d.textContent=c.d;
       const k=document.createElement('kbd');live(k,()=>pickKey(i));if(pr>pl.gold||c.needPot&&pl.pot<1)b.classList.add('dim');
@@ -117,7 +123,7 @@ function drawScene(g,k,W,H){const D=EVT[k],gr=g.createLinearGradient(0,0,0,H);gr
   const s=5.6;g.save();g.translate(W/2,H*.82);g.scale(s,s);g.lineJoin='round';g.lineCap='round';drawEvProp(g,k,tk,false);g.restore();
   const v=g.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,W*.62);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.75)');g.fillStyle=v;g.fillRect(0,0,W,H)}
 function drawEvents(g){for(const E of EVS){if(E.x<cam.x-60||E.x>cam.x+VW+60)continue;g.save();g.translate(E.x,E.y);drawEvProp(g,E.k,E.t,E.done);g.restore();
-  if(!E.done&&pl&&Math.abs(pl.x+5-E.x)<40&&Math.abs(pl.y+pl.h-E.y)<30){const a=.6+Math.sin(tk*.15)*.3;g.save();g.font='600 6px Rubik,sans-serif';g.textAlign='center';g.fillStyle=`rgba(236,226,204,${a})`;g.fillText((inputMode!=='kb'?'↓':kp('D'))+'  '+EVT[E.k].n,E.x,E.y-46);useHint=tk;g.restore()}
+  if(!E.done&&pl&&Math.abs(pl.x+5-E.x)<40&&Math.abs(pl.y+pl.h-E.y)<30){const a=.6+Math.sin(tk*.15)*.3;g.save();g.font='600 6px Rubik,sans-serif';g.textAlign='center';g.fillStyle=`rgba(236,226,204,${a})`;g.fillText((onTouch()?'Use':onPad()?'↓':kp('D'))+'  '+EVT[E.k].n,E.x,E.y-46);useHint=tk;g.restore()}
   else if(!E.done&&!TINT&&tk%20===0)parts.push({x:E.x+rf(-6,6),y:E.y-rf(4,20),vx:0,vy:-.3,g:0,life:30,max:30,c:`rgb(${EVT[E.k].col})`,s:.7,glow:1,fric:1})}}
 {const _f=drawFxq;drawFxq=function(g){drawEvents(g);return _f(g)}}
 {const _hl=hazLights;hazLights=function(hole,ox,oy){_hl(hole,ox,oy);for(const E of EVS)if(!E.done)hole(E.x-ox,E.y-14-oy,46,.6)}}

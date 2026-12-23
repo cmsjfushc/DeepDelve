@@ -56,6 +56,7 @@ function buildHub(){
   const stat=document.createElement('p');stat.className='hstat';
   const B=t=>{const b=document.createElement('b');b.textContent=t;return b};
   stat.append('Gold ',B(save.gold),` · ${c.name} level `,B(r.lvl),' · ',B(r.pts),r.pts===1?' skill point':' skill points');
+  if(!ARM[save.armor]||!c.weps[r.wep])return;/* the first draws come before the Forge's later levels are loaded; the camp is drawn again after */
   const nw=r.wep+1,na=save.armor+1,items=[
     nw<c.weps.length?{t:'Weapon',n:c.weps[nw],d:`Damage ${c.dmg+WDMG[r.wep]} → ${c.dmg+WDMG[nw]}. Now: ${c.weps[r.wep]}.`,p:WPRICE[nw],buy:()=>{r.wep=nw}}:{t:'Weapon',n:c.weps[r.wep],d:'The finest weapon there is.'},
     na<ARM.length?{t:'Armor',n:ARM[na].n,d:`Armor ${ARM[save.armor].a} → ${ARM[na].a}, +${ARM[na].hp} health. All heroes.`,p:ARM[na].c,buy:()=>{save.armor=na}}:{t:'Armor',n:ARM[save.armor].n,d:'The best armor there is.'},
@@ -70,11 +71,11 @@ function buildHub(){
   const row=document.createElement('div');row.className='hbtns';
   const sk=document.createElement('button');sk.className='go alt';sk.textContent='Skills'+kx(kp('T'))+(r.pts?` · ${r.pts} to spend`:'');sk.onclick=openTree;
   const cp=(save.cp&&save.cp[selCls])||1;
-  const go=document.createElement('button');go.className='go descend';go.textContent=cp>1?`Descend to floor ${cp}${kx(kp(inputMode==='pad'?'P':'En'))}`:`Descend as ${c.name}${kx(kp(inputMode==='pad'?'P':'En'))}`;go.onclick=()=>startRun(selCls,cp);
+  const go=document.createElement('button');go.className='go descend';go.textContent=cp>1?`Descend to floor ${cp}${kx(kp(inputMode==='pad'?'P':'En'))}`:`Descend as ${c.name}${kx(kp(inputMode==='pad'?'P':'En'))}`;go.onclick=()=>newRun(selCls,cp);
   const dr=document.createElement('div');dr.className='diffs';const di=save.diff??1;
-  DIFFS.forEach((D,i)=>{const b=document.createElement('button');b.className='dbtn'+(i===di?' sel':'');const n=document.createElement('b');n.textContent=D.n;const sm=document.createElement('small');sm.textContent=`Gold ×${D.gold}`;b.append(n,sm);b.title=D.d;b.setAttribute('aria-label',D.n+'. '+D.d);b.onclick=()=>{save.diff=i;saveGame();buildHub()};dr.append(b)});
+  DIFFS.forEach((D,i)=>{const b=document.createElement('button');b.className='dbtn'+(i===di?' sel':'');const n=document.createElement('b');n.textContent=D.n;const sm=document.createElement('small');sm.textContent=`${['Easy','Normal','Hard','Very hard'][i]}, gold ×${D.gold}`;b.append(n,sm);b.title=D.d;b.setAttribute('aria-label',D.n+'. '+D.d);b.onclick=()=>{save.diff=i;saveGame();buildHub()};dr.append(b)});
   const dd=document.createElement('p');dd.className='ddesc';dd.textContent=DIFFS[di].d;
-  row.append(sk,mkBtn('Achievements '+ACH.filter(a=>save.ach[a.id]).length+'/'+ACH.length,'go alt',openAch),mkBtn('Settings','go alt',openSettings),mkBtn('Save','go alt',openSaves));if(cp>1){const f1=document.createElement('button');f1.className='go alt';f1.textContent='Start from floor 1';f1.onclick=()=>startRun(selCls,1);row.append(f1)}row.append(go);const top=document.createElement('div');top.className='htop';top.append(stat,dr);h.replaceChildren(top,shop,row,dailyPanel());
+  row.append(sk,mkBtn('Achievements '+ACH.filter(a=>save.ach[a.id]).length+'/'+ACH.length,'go alt',openAch),mkBtn('Settings','go alt',openSettings),mkBtn('Save','go alt',openSaves));if(cp>1){const f1=document.createElement('button');f1.className='go alt';f1.textContent='Start from floor 1';f1.onclick=()=>newRun(selCls,1);row.append(f1)}row.append(go);const top=document.createElement('div');top.className='htop';top.append(stat,dr);h.replaceChildren(top,shop,row,dailyPanel());
 }
 $('tree').addEventListener('pointerdown',e=>{if(e.target.id==='tree')closeTree()});
 

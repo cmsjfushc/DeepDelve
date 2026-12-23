@@ -5,13 +5,13 @@ let ENDING=null;
 const END_TXT={
  warden:['The Ember Warden falls, and the fire goes out of the vault.','The Amulet is cold in your hand. Cold, and heavy.','You climb toward the grey light. Behind you, deep below, water is moving.'],
  king:['The Drowned King sinks, and this time the lake keeps him.','The black water goes still. The keep groans, and settles, and sleeps.','You walk out into the first real morning Deepdelve has seen in a hundred years.']};
-const CREDITS=[['DEEPDELVE','t'],['',''],['Created by','s'],['Colin','b'],['',''],['Built with','s'],['Claude Code','b'],['',''],['Design, direction and playtesting','s'],['Colin','b'],['',''],['Heroes','s'],['The Knight · The Ranger','n'],['The Pyromancer · The Rogue','n'],['The Caveman','n'],['',''],['Foes','s'],['Gorrak · Mother Vermin · The Bone Abbot','n'],['The Ember Warden · The Drowned King','n'],['Bram · Sister Marrow · Cinderfang · Captain Silt','n'],['',''],['Camp','s'],['Hurne · Mother Wyse · Brother Aldo · Pell','n'],['',''],['',''],['Thank you for playing','b'],['The keep is never the same twice.','n']];
+const CREDITS=[['DEEPDELVE','t'],['',''],['Created by','s'],['Colin','b'],['',''],['Built with','s'],['Claude Code','b'],['',''],['Design, direction and playtesting','s'],['Colin','b'],['',''],['Heroes','s'],['The Knight, the Ranger','n'],['The Pyromancer, the Rogue','n'],['The Caveman, the Paladin','n'],['The Huntress, the Necromancer','n'],['The Beast Tamer','n'],['',''],['Foes','s'],['Gorrak, Mother Vermin, the Bone Abbot','n'],['The Ember Warden, the Drowned King','n'],['Bram, Sister Marrow, Cinderfang, Captain Silt','n'],['',''],['Camp','s'],['Hurne, Mother Wyse, Brother Aldo, Pell','n'],['',''],['',''],['Thank you for playing','b'],['The keep is never the same twice.','n']];
 function startEnding(kind,cls,unlocks){const c=document.createElement('canvas');c.id='ending';c.width=960;c.height=540;$('stage').append(c);
   ENDING={kind,cls,t:0,c,g:c.getContext('2d'),unlocks,done:false,last:performance.now(),acc:0};sfx('vanquish');
   const skip=e=>{if(!ENDING)return;if(e.type==='keydown'&&!['Escape','Enter',' '].includes(e.key))return;e.preventDefault?.();e.stopImmediatePropagation?.();
     if(ENDING.t<ENDING.creditsAt)ENDING.t=ENDING.creditsAt;else endEnding()};
   ENDING.skip=skip;addEventListener('keydown',skip,true);c.addEventListener('pointerdown',skip);
-  ENDING.creditsAt=60*16;ENDING.len=ENDING.creditsAt+60*30;requestAnimationFrame(endFrame)}
+  ENDING.creditsAt=60*16;ENDING.len=ENDING.creditsAt+60*60;requestAnimationFrame(endFrame)}
 function endEnding(){if(!ENDING)return;removeEventListener('keydown',ENDING.skip,true);ENDING.c.remove();ENDING=null}
 function endFrame(now){const E=ENDING;if(!E)return;E.acc+=Math.min(100,now-E.last);E.last=now;while(E.acc>=1000/60){E.acc-=1000/60;E.t++}
   const gp=activePad(),gb=gp?padRead(gp).b:[],pp=!!(gb[9]||gb[0]);if(pp&&!E.pp&&E.t>30)E.skip({type:'pad'});E.pp=pp;if(!ENDING)return;

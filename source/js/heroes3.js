@@ -31,6 +31,12 @@ const faithNeed=()=>Math.max(3,(pl.st&&pl.st.faithNeed)||8);
   return r}}
 {const _sa=startAttack;startAttack=function(i){const p=pl,go=p&&p.cls==='paladin'&&(p.faith||0)>=faithNeed()&&p.state!=='dead';_sa.apply(this,arguments);
   if(go){p.faith=0;const x=p.x+5+p.face*10,y=p.y+p.h-2;H3.smites.push({x,y,dir:p.face,t:0,w:8,hit:new Set(),d:Math.round(baseDmg()*1.5*(p.st.smiteX||1))});burst(x,y,'#fff3c0',14,{sp:2.4,glow:1,life:22});sfx('swoop',p.x)}}}
+/* the wave keeps to the floor: it climbs steps of up to two tiles, runs down them, comes down from a jump, and crosses pits */
+function smiteFloor(s){const nx=Math.floor((s.x+s.dir*6)/TS),ny=Math.floor((s.y-4)/TS);
+  if(solid(nx,ny))for(let u=1;u<3;u++)if(!solid(nx,ny-u)&&!solid(nx,ny-u-1)){s.y-=u*TS;break}
+  // the highest floor under the wave or just ahead of it; over a pit there is none, so it flies on
+  let g=1e9;for(const fx of[Math.floor(s.x/TS),nx]){let ty=Math.floor((s.y+3)/TS);for(let i=0;i<7&&!tAt(fx,ty);i++)ty++;if(standable(fx,ty)||solid(fx,ty))g=Math.min(g,ty*TS-2)}
+  if(g<1e9)s.y=Math.min(s.y+7,g)}
 /* Consecrated Ground always lands on the floor below, even when Holy Storm is cast in the air */
 function zGround(x,y){const tx=Math.floor(x/TS);for(let ty=Math.max(0,Math.floor((y-2)/TS));ty<LH;ty++)if(tAt(tx,ty)>0)return ty*TS;return y}
 {const _up=updatePlayer;updatePlayer=function(){const p=pl,was=p&&p.state;_up();if(!p||p.cls!=='paladin'||p.state!=='spin'||was==='spin')return;
@@ -59,7 +65,7 @@ function raiseSkel(x,y){if(!pl||pl.cls!=='necro'||(typeof training!=='undefined'
 /* ---------- the tick: smites, ground, snares, minion timers ---------- */
 {const _t=tick;tick=function(){const r=_t.apply(this,arguments);
   if(!pl||mode!=='play'||paused||titleOn||stop>0)return r;
-  for(const s of H3.smites){if(s.w>0){s.w--;continue}s.t++;s.x+=s.dir*3.4;const nx=Math.floor((s.x+s.dir*6)/TS),ny=Math.floor((s.y-4)/TS);if(s.t>58||solid(nx,ny)){s.dead=1;burst(s.x,s.y-8,'#fff3c0',10,{sp:2,glow:1,life:18});continue}
+  for(const s of H3.smites){if(s.w>0){s.w--;continue}s.t++;s.x+=s.dir*3.4;smiteFloor(s);const nx=Math.floor((s.x+s.dir*6)/TS),ny=Math.floor((s.y-4)/TS);if(s.t>58||solid(nx,ny)){s.dead=1;burst(s.x,s.y-8,'#fff3c0',10,{sp:2,glow:1,life:18});continue}
     if(s.t%3===0)burst(s.x,s.y-6,'#ffe9a0',2,{sp:1,glow:1,g:-.03,life:14});
     const box={x:s.x-6,y:s.y-30,w:12,h:34};for(const e of enemies)if(!e.dead&&!e.hide&&!e.sleep&&!s.hit.has(e)&&ov(box,e)){s.hit.add(e);damageEnemy(e,s.d,s.dir,2.2,{big:1,smite:1});burst(e.x+e.w/2,e.y+e.h/2,'#fff3c0',12,{sp:2.6,glow:1,life:20});doShake(3)}}
   H3.smites=H3.smites.filter(s=>!s.dead);
@@ -89,7 +95,12 @@ function raiseSkel(x,y){if(!pl||pl.cls!=='necro'||(typeof training!=='undefined'
   for(const s of H3.snares){const a=s.arm>0?.5:1;g.save();g.globalAlpha=a;g.translate(s.x,s.y-1.5);g.strokeStyle='#8a92a4';g.fillStyle='#3a3f4a';g.lineWidth=1;g.beginPath();g.ellipse(0,0,6,2,0,0,6.283);g.fill();g.stroke();
     g.fillStyle='#c8ccd6';for(let i=-2;i<=2;i++){g.beginPath();g.moveTo(i*2.2-1,0);g.lineTo(i*2.2,-3.4);g.lineTo(i*2.2+1,0);g.fill()}g.restore()}
   const p=pl;if(p&&mode==='play'&&p.state!=='dead'){
-    if(p.cls==='paladin'){const n=faithNeed(),f=Math.min(n,p.faith||0);if(f>0){const w=n*4.2,x0=p.x+5-w/2+1,y=p.y-9;g.save();for(let i=0;i<n;i++){const on=i<f,full=f>=n;g.fillStyle=on?(full?`rgba(255,${230+Math.sin(tk*.3)*20},150,1)`:'#ffe08a'):'rgba(20,16,10,.6)';g.fillRect(x0+i*4.2,y,3,2.2)}g.restore()}}
+    if(p.cls==='paladin'){const n=faithNeed(),f=Math.min(n,p.faith||0);if(f>0){const w=n*4.2,x0=p.x+5-w/2+1,y=p.y-9,full=f>=n,pu=.5+.5*Math.sin(tk*.2);g.save();
+      // ready: one solid bright bar and a light on the mace; still filling: separate marks, the empty ones hollow
+      if(full){g.fillStyle='rgba(255,226,140,.95)';g.fillRect(x0-1.4,y-1.2,w+1.6,4.6);g.fillStyle='#fffbe6';g.fillRect(x0-.4,y-.2,w-.4,2.6);
+        g.globalCompositeOperation='lighter';for(const[x,yy,r]of[[p.x+5,y+1,w*.62],[p.x+5+p.face*13,p.y+9,11]]){const gr=g.createRadialGradient(x,yy,0,x,yy,r);gr.addColorStop(0,`rgba(255,232,150,${.4+.3*pu})`);gr.addColorStop(1,'rgba(255,220,120,0)');g.fillStyle=gr;g.fillRect(x-r,yy-r,r*2,r*2)}}
+      else for(let i=0;i<n;i++){if(i<f){g.fillStyle='#ffe08a';g.fillRect(x0+i*4.2,y,3,2.2)}else{g.strokeStyle='rgba(200,184,140,.75)';g.lineWidth=.5;g.strokeRect(x0+i*4.2+.25,y+.25,2.5,1.7)}}
+      g.restore()}}
     if(p.cls==='huntress'&&markOf(p)){const e=markOf(p),x=e.x+e.w/2,y=e.y-8-Math.sin(tk*.12)*1.5;g.save();g.strokeStyle='#ff6a5a';g.fillStyle='#ff6a5a';g.lineWidth=1.1;g.beginPath();g.arc(x,y,3.6,0,6.283);g.stroke();
       g.beginPath();g.moveTo(x-6,y);g.lineTo(x-2.4,y);g.moveTo(x+2.4,y);g.lineTo(x+6,y);g.moveTo(x,y-6);g.lineTo(x,y-2.4);g.moveTo(x,y+2.4);g.lineTo(x,y+6);g.stroke();g.restore()}}
   return r}}
