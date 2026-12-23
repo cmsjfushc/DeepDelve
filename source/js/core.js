@@ -6,6 +6,7 @@ const cv=$('cv'),X=cv.getContext('2d');cv.width=VW*K;cv.height=VH*K;
 const lc=document.createElement('canvas');lc.width=VW;lc.height=VH;const LX=lc.getContext('2d');
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const rf=(a,b)=>a+Math.random()*(b-a);
+const nf=n=>Number(n||0).toLocaleString('en-US');// 12340 -> 12,340, for numbers in menus
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const appr=(v,t,s)=>v<t?Math.min(v+s,t):Math.max(v-s,t);
@@ -31,6 +32,16 @@ function hr(x,y,s=0){let h=(x*374761393+y*668265263+s*982451653)|0;h=Math.imul(h
 let useHint=-99;// the tick a "↓ to use" prompt was last drawn (touch shows a Use button)
 const KM={arrowleft:'L',a:'L',arrowright:'R',d:'R',arrowup:'J',' ':'J',z:'J',arrowdown:'D',s:'D',j:'A',x:'A',k:'O',c:'O',shift:'O',l:'O',e:'S',u:'S',q:'F',g:'W',v:'W',t:'T',escape:'P',p:'P',r:'Rs',m:'M',enter:'En','1':'c1','2':'c2','3':'c3'};
 const held={},pressed=new Set();
+/* other keyboards: Russian, Korean and the like give the letter printed at that spot, and digits work with Shift held or on a French
+   keyboard. A French (AZERTY) keyboard also moves with Q and D, and drinks with A */
+function layoutKey(e){
+  if(/INPUT|TEXTAREA/.test(e.target?.tagName)&&e.target.type!=='range')return;
+  const k=(e.key||'').toLowerCase(),c=e.code||'';
+  if(e.type==='keydown'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){const p=c+k;if(p==='KeyAq'||p==='KeyQa')setAzerty(true);else if(p==='KeyAa'||p==='KeyQq')setAzerty(false)}
+  if(k in KM)return;
+  const n=/^Digit[1-9]$/.test(c)?c[5]:/^Key[A-Z]$/.test(c)&&(k==='process'||k.length===1&&k>'\x7f')?c[3].toLowerCase():'';
+  if(n)Object.defineProperty(e,'key',{value:n})}
+addEventListener('keydown',layoutKey,true);addEventListener('keyup',layoutKey,true);
 const press=k=>{if(!held[k])pressed.add(k);held[k]=true};
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=KM[e.key.toLowerCase()];if(!k)return;e.preventDefault();if(e.repeat){held[k]=true;return}press(k)});
 addEventListener('keyup',e=>{const k=KM[e.key.toLowerCase()];if(k)held[k]=false});

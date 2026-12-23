@@ -37,14 +37,14 @@ async function weekLoad(){const k=weekKey();if(typeof glOn!=='function'||!glOn()
 function fillWeekBoard(box){
   if(WKB.st==='off'){box.replaceChildren(cEl('p','wkmsg','The world board is off in test windows.'));return}
   if(WKB.st==='load'||!WKB.st){box.replaceChildren(cEl('p','wkmsg','Loading the world board...'));return}
-  if(WKB.st==='err'){box.replaceChildren(cEl('p','wkmsg','Can\'t reach the world board right now.'));return}
+  if(WKB.st==='err'){box.replaceChildren(cEl('p','wkmsg','Can\'t reach the world board. Check your internet and try again later.'));return}
   if(!WKB.rows.length){box.replaceChildren(cEl('p','wkmsg','Nobody has a score this week yet. Be the first.'));return}
-  const ol=cEl('ol','wklist');WKB.rows.slice(0,10).forEach(r=>{const li=cEl('li',r.id===LB.id?'me':'');li.append(cEl('span','wkn',r.n),cEl('span','',(CLS[r.c]?.name||r.c)+', '+(r.w?'won':'floor '+r.f)),cEl('b','',String(r.s)));ol.append(li)});
+  const ol=cEl('ol','wklist');WKB.rows.slice(0,10).forEach(r=>{const li=cEl('li',r.id===LB.id?'me':'');li.append(cEl('span','wkn',r.n),cEl('span','',(CLS[r.c]?.name||r.c)+', '+(r.w?'won':'floor '+r.f)),cEl('b','',nf(r.s)));ol.append(li)});
   const foot=cEl('p','wkmsg',WKB.total+(WKB.total===1?' player':' players')+' this week'+(WKB.rank?'. You are number '+WKB.rank+'.':'.'));box.replaceChildren(ol,foot)}
 function weekPanel(){const W=weekSave(),rule=weekTwist(W.key),box=cEl('div','wk');
   const head=cEl('div','dly-h'),tx=cEl('div');tx.append(cEl('b','',WNAME[rule]),cEl('small','',(RULEDESC[rule]||'')+' The same five floors for everyone this week, Sellsword difficulty. Try as often as you like; your best counts. '+weekLeft()+'.'));
-  const b=mkBtn('Start the weekly as '+CLS[selCls].name,'go',startWeekly);head.append(tx,b);box.append(head);
-  if(W.best)box.append(cEl('p','wkmine','Your best this week: '+W.best.score+' ('+(W.best.won?'won':'floor '+W.best.floor)+'), in '+W.tries+(W.tries===1?' try.':' tries.')));
+  const b=mkBtn('Start weekly run','go alt',startWeekly);head.append(tx,b);box.append(head);
+  if(W.best)box.append(cEl('p','wkmine','Your best this week: '+nf(W.best.score)+' ('+(W.best.won?'won':'floor '+W.best.floor)+'), in '+W.tries+(W.tries===1?' try.':' tries.')));
   const wb=cEl('div','wkboard');box.append(wb);fillWeekBoard(wb);weekLoad();return box}
 {const _bh=buildHub;buildHub=function(){const r=_bh.apply(this,arguments);try{const pg=$('ov').querySelector('.cpage[data-p=trials]');
   if(pg&&!pg.querySelector('.wk')){const d=cEl('div','pblock');d.append(cEl('h4','','Weekly challenge'),weekPanel());const first=pg.querySelector('.pblock');pg.insertBefore(d,first?first.nextSibling:null)}

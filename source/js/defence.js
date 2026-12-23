@@ -14,11 +14,11 @@ function perfectDodge(p,fromX){
   if(fxOn.slow())slowT=Math.max(slowT,FEEL.perfectSlow);if(fxOn.flash())flashW=Math.max(flashW,5);
   rings.push({x,y,r:30,t:0,c:'160,220,255'});burst(x,y,'#bfe8ff',18,{sp:2.6,glow:1,life:22,g:0,streak:1});
   let msg='Perfect dodge';
-  if(fam(p)==='knight'){p.pdNext=1;msg+=' · next hit staggers'}
-  else if(fam(p)==='ranger'){p.pdCrit=1;msg+=' · next arrow crits'}
-  else if(fam(p)==='pyro'){const r=Math.round(p.st.spCd*FEEL.perfectRefund);p.scd=Math.max(0,p.scd-r);msg+=' · special recharged'}
-  else if(fam(p)==='cave'){rageUp(p,3);msg+=' · angry'}
-  else if(fam(p)==='rogue'){p.invis=Math.max(p.invis||0,FEEL.perfectInvis);p.amb=1;msg+=' · vanished'}
+  if(fam(p)==='knight'){p.pdNext=1;msg+=', next hit staggers'}
+  else if(fam(p)==='ranger'){p.pdCrit=1;msg+=', next arrow is critical'}
+  else if(fam(p)==='pyro'){const r=Math.round(p.st.spCd*FEEL.perfectRefund);p.scd=Math.max(0,p.scd-r);msg+=', special sooner'}
+  else if(fam(p)==='cave'){rageUp(p,3);msg+=', angry'}
+  else if(fam(p)==='rogue'){p.invis=Math.max(p.invis||0,FEEL.perfectInvis);p.amb=1;msg+=', vanished'}
   num(x,p.y-16,msg,'#bfe8ff',.9);
   if(typeof cardOnPerfect==='function')cardOnPerfect(p);
 }

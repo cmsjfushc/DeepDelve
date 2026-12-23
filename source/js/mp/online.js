@@ -34,12 +34,14 @@ function mkRemoteHero(rp){
 function gearUp(p,r){const o=pl;p.own={forge:r.forge||{},meta:r.meta||{}};pl=p;try{
   const m=metaHas;for(const k of['fl3','fl5'])if(m(k)){p.potMax++;p.pot++}if(m('ct1'))p.gold+=40;if(m('ct5'))p.gold+=60;
   for(const id of(Array.isArray(r.keep)?r.keep:[]).filter(id=>CARD[id]&&!p.cards.includes(id)).slice(-BOONSTART)){p.cards.push(id);CARD[id].once?.(p)}
-  if(m('ct2')&&depth===1){const L=CARDS.filter(c=>c.r==='c'&&c.t!=='pact'&&!p.cards.includes(c.id)&&(!c.c||c.c===p.cls));if(L.length){const c=pick(L);p.cards.push(c.id);c.once?.(p)}}
-  if(m('ct3')&&depth===1){const id=randRelic(false);if(id)giveRelic(id,p.x+5,p.y-10)}
+  if(m('ct4'))p.reroll=(p.reroll||0)+1;
+  // the gifts of every run, as in camp.js; the gift boon is not kept afterwards (p.prep)
+  if(m('ct2')){const kept=new Set(Array.isArray(r.keep)?r.keep:[]),L=CARDS.filter(c=>c.r==='c'&&c.t!=='pact'&&!p.cards.includes(c.id)&&!kept.has(c.id)&&(typeof cardFits==='function'?cardFits(c):!c.c||c.c===p.cls));if(L.length){const c=pick(L);p.cards.push(c.id);p.prep=c.id;c.once?.(p)}}
+  if(m('ct3')){const id=randRelic(false);if(id)giveRelic(id,p.x+5,p.y-10)}
   p.st=stats(p);p.max=p.hp=p.st.hp}finally{pl=o}}
 /* a guest's boons, relics, weapons and stats live with the host. They go out when they change, so the guest's own screen moves,
    hits and shows exactly what the host does (different run speeds used to drag the guest's hero back and forth) */
-const BUILDK=['cards','rel','relics','wpns','curses','rx'];
+const BUILDK=['cards','prep','rel','relics','wpns','curses','rx'];
 function sendBuilds(){for(const p of PLAYERS){if(p.gone||!p.inp||p.inp.src!=='net')continue;const L=NET.peers.get(p.lid);if(!L)continue;p.lag=performance.now()-L.last>2000?1:0;// everyone's team panel says when a friend's link is stuck
   const m={t:'bld',st:p.st,pts:p.pts};for(const k of BUILDK)if(p[k]!==undefined)m[k]=p[k];const s=JSON.stringify(m);if(s!==L.bld){L.bld=s;netSend(L,m)}}}
 MPH.bld=(L,m)=>{if(!isClient()||!pl||duelOn())return;for(const k of BUILDK)if(m[k]!==undefined)pl[k]=m[k];relKey='';ONL.st=pl.st=m.st;ONL.ptsT=0;pl.pts=m.pts;hudKey=''};
@@ -124,7 +126,7 @@ MPH.go=(L,m)=>{if(NET.role!=='client'||!LOBBY)return;
   DIF=DIFFS[m.set.diff??1];closeLobbyEl();titleOn=false;$('title').hidden=true;
   if(m.kind==='duel'&&typeof duelClientStart==='function'){duelClientStart(m);return}
   startRun(myCls(),m.set.floor||1);
-  {const h=m.set.heat|0,D=DIFFS[m.set.diff??1];RUNHEAT=[];DIF=h?{...D,n:D.n+' · Heat '+h,gold:D.gold*(1+.2*h)}:D}};// the host's difficulty decides this run's gold and score, not the guest's own setting
+  {const h=m.set.heat|0,D=DIFFS[m.set.diff??1];RUNHEAT=[];DIF=h?{...D,n:D.n+', Heat '+h,gold:D.gold*(1+.2*h)}:D}};// the host's difficulty decides this run's gold and score, not the guest's own setting
 function clientClear(){for(const n of SYNC_ARR)if(Array.isArray(gv(n)))gsv(n,[]);for(const n of SYNC_ONE)if(n!=='EVS')gsv(n,null);boss=null;ONL.objs.clear();ONL.buf=[];ONL.applied=null}
 MPH.lvl=(L,m)=>{if(!isClient())return;
   RUNSEED=m.rs;if(depth!==m.d||!tl||LW!==m.LW){depth=m.d;try{genLevel()}catch(e){console.error(e)}}

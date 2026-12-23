@@ -5,6 +5,7 @@ let inputMode='kb',padBind=null;const kbHeld={};
 function setInput(m){if(m===inputMode)return;inputMode=m;padBind=null;document.body.classList.toggle('pad',m==='pad');document.body.classList.toggle('tmode',m==='touch');refreshPrompts();if(typeof tovSync==='function')try{tovSync(true)}catch(e){}}
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=KM[e.key.toLowerCase()];if(!k)return;kbHeld[k]=true;setInput('kb')},true);
 addEventListener('keyup',e=>{const k=KM[e.key.toLowerCase()];if(k)kbHeld[k]=false},true);
+addEventListener('blur',()=>{for(const k in kbHeld)kbHeld[k]=false});
 // a real mouse move or click switches back. The click waits a moment, so redrawing the prompts can't swallow it
 {let far=0,at=0;
   addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||(inputMode!=='pad'&&inputMode!=='touch'))return;const n=performance.now();if(n-at>400)far=0;at=n;far+=Math.abs(e.movementX)+Math.abs(e.movementY);if(far>40){far=0;setInput('kb')}},true);
@@ -36,10 +37,10 @@ function keyFor(a){const ks=Object.keys(KM).filter(k=>KM[k]===a);if(!ks.length)r
 function padFor(a){if(a==='En')return padName(0);if(a==='D')return'Down';if(a==='L')return'Left';if(a==='R')return'Right';const b=padBtnsFor(a);return b.length?padName(b[0]):'—'}
 const onPad=()=>inputMode==='pad';
 /* on a touch screen, prompts name the on-screen buttons instead of keys */
-const TOUCHNAME={J:'Jump',A:'Attack',O:'Roll',S:'Special',W:'Swap',F:'Flask',B:'Parry',D:'↓',L:'←',R:'→',P:'Pause',T:'Skills',H:'Hire',En:'Tap',M:'',Rs:'Reroll'};
+const TOUCHNAME={J:'Jump',A:'Attack',O:'Roll',S:'Special',W:'Swap',F:'Flask',B:'Parry',D:'↓',L:'←',R:'→',P:'Pause',T:'Skills',H:'Rally',En:'Tap',M:'',Rs:'Reroll'};
 const onTouch=()=>inputMode==='touch';
 function kp(a){return onPad()?padFor(a):onTouch()?(TOUCHNAME[a]??''):keyFor(a)}
-const backKey=()=>onPad()?padName(1):onTouch()?'':'Esc';        // closes a menu
+const backKey=()=>onPad()?padName(1):onTouch()?'':document.fullscreenElement?kp('P'):'Esc';        // closes a menu
 const pickKey=i=>onPad()?padName(0):onTouch()?'':String(i+1);    // chooses option i
 /* " (K)" after a button's name; nothing on a touch screen, where you just tap the button */
 const kx=k=>onTouch()||!k?'':' ('+k+')';
@@ -49,7 +50,7 @@ const kpress=a=>(onTouch()?'Tap ':'Press ')+kp(a);
 function live(el,fn){el._kp=fn;el.dataset.kp='';el.textContent=fn();return el}
 function refreshPrompts(){
   hudKey='';
-  const ck=$('campKeys');if(ck)ck.textContent=onTouch()?'Tap a hero, then tap Descend':onPad()?`D-pad: move · ${padName(0)}: choose · ${kp('T')}: skills · ${kp('P')}: descend`:`1-5: choose hero · ${kp('T')}: skills · ${kp('En')}: descend`;
+  const ck=$('campKeys');if(ck)ck.textContent=onTouch()?'Tap a hero, then tap Descend':onPad()?`D-pad: move, ${padName(0)}: choose, ${kp('T')}: skills, ${kp('P')}: descend`:`1-${Object.keys(CLS).length}: choose hero, ${kp('T')}: skills, ${kp('En')}: descend`;
   if(typeof atCamp==='function'&&atCamp()&&!treeOpen)buildHub();
   if(treeOpen)buildTree();
   if(typeof buildPause==='function'&&paused)buildPause();
@@ -63,12 +64,12 @@ function refreshPrompts(){
 const faceCls=n=>({'✕':'fx','○':'fo','□':'fs','△':'ft'})[n]||'';
 function padHelp(){
   const el=document.querySelector('.padkeys');if(!el||!onPad())return;const n=a=>padBtnsFor(a).map(padName);
-  const L=[[['Left stick','D-pad'],': run'],[n('J'),': jump, again to double-jump'],[n('A'),': attack, hold to charge a heavy'],[['Right stick'],': aim'],[n('O'),': dodge roll, or air dodge in the air'],[n('S'),': special'],[n('B'),': parry (Knight)'],[n('F'),': flask'],[n('W'),': swap weapon'],[n('H'),': call a hireling'],
-    [['Down'],' + attack in the air: down-strike (bounce off foes and spikes)'],[['Down'],' + jump: drop through planks'],[[...n('T'),...(padStyle()==='xbox'?[]:['Touchpad'])],': skill tree'],[[padName(9)],': pause'],[[padName(0)],': choose in menus'],[[padName(1)],': back']];
+  const L=[[['Left stick','D-pad'],': run'],[n('J'),': jump, again to double-jump'],[n('A'),': attack, hold to charge a heavy'],[['Right stick'],': aim, or scroll a menu'],[n('O'),': dodge roll, or air dodge in the air'],[n('S'),': special'],[n('B'),': parry (Knight, Paladin)'],[n('F'),': flask'],[n('W'),': swap weapon'],[n('H'),': rally a fallen recruit, raise a soul (Necromancer) or change beast (Beast Tamer)'],
+    [['Down'],' + attack in the air: down-strike (bounce off foes and spikes)'],[['Down'],' + jump: drop through planks'],[[...n('T'),...(padStyle()==='xbox'?[]:['Touchpad'])],': skills'],[[padName(9)],': pause'],[[padName(0)],': choose in menus'],[[padName(1)],': back']];
   el.replaceChildren(...L.filter(x=>x[0].length).map(([ks,t])=>{const s=document.createElement('span');ks.forEach((k,i)=>{if(i)s.append('/');const b=document.createElement('kbd');b.textContent=k;b.className=faceCls(k);s.append(b)});s.append(t);return s}))}
 
 /* ---------- the controller itself ---------- */
-let padPrev={},padBtn=[],padAim=null,padNav={t:0,d:''},padHush=new Set(),padCtx='',padIdx=-1;
+let padPrev={},padBtn=[],padAim=null,padNav={t:0,d:''},padHush=new Set(),padCtx='',padIdx=-1,padLost=0;
 const PADCLAIM=new Set();// controllers that belong to other players; player 1 never reads them
 /* buttons and sticks in the standard order, whatever the browser hands over. Firefox can pass a PlayStation pad through raw */
 function padRead(g){
@@ -100,7 +101,7 @@ function padRumble(s,ms,weak=s*.6){
 /* ---------- menus ---------- */
 // the menu the controller is steering, if any
 function padMenu(){if(setOpen)return $('settings');if(typeof picking!=='undefined'&&picking)return $('pick');if(achOpen)return $('achs');if(treeOpen)return $('tree');if(paused&&$('pause')&&!$('pause').hidden)return $('pause');if(typeof atCamp==='function'&&atCamp())return $('ov');return null}
-const padItems=menu=>[...menu.querySelectorAll('button:not([disabled]),input:not([disabled]),select')].filter(b=>b.offsetParent!==null&&b.getClientRects().length);
+const padItems=menu=>[...menu.querySelectorAll('button:not([disabled]),input:not([disabled]),select,[role=button][tabindex="0"]')].filter(b=>b.offsetParent!==null&&b.getClientRects().length);
 /* move to the nearest control in that direction; past the last one it carries on in reading order */
 function padFocus(menu,dx,dy){
   const list=padItems(menu);if(!list.length)return;
@@ -114,8 +115,30 @@ function padFocus(menu,dx,dy){
     const off=dx?Math.abs(q.top+q.bottom-r.top-r.bottom)/2:Math.abs(q.left+q.right-r.left-r.right)/2,s=Math.max(0,main)+gap*2+off*.15;
     if(s<bs){bs=s;best=b}}
   if(best)return go(best);
+  // nothing further that way: scroll on if there is more to read, then come round to the other end
+  if(dy){const s=padScroller(menu);if(s&&(dy<0?s.scrollTop>1:s.scrollTop+s.clientHeight<s.scrollHeight-1)){s.scrollTop+=dy*90;return}
+    const y=b=>b.getBoundingClientRect(),low=b=>dy<0?y(b).top:-y(b).bottom,far=Math.max(...list.map(low)),mid=b=>Math.abs(y(b).left+y(b).right-r.left-r.right);
+    const end=list.filter(b=>low(b)>far-8).sort((a,b)=>mid(a)-mid(b))[0];return end!==cur&&go(end)}
   const i=list.indexOf(cur),n=list.length;go(list[(i+dx+dy+n)%n]);
 }
+/* the part of a menu that scrolls: the one round the selected control, or else the biggest */
+function padScroller(menu){
+  const can=e=>e.scrollHeight>e.clientHeight+4&&e.clientHeight>40&&/auto|scroll/.test(getComputedStyle(e).overflowY);
+  const f=document.activeElement;if(menu.contains(f))for(let e=f;e;e=e.parentElement){if(can(e))return e;if(e===menu)break}
+  return[menu,...menu.querySelectorAll('div,section,ul,main')].filter(can).sort((a,b)=>b.clientHeight*b.clientWidth-a.clientHeight*a.clientWidth)[0]||null}
+/* closing a window puts you back on the button that opened it */
+const padWas={},padKey=b=>b.dataset.k||b.dataset.set||b.textContent.split(/[·(\d]/)[0].trim();
+function padReturn(menu){const w=padWas[menu.id];if(!w||menu.contains(document.activeElement)||menu.id==='pick'&&!atCamp())return;const L=padItems(menu),b=L.includes(w.el)?w.el:L.find(b=>padKey(b)===w.k);if(b){b.focus();b.scrollIntoView?.({block:'nearest'})}}
+/* menus with only a keyboard: arrows move, Enter or Space presses the selected button. Clicked buttons don't count, so Enter still descends after a click */
+addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||rebind)return;const menu=padMenu(),f=document.activeElement;if(!menu||menu.hidden)return;
+  if(/INPUT|TEXTAREA|SELECT/.test(e.target?.tagName)&&(e.target.type!=='range'||/^Arrow(Left|Right)$/.test(e.key)))return;
+  const dx=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0,dy=e.key==='ArrowDown'?1:e.key==='ArrowUp'?-1:0,first=typeof choosing!=='undefined'&&choosing&&menu.id==='ov';
+  if(dx||dy){if(menu.id==='title'&&dy||first&&dx)return;e.preventDefault();e.stopImmediatePropagation();padReturn(menu);padFocus(menu,dx,dy);const n=document.activeElement;if(menu.contains(n))padWas[menu.id]={el:n,k:padKey(n)};return}
+  if((e.key==='Enter'||e.key===' ')&&f&&f!==document.body&&menu.contains(f)&&f.matches(':focus-visible')&&!(first&&f.matches('.card'))&&(e.key===' '||f.tagName==='BUTTON')&&!pickFresh(menu)){
+    e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;padWas[menu.id]={el:f,k:padKey(f)};f.click();const m=padMenu();if(m)padReturn(m)}},true);
+/* a boon or soul screen that has just opened waits a moment (pickHush, bossboons.js), so a jump or attack press can't choose for you */
+const pickFresh=menu=>menu.id==='pick'&&boonUp()&&pickHush();
 /* a menu press is over at once: nothing stays held when the screen changes */
 function padPress(k){held[k]=false;press(k);held[k]=kbHeld[k]||false}
 /* the Back button: closes whatever is on top */
@@ -123,7 +146,7 @@ function padBack(menu){
   if(setOpen)return closeSettings();if(achOpen)return closeAch();if(treeOpen)return closeTree();
   if(typeof bestOpen!=='undefined'&&bestOpen)return closeBestiary();if(typeof folkOpen!=='undefined'&&folkOpen)return closeFolk();
   if(typeof wardOpen!=='undefined'&&wardOpen)return closeWardrobe();if(typeof shopOpen!=='undefined'&&shopOpen)return closeShop();
-  if(typeof evOpen!=='undefined'&&evOpen){if(EV&&EV.done)closeEv();return}
+  if(typeof evOpen!=='undefined'&&evOpen){closeEv();return}
   if(menu.id==='pause')return padPress('P');
   if(menu.id==='title'){[...menu.querySelectorAll('button')].find(b=>b.textContent==='Back')?.click();return}
   if(menu.id==='ov'&&typeof showTitle==='function'&&!(typeof choosing!=='undefined'&&choosing))showTitle()}
@@ -133,7 +156,7 @@ function padShoulder(s){
   if(typeof CTABS==='undefined')return;const i=CTABS.findIndex(t=>t[0]===campTab);campTab=CTABS[(i+s+CTABS.length)%CTABS.length][0];showTab();document.querySelector('#ov .ctab.sel')?.focus()}
 /* a clear ring round the selected control, even if the browser window itself isn't focused */
 let padSel=null;
-function padMark(menu){const f=document.activeElement,n=onPad()&&menu&&f&&f!==document.body&&menu.contains(f)?f:null;if(n===padSel)return;padSel?.classList.remove('pf');padSel=n;n?.classList.add('pf')}
+function padMark(menu){const f=document.activeElement,n=onPad()&&menu&&f&&f!==document.body&&menu.contains(f)?f:null;if(n===padSel)return;if(n)padWas[menu.id]={el:n,k:padKey(n)};padSel?.classList.remove('pf');padSel=n;n?.classList.add('pf')}
 function pollPad(){
   const gp=activePad();
   if(!gp){if(Object.keys(padPrev).length){for(const k in padPrev)held[k]=kbHeld[k]||false;padPrev={}}padAim=null;padBtn=[];return}
@@ -147,8 +170,10 @@ function pollPad(){
     buildSettings();$('settings').querySelector('[data-set=pad'+a+']')?.focus();padHush.add(hit);return}
   const menu=padMenu(),now={},ctx=menu?'menu:'+menu.id:cineNow()?'cine':'play';
   // a button still held when the screen changes (e.g. Options that started the run) is ignored until released
-  if(ctx!==padCtx){bs.forEach((b,i)=>{if(b)padHush.add(i)});padCtx=ctx}
+  if(ctx!==padCtx){bs.forEach((b,i)=>{if(b)padHush.add(i)});padCtx=ctx;if(menu&&onPad())padReturn(menu)}
   for(const i of padHush)if(!bs[i]){padHush.delete(i);padBtn[i]=false}else bs[i]=false;
+  // nothing is selected (the death screen, say): after a moment, pick something, so the ring is always somewhere
+  if(!menu||!onPad()||menu.contains(document.activeElement))padLost=0;else if(!padLost)padLost=performance.now();else if(performance.now()-padLost>700){padLost=0;padFocus(menu,0,1)}
   if(menu){
     // menus: D-pad or stick moves between controls (with repeat while held), bottom button chooses, right button backs out
     const f0=document.activeElement,hz=bs[14]||sx<-.6?-1:bs[15]||sx>.6?1:0,vt=bs[12]||sy<-.6?-1:bs[13]||sy>.6?1:0,T=performance.now();
@@ -158,7 +183,9 @@ function pollPad(){
     if(d&&(d!==padNav.d||T-padNav.t>(padNav.r?120:380))){padNav.r=d===padNav.d;padNav.d=d;padNav.t=T;padFocus(menu,vt?0:hz,vt)}
     if(!d){padNav.d='';padNav.r=false}
     const f=document.activeElement,inMenu=f&&menu.contains(f)&&f!==document.body,card=typeof picking!=='undefined'&&picking&&!setOpen;
-    if(edge(0)){if(inMenu)f.click();else padFocus(menu,0,1)}
+    if(Math.abs(ry)>.3){const s=padScroller(menu);if(s)s.scrollTop+=ry*12}
+    if((edge(0)||edge(2)||edge(3))&&pickFresh(menu));
+    else if(edge(0)){if(inMenu){f.click();const m=padMenu();if(m===menu)padReturn(m)}else padFocus(menu,0,1)}
     else if(edge(1))padBack(menu);
     else if(edge(3)&&card)document.querySelector('.curseoff button:not([disabled])')?.click();
     else if(edge(2)&&card)$('rerollB')?.click();
@@ -180,6 +207,6 @@ function pollPad(){
 /* give action a the button n; whatever n did before moves to a's old button */
 function setPadBind(a,n){const old=padBtnsFor(a)[0],was=PADB[n]||'';if(was===a)return;const b={...(SET.padBinds||{})};b[n]=a;if(old!==undefined)b[old]=was;SET.padBinds=b;applyPad();saveSettings();refreshPrompts()}
 addEventListener('gamepadconnected',e=>{if(PADCLAIM.has(e.gamepad.index))return;padIdx=e.gamepad.index;padAuto=padKind(e.gamepad.id);setInput('pad');refreshPrompts();
-  toast((padAuto==='ps5'?'PS5 controller':padAuto==='ps4'?'PlayStation controller':'Controller')+' connected',`${kp('J')} jump · ${kp('A')} attack · ${kp('O')} roll · ${kp('S')} special · ${padName(9)} pause`)});
+  toast((padAuto==='ps5'?'PS5 controller':padAuto==='ps4'?'PlayStation controller':'Controller')+' connected',`${kp('J')}: jump, ${kp('A')}: attack, ${kp('O')}: roll, ${kp('S')}: special, ${padName(9)}: pause`)});
 addEventListener('gamepaddisconnected',e=>{if(e.gamepad.index===padIdx)padIdx=-1;if(activePad())return;const was=onPad();setInput('kb');toast('Controller disconnected');
   if(was&&typeof mode!=='undefined'&&mode==='play'&&!paused&&!padMenu())setPaused(true)});

@@ -3,7 +3,7 @@
 const CARDS=[
  {id:'glass',n:'Glass Cannon',t:'pact',d:'+35% damage. −25 maximum health.',st:s=>{s.dmg+=.35;s.hp-=25}},
  {id:'swift',n:'Quicksilver',t:'pact',d:'+30% run speed. −20 maximum health.',st:s=>{s.spd*=1.3;s.hp-=20}},
- {id:'iron',n:'Ironhide',t:'pact',d:'+3 armor. −10% run speed.',st:s=>{s.armor+=3;s.spd*=.9}},
+ {id:'iron',n:'Ironhide',t:'pact',d:'+3 armour. −10% run speed.',st:s=>{s.armor+=3;s.spd*=.9}},
  {id:'vamp',n:'Leech',t:'pact',d:'Every kill heals 4. −10 maximum health.',st:s=>{s.life+=4;s.hp-=10}},
  {id:'curse',n:'Cursed Gold',t:'pact',d:'Foes drop twice the gold. You take 25% more damage.',st:s=>{s.goldX*=2;s.taken*=1.25}},
  {id:'greed',n:'Greed',t:'pact',d:'Foes drop 50% more gold but have 15% more health.',st:s=>{s.goldX*=1.5;s.foeHp*=1.15}},
@@ -24,6 +24,8 @@ const CARDS=[
 ];
 const CARD=Object.fromEntries(CARDS.map(c=>[c.id,c]));
 function applyCards(s,p){s.goldX=1;s.taken=1;s.foeHp=1;s.parryX=1;for(const id of p.cards||[])CARD[id]?.st?.(s,p)}
+/* can this hero use it? c: only that hero; no: hero families it would do nothing for (a melee boon for an archer, burning for a fire mage) */
+const cardFits=c=>(!c.c||c.c===pl.cls)&&!(c.no&&c.no.includes(fam(pl)));
 const hasCard=id=>!!(pl&&pl.cards&&pl.cards.includes(id));
 
 /* ---------- card effects that happen during play ---------- */
@@ -43,7 +45,7 @@ function cardOnFloor(){
 function updKeg(a){
   a.vy=Math.min(a.vy+.3,5);const ny=a.y+a.vy;if(!standable(Math.floor(a.x/TS),Math.floor((ny+5)/TS)))a.y=ny;else a.vy=0;
   if(tk%3===0)parts.push({x:a.x+1,y:a.y-5,vx:rf(-.2,.2),vy:-.6,g:0,life:12,max:12,c:'#ffd27a',s:.7,glow:1,fric:1});
-  if(a.t>=55){a.dead=1;sfx('boom',a.x);explode(a.x,a.y,30,Math.round(baseDmg()*1.2),2.4,false);burst(a.x,a.y,'#ff9a4a',20,{sp:2.6,glow:1,life:24})}
+  if(a.t>=55){a.dead=1;sfx('boom',a.x);explode(a.x,a.y,30,Math.round(baseDmg()*.8),2.4,false);burst(a.x,a.y,'#ff9a4a',20,{sp:2.6,glow:1,life:24})}
 }
 function drawKeg(g,a){
   g.save();g.translate(a.x,a.y);el(g,0,0,3.2,4);shape(g,lg(g,-3,0,3,0,'#4a3018','#7a5430','#4a3018'),1);
@@ -56,7 +58,7 @@ function drawKeg(g,a){
 /* ---------- the pick screen ---------- */
 let picking=null;
 function drawCardOffer(){
-  const own=new Set(pl.cards),pool=CARDS.filter(c=>!own.has(c.id)&&(!c.c||c.c===pl.cls));
+  const own=new Set(pl.cards),pool=CARDS.filter(c=>!own.has(c.id)&&cardFits(c));
   const cls=pool.filter(c=>c.c),gen=pool.filter(c=>!c.c),out=[];
   if(cls.length&&Math.random()<.6)out.push(pick(cls));
   while(out.length<3&&out.length<pool.length){const c=pick(Math.random()<.2&&cls.length?cls:gen.length?gen:cls);if(!out.includes(c))out.push(c)}
@@ -65,7 +67,7 @@ function drawCardOffer(){
 function showCards(done){
   const offer=seeded('cards'+depth,drawCardOffer);if(!offer.length){done();return}
   picking={offer,done};const el=$('pick'),box=document.createElement('div');box.className='pbox cpick';
-  const h=document.createElement('h2');h.textContent='Choose a boon';const sub=document.createElement('p');sub.className='psub';sub.textContent=`Before floor ${depth}, ${FLOORS[depth-1]}. Your hero keeps it for later runs.`;
+  const h=document.createElement('h2');h.textContent='Choose a boon';const sub=document.createElement('p');sub.className='psub';sub.textContent=`Before floor ${depth}, ${FLOORS[depth-1]}. ${offer.some(c=>c.t==='pact')?'Your hero keeps boons for later runs; a pact ends with this run.':'Your hero keeps it for later runs.'}`;
   const row=document.createElement('div');row.className='crow';
   offer.forEach((c,i)=>{const b=document.createElement('button');b.className='mcard '+c.t;b.style.setProperty('--d',i*.08+'s');
     const tag=document.createElement('span');tag.className='ctag';tag.textContent=c.t==='class'?CLS[c.c].name:c.t==='pact'?'Pact':'Boon';
@@ -81,7 +83,7 @@ function takeCard(i){
   pl.cards.push(c.id);c.once?.(pl);restat();sfx('level');$('pick').hidden=true;
   done();setTimeout(()=>toast(c.n,c.d),400);
 }
-addEventListener('keydown',e=>{if(!picking||setOpen)return;const i=['1','2','3'].indexOf(e.key);if(i>=0&&i<picking.offer.length){e.preventDefault();e.stopImmediatePropagation();takeCard(i)}},true);
+addEventListener('keydown',e=>{if(!picking||setOpen)return;const i=['1','2','3'].indexOf(e.key);if(i>=0&&i<picking.offer.length){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat&&!pickHush())takeCard(i)}},true);
 
 /* ---------- chosen cards on the pause screen ---------- */
 function pauseExtras(){

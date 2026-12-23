@@ -126,7 +126,7 @@ function drawLobby(){
     if(mine&&!p.locked&&!(LOBBY.kind==='duel'&&S.loadout==='draft')){const ks=Object.keys(CLS),sw=d=>{const c=ks[(ks.indexOf(p.cls)+d+ks.length)%ks.length];const info=myHeroInfo(c);sendUp({cls:c,lv:info.lv,cos:info.cos,ready:false})};
       const a=cEl('button','lnk','◀');a.dataset.k='cl';a.onclick=()=>sw(-1);const b=cEl('button','lnk','▶');b.dataset.k='cr';b.onclick=()=>sw(1);cl.append(a,cEl('b','',CLS[p.cls].name),b)}
     else cl.append(cEl('b','',CLS[p.cls].name));
-    cl.append(cEl('small','',' Lv '+(p.lv||1)+(p.locked?', this save\'s hero':'')));
+    cl.append(cEl('small','',' Lv '+(p.lv||1)+(p.locked?', locked to this save':'')));
     const cs=cEl('span','lpx',cosText(p.cos));
     const pg=cEl('span','lpp',p.lid==='host'?(typeof relayOn==='function'&&relayOn()&&LOBBY&&!LOBBY.host?'host, backup route':'host'):(p.ping?p.ping+' ms'+(typeof relayOn==='function'&&relayOn()?', backup route':''):'…'));if(p.ping>150)pg.classList.add('bad');
     const rd=cEl('span','lpr'+(p.ready?' on':''),p.ready?'Ready':'Not ready');

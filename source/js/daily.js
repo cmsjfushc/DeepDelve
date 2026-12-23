@@ -31,8 +31,8 @@ function dailyPanel(){
   const box=el('div','dly'),head=el('div','dly-h');
   const done=dailyDone(),mine=save.daily.scores.find(s=>s.date===todayKey());
   const tx=el('div');tx.append(el('b','',new Date().toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})),
-    el('small','',done?(mine?`Today's score: ${mine.score}. A new keep opens tomorrow.`:'Today\'s attempt is under way.'):'Five floors, the same for everyone today. Sellsword difficulty, one attempt.'));
-  const b=el('button','go'+(done?' alt':''),done?'Done for today':`Start daily as ${CLS[selCls].name}`);b.disabled=done;b.onclick=startDaily;
+    el('small','',done?(mine?`Today's score: ${nf(mine.score)}. A new keep opens tomorrow.`:'Today\'s attempt is under way.'):'Five floors, the same for everyone today. Sellsword difficulty, one attempt.'));
+  const b=el('button','go alt',done?'Done for today':'Start daily run');b.disabled=done;b.onclick=startDaily;
   head.append(tx,b);box.append(head);
   const past=save.daily.scores.slice(0,5);
   if(past.length){const ls=el('div','dly-l');past.forEach((s,i)=>{const r=el('div','dly-r'+(s.date===todayKey()?' today':''));

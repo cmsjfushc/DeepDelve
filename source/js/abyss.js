@@ -37,7 +37,7 @@ const ABY=[
  FL('The Drowned Stars','The sky fell into the sea and kept shining',6,60,1.1,.95,['mote',4],['drowned','drowned','wisp','wraith','banshee','bat','golem'],[['icicle',6,'icicle'],['col',4,'tide']],'lowgrav'),
  FL('The Salt Wastes','Nothing grows. Nothing rots. Nothing forgets',13,-40,.35,1.15,['sand',1],['revenant','revenant','burrower','golem','xbow','hound','shield'],[['spur',5,'crystal'],['crumble',4]],'wind'),
  FL('The Lantern Bog','Follow the lights. They know the way down',7,40,1,.85,['mote',3],['bloat','bloat','wisp','wisp','drowned','shaman','burrower'],[['col',5,'spore'],['icicle',4,'lamp']],'dark'),
- FL('The Iron Vein','The mountain bleeds metal here',9,180,.9,.9,['spark',3],['golem','golem','golem','shield','shield','xbow','ogre'],[['press',6],['blade',2]],'swarm'),
+ FL('The Iron Vein','The mountain bleeds metal here',9,180,.9,.9,['spark',3],['golem','golem','shield','shield','xbow','ogre','imp'],[['press',6],['blade',2]],'swarm'),
  FL('The Pale Gardens','Flowers bloom only where something died',10,120,.55,1.15,['petal',6],['banshee','banshee','wraith','revenant','shaman','wisp','drowned'],[['col',5,'light'],['spur',4,'spear']],'vampire'),
  FL('The Storm Wells','Lightning falls up here',12,220,1.1,1,['rain',1],['xbow','xbow','wraith','imp','imp','shield','hound'],[['col',7,'bolt'],['blade',2]],'star'),
  FL('The Mirror Mines','Every tunnel shows you a worse road',14,300,1,.95,['shard',6],['golem','wisp','revenant','revenant','xbow','banshee','imp'],[['icicle',5,'glass'],['spur',5,'crystal']],'frenzy'),
@@ -157,7 +157,7 @@ function abyssDown(){FINAL=ABYSSEND;hudKey='';grant('sunless');const p=pl;if(!da
 {const _t=tick;tick=function(){const n=vq&&vq.t,r=_t();if(vq&&vq.t===150&&n!==150&&depth===ABYSSEND&&!(typeof isClient==='function'&&isClient())&&!pickups.some(p=>p.k==='amulet')){const x=clamp(vq.x,ARN.l+20,ARN.r-20),y=Math.min(vq.y,ARN.fy*TS-30);
   pickups.push({x:x-5,y:y-10,w:10,h:10,vy:-3,k:'amulet',t:0});burst(x,y,'#ff4fa3',50,{sp:3,glow:1,g:-.03,life:50});for(const q of[40,90])rings.push({x,y,r:q,t:0,c:'255,90,170'});sfx('legend');toast('The Amulet of Embers','Take it and climb home.')}return r}}
 {const _er=endRun;endRun=function(won){const d=depth;if(won&&d>=ABYSSEND&&!daily)grant('abyss_end');return _er.apply(this,arguments)}}
-ACH.push({id:'abyss_in',n:'Deeper Still',d:'Go below the Black Sun, to floor 17.',i:'▼'},{id:'abyss_mid',n:'Halfway to Nothing',d:'Reach floor 31.',i:'◆'},{id:'abyss_end',n:'Silence',d:'Beat the Hollow God on floor 50.',i:'✦'});
+ACH.push({id:'abyss_in',n:'Below the Sun',d:'Go below the Black Sun, to floor 17.',i:'▼'},{id:'abyss_mid',n:'Halfway to Nothing',d:'Reach floor 31.',i:'◆'},{id:'abyss_end',n:'Silence',d:'Beat the Hollow God on floor 50.',i:'✦'});
 
 /* ---------- moves the Abyss bosses are made of: col is the colour, s the shape of what they throw ---------- */
 /* the box of a blow in front of a boss, never so high that a tall boss swings over a hero who is standing still */
@@ -221,7 +221,7 @@ const ABOSS=[
  BL('laststep','THE LAST STEP','Waits Where the Stairs Run Out','180,170,220','r','dking',1.35,230,.6,.9,'cruel',['blink','slam'],['homing','fan','pillars'],['summon','sweep'],'blink','shard'),
  BL('hollowgod','THE HOLLOW GOD','Below Everything, It Was Always Listening','255,240,200','d','blacksun',1.25,60,.6,1.2,'cunning',['blink','nova'],['sweep','homing','rain'],['summon','beam'],'blink','glass',1)];
 const RELICFX=[
- ['+12% damage.',s=>{s.dmg+=.12}],['+30 maximum health.',s=>{s.hp+=30}],['+3 armor.',s=>{s.armor+=3}],['+10% critical chance.',s=>{s.crit+=.1}],['Every kill heals 3.',s=>{s.life+=3}],
+ ['+12% damage.',s=>{s.dmg+=.12}],['+30 maximum health.',s=>{s.hp+=30}],['+3 armour.',s=>{s.armor+=3}],['+10% critical chance.',s=>{s.crit+=.1}],['Every kill heals 3.',s=>{s.life+=3}],
  ['Your special recharges 15% faster.',s=>{s.spCd*=.85}],['+8% run speed.',s=>{s.spd*=1.08}],['You take 10% less damage.',s=>{s.taken*=.9}]];
 const ABYSSHP=d=>14000+(d-RUNLEN)*900,ABYSSDMG=d=>72+(d-RUNLEN)*2;
 /* bosses whose drawn body is bigger than their old body: the hit box is made to cover the picture (bossart.js draws it smaller to match) */
@@ -231,9 +231,9 @@ ABOSS.forEach((B,i)=>{const d=ABYSS0+i,S=ET[B.src]||ET.first,col=B.col,shp=B.shp
   const RF=RELICFX[i%RELICFX.length],w=Math.round(Math.min(64,S.w*B.sc)),h=Math.round(Math.min(96,S.h*B.sc));
   const HB=BOXFIX[B.k]||[w,h];
   deepBoss({k:B.k,chase:B.chase,name:B.name,title:B.title,col,w:HB[0],h:HB[1],hp:ABYSSHP(d),dmg:ABYSSDMG(d),poise:260+i*4,blood:'rgb('+col+')',spd:B.temper==='aggressive'?.9:B.temper==='patient'?.55:.72,nr:86,fly:B.fly?1:0,low:B.src==='pharaoh'?1:0,gap:B.temper==='aggressive'?36:B.temper==='patient'?52:44,third:d>=36?[B.name+' will not fall','It is everything now']:null,rise:'rise',
-    relic:{n:'Heart of '+B.name.toLowerCase().replace(/(^|\s)\S/g,m=>m.toUpperCase()).replace(/^The /,''),d:RF[0],ic:'heart',c:hsl2hx(...((h=>[h[0],h[1],h[2]])(hx2hsl('#'+col.split(',').map(v=>(+v).toString(16).padStart(2,'0')).join(''))))),st:RF[1]},
-    page:'Lord of '+ABY[i].n+'. '+ABY[i].tag+'.',tip:B.fly?'It strikes from the air. Wait under it, roll its big attacks, and punish it when it comes down.':'Its wind-ups glow: white you can parry, red you must roll. Hit it while it rests after a big move.',
-    say:[B.name.replace(/^THE /,'The ').toLowerCase().replace(/(^|\s)\S/g,m=>m.toUpperCase())+' grows desperate','It changes how it fights'],
+    relic:{n:'Heart of '+B.name.toLowerCase().replace(/(^|[\s-])(?!of\b)\S/g,m=>m.toUpperCase()).replace(/^The /,'the '),d:RF[0],ic:'heart',c:hsl2hx(...((h=>[h[0],h[1],h[2]])(hx2hsl('#'+col.split(',').map(v=>(+v).toString(16).padStart(2,'0')).join(''))))),st:RF[1]},
+    page:ABY[i].tag+'.',tip:B.fly?'It strikes from the air. Wait under it, roll its big attacks, and punish it when it comes down.':'Its wind-ups glow: white you can parry, red you must roll. Hit it while it rests after a big move.',
+    say:[B.name.toLowerCase().replace(/(^|[\s-])(?!of\b)\S/g,m=>m.toUpperCase())+' grows desperate','It changes how it fights'],
     near:B.near.filter(m=>!B.fly||FLYOK.includes(m)),far:B.far.filter(m=>!B.fly||FLYOK.includes(m)),p2:B.p2,moves:mv});
   // the body: a recoloured, resized rig or drawing of an older boss
   const pal=palRule('ab_'+B.k,(hh,ss,ll)=>[hh+B.o.h,Math.min(1,ss*B.o.s),Math.min(1,ll*B.o.l)]),f=Math.min(w/S.w,h/S.h);

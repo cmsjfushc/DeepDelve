@@ -79,7 +79,7 @@ function deepBoss(b){const k=b.k,i=BOSSES.length;DB[k]=b;
   NEWMOVE[k]=b.p2[0]+'W';GAP[k]=b.chase+'W';// chase: the answer to a hero who keeps running away
   BOSSES.push({k,name:b.name,title:b.title,col:b.col,relic:{n:b.relic.n,d:b.relic.d,ap(){}}});
   const R={id:'r_'+k,boss:1,...b.relic};RELICS.push(R);RELIC[R.id]=R;BOSS_RELIC[i]=R.id;
-  ENAME[k]=b.name.toLowerCase().replace(/(^|[ -])[a-z]/g,m=>m.toUpperCase()).replace(/^The /,'the ');
+  ENAME[k]=b.name.toLowerCase().replace(/(^|[ -])[a-z]/g,m=>m.toUpperCase()).replace(/^The /,'the ').replace(/ Of /g,' of ');
   BEAST.push([k,ENAME[k].replace(/^the /,'The '),b.page,b.tip]);BIDX[k]=BEAST.length-1;
   if(b.sts)FOE_STS[k]=b.sts;
   BLOCK[k]=e=>e.hide||(e.yo||0)>e.h*.6?-1:undefined;
@@ -122,7 +122,7 @@ const dropAt=(c,x,warn,o)=>dShot({k:'drop',x:spot(c,x),y:3*TS+2,warn,wm:warn,w:9
 
 /* ---------- 6 · RIMEHOLD ---------- */
 deepBoss({k:'rime',chase:'icefall',name:'RIMEHOLD',title:'The Glacier That Walks',col:'150,215,255',w:34,h:54,hp:3200,dmg:34,poise:270,blood:'#9adcff',spd:.55,nr:86,wp:.5,sts:['chill',.5],rise:'rise',
-  relic:{n:'Heart of Rimehold',d:'+20 maximum health, +1 armor, and your melee hits chill foes.',ic:'shard',c:'#9adcff',st:s=>{s.hp+=20;s.armor+=1;s.rime=1}},
+  relic:{n:'Heart of Rimehold',d:'+20 maximum health, +1 armour, and your melee hits chill foes.',ic:'shard',c:'#9adcff',st:s=>{s.hp+=20;s.armor+=1;s.rime=1}},
   page:'Lord of the Frozen Halls. A glacier given fists.',tip:'Jump the ice waves from his slam, and run past him when he breathes: he turns slowly.',say:['The cold deepens','Rimehold splits the floor'],
   near:['smash','smash','breath'],far:['icefall','breath','smash'],p2:['glacier'],moves:{
     smash:{w:36,len:16,c:'r',p:'over',on(e,c){doShake(13);sfx('smash',e.x);burst(c.cx+e.face*34,c.fy,'#dff4ff',36,{sp:3.4,up:1.6,life:34});rings.push({x:c.cx+e.face*30,y:c.fy,r:46,t:0,c:'180,225,255'});floorWave(e,c,'ice',e.ph2?3:2.5,20,.65)},act(e){strike(e,front(e,66,56,0),e.dmg)}},
@@ -179,12 +179,12 @@ deepBoss({k:'cardinal',chase:'tide',name:'THE CRIMSON CARDINAL',title:'Who Drink
     choir:{w:40,len:108,c:'r',p:'raise',rest:1.3,on(e){sfx('bell');doShake(8)},act(e,c){if(e.t===4||e.t===100){sfx('bell');dShot({k:'nova',x:c.cx,y:c.cy,r:8,v:2.5,max:280,d:c.d(.7),c:'255,70,90',red:1})}if(e.t%14===8&&e.t<80)dShot({k:'orb',s:'blood',x:c.cx,y:e.y,vx:rf(-2,2),vy:-2,hm:.05,r:4.6,life:230,d:c.d(.5),c:'255,70,90',br:1})}}}});
 
 /* ---------- 11 · THE PRISM WYRM ---------- */
-deepBoss({k:'wyrm',chase:'swoop',name:'THE PRISM WYRM',title:'It Sings the Walls Awake',col:'170,200,255',w:34,h:26,hp:5000,dmg:51,poise:260,fly:1,blood:'#c8b0ff',nr:60,gap:44,rise:'fade',
+deepBoss({k:'wyrm',chase:'swoop',name:'THE PRISM WYRM',title:'It Sings the Walls Awake',col:'170,200,255',w:34,h:26,hp:6300,dmg:51,poise:260,fly:1,blood:'#c8b0ff',nr:60,gap:44,rise:'fade',
   relic:{n:'Prism Scale',d:'+10% critical chance, and your shots pierce one more foe.',ic:'shard',c:'#b8a0ff',st:s=>{s.crit+=.1;s.pierce+=1}},
   page:'Lord of the Crystal Deep. Light goes in. Something else comes out.',tip:'Roll under the swoop. The beam starts as a thin line: get behind the wyrm before it fires.',say:['The walls answer','The Prism Wyrm sings in colours'],
   idle(e,c){hover(e,(c.L+c.R)/2+Math.sin(tk*.013+e.ph)*(c.R-c.L)*.36,c.fy-66+Math.sin(tk*.04)*20,.1,2);e.face=Math.abs(e.vx)>.25?Math.sign(e.vx):e.face},
   near:['shards','swoop','beam'],far:['swoop','shards','beam'],p2:['garden'],moves:{
-    swoop:{w:36,len:80,c:'r',p:'dash',move:1,lock:1,drift(e,c){if(e.t<3)e.sd=c.dx>0?-1:1;hover(e,e.sd<0?c.L+34:c.R-34,c.fy-34,.3,4);e.face=-e.sd},on(e){e.face=-e.sd;e.vy=0;sfx('swoop',e.x);sfx('screech',e.x)},act(e,c){e.vx=e.face*(e.ph2?7:6.2);e.vy=(c.fy-30-c.cy)*.12;strike(e,{x:e.x-4,y:e.y-2,w:e.w+8,h:e.h+10},e.dmg);if(tk%2===0)burst(c.cx-e.face*18,c.cy,'#d8c8ff',2,{sp:1,glow:1,life:18});if(e.ph2&&e.t%9===0)pilAt(c,c.cx,30,{s:'crystal',h:40,w:18,d:c.d(.6),c:'190,160,255'});if(e.face>0?e.x+e.w>=c.R-4:e.x<=c.L+4)e.t=80}},
+    swoop:{w:36,len:80,c:'r',p:'dash',move:1,lock:1,drift(e,c){if(e.t<3||!e.sd)e.sd=c.dx>0?-1:1;hover(e,e.sd<0?c.L+34:c.R-34,c.fy-34,.3,4);e.face=-e.sd},on(e,c){if(!e.sd)e.sd=c.dx>0?-1:1;e.face=-e.sd;e.vy=0;sfx('swoop',e.x);sfx('screech',e.x)},act(e,c){e.vx=e.face*(e.ph2?7:6.2);e.vy=(c.fy-30-c.cy)*.12;strike(e,{x:e.x-4,y:e.y-2,w:e.w+8,h:e.h+10},e.dmg);if(tk%2===0)burst(c.cx-e.face*18,c.cy,'#d8c8ff',2,{sp:1,glow:1,life:18});if(e.ph2&&e.t%9===0)pilAt(c,c.cx,30,{s:'crystal',h:40,w:18,d:c.d(.6),c:'190,160,255'});if(e.face>0?e.x+e.w>=c.R-4:e.x<=c.L+4)e.t=80}},
     shards:{w:28,len:40,c:'w',p:'cast',act(e,c){if(e.t===2||e.t===20||e.ph2&&e.t===34){sfx('hex',e.x);aimFan(c.cx+e.face*18,c.cy,e.ph2?8:6,.16,3.1,{s:'shard',c:pick(['200,160,255','150,230,255','255,170,240']),d:c.d(.5)})}}},
     beam:{w:34,len:86,c:'r',p:'cast',lock:1,rest:1.2,drift(e,c){hover(e,c.cx,c.fy-70,.2,2)},on(e,c){const a=Math.atan2(c.py-c.cy,c.px-c.cx),s=e.face;dShot({k:'beam',x:c.cx+e.face*18,y:c.cy,a:a+s*.62,da:-s*.026,len:620,w:9,warn:26,wm:26,act:48,d:c.d(.8),c:'170,200,255'});sfx('hiss',e.x)}},
     garden:{w:38,len:80,c:'r',p:'raise',rest:1.3,on(e,c){sfx('bell');doShake(8);let i=0;for(let x=c.L+20;x<c.R;x+=42)pilAt(c,x,24+(i++%2?34:0),{s:'crystal',h:64,w:24,d:c.d(.8),c:'190,160,255'});for(let j=0;j<12;j++){const a=j/12*6.283;dShot({k:'orb',s:'shard',x:c.cx,y:c.cy,vx:Math.cos(a)*2.3,vy:Math.sin(a)*2.3,r:4,life:230,d:c.d(.5),c:'150,230,255'})}},act(e,c){if(e.t===44)aimFan(c.cx,c.cy,9,.3,2.8,{s:'shard',c:'255,170,240',d:c.d(.5)})}}}});

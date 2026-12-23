@@ -5,7 +5,7 @@ const LEGENDS=[
  {id:'l_midas',n:'Midas Touch',t:'boon',r:'l',d:'Foes drop 60% more gold, and +10% damage.',st:s=>{s.goldX*=1.6;s.dmg+=.1}},
  {id:'l_vamp',n:'Vampire Lord',t:'boon',r:'l',d:'Your hits heal you 1 health (up to 6 a second), and every kill heals 4.',st:s=>{s.life+=4}},
  {id:'l_thunder',n:'Thunderclap',t:'boon',r:'l',d:'Every fifth hit calls down lightning: double damage to the foe and a jolt to the foes around it.'},
- {id:'l_giant',n:'Giant\'s Blood',t:'boon',r:'l',d:'+60 maximum health and +4 armor. −8% run speed.',st:s=>{s.hp+=60;s.armor+=4;s.spd*=.92}},
+ {id:'l_giant',n:'Giant\'s Blood',t:'boon',r:'l',d:'+60 maximum health and +4 armour. −8% run speed.',st:s=>{s.hp+=60;s.armor+=4;s.spd*=.92}},
  {id:'l_aegis',n:'Aegis',t:'class',c:'knight',r:'l',d:'A parry heals you for 10% of your health and sends out a shockwave that hurts foes nearby.'},
  {id:'l_deadeye',n:'Deadeye',t:'class',c:'ranger',r:'l',d:'+20% critical chance and +15% damage, and critical hits make foes bleed.',st:s=>{s.crit+=.2;s.dmg+=.15;s.critBleed=1}},
  {id:'l_sun',n:'Wrath of the Sun',t:'class',c:'pyro',r:'l',d:'Flame Nova recharges 40% faster and deals 40% more damage.',st:s=>{s.spCd*=.6;s.spDmg+=.4}},
@@ -15,10 +15,10 @@ CARDS.push(...LEGENDS);for(const c of LEGENDS)CARD[c.id]=c;
 
 {const _sr=startRun;startRun=function(...a){const r=_sr.apply(this,a);if(pl){pl.phxUsed=0;pl.vampT=0;pl.thunN=0}return r}}
 // Phoenix Heart: once per run, rise from a killing blow
-{const _h=hurtPlayer;hurtPlayer=function(d,fromX,trap){const p=pl,r=_h(d,fromX,trap);
-  if(p&&p.state==='dead'&&hasCard('l_phoenix')&&!p.phxUsed){p.phxUsed=1;p.state='normal';p.t=0;p.hp=Math.ceil(p.max*.5);p.inv=Math.max(p.inv||0,90);p.vy=-2;delete p.cause;hudKey='';
+function phxRise(){const p=pl;p.phxUsed=1;p.state='normal';p.t=0;p.hp=Math.ceil(p.max*.5);p.inv=Math.max(p.inv||0,90);p.vy=-2;delete p.cause;hudKey='';
     const x=p.x+5,y=p.y+12;burst(x,y,'#ffb04a',50,{sp:3.4,glow:1,life:40,g:-.05});rings.push({x,y,r:60,t:0,c:'255,150,60'});sfx('legend');doShake(6);toast('Phoenix Heart','You rise from the ashes');
     for(const q of nearFoes(x,y,60))addStatus(q,'burn',3)}
+{const _h=hurtPlayer;hurtPlayer=function(d,fromX,trap){const p=pl,r=_h(d,fromX,trap);if(p&&p.state==='dead'&&hasCard('l_phoenix')&&!p.phxUsed)phxRise();
   return r}}
 {const _de=damageEnemy;damageEnemy=function(e,d,dir,kb,o={}){const p=pl,mine=p&&p.cards&&!o.dot&&!o.env&&!e.dead&&e.k!=='duelist';
   if(mine&&hasCard('l_thunder')&&++p.thunN%5===0&&typeof d==='number'){d*=2;const x=e.x+e.w/2,y=e.y+e.h/2;

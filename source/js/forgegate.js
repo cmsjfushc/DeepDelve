@@ -9,5 +9,5 @@ const gateReq=n=>n>=4?2*(n-2):0;   // n = the step you are about to buy, countin
   const reqs=[gateReq(c.wep+1),gateReq(save.armor+1),gateReq(save.belt+1)];
   for(const f of FORGE2)reqs.push(f.p.length>fLvl(f.id)?(fLvl(f.id)+1>=3?2*(fLvl(f.id)+1):0):0);
   wares.forEach((w,i)=>{const b=w.querySelector('button'),need=reqs[i]||0;if(!b||b.textContent==='Owned'||need<=deep)return;
-    b.onclick=null;b.disabled=true;b.textContent='Reach floor '+need;b.title='Beat floor '+(need-1)+' to unlock this upgrade';w.classList.add('gated')})
+    const pr=b.textContent;b.onclick=null;b.disabled=true;b.textContent='Reach floor '+need;b.title='Beat the boss of floor '+(need-1)+' to open it';/* the words are on the row too: a phone shows no titles */w.querySelector('span')?.append(' Opens when you beat the boss of floor '+(need-1)+', for '+pr+'.');w.classList.add('gated')})
  }catch(e){}return r}}

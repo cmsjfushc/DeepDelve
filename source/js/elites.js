@@ -2,7 +2,7 @@
    more health and poise, and better loot (gold, often a relic). Their attacks still flash the usual warnings. */
 const ELMOD={
  vicious:{n:'Vicious',c:'#e0503a',d:'hits 40% harder'},
- armored:{n:'Armored',c:'#a8b4c4',d:'takes 35% less damage'},
+ armored:{n:'Armoured',c:'#a8b4c4',d:'takes 35% less damage'},
  volatile:{n:'Volatile',c:'#ff9a2a',d:'explodes when it dies'},
  swift:{n:'Swift',c:'#7ae0c8',d:'moves and attacks faster'},
  vampiric:{n:'Vampiric',c:'#c03a6a',d:'heals when it hurts you'},
@@ -45,6 +45,9 @@ function updSwift(){for(const e of enemies){if(e.cd&&(e.cd<0||e.cd%1))e.cd=Math.
   if(tk%3===0)parts.push({x:e.x+e.w/2-e.vx*2,y:e.y+rf(2,e.h-2),vx:0,vy:0,g:0,life:10,max:10,c:'#7ae0c8',s:.7,glow:1,fric:1})}}
 {const _t=tick;tick=function(){const r=_t();if(pl&&mode==='play'&&!paused&&!titleOn&&stop<=0){updBooms();updSwift()}return r}}
 /* look: a coloured outline, a soft aura and a name plate */
+/* names of elites side by side stack instead of overlapping: how far up this one's name goes */
+function elLift(e){const P=[];for(const o of enemies){if(!o.el||o.dead||o.hide||Math.abs(o.x-e.x)>160)continue;const x=o.x+o.w/2;let y=o.y,q,n=0;
+  while(n++<8&&(q=P.find(p=>Math.abs(p.y-y)<7&&Math.abs(p.x-x)<(p.c+o.elN.length)*1.8)))y=q.y-7;if(o===e)return o.y-y;P.push({x,y,c:o.elN.length})}return 0}
 {const _de=drawEnemy;drawEnemy=function(g,e,al){
   if(e.el&&(e.x+e.w<cam.x-90||e.x>cam.x+VW+90))return;/* late floors hold 100 of them: no auras or names for the ones out of sight */
   if(e.el&&!e.dead&&!e.hide){const x=lerp(e.px,e.x,al)+e.w/2,y=lerp(e.py,e.y,al)+e.h;
@@ -53,7 +56,7 @@ function updSwift(){for(const e of enemies){if(e.cd&&(e.cd<0||e.cd%1))e.cd=Math.
     for(const[dx,dy]of[[-1,0],[1,0],[0,-1],[0,1]]){e.px=sx+dx;e.x=ex+dx;e.py=sy+dy;e.y=ey+dy;_de(g,e,al)}
     e.px=sx;e.x=ex;e.py=sy;e.y=ey;e._tint=null;g.globalAlpha=1}
   _de(g,e,al);
-  if(e.el&&!e.dead&&!e.hide){const x=lerp(e.px,e.x,al)+e.w/2,y=lerp(e.py,e.y,al);g.font='bold 6px Rubik,sans-serif';g.textAlign='center';g.lineJoin='round';g.lineWidth=2.2;g.strokeStyle='rgba(8,8,12,.92)';g.strokeText(e.elN,x,y-10);g.fillStyle=e.elC;g.fillText(e.elN,x,y-10)}}}
+  if(e.el&&!e.dead&&!e.hide){const x=lerp(e.px,e.x,al)+e.w/2,y=lerp(e.py,e.y,al)-elLift(e);g.font='bold 6px Rubik,sans-serif';g.textAlign='center';g.lineJoin='round';g.lineWidth=2.2;g.strokeStyle='rgba(8,8,12,.92)';g.strokeText(e.elN,x,y-10);g.fillStyle=e.elC;g.fillText(e.elN,x,y-10)}}}
 {const _df=drawFxq;drawFxq=function(g){for(const b of booms){const q=b.t/40,r=36*q;g.strokeStyle=`rgba(255,${150-q*90},60,${.4+q*.5})`;g.lineWidth=1;g.beginPath();g.arc(b.x,b.y,r,0,6.283);g.stroke();if((b.t>>2)%2){g.fillStyle='rgba(255,120,40,.7)';g.beginPath();g.arc(b.x,b.y,3,0,6.283);g.fill()}}return _df(g)}}
 const hexRgb=h=>{const n=parseInt(h.slice(1),16);return`${n>>16&255},${n>>8&255},${n&255}`};
 Object.assign(SFX,{tick(){tn('square',1200,1100,.04,.04)}});

@@ -31,8 +31,8 @@ function drawDummy(g,e,al){const sw=e.k==='spar',st=e.st,t=e.t+al,wob=e.flash>0?
 DRAW.dummy=drawDummy;DRAW.spar=drawDummy;
 const MOVES={
  knight:['Tap attack: 3-hit combo, the last hit is a finisher','Hold attack: overhead cleave (breaks poise)','{B}: parry a white-glow blow just before it lands','Red glow: can\'t be parried, roll instead','{S}: Whirlwind'],
- ranger:['Tap attack: quick arrow','Hold attack: full draw, pierces everything, poisons more','Attack with a foe in your face: backstep kick','{S}: Volley'],
- pyro:['Tap attack: firebolt (burns)','Hold attack: flamethrower','Attack with a foe in your face: fire burst','{S}: Flame Nova'],
+ ranger:['Tap attack: quick arrow','Hold attack: full draw, pierces everything, poisons more','Attack a foe right in front of you: backstep kick','{S}: Volley'],
+ pyro:['Tap attack: firebolt (burns)','Hold attack: flamethrower','Attack a foe right in front of you: fire burst','{S}: Flame Nova'],
  cave:['Tap attack: club, club, overhead smash','Hold attack: throw a boulder that bursts','Every hit you give or take builds Rage: more damage','A perfect dodge makes you angry too','{S}: Primal Roar (scatters and stuns foes)'],
  rogue:['Tap attack: fast dagger combo (bleeds)','Hold attack: lunge','Hit a foe from behind: backstab, much more damage','{S}: Smoke Bomb (foes lose you while the ring lasts, bosses don\'t)','Your first hit out of hiding is always critical']};
 function signText(cls){const all=onTouch()?[...MOVES[cls],'{P}: leave the yard']:[...MOVES[cls],'{D} + attack in the air: down-strike, bounce off foes','{O} in the air: air dodge','Roll just as a blow lands: perfect dodge',(onPad()||onTouch()?'{P}':'Esc')+': leave the yard'];

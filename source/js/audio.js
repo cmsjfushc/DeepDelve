@@ -3,27 +3,68 @@
 let SFXG=null,AC=null,MG=null,NB=null,SV=1,muted=false,lastCoin=0;
 try{muted=localStorage.getItem('deepdelve-mute')==='1'}catch(e){}
 function audioInit(){
-  if(AC){if(AC.state==='suspended')AC.resume();return}
+  if(AC){if(AC.state!=='running')AC.resume().catch(()=>{});return}
   try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}
-  MG=AC.createGain();MG.gain.value=muted?0:.55;MG.connect(AC.destination);SFXG=AC.createGain();SFXG.connect(MG);
-  // short stone-hall echo
+  audioGraph();applyAudio();musT=AC.currentTime+.3;musStep=0;setInterval(musSched,90);
+}
+/* sounds and music > MG (master volume, mute) > a short stone-hall echo > a limiter, so twenty blows at once never crackle */
+function audioGraph(){
+  MG=AC.createGain();MG.gain.value=muted?0:.55;SFXG=AC.createGain();SFXG.connect(MG);
+  const lim=AC.createDynamicsCompressor();lim.threshold.value=-9;lim.knee.value=6;lim.ratio.value=14;lim.attack.value=.002;lim.release.value=.14;
+  const out=AC.createGain();out.gain.value=.62;/* takes back the volume a compressor adds by itself */MG.connect(lim);lim.connect(out);out.connect(AC.destination);
   const dl=AC.createDelay(),fb=AC.createGain(),lp=AC.createBiquadFilter(),wet=AC.createGain();
   dl.delayTime.value=.11;fb.gain.value=.3;lp.type='lowpass';lp.frequency.value=1600;wet.gain.value=.35;
-  MG.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(wet);wet.connect(AC.destination);
+  MG.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(wet);wet.connect(lim);
   NB=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
-  MUS=AC.createGain();MUS.gain.value=.7;MUS.connect(MG);applyAudio();
-  musT=AC.currentTime+.3;musStep=0;setInterval(musSched,90);
+  MUSD=AC.createGain();MUSD.connect(MG);musBus();
 }
 /* ---------- music: a slow, dark lute-and-strings piece in D minor, generated live ---------- */
-let MUS=null,musT=0,musStep=0,mel=62;
-const BEAT=60/74,mf=m=>440*2**((m-69)/12);
+let MUS=null,MUSD=null,musAt=0,musTr=0,musT=0,musStep=0,mel=62;
+const BEAT=60/74,mf=m=>440*2**((m+musTr-69)/12);
 const PROG=[[50,53,57],[50,53,57],[46,50,53],[48,52,55],[50,53,57],[53,57,60],[43,46,50],[45,49,52]];
 const SCALE=[57,60,62,64,65,67,69,70,72,74,76];
+/* Every piece plays the same way round, but in one of four chord paths, so a floor takes minutes to repeat instead of 26 seconds.
+   PROG is the path being played. The deep floors (17 on) borrow the piece of an older floor in their own key, speed and order. */
+const PATHS=[PROG.map(c=>[...c]),
+ [[43,46,50],[43,46,50],[50,53,57],[50,53,57],[46,50,53],[53,57,60],[45,49,52],[45,49,52]],
+ [[50,53,57],[48,52,55],[46,50,53],[45,49,52],[50,53,57],[48,52,55],[43,46,50],[45,49,52]],
+ [[46,50,53],[53,57,60],[48,52,55],[50,53,57],[43,46,50],[50,53,57],[45,49,52],[50,53,57]]];
+const FORM=[0,0,1,2,0,3],BASSL=['x..x..x.','x.xx.xx.','xx.xx.x.','x.x.xxx.','xxxx.x.x'];
+const musFight=()=>mode==='play'&&boss&&boss.aggro&&!boss.dead&&!(pl&&pl.state==='dead');
+/* which piece should be heard: a change fades the old one out and starts the new one from its first bar */
+let musKey='',musDuckT=0;
+function musScene(){
+  if(titleOn||introOn)return'title';if(mode!=='play'&&mode!=='trans')return'camp';
+  if(pl&&pl.state==='dead'&&!(typeof online==='function'&&online()))return'dead';
+  return(training?'train':'f'+depth)+(musFight()?boss.k:'')}
+function musBus(){MUS=AC.createGain();MUS.gain.value=.7*(typeof SET!=='undefined'?SET.music:100)/100;MUS.connect(MUSD)}
+function musChange(k){const was=musKey,now=AC.currentTime,o=MUS;musKey=k;if(!was)return;
+  o.gain.setTargetAtTime(0,now,k==='dead'?.5:.25);setTimeout(()=>{try{o.disconnect()}catch(e){}},4000);
+  musBus();musStep=0;const beaten=was[0]==='f'&&was.startsWith(k)&&k[0]==='f';musT=now+(beaten?4:.45)}/* the bell rings alone when a boss falls */
+/* brings the pieces to one loudness: the quietest was 9 dB under the loudest. By the floor a piece was written for */
+const PIECE={3:1.5,5:1.25,6:1.7,7:1.6,8:1.6,10:1.35,11:1.5,14:1.9,15:.85,16:1.6};
+let musLvl=0;
+/* the music steps back while the game is paused and while a boss speaks */
+function musDuck(sec){if(AC)musDuckT=AC.currentTime+sec}
 function musSched(){
-  if(!AC||AC.state!=='running')return;
-  if(musT<AC.currentTime-.05)musT=AC.currentTime+.05;// tab was asleep: skip ahead, don't burst
-  while(musT<AC.currentTime+.4){musPlay(musStep,musT);musT+=BEAT/2;musStep++}
+  if(!AC||AC.state!=='running'||typeof titleOn==='undefined'||typeof training==='undefined')return;/* still loading */
+  const now=AC.currentTime,k=musScene();if(k!==musKey)musChange(k);
+  const src=k[0]!=='f'?0:depth>16&&typeof ABYF==='function'&&ABYF(depth)?.src||depth,lvl=(PIECE[src]||1)*(paused?.45:now<musDuckT?.5:1);
+  if(lvl!==musLvl){MUSD.gain.setTargetAtTime(lvl,now,lvl<musLvl?.08:.35);musLvl=lvl}
+  if(musT<now-.05)musT=now+.05;// tab was asleep: skip ahead, don't burst
+  const fl=k[0]==='f',d=fl?depth:0,deep=d>16?d-16:0,ft=fl&&musFight(),id=ft?[...boss.k].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7):0;
+  const beat=BEAT/((deep?[1,.9,1.08,.95,1.13][deep*3%5]:1)*(ft?1.12+(id%4)*.04+(boss.ph2?.08:0):1));
+  while(musT<now+(document.hidden?1.4:.4)){/* a hidden page's timers run once a second */
+    if(musStep%64===0){const P=PATHS[FORM[((musStep>>6)+(d||0)*5)%6]];for(let i=0;i<8;i++)PROG[i]=P[i]}
+    musTr=deep?[0,2,-3,4,-1,1,-4,3][deep*5%8]:0;musAt=musT;
+    try{if(k!=='dead')musPlay(musStep,musT);if(ft)musBoss(musStep,musT,id)}finally{musAt=0;musTr=0;musT+=beat/2;musStep++}}/* a note that fails never holds the music up */
 }
+/* a boss adds its own driving bass line and calls over the floor's piece, chosen by its name; the second phase adds more */
+function musBoss(step,t,id){const s=step%8,c=PROG[(step>>3)%8],L=BASSL[id%5],oct=(id>>>3)%2?12:0;
+  if(L[s]==='x')bass(c[0]-12+oct+(s===6?[7,1,12,10][(id>>>4)%4]:0),t,.3,.075);
+  if(s===[2,4,6][(id>>>6)%3])drum(t,.13);
+  if((step>>3)%2===0&&(s===0||s===3||s===4))pluck(c[[0,2,1,2][((id>>>8)+s)%4]]+24,t,.03,.7);
+  if(boss.ph2&&s%2===1)pluck(c[(s>>1)%3]+12,t,.026,.35)}
 function vEnv(g,t,v,a,d){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+d)}
 function pad(ns,t,d){for(const m of ns)for(const dt of[-6,6]){const o=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain();o.type='sawtooth';o.frequency.value=mf(m+12);o.detune.value=dt;
   f.type='lowpass';f.frequency.value=650;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.011,t+1.3);g.gain.setValueAtTime(.011,t+d);g.gain.linearRampToValueAtTime(0,t+d+1.6);
@@ -59,15 +100,19 @@ try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
 {const wake=()=>{audioInit();if(!AC)return;if(AC.state!=='running')AC.resume().catch(()=>{});
   if(!wake.done){try{const s=AC.createBufferSource();s.buffer=AC.createBuffer(1,1,22050);s.connect(AC.destination);s.start(0);wake.done=1}catch(e){}}};
   for(const t of['touchend','click','touchstart'])addEventListener(t,wake,{capture:true,passive:true});
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AC&&AC.state!=='running')AC.resume().catch(()=>{})})}
-function nz(d,ty,f0,f1,q,v,dl=0){const t=AC.currentTime+dl,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;f.type=ty;f.Q.value=q;
-  f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+d);
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,v*SV),t+Math.min(.012,d*.25));g.gain.exponentialRampToValueAtTime(.0001,t+d);
-  s.connect(f);f.connect(g);g.connect(SFXG);s.start(t,Math.random()*1.5);s.stop(t+d+.03)}
-function tn(ty,f0,f1,d,v,dl=0){const t=AC.currentTime+dl,o=AC.createOscillator(),g=AC.createGain();o.type=ty;
-  o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+d);
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,v*SV),t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+d);
-  o.connect(g);g.connect(SFXG);o.start(t);o.stop(t+d+.03)}
+  document.addEventListener('visibilitychange',()=>{if(!AC)return;if(!document.hidden){if(AC.state!=='running')AC.resume().catch(()=>{})}
+    else if(!(typeof online==='function'&&online()))AC.suspend().catch(()=>{})})/* another tab or app: quiet until you are back (not in an online game, which goes on) */}
+/* while a piece is being written (musAt), these go into the music at the note's own time, under the Music slider */
+let SOUT=null,PV=1;
+const sOut=()=>musAt?MUS:SOUT||SFXG;
+function nz(d,ty,f0,f1,q,v,dl=0){const t=(musAt||AC.currentTime)+dl,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain(),pv=musAt?1:PV;s.buffer=NB;f.type=ty;f.Q.value=q;
+  f.frequency.setValueAtTime(f0*pv,t);f.frequency.exponentialRampToValueAtTime(Math.max(20,f1*pv),t+d);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,v*(musAt?1:SV)),t+Math.min(.012,d*.25));g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  s.connect(f);f.connect(g);g.connect(sOut());s.start(t,Math.random()*1.5);s.stop(t+d+.03)}
+function tn(ty,f0,f1,d,v,dl=0){const t=(musAt||AC.currentTime)+dl,o=AC.createOscillator(),g=AC.createGain(),pv=musAt?1:PV;o.type=ty;
+  o.frequency.setValueAtTime(f0*pv,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1*pv),t+d);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,v*(musAt?1:SV)),t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(sOut());o.start(t);o.stop(t+d+.03)}
 const vr=()=>rf(.9,1.1);
 const SFX={
  step(){nz(.07,'lowpass',700*vr(),180,1,.3);tn('sine',110*vr(),60,.05,.12)},
@@ -103,9 +148,31 @@ const SFX={
  door(){nz(.9,'lowpass',500,80,1,.3);tn('sine',70,50,.8,.15)},
  smash(){nz(.4,'lowpass',1100,60,.8,.6);tn('sine',80,30,.35,.5)},
  roar(){tn('sawtooth',110,70,.6,.12);nz(.6,'bandpass',500,250,1,.25)},
- swoop(){nz(.35,'bandpass',1800,500,2.5,.22);tn('sine',600,250,.3,.05)}
+ swoop(){nz(.35,'bandpass',1800,500,2.5,.22);tn('sine',600,250,.3,.05)},
+ pick(){tn('triangle',620,600,.06,.16);nz(.03,'bandpass',2400,1800,2,.1)},
+ ui(){tn('triangle',560,540,.09,.07);tn('triangle',420,410,.14,.07,.08)},
+ move(){tn('triangle',700,690,.04,.08)},
+ lock(){tn('triangle',880,880,.06,.1);tn('triangle',1320,1320,.12,.1,.07);nz(.05,'bandpass',3000,2000,3,.1)},
+ wind(){nz(1.1,'bandpass',260,1100,1.6,.7);nz(.9,'bandpass',500,240,1.4,.6,.5)},
+ fire(){nz(.4,'lowpass',900,2400,.8,.35);nz(.5,'bandpass',700,200,1,.3,.12);tn('sine',120,50,.3,.25)},
+ fireW(){nz(.7,'bandpass',240,1300,1.2,.35);for(let i=0;i<4;i++)nz(.03,'highpass',2600,2200,1,.12,.1+i*.13)},
+ vanq(){[294,440,587].forEach((f,i)=>tn('sawtooth',f,f,.5,.05,i*.07));tn('sine',147,147,.9,.22,.14);nz(.3,'lowpass',900,100,1,.35)}
 };
-function sfx(n,x){if(!AC||muted||AC.state!=='running')return;SV=1;if(x!=null&&pl){SV=clamp(1-Math.abs(x-pl.x)/320,0,1);if(SV<=.02)return}try{SFX[n]()}catch(e){}}
+/* How loud each sound is next to the rest, measured with tools like a loudness meter: danger warnings, your own blows and being hurt
+   carry over the noise, and icy or steamy hisses no longer cut through everything. 1 when not listed. */
+const MIX={shatter:.38,steam:.35,ice:.55,zap:.63,sting:.67,smokeB:.6,hiss:.68,clang:.78,xshot:.78,
+ hurt:1.85,telW:1.9,telR:2.2,tick:3,rattle:4,creak:4,inhale:3.4,xload:2.5,bladeSw:1.9,rumble:2,bonefire:2.5,hex:1.9,gurgle:2.2,screechS:2,rise:1.8,cackle:2.6,fireball:2,collapse:1.9,roar:1.7,growl:1.4,kill:1.9,
+ swing:2,stab:2.4,dstab:2.2,lunge:1.7,cast:2.1,flameOn:2,flameTick:2.7,throw:2,bowFull:1.7,draw:6,whiff:1.8,chargeUp:1.5,thunk:1.8,stsOn:2,
+ jump:2.8,jump2:1.3,roll:2.5,noRoll:1.8,ready:1.7,swap:1.8,drink:1.8,coin:1.35,menu:1.8,boon:1.8,deny:1.6,mumble:2.2};
+/* sounds that are little tunes stay in tune; every other one is a touch higher or lower each time */
+const TUNED=new Set(['level','pickup','coin','legend','ach','relic','rankup','boon','bell','toll','horn','ready','menu','move','pick','ui','vanq','vanquish','mpjoin','mpleave','mpround','mprevive']);
+/* these follow the "Pickups and menus" slider */
+const UISND=new Set(['coin','pickup','level','ready','chest','menu','move','pick','ui','deny','swap','rankup','ach','relic','legend','boon']);
+const SFAR=320;/* a sound this many steps away is out of hearing */
+function sfx(n,x){if(!AC||muted||AC.state!=='running')return;SV=1;let pan=0;if(x!=null&&pl){SV=clamp(1-Math.abs(x-pl.x)/SFAR,0,1);if(SV<=.02)return;pan=clamp((x-pl.x)/300,-.6,.6)}
+  SV*=(MIX[n]||1)*(UISND.has(n)?(SET.ui??100)/100:1);if(!SV)return;PV=TUNED.has(n)?1:rf(.96,1.04);
+  if(Math.abs(pan)>.08&&AC.createStereoPanner){SOUT=AC.createStereoPanner();SOUT.pan.value=pan;SOUT.connect(SFXG)}/* from the left or the right */
+  try{SFX[n]()}catch(e){}SOUT=null;PV=1}
 function toggleMute(){muted=!muted;try{localStorage.setItem('deepdelve-mute',muted?'1':'0')}catch(e){}applyAudio();toast(muted?'Sound off':'Sound on',onPad()||onTouch()?'':'Press '+kp('M')+' to toggle')}
 addEventListener('blur',()=>{for(const k in held)held[k]=false;if(mode==='play'&&!paused)setPaused(true)});
 cv.addEventListener('contextmenu',e=>e.preventDefault());

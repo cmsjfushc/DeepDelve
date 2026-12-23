@@ -90,7 +90,7 @@ const STORY=[
  {t:'For three hundred winters the keep of Deepdelve guarded the Amulet of Embers, a flame that held the long night back from the valley.',art:'keep'},
  {t:'Its warden was sworn to keep that flame. He listened to it for too long. Now the Ember Warden wears the fire as armour, and the gates are sealed.',art:'warden'},
  {t:'The valley freezes. In the halls below, rats grow fat, the dead stand up again, and things with no names wait in the dark.',art:'halls'},
- {t:'You go down. Cut through the keep, break the Warden, take back the Amulet, and follow where it pulls you. Fall, and the keep rebuilds itself — and you begin again.',art:'hero'}];
+ {t:'You go down. Cut through the keep, break the Warden, take back the Amulet, and follow where it pulls you. Fall, and the keep rebuilds itself, and you begin again.',art:'hero'}];
 const introSkip=mkBtn('Skip the story','go alt introskip',()=>introDone());introSkip.hidden=true;$('frame').append(introSkip);
 function playIntro(then){introOn={i:0,t:0,then};introSkip.hidden=false;$('title').hidden=true;$('ov').hidden=true;sfx('door')}
 function introNext(){if(!introOn)return;const it=introOn,full=it.t>=STORY[it.i].t.length/.9+10;if(!full){it.t=999;return}it.i++;it.t=0;if(it.i>=STORY.length)introDone();else sfx('pick')}
@@ -134,7 +134,7 @@ function buildTitle(){
   const items=[
     [fresh?'Begin a new save':'Continue',()=>leaveTitle(goCamp)],
     ['New Run',()=>leaveTitle(()=>{goCamp();newRun(selCls,1)}),fresh],
-    [dd?'Daily Run · done today':'Daily Run',()=>leaveTitle(()=>{goCamp();startDaily()}),fresh||dd],
+    [dd?'Daily Run (done today)':'Daily Run',()=>leaveTitle(()=>{goCamp();startDaily()}),fresh||dd],
     ['Settings',openSettings],['Achievements',openAch],['Prologue',()=>playIntro(showTitle)],['Credits',()=>{titleSub='credits';buildTitle()}]];
   for(const[t,f,dis]of items){const b=mkBtn(t,'tbtn',f);b.disabled=!!dis;box.append(b)}
   const ver=document.createElement('div');ver.className='tver';ver.textContent='v'+DD_VERSION;

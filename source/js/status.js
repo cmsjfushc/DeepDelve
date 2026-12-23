@@ -14,14 +14,14 @@ const stsDmg=(e,f)=>Math.max(1,Math.round(baseDmg()*f*(ET[e.k].isBoss?FEEL.stsBo
 function addStatus(e,k,n=1){
   if(!e||e.dead||e.sleep)return;const S=e.sts||(e.sts={}),s=S[k]||(S[k]={n:0,t:0,tk:0});
   if(k==='chill'&&e.frz>0)return;
-  s.n=Math.min(STS[k].max+(k==='burn'&&pl&&pl.st.burnX?1:0),s.n+n);s.t=FEEL[k+'Dur'];
+  s.n=Math.min(STS[k].max+(k==='burn'&&pl&&pl.st.burnX?1:0)+(k==='poison'&&pl&&pl.st.poisonX||0),s.n+n);s.t=FEEL[k+'Dur'];
   if(k==='bleed'&&s.n>=STS.bleed.max){delete S.bleed;bleedBurst(e)}
   else if(k==='chill'&&s.n>=STS.chill.max){delete S.chill;freeze(e)}
   if(S.burn&&S.poison)toxic(e);else if(S.burn&&(S.chill||e.frz>0))steam(e);
 }
 function bleedBurst(e){const cx=e.x+e.w/2,cy=e.y+e.h/2;sfx('bleedBurst',cx);
   burst(cx,cy,'#b3192c',26,{sp:3.4,life:34});burst(cx,cy,'#ff6a6a',10,{sp:2,glow:1,life:16,streak:1});splat(cx,e.y+e.h-2,'#5a0e16',6);rings.push({x:cx,y:cy,r:22,t:0,c:'220,50,60'});
-  num(cx,e.y-14,'Hemorrhage','#ff5a5a',1);damageEnemy(e,stsDmg(e,FEEL.bleedBurst),0,0,{dot:1,c:'#ff4a4a',big:1});
+  num(cx,e.y-14,'Bleed burst','#ff5a5a',1);damageEnemy(e,stsDmg(e,FEEL.bleedBurst),0,0,{dot:1,c:'#ff4a4a',big:1});
   if(typeof cardOnBleed==='function')cardOnBleed(e)}
 function freeze(e){const B=ET[e.k].isBoss;e.frz=Math.round(FEEL.freezeDur*(B?.4:1));e.stun=Math.max(e.stun||0,e.frz);e.vx=0;sfx('freeze',e.x);
   burst(e.x+e.w/2,e.y+e.h/2,'#cfeaff',16,{sp:1.8,glow:1,life:22,g:.02});num(e.x+e.w/2,e.y-14,'Frozen','#bfe8ff',1)}
@@ -45,7 +45,7 @@ function stsTick(e){
       else if(k==='chill')burst(x,y,'#cfeaff',1,{sp:.3,g:.02,glow:1,life:22});
       else burst(x,y,'#9adf4a',1,{sp:.2,g:-.03,up:.3,glow:1,life:26})}
     if(s.tk%FEEL.stsTick===0){
-      if(k==='burn'){damageEnemy(e,stsDmg(e,FEEL.burnDmg*s.n),0,0,{dot:1,c:STS.burn.c,status:'burn'});
+      if(k==='burn'){damageEnemy(e,stsDmg(e,FEEL.burnDmg*s.n*(pl.st.burnD||1)),0,0,{dot:1,c:STS.burn.c,status:'burn'});
         if(!e.dead)for(const q of enemies)if(q!==e&&!q.dead&&!q.hide&&!(q.sts&&q.sts.burn)&&Math.abs(q.x+q.w/2-(e.x+e.w/2))<FEEL.burnSpread&&Math.abs(q.y-e.y)<24)addStatus(q,'burn',1)}
       else if(k==='poison')damageEnemy(e,stsDmg(e,FEEL.poisonDmg*s.n),0,0,{dot:1,c:STS.poison.c,status:'poison'});
       if(e.dead)return}}
@@ -71,7 +71,7 @@ const FOE_STS={hound:['bleed',1],rat:['bleed',.35],bat:['bleed',.35],gaoler:['bl
   shaman:['poison',1],bloat:['poison',1],vermin:['poison',.6],imp:['burn',1],boss:['burn',.7],golem:['burn',.5]};
 function pAddStatus(k,n=1){const p=pl;if(!p||p.state==='dead')return;const S=p.sts||(p.sts={}),s=S[k]||(S[k]={n:0,t:0,tk:0});
   s.n=Math.min(STS[k].max,s.n+n);s.t=FEEL['p'+k[0].toUpperCase()+k.slice(1)+'Dur'];sfx('stsOn');
-  if(k==='bleed'&&s.n>=STS.bleed.max){delete S.bleed;num(p.x+5,p.y-16,'Hemorrhage','#ff5a5a',1);pDot(Math.round(p.max*FEEL.pBleedBurst),'#ff4a4a','Bled out');burst(p.x+5,p.y+12,'#b3192c',20,{sp:3,life:30})}}
+  if(k==='bleed'&&s.n>=STS.bleed.max){delete S.bleed;num(p.x+5,p.y-16,'Bleed burst','#ff5a5a',1);pDot(Math.round(p.max*FEEL.pBleedBurst),'#ff4a4a','Bled out');burst(p.x+5,p.y+12,'#b3192c',20,{sp:3,life:30})}}
 function pDot(d,c,cause){const p=pl;if(p.state==='dead'||p.state==='won')return;
   if(p.hp-d<=0){const i=p.inv;p.inv=0;hurtPlayer(d,p.x+5,true);if(p.state==='dead')p.cause=cause;else p.inv=Math.max(p.inv,i);return}
   p.hp-=d;rsTaken(d);num(p.x+5,p.y-4,d,c,.8)}

@@ -7,14 +7,14 @@
 const CKIND={sell:{n:'Sellsword',d:'Wades in with a sword. Tough.'},bow:{n:'Bowman',d:'Shoots from behind you.'},witch:{n:'Hedge-witch',d:'Throws fire and mends your wounds.'}};
 const CCLS={
  guardian:{k:'sell',n:'Guardian',d:'A wall of steel: 60% more health and 25% less damage taken, but softer blows.',hp:1.6,dmg:.8,taken:.75},
- berserker:{k:'sell',n:'Berserker',d:'Hits 50% harder and swings 30% faster, but is easier to kill.',dmg:1.5,cd:.7,hp:.85},
+ berserker:{k:'sell',n:'Berserker',d:'Hits 50% harder and waits 30% less between swings, but is easier to kill.',dmg:1.5,cd:.7,hp:.85},
  captain:{k:'sell',n:'Captain',d:'Fights well and inspires you: +10% damage to you while they stand.',dmg:1.1,buff:.1},
  sharpshooter:{k:'bow',n:'Sharpshooter',d:'Slow, deadly shots: 70% harder, and arrows pierce a foe.',dmg:1.7,cd:1.35,pierce:1},
- skirmisher:{k:'bow',n:'Skirmisher',d:'Fires 50% faster, light on their feet.',dmg:.9,cd:.65},
+ skirmisher:{k:'bow',n:'Skirmisher',d:'Waits 35% less between shots, but each arrow hits a little softer.',dmg:.9,cd:.65},
  warden:{k:'bow',n:'Warden',d:'A hardy archer: 40% more health, 15% less damage taken, +5% damage to you.',hp:1.4,taken:.85,buff:.05},
  pyromancer:{k:'witch',n:'Pyromancer',d:'Hotter flames: 60% harder bolts, but weaker mending.',dmg:1.6,heal:.7},
  cleric:{k:'witch',n:'Cleric',d:'Mends you more than twice as often and much more, but burns less.',dmg:.6,heal:2.3},
- arcanist:{k:'witch',n:'Arcanist',d:'Casts 40% faster.',dmg:1.1,cd:.6}};
+ arcanist:{k:'witch',n:'Arcanist',d:'Waits 40% less between spells, and hits a little harder.',dmg:1.1,cd:.6}};
 const PROMO=5,CREWMAX=6,CPRICE=[120,260,480,800,1250,1800];
 const ORDERS={follow:{n:'Follow',d:'Stay close and fight what comes.',next:'hold'},hold:{n:'Hold',d:'Stay here and guard this spot.',next:'charge'},charge:{n:'Charge',d:'Go and get them. Wider reach.',next:'follow'}};
 const CNAMES={sell:['Garrick','Bran','Hild','Osric','Maud','Tomas','Wulf','Edda','Rurik','Sunniva'],bow:['Wren','Alder','Fenn','Isolde','Kit','Rook','Sable','Tamsin','Perrin','Lark'],
@@ -118,7 +118,7 @@ function train(m){const cap=heroCap(),c=trainCost(m);if(m.lv>=cap||save.gold<c)r
 function buildBarracks(pg){const cap=heroCap(),L=crewList(),sel=crewSel(),E=cEl;
   pg.append(E('p','plead',`Recruits are hired here and stay with you between runs. They gain levels as you do, never past your own level (${cap}). At level ${PROMO} you choose what they become. Bring up to ${HIRE_MAX} on a run.`));
   const hire=E('div','pblock');hire.append(E('h4','',`Hire a recruit${L.length>=CREWMAX?' (barracks full)':''}`));const price=CPRICE[Math.min(L.length,CPRICE.length-1)],row=E('div','diffs');
-  for(const k of['sell','bow','witch']){const b=mkBtn(`${CKIND[k].n}, ${price} gold`,'chip',()=>recruit(k));b.dataset.k='rc-'+k;b.title=CKIND[k].d;if(L.length>=CREWMAX||save.gold<price)b.disabled=true;row.append(b)}
+  for(const k of['sell','bow','witch']){const b=mkBtn(`${CKIND[k].n}, ${nf(price)} gold`,'chip',()=>recruit(k));b.dataset.k='rc-'+k;b.title=CKIND[k].d;if(L.length>=CREWMAX||save.gold<price)b.disabled=true;row.append(b)}
   hire.append(row,E('p','dnote','Sellsword: wades in with a sword. Bowman: shoots from behind you. Hedge-witch: throws fire and mends your wounds.'));pg.append(hire);
   if(!L.length){pg.append(E('p','dnote','Nobody yet. Hire your first recruit above.'));return}
   pg.append(E('p','dnote',`Bringing ${sel.length} of ${HIRE_MAX} on the next run.`));
@@ -127,7 +127,7 @@ function buildBarracks(pg){const cap=heroCap(),L=crewList(),sel=crewSel(),E=cEl;
     d.append(E('p','dnote',m.lv>=cap?`Level ${m.lv}, as high as you. Level up to take them further.`:`${m.xp} of ${cneed(m.lv)} xp to the next level.`));
     const r=E('div','diffs');
     const bring=mkBtn(on?'Bringing':'Bring','chip'+(on?' sel':''),()=>{const s=crewSel();if(on)s.splice(s.indexOf(m.id),1);else if(s.length<HIRE_MAX)s.push(m.id);saveGame();sfx('pick');buildHub()});bring.dataset.k='cb-'+m.id;bring.setAttribute('aria-pressed',on);if(!on&&sel.length>=HIRE_MAX)bring.disabled=true;r.append(bring);
-    const tb=mkBtn(m.lv>=cap?'Train (at your level)':`Train, ${trainCost(m)} gold`,'chip',()=>train(m));tb.dataset.k='ct-'+m.id;if(m.lv>=cap||save.gold<trainCost(m))tb.disabled=true;r.append(tb);
+    const tb=mkBtn(m.lv>=cap?'Train (at your level)':`Train, ${nf(trainCost(m))} gold`,'chip',()=>train(m));tb.dataset.k='ct-'+m.id;if(m.lv>=cap||save.gold<trainCost(m))tb.disabled=true;r.append(tb);
     if(!m.cls&&m.lv>=PROMO)for(const id in CCLS)if(CCLS[id].k===m.k){const pb=mkBtn('Become '+CCLS[id].n,'chip',()=>{m.cls=id;saveGame();sfx('relic');buildHub()});pb.dataset.k='cp-'+m.id+id;pb.title=CCLS[id].d;r.append(pb)}
     d.append(r);
     if(!m.cls&&m.lv>=PROMO){const g=E('div','dnote');for(const id in CCLS)if(CCLS[id].k===m.k)g.append(E('p','',`${CCLS[id].n}: ${CCLS[id].d}`));d.append(g)}

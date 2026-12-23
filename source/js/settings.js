@@ -1,7 +1,7 @@
 /* Deepdelve: Settings (volume, screen shake, fullscreen, key rebinding) and the pause menu. */
 /* ---------- key bindings: rebindable actions; a few keys are fixed so you can never lock yourself out ---------- */
-const ACTIONS=[['L','Move left'],['R','Move right'],['J','Jump'],['D','Down / drop'],['A','Attack'],['O','Dodge roll'],['B','Parry (Knight)'],['S','Special'],['F','Flask'],['W','Swap weapon'],['T','Skill tree'],['P','Pause'],['M','Sound on/off']];
-const DEFBIND={L:['arrowleft','a'],R:['arrowright','d'],J:[' ','arrowup','z'],D:['arrowdown','s'],A:['j','x'],O:['k','shift','c','l'],B:['f','i'],S:['e','u'],F:['q'],W:['g','v'],T:['t'],P:['p'],M:['m']};
+const ACTIONS=[['L','Move left'],['R','Move right'],['J','Jump'],['D','Down / drop'],['A','Attack'],['O','Dodge roll'],['B','Parry (Knight, Paladin)'],['S','Special'],['F','Flask'],['W','Swap weapon'],['T','Skills'],['P','Pause'],['M','Sound on/off']];
+const DEFBIND={L:['arrowleft','a'],R:['arrowright','d'],J:[' ','arrowup','w','z'],D:['arrowdown','s'],A:['j','x'],O:['k','shift','c','l'],B:['f','i'],S:['e','u'],F:['q'],W:['g','v'],T:['t'],P:['p'],M:['m']};
 const FIXED={escape:'P',enter:'En','1':'c1','2':'c2','3':'c3','4':'c4','5':'c5','6':'c6','7':'c7','8':'c8','9':'c9',r:'Rs'};
 const SET_DEF={master:100,music:100,sfx:100,voice:100,ui:100,heart:true,shake:true,binds:null,hitstop:'full',flash:true,slowmo:true,nums:true,hpbars:true,aim:'full',padIcons:'auto',rumble:'full',padBinds:null,minis:'off',attackDir:'mouse'};
 let SET={...SET_DEF};
@@ -15,6 +15,10 @@ function applyBinds(){
   Object.assign(KM,FIXED);
 }
 applyBinds();
+/* a French keyboard is noticed by its first Q or A press (core.js); keys the player chose are left alone */
+function setAzerty(on){if(!!SET.azerty===on)return;SET.azerty=on;azertyBinds();applyBinds();saveSettings();refreshPrompts()}
+function azertyBinds(){DEFBIND.L[1]=SET.azerty?'q':'a';DEFBIND.F[0]=SET.azerty?'a':'q'}
+azertyBinds();applyBinds();
 function saveSettings(){try{localStorage.setItem('deepdelve-settings',JSON.stringify(SET))}catch(e){}}
 function applyAudio(){
   if(typeof MG!=='undefined'&&MG)MG.gain.value=muted?0:.55*SET.master/100;
@@ -41,7 +45,7 @@ function buildPause(){
   const h=document.createElement('h2');h.textContent='Paused';
   const sub=document.createElement('p');sub.className='psub';sub.textContent=pl?`${CLS[pl.cls].name} on floor ${depth}, ${FLOORS[depth-1]}. ${DIF.n} difficulty.`:'';
   const col=document.createElement('div');col.className='pcol';
-  col.append(mkBtn('Resume'+kx(kp('P')),'go',()=>setPaused(false)),mkBtn('Settings','go alt',openSettings),mkBtn('Skill tree'+kx(kp('T')),'go alt',()=>{setPaused(false);openTree()}),
+  col.append(mkBtn('Resume'+kx(kp('P')),'go',()=>setPaused(false)),mkBtn('Settings','go alt',openSettings),mkBtn('Skills'+kx(kp('T')),'go alt',()=>{setPaused(false);openTree()}),
     mkBtn(abandonArm?'Really abandon this run?':'Abandon run','go alt danger',()=>{if(!abandonArm){abandonArm=true;buildPause();pm.querySelector('.danger')?.focus();return}setPaused(false);if(pl&&pl.state!=='dead'){pl.hp=0;pl.state='dead';pl.t=79;pl.cause='Abandoned the descent'}}));
   box.append(h,sub,col);
   if(typeof pauseExtras==='function')box.append(...pauseExtras());
@@ -54,7 +58,7 @@ function closeSettings(){setOpen=false;rebind=null;$('settings').hidden=true;if(
 function buildSettings(){
   const st=$('settings'),box=document.createElement('div');box.className='sbox';
   const head=document.createElement('div');head.className='thead';const h=document.createElement('h2');h.textContent='Settings';
-  head.append(h,mkBtn('Done'+kx(onPad()?backKey():kp('P')),'go',closeSettings));
+  head.append(h,mkBtn('Done'+kx(backKey()),'go',closeSettings));
   const sec=(t)=>{const s=document.createElement('h3');s.textContent=t;return s};
   const slider=(key,label)=>{const row=document.createElement('label');row.className='srow';const n=document.createElement('span');n.textContent=label;
     const r=document.createElement('input');r.type='range';r.min=0;r.max=100;r.step=5;r.value=SET[key];const v=document.createElement('b');v.textContent=SET[key]+'%';
@@ -72,7 +76,7 @@ function buildSettings(){
   const cyc=(label,key,opts,names)=>{const row=document.createElement('div');row.className='srow';const n=document.createElement('span');n.textContent=label;const cur=SET[key];
     const b=mkBtn(names[opts.indexOf(cur)]||names[0],'tog'+(cur!==opts[0]?' on':''),()=>{SET[key]=opts[(opts.indexOf(SET[key])+1)%opts.length];saveSettings();buildSettings();st.querySelector('[data-set='+key+']')?.focus()});b.dataset.set=key;row.append(n,b);return row};
   const tg=(label,key)=>{const r=toggle(label,SET[key]!==false,()=>{SET[key]=SET[key]===false;saveSettings();buildSettings();st.querySelector('[data-set='+key+']')?.focus()});r.querySelector('button').dataset.set=key;return r};
-  combat.append(cyc('Hit freeze (hitstop)','hitstop',['off','low','full'],['Off','Low','Full']),tg('Screen flashes','flash'),tg('Slow motion','slowmo'),tg('Damage numbers','nums'),tg('Enemy health bars','hpbars'),
+  combat.append(cyc('Short freeze on hits','hitstop',['off','low','full'],['Off','Low','Full']),tg('Screen flashes','flash'),tg('Slow motion','slowmo'),tg('Damage numbers','nums'),tg('Foe health bars','hpbars'),
     cyc('Aim assist (bow, fire)','aim',['off','low','full'],['Off','Low','Full']),cyc('Mini-bosses','minis',['off','on'],['Off','On']),cyc('Attacks go','attackDir',['mouse','face'],['Toward the mouse','Where you face']),tg('Hold attack to charge','charge'),tg('Skill bar on 1 to 4','hotbar'),gfxRow(),cyc('HUD size','hud',['m','s','l'],['Medium','Small','Large']),tg('Tips for new players','tips'));
   if(RM){const m=document.createElement('p');m.className='snote';m.textContent='Your device asks for reduced motion, so shake, flashes and slow motion stay off.';combat.append(m)}
   if(muted){const m=document.createElement('p');m.className='snote';m.textContent='Sound is muted.'+(onPad()||onTouch()?'':` Press ${kp('M')} to turn it back on.`);audio.append(m,mkBtn('Turn sound on','tog',()=>{toggleMute();buildSettings()}))}
@@ -106,7 +110,7 @@ function setBind(a,list){if(!SET.binds)SET.binds=bindsNow();SET.binds[a]=list;ap
 function startRebind(a,i){rebind={a,i};buildSettings();$('settings').querySelector('.chip.wait')?.focus()}
 addEventListener('keydown',e=>{
   if(!rebind)return;e.preventDefault();e.stopImmediatePropagation();
-  const k=e.key.toLowerCase(),{a,i}=rebind;rebind=null;
+  for(const x in kbHeld)kbHeld[x]=false;const k=e.key.toLowerCase(),{a,i}=rebind;rebind=null;
   if(k==='escape'){buildSettings();return}
   if(k in FIXED){buildSettings();toast(keyName(k)+' is reserved','Pick another key');return}
   const b=bindsNow();let moved='';

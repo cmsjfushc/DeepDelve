@@ -14,7 +14,7 @@ async function sgLoad(){if(!glOn())return;let k=null;try{k=localStorage.getItem(
   let a;try{a=await csCall('my_threads',{p_key:k})}catch(e){return}if(!Array.isArray(a))return;SG.th=a;
   const seen=sgSeen();let n=0;for(const t of a)for(const m of t.msgs||[])if(m.d&&Date.parse(m.at)>seen)n++;
   const was=SG.unseen;SG.unseen=n;if(n&&n!==was&&!SG.told){SG.told=1;toast('The developer replied','Open Suggest to read it')}
-  sgRelabel();if(SG.viewing)openThreads()}
+  sgRelabel();if(SG.viewing&&achOpen&&$('achs').querySelector('.sgbox'))openThreads()}
 async function sgSend(){if(SG.busy)return;const t=SG.text.trim();
   if(t.length<3){SG.msg='Write a little more first.';return openSuggest()}
   SG.busy=true;SG.msg='';openSuggest();let r;
@@ -23,7 +23,7 @@ async function sgSend(){if(SG.busy)return;const t=SG.text.trim();
   if(r==='ok'){try{localStorage.setItem('deepdelve-sgsent','1')}catch(e){}SG.text='';SG.sent++;setTimeout(sgLoad,1500);SG.msg='';toast('Thanks!','Your suggestion was sent.');sfx('pickup');openSuggest(true);return}
   SG.msg=r==='busy'?'You\'ve sent a lot just now. Try again in a while.':r==='too_long'?'That\'s too long. Keep it under 1000 letters.':'Couldn\'t send it. Check your internet and try again.';openSuggest()}
 function openSuggest(done){SG.viewing=false;achOpen=true;const box=cEl('div','abox sgbox'),h=cEl('div','thead');
-  const cl=live(mkBtn('','go',closeAch),()=>'Close'+kx(onPad()?backKey():kp('P')));h.append(cEl('h2','','Suggestions'),cl);box.append(h);
+  const cl=live(mkBtn('','go',closeAch),()=>'Close'+kx(backKey()));h.append(cEl('h2','','Suggestions'),cl);box.append(h);
   const p=t=>box.append(cEl('p','sgp',t));
   if(!glOn()){p(window.TEST_NS?'Suggestions are off in test windows.':'Suggestions aren\'t available in this copy of the game.');}
   else if(done&&SG.sent){p('Thanks! Your suggestion was sent to the developer. If they reply, you will see it under Your messages.');box.append(mkBtn('Send another','go alt',()=>openSuggest()));if(SG.th&&SG.th.length)box.append(mkBtn('Your messages','go alt',()=>openThreads()))}
@@ -34,6 +34,7 @@ function openSuggest(done){SG.viewing=false;achOpen=true;const box=cEl('div','ab
     ta.placeholder=SG.kind==='bug'?'What happened, and what were you doing?':'Your idea…';noTypeThrough(ta);
     const cnt=cEl('small','sgcount',SG.text.length+' / 1000');ta.addEventListener('input',()=>{SG.text=ta.value;if(SG.msg){SG.msg='';box.querySelector('.cerr')?.remove()}cnt.textContent=ta.value.length+' / 1000'});
     const nm=document.createElement('input');nm.className='cfield';nm.maxLength=24;nm.placeholder='Your name (optional)';nm.value=SG.name;nm.setAttribute('aria-label','Your name (optional)');noTypeThrough(nm);nm.addEventListener('input',()=>{SG.name=nm.value});
+    for(const f of [ta,nm])f.addEventListener('keydown',e=>{if(e.key==='Escape')closeAch()});/* what you wrote stays until you send it */
     box.append(ta,cnt,nm);if(SG.msg)box.append(cEl('p','cerr',SG.msg));
     const row=cEl('div','sbtns');row.append(mkBtn(SG.busy?'Sending…':'Send','go',sgSend));box.append(row);
     p('Please don\'t write passwords or personal details.');
@@ -42,7 +43,7 @@ function openSuggest(done){SG.viewing=false;achOpen=true;const box=cEl('div','ab
 /* the player's threads: what they sent, the developer's replies, and a way to answer */
 {const st=document.createElement('style');st.textContent='.sgthread{border:1px solid var(--ln);background:var(--p2);border-radius:3px;padding:10px 12px;margin:0 0 10px;text-align:left}.sgthread .sgq{display:block;font-weight:500;margin-bottom:6px}.sgmsg{margin:4px 0;line-height:1.35}.sgmsg.dev{color:var(--acc)}.sgwait{color:var(--mute)}.sgreply{display:flex;gap:8px;margin-top:8px}.sgreply input{flex:1;min-width:0}';document.head.append(st)}
 function openThreads(){SG.viewing=true;achOpen=true;const box=cEl('div','abox sgbox'),h=cEl('div','thead');
-  const cl=live(mkBtn('','go',()=>openSuggest()),()=>'Back'+kx(onPad()?backKey():kp('P')));h.append(cEl('h2','','Your messages'),cl);box.append(h);
+  const cl=mkBtn('Back','go',()=>openSuggest());h.append(cEl('h2','','Your messages'),cl);box.append(h);
   let mx=sgSeen();for(const t of SG.th||[])for(const m of t.msgs||[])if(m.d)mx=Math.max(mx,Date.parse(m.at));
   try{localStorage.setItem('deepdelve-sgseen',String(mx))}catch(e){}SG.unseen=0;sgRelabel();
   if(!(SG.th&&SG.th.length))box.append(cEl('p','sgp','You haven\'t sent anything yet.'));

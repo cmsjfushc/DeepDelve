@@ -101,7 +101,7 @@ $('frame').addEventListener('pointerdown',e=>{const c=onTouch()&&cineNow();if(c&
 /* ---------- a touch screen starts in touch mode, and the controls list describes the touch controls ---------- */
 setTimeout(()=>{if(touchSeen&&inputMode==='kb'&&!matchMedia('(any-pointer:fine)').matches)setInput('touch')},0);
 {const k=document.querySelector('.info .keys');if(k){const t=document.createElement('div');t.className='tkeys';
-  t.innerHTML='<span><b>Left thumb</b>: put it down anywhere on the left to move; push down to drop or use</span><span><b>Attack</b>: tap for a combo, hold to charge</span><span><b>Jump</b>: tap again in the air to double-jump</span><span><b>Roll</b>: dodge through attacks (just as a blow lands: perfect dodge)</span><span><b>Special</b>: glows when ready</span><span><b>Use</b>: pops up next to things you can use</span><span><b>Flask</b>: heal · <b>Swap</b>: change weapon · <b>Skills</b>: shows when you have points</span>';
+  t.innerHTML='<span><b>Left thumb</b>: put it down anywhere on the left to move; push down to drop or use</span><span><b>Attack</b>: tap for a combo, hold to charge</span><span><b>Jump</b>: tap again in the air to double-jump</span><span><b>Roll</b>: dodge through attacks (just as a blow lands: perfect dodge)</span><span><b>Special</b>: glows when ready</span><span><b>Use</b>: pops up next to things you can use</span><span><b>Flask</b>: heal</span><span><b>Swap</b>: change weapon</span><span><b>Skills</b>: shows when you have points</span>';
   k.after(t)}}
 
 /* ---------- settings: vibration and full screen ---------- */

@@ -1,17 +1,17 @@
 /* ---------- the save screen: download, load a file, or wipe the save ---------- */
 function slotInfo(n){let s=null;try{s=JSON.parse(localStorage.getItem(slotKey(n)))}catch(e){}
   if(!s||typeof s!=='object'||!s.cls)return null;
-  const lv=Object.values(s.cls).map(c=>c&&c.lvl||1),top=Object.entries(s.cls).sort((a,b)=>(b[1].lvl||1)-(a[1].lvl||1))[0];
+  const lv=Object.values(s.cls).map(c=>c&&c.lvl||1),top=s.lock&&s.cls[s.lock.cls]?[s.lock.cls,s.cls[s.lock.cls]]:Object.entries(s.cls).sort((a,b)=>(b[1].lvl||1)-(a[1].lvl||1))[0];
   let bst=0;try{bst=+localStorage.getItem(bestKey(n))||0}catch(e){}
-  return{gold:s.gold||0,runs:s.runs||0,lvl:Math.max(...lv,1),hero:top&&CLS[top[0]]?CLS[top[0]].name:'',ach:s.ach?Object.keys(s.ach).length:0,best:bst}}
+  return{gold:s.gold||0,runs:s.runs||0,lvl:top&&top[1].lvl||Math.max(...lv,1),hero:top&&CLS[top[0]]?CLS[top[0]].name:'',ach:s.ach?Object.keys(s.ach).length:0,best:bst}}
 function wipeSlot(n){try{localStorage.removeItem(slotKey(n));localStorage.removeItem(slotKey(n)+'-bak');localStorage.removeItem(bestKey(n))}catch(e){}
   if(n===SLOT)location.reload();else openSaves()}
 function openSaves(){achOpen=true;const box=document.createElement('div');box.className='abox';
   const h=document.createElement('div');h.className='thead';const t=document.createElement('h2');t.textContent='Your save';
-  const cl=document.createElement('button');cl.className='go';live(cl,()=>'Close'+kx(onPad()?backKey():kp('P')));cl.onclick=closeAch;h.append(t,cl);
+  const cl=document.createElement('button');cl.className='go';live(cl,()=>'Close'+kx(backKey()));cl.onclick=closeAch;h.append(t,cl);
   const g=document.createElement('div');g.className='slots';
   {const n=SLOT,inf=slotInfo(n),r=document.createElement('div');r.className='slot cur';
-    const d=document.createElement('small');d.textContent=inf?`${inf.hero} level ${inf.lvl} · ${inf.gold} gold · ${inf.runs} runs · deepest floor ${inf.best||1} · ${inf.ach}/${ACH.length} achievements`:'A fresh game';
+    const d=document.createElement('small');d.textContent=inf?`${inf.hero} level ${inf.lvl}, ${nf(inf.gold)} gold, ${nf(inf.runs)} runs, deepest floor ${inf.best||1}, ${inf.ach} ${inf.ach===1?'achievement':'achievements'}`:'A fresh game';
     const tx=document.createElement('div');tx.append(d);
     const bs=document.createElement('div');bs.className='sbtns';
     bs.append(mkBtn('Download','go alt',()=>downloadSlot(n)));
@@ -28,20 +28,20 @@ function downloadSlot(n){const d=slotData(n);if(!d.save||typeof d.save!=='object
   const file={game:'deepdelve',kind:'save',format:1,version:DD_VERSION,made:new Date().toISOString(),best:d.best||0,save:d.save};
   const name='deepdelve-save-'+new Date().toISOString().slice(0,10)+'.json';
   try{const url=URL.createObjectURL(new Blob([JSON.stringify(file)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
-    toast('Save downloaded',name)}catch(e){toast('Couldn\'t download the save','Your browser blocked the download.')}}
+    toast('Save downloaded',name)}catch(e){toast('Couldn\'t download the save','Your browser blocked the download. Allow downloads for this page and try again.')}}
 /* read a save file's text; returns {save,best} or an error message */
 function readSaveFile(txt){let f;try{f=JSON.parse(txt)}catch(e){return'That isn\'t a Deepdelve save file.'}
   if(!f||typeof f!=='object'||f.game!=='deepdelve'||f.kind!=='save')return'That isn\'t a Deepdelve save file.';
-  const s=f.save;if(!s||typeof s!=='object'||Array.isArray(s)||!s.cls||typeof s.cls!=='object')return'That save file is damaged.';
+  const s=f.save;if(!s||typeof s!=='object'||Array.isArray(s)||!s.cls||typeof s.cls!=='object')return'That save file is damaged. Try an older copy if you have one.';
   if(!(+f.format<=1))return'That save is from a newer version of Deepdelve. Update the game first.';
   const b=Math.max(0,Math.min(99,Math.floor(+f.best||0)));return{save:s,best:b}}
 function loadSaveInto(n,txt){const r=readSaveFile(txt);if(typeof r==='string'){toast('Couldn\'t load the save',r);return false}
   r.save.t=Math.max(Date.now(),(save.t||0)+1);// a loaded file counts as the newest copy of this slot (cloud saves)
-  try{localStorage.setItem(slotKey(n),JSON.stringify(r.save));localStorage.setItem(bestKey(n),r.best)}catch(e){toast('Couldn\'t load the save','There is no room to store it in this browser.');return false}
+  try{localStorage.setItem(slotKey(n),JSON.stringify(r.save));localStorage.setItem(bestKey(n),r.best)}catch(e){toast('Couldn\'t load the save','There is no room to store it in this browser. Free some space and try again.');return false}
   if(typeof csDirty==='function')csDirty(n);
   if(n===SLOT){location.reload();return true}
   openSaves();return true}
 function pickSaveFile(n){const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.style.display='none';
   i.onchange=async()=>{const f=i.files&&i.files[0];i.remove();if(!f)return;if(f.size>SAVEFILE_MAX){toast('Couldn\'t load the save','That file is too big to be a Deepdelve save.');return}
-    let t='';try{t=await f.text()}catch(e){toast('Couldn\'t load the save','The file couldn\'t be read.');return}loadSaveInto(n,t)};
+    let t='';try{t=await f.text()}catch(e){toast('Couldn\'t load the save','The file couldn\'t be read. Try again, or pick another copy.');return}loadSaveInto(n,t)};
   document.body.append(i);i.click()}

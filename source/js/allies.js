@@ -10,7 +10,7 @@ const HIRE_ORDER=['sell','bow','witch'],HIRE_MAX=2;
 let allies=[],hireRun=0,hireRot=0,comOrder='follow',curAlly=null;
 const hirePow=()=>(8+5*depth+WDMG[pl.wep]*.5)*((pl.cls==='necro'&&pl.st&&pl.st.dread)||1)*(curAlly&&typeof allyMul==='function'?allyMul(curAlly):1)*((curAlly&&curAlly.dm)||1);
 const hireCost=()=>Math.round((30+15*(depth-1))*(1+.35*hireRun)/5)*5;
-ACH.push({id:'hire1',n:'Coin for Steel',d:'Hire your first hireling.',i:'⚑'},{id:'hire10',n:'Company Captain',d:'Hire 10 hirelings.',i:'⚔'});
+ACH.push({id:'hire1',n:'Coin for Steel',d:'Hire your first recruit in the Barracks at camp.',i:'⚑'},{id:'hire10',n:'Company Captain',d:'Hire 10 recruits.',i:'⚔'});
 /* controls: H on the keyboard (rebindable), R3 on a controller, a Hire button on touch screens */
 ACTIONS.splice(ACTIONS.findIndex(a=>a[0]==='W')+1,0,['H','Rally a fallen recruit']);DEFBIND.H=['h'];applyBinds();
 
@@ -34,9 +34,9 @@ function allyWarp(a){const puff=(n,s)=>burst(a.x+5,a.y+13,'#9ab8ff',n,{sp:s,glow
   a.cape=mkChain(7,a.x,a.y+6,3.1);a.px=a.x;a.py=a.y;puff(18,2);rings.push({x:a.x+5,y:a.y+13,r:20,t:0,c:'150,180,255'});sfx('blink',a.x)}
 function hire(){const p=pl;
   if(!p||mode!=='play'||p.state==='dead'||bi||(typeof HOL!=='undefined'&&HOL&&HOL.intro))return;
-  if(typeof training!=='undefined'&&training){toast('No hirelings in the yard','Practice on your own');return}
-  if(allies.filter(a=>a.state!=='dead'&&!a.snow&&!a.skel).length>=HIRE_MAX){toast('Your company is full','Two hirelings at a time');sfx('deny');return}
-  const cost=hireCost();if(p.gold<cost){toast('Not enough gold','A hireling costs '+cost+' gold right now');sfx('deny');return}
+  if(typeof training!=='undefined'&&training){toast('No recruits in the yard','Practise on your own');return}
+  if(allies.filter(a=>a.state!=='dead'&&!a.snow&&!a.skel).length>=HIRE_MAX){toast('Your company is full','Two recruits at a time');sfx('deny');return}
+  const cost=hireCost();if(p.gold<cost){toast('Not enough gold','A recruit costs '+cost+' gold right now');sfx('deny');return}
   p.gold-=cost;hireRun++;const have=new Set(allies.filter(a=>a.state!=='dead'&&!a.snow&&!a.skel).map(a=>a.k));
   let k=HIRE_ORDER[hireRot%3];for(let i=0;i<3&&have.has(k);i++){hireRot++;k=HIRE_ORDER[hireRot%3]}hireRot++;
   if(save.hirePick&&HIRE[save.hirePick])k=save.hirePick;// chosen in camp (Camp folk): always this kind

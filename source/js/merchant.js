@@ -11,7 +11,7 @@ const MER_LINES={
 function merLine(k){merSay={t:pick(MER_LINES[k]),life:240};sfx('mumble')}
 const merPrice=b=>Math.round(b*(1+.45*Math.min(4,depth-1)+.12*Math.max(0,depth-5))*(daily?1:1));
 function merStock(){
-  const own=new Set(pl.cards),pool=CARDS.filter(c=>!own.has(c.id)&&(!c.c||c.c===pl.cls));
+  const own=new Set(pl.cards),pool=CARDS.filter(c=>!own.has(c.id)&&cardFits(c));
   const boons=pool.filter(c=>c.t!=='pact'),pacts=pool.filter(c=>c.t==='pact');
   const boon=boons.length?pick(boons.filter(c=>c.r!=='l').length?boons.filter(c=>c.r!=='l'):boons):null,pact=pacts.length?pick(pacts):null;
   return[
@@ -41,7 +41,7 @@ function merNear(){return MER&&pl&&Math.abs(pl.x+5-MER.x)<30&&Math.abs(pl.y+pl.h
 /* the stock is made with the floor. Anything you have found since (that relic, that boon) is changed for another before you see it */
 function freshWare(it){
   if(it.k==='relic'){const id=randRelic(false);if(!id)return false;it.rid=id;it.n=RELIC[id].n;it.d=RELIC[id].d;return true}
-  const own=new Set(pl.cards),L=CARDS.filter(c=>!own.has(c.id)&&(!c.c||c.c===pl.cls)&&(it.k==='curse'?c.t==='pact':c.t!=='pact'&&c.r!=='l'));
+  const own=new Set(pl.cards),L=CARDS.filter(c=>!own.has(c.id)&&cardFits(c)&&(it.k==='curse'?c.t==='pact':c.t!=='pact'&&c.r!=='l'));
   if(!L.length)return false;it.card=pick(L);if(it.k==='curse'){it.n=it.card.n;it.d=it.card.d+' (Cursed, half price.)'}return true}
 /* why a ware would be wasted on you right now ('' if it wouldn't) */
 const noNeed=it=>it.k==='heal'&&pl.hp>=pl.max?'Health is full':'';
@@ -49,17 +49,17 @@ let shopAt=0;
 function openShop(){if(!MER||shopOpen)return;shopOpen=true;shopAt=performance.now();
   if(!mpOn())for(const it of MER.stock)if(!it.sold&&(it.k==='relic'?!relFits(it.rid):it.card&&pl.cards.includes(it.card.id))&&!freshWare(it))it.sold=1;pl.vx=0;merLine('greet');buildShop()}
 function closeShop(){if(!shopOpen)return;shopOpen=false;$('pick').hidden=true;merLine('bye')}
-const WTAG={whet:'Weapon',relic:'Relic',x_plate:'Armor',x_flask:'Flask',x_lens:'Trinket',x_boots:'Boots',x_leech:'Trinket',x_map:'Map'};
+const WTAG={whet:'Weapon',relic:'Relic',x_plate:'Armour',x_flask:'Flask',x_lens:'Trinket',x_boots:'Boots',x_leech:'Trinket',x_map:'Map'};
 function buildShop(){
   const el=$('pick'),box=document.createElement('div'),at=[...el.querySelectorAll('.ware')].indexOf(document.activeElement);box.className='pbox mshop';
   const h=document.createElement('h2');h.textContent='The Peddler';const sub=document.createElement('p');sub.className='psub';sub.textContent=merSay?'"'+merSay.t+'"':'';
-  const g=document.createElement('p');g.className='sgold';g.textContent='Your gold: '+pl.gold;
+  const g=document.createElement('p');g.className='sgold';g.textContent='Your gold: '+nf(pl.gold);
   const row=document.createElement('div');row.className='crow';
   MER.stock.forEach((it,i)=>{const b=document.createElement('button');b.className='mcard ware '+(it.cursed?'pact':it.k==='boon'?'rar-'+(it.card?.r||'c'):'');b.style.setProperty('--d',i*.06+'s');
     const tag=document.createElement('span');tag.className='ctag';tag.textContent=it.cursed?'Cursed bargain':it.k==='boon'?'Boon':it.k==='fate'?'Fate':WTAG[it.k]||'Potion';
     const ic=document.createElement('canvas');ic.width=ic.height=96;ic.className='wicon';drawWare(ic.getContext('2d'),it);
     const n=document.createElement('b');n.textContent=it.n;const d=document.createElement('span');d.className='cdesc';d.textContent=it.d;
-    const k=document.createElement('span');k.className='ckey';const no=it.sold?'':noNeed(it);live(k,()=>it.sold?'Sold':no||it.p+' gold'+(pickKey(i)?' ('+pickKey(i)+')':''));
+    const k=document.createElement('span');k.className='ckey';const no=it.sold?'':noNeed(it);live(k,()=>it.sold?'Sold':no||nf(it.p)+' gold'+(pickKey(i)?' ('+pickKey(i)+')':''));
     if(it.sold||no||pl.gold<it.p)b.classList.add('dim');b.append(tag,ic,n,d,k);b.onclick=()=>{if(performance.now()-shopAt>350)buyWare(i)};/* a double tap on Use must not buy what opens under the finger */row.append(b)});
   const x=live(mkBtn('','go',closeShop),()=>'Leave'+kx(backKey()));box.append(h,sub,g,row,x);el.replaceChildren(box);el.hidden=false;
   if(inputMode==='pad')(row.children[Math.max(0,at)]||row.firstChild)?.focus();/* stay on the ware you were on: going back to the first one sold draughts by accident */
@@ -120,7 +120,7 @@ function drawMerchant(g){
   g.strokeStyle='#3a2c1c';g.lineWidth=1;g.beginPath();g.moveTo(-6,1);g.lineTo(-8,-12);g.stroke();
   g.restore();
   // prompt and speech
-  if(merNear()&&!shopOpen){const a=.6+Math.sin(tk*.12)*.3;g.font='bold 6px Rubik,sans-serif';g.textAlign='center';g.fillStyle=`rgba(0,0,0,.7)`;g.fillText((onTouch()?'Use':inputMode==='pad'?'↓':'S / ↓')+'  Trade',x+.5,y-40.5);g.fillStyle=`rgba(232,208,150,${a})`;g.fillText((onTouch()?'Use':inputMode==='pad'?'↓':'S / ↓')+'  Trade',x,y-41)}
+  if(merNear()&&!shopOpen){const a=.6+Math.sin(tk*.12)*.3;g.font='bold 6px Rubik,sans-serif';g.textAlign='center';g.fillStyle=`rgba(0,0,0,.7)`;g.fillText((onTouch()?'Use':kp('D'))+'  Trade',x+.5,y-40.5);g.fillStyle=`rgba(232,208,150,${a})`;g.fillText((onTouch()?'Use':kp('D'))+'  Trade',x,y-41)}
   if(merSay&&!shopOpen){const s=merSay.t,a=Math.min(1,merSay.life/30);g.font='italic 6px Georgia,serif';g.textAlign='center';const w=Math.min(150,g.measureText(s).width+10);
     const lines=wrapTxt(g,s,140);const hgt=lines.length*7+5,bx=x-w/2,by=y-52-hgt;g.globalAlpha=a;g.fillStyle='rgba(16,13,10,.88)';g.fillRect(bx,by,w,hgt);g.strokeStyle='#5a4a2c';g.lineWidth=.5;g.strokeRect(bx,by,w,hgt);
     g.fillStyle='#e4d8bc';lines.forEach((l,i)=>g.fillText(l,x,by+7+i*7));g.globalAlpha=1}

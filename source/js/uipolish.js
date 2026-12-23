@@ -10,6 +10,13 @@
 // the pause line names the weapon, now that the HUD shows it only when you carry two
 {const _bp=buildPause;buildPause=function(){const r=_bp.apply(this,arguments);try{const sub=$('pause').querySelector('.psub');if(sub&&pl&&!/ with /.test(sub.textContent)){const w=CLS[pl.cls].weps[pl.wep];sub.textContent=sub.textContent.replace(/\. /,', with the '+(w||'').toLowerCase()+'. ')}}catch(e){}return r}}
 
+/* a click on the dark beside a window closes it, as Esc does: not a window that waits for a choice, and never the one-time recovery code */
+for(const id of ['achs','settings','pick']){const o=$(id);if(!o)continue;let dn=false;const out=e=>e.target===o&&e.offsetX<o.clientWidth;
+  o.addEventListener('pointerdown',e=>{dn=out(e)});
+  o.addEventListener('click',e=>{if(!dn||!out(e))return;dn=false;
+    if(id==='settings')closeSettings();else if(id==='achs'){if(o.querySelector('.abox')&&!o.querySelector('.rcode,.xmascv'))closeAch()}
+    else if(folkOpen)closeFolk();else if(bestOpen)closeBestiary();else if(wardOpen)closeWardrobe()})}
+
 /* second round (audit, adapt, harden) */
 // A2: pausing from the keyboard puts focus on Resume, as a controller already does
 {const _sp=setPaused;setPaused=function(v){const r=_sp.apply(this,arguments);if(v&&inputMode==='kb')setTimeout(()=>{const b=$('pause')&&!$('pause').hidden&&$('pause').querySelector('button');if(b&&!(document.activeElement&&$('pause').contains(document.activeElement)))b.focus()},0);return r}}
