@@ -26,6 +26,8 @@ const SIG_MV={};
   const ln=(g,x1,y1,x2,y2,c,w)=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()};
   const words=(g,t,x,y,s,c)=>{g.font='bold '+s+'px Georgia,serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='rgba(5,4,7,.9)';g.lineJoin='round';g.strokeText(t,x,y);g.fillStyle=c;g.fillText(t,x,y);g.textAlign='left'};
   const mark=(g,o,x,r,q)=>add(g,()=>{g.strokeStyle=rgba(o,.35+.5*q*((tk>>2)%2?1:.6));g.lineWidth=1.3;g.beginPath();g.ellipse(x,fy()-1,r,3,0,0,6.283);g.stroke()});
+  /* the boss stays in his signature until what he started is over, so its order never clashes with his other attacks */
+  const hold=(k,len)=>e=>{if(e.t>len-6&&dsh.some(o=>o.k==='sg'&&o.n===k&&!o.dead))e.t=len-6};
   const farSide=x=>x.cx>(x.L+x.R)/2?-1:1;
 
   /* 17 · a slow line of ghosts with room to roll between them */
@@ -211,16 +213,19 @@ const SIG_MV={};
   /* 40 · it writes a word, and you must obey it */
   def('scribe','The Last Word','Do what the word says before the ink dries.',{w:32,len:200,p:'cast'});
   SIG_MV.scribe.on=(e,x)=>{const L=Math.random()<.5?[0,1,2]:Math.random()<.5?[2,0,1]:[1,2,0];if(e.ph2)L.push(L[0]);put('scribe',{x:x.px,y:x.fy,l:L.join(''),i:0,u:0,d:x.d(.55)})};
+  SIG_MV.scribe.act=hold('scribe',200);
   SIG_MV.scribe.up=o=>{o.u++;const w=+o.l[o.i],P=78;if(o.u===1){sfx('swing');eachP(q=>{o['k'+(q.pid||0)]=0;o.t0=tk})}if(o.u>6)eachP(q=>{const k='k'+(q.pid||0);if(!live(q)||o[k])return;const ok=w===0?!q.onGround&&q.vy<-1&&q.state!=='hurt':w===1?(q.rollStart||0)>o.t0:(swinging(q)||!['normal','roll','hurt','parry','drink','dead','won'].includes(q.state));if(ok){o[k]=1;sfx('parry',q.x);num(q.x+5,q.y-14,'Obeyed','#a8ffc0',.9)}});
     if(o.u>=P){eachP(q=>{if(live(q)&&!o['k'+(q.pid||0)]){const x=o.x;o.x=q.x+5;sparks(q.x+5,q.y+12,'40,20,60',22,3);smite(o,q);o.x=x}});o.u=0;if(++o.i>=o.l.length)o.dead=1}};
-  SIG_MV.scribe.draw=(g,o)=>{const p=pl;if(!p)return;const w=['JUMP','ROLL','STRIKE'][+o.l[o.i]]||'',q=o.u/78,x=p.x+5,y=Math.max(p.y-40,cam.y+66),ok=o['k'+(p.pid||0)];g.fillStyle='#2a1a10';g.fillRect(x-39,y-17,78,26);g.fillStyle='#efe0b8';g.fillRect(x-37,y-15,74,22);g.fillStyle=ok?'#2a7a3a':'#8a1c14';g.fillRect(x-37,y+5,74*(1-q),2);g.font='bold 15px Georgia,serif';g.textAlign='center';g.fillStyle=ok?'#2a7a3a':'#1a1024';g.fillText(w,x,y+1.5);g.textAlign='left'};
+  SIG_MV.scribe.draw=(g,o)=>{const p=pl;if(!p)return;const w=['Jump','Roll','Strike'][+o.l[o.i]]||'',q=o.u/78,x=p.x+5,y=Math.max(p.y-40,cam.y+66),ok=o['k'+(p.pid||0)];g.fillStyle='#2a1a10';g.fillRect(x-39,y-17,78,26);g.fillStyle='#efe0b8';g.fillRect(x-37,y-15,74,22);g.fillStyle=ok?'#2a7a3a':'#8a1c14';g.fillRect(x-37,y+5,74*(1-q),2);g.font='bold 15px Georgia,serif';g.textAlign='center';g.fillStyle=ok?'#2a7a3a':'#1a1024';g.fillText(w,x,y+1.5);g.textAlign='left'};
 
   /* 41 · it goes under and the road bulges after you */
-  def('greatworm','The Road Moves','Follow the bulge in the floor and roll away when it stops.',{w:30,len:190,p:'dash',move:1});
-  SIG_MV.greatworm.on=(e,x)=>{sfx('rumble');doShake(10);e.nostun=1;put('greatworm',{x:x.cx,y:x.fy,u:0,d:x.d(.9),d2:x.d(.4)});burst(x.cx,x.fy,'#b89868',30,{sp:3,up:1.4,life:34})};
+  def('greatworm','The Road Moves','Watch the bulge in the floor. Roll away when it stops, then dodge the rocks.',{w:30,len:190,p:'dash',move:1});
+  SIG_MV.greatworm.on=(e,x)=>{sfx('rumble');doShake(10);e.nostun=1;put('greatworm',{x:x.cx,y:x.fy,u:0,sd:ri(1,999),d:x.d(.9),d2:x.d(.4)});burst(x.cx,x.fy,'#b89868',30,{sp:3,up:1.4,life:34})};
   SIG_MV.greatworm.act=(e,x)=>{const o=dsh.find(z=>z.k==='sg'&&z.n==='greatworm');e.vx=0;e.vy=0;if(o&&o.t<142){e.hide=1;e.alpha=0;e.x=clamp(o.x-e.w/2,x.L,x.R-e.w);e.y=x.fy-e.h}else{e.hide=0;e.alpha=1;if(o&&o.t<150)e.y=x.fy-e.h-(o.t-142)*7}};
-  SIG_MV.greatworm.up=o=>{if(o.t<112){const p=nearP(o.x,o.y);o.x+=clamp(p.x+5-o.x,-2.5,2.5);o.x=clamp(o.x,ARN.l+20,ARN.r-20);if(tk%4===0){doShake(1.4);burst(o.x+rf(-16,16),o.y-3,'#b89868',2,{sp:1.2,up:1,life:18})}if(tk%20===0)sfx('rumble')}if(o.t===142){sfx('smash',o.x);sfx('roar',o.x);doShake(16);burst(o.x,o.y-4,'#c8a878',46,{sp:4,up:2,life:40});for(let i=0;i<6;i++)dShot({k:'orb',s:'sand',x:o.x+(i-2.5)*8,y:o.y-30,vx:(i-2.5)*.95,vy:-4.6-rf(0,1.2),g:.15,r:4.6,life:240,d:o.d2,c:o.c})}if(o.t>=142&&o.t<152&&!o.h&&box(o,o.x-34,o.y-120,68,120))o.h=1;if(o.t>166)o.dead=1};
-  SIG_MV.greatworm.draw=(g,o)=>{if(o.t>150)return;const st=o.t>=112,h=st?9+(o.t-112)*.25:12+S(tk*.5)*2;g.fillStyle='#5a4428';g.beginPath();g.moveTo(o.x-36,o.y+1);g.quadraticCurveTo(o.x,o.y-h*2,o.x+36,o.y+1);g.fill();g.fillStyle='#8a6c42';g.beginPath();g.moveTo(o.x-28,o.y);g.quadraticCurveTo(o.x-4,o.y-h*1.9,o.x+20,o.y);g.fill();for(let i=-2;i<3;i++)ln(g,o.x+i*11,o.y,o.x+i*8+3,o.y-h*(1-A(i)*.28),'#2a1e10',1.5);if(st)mark(g,o,o.x,34,1)};
+  /* the rocks it throws up: speed, flight time and landing place of each, so the floor can show where they come down */
+  const rock=(o,i)=>{const v=4.6+1.2*hr(i,o.sd),t=(v+Math.sqrt(v*v+7.6))/.15;return[v,t,o.x+(i-2.5)*(8+.95*t)]};
+  SIG_MV.greatworm.up=o=>{if(o.t<142&&!(boss&&boss.st==='sig')){o.dead=1;return}if(o.t<112){const p=nearP(o.x,o.y);o.x+=clamp(p.x+5-o.x,-2.5,2.5);o.x=clamp(o.x,ARN.l+20,ARN.r-20);if(tk%4===0){doShake(1.4);burst(o.x+rf(-16,16),o.y-3,'#b89868',2,{sp:1.2,up:1,life:18})}if(tk%20===0)sfx('rumble')}if(o.t===142){sfx('smash',o.x);sfx('roar',o.x);doShake(16);burst(o.x,o.y-4,'#c8a878',46,{sp:4,up:2,life:40});for(let i=0;i<6;i++)dShot({k:'orb',s:'sand',x:o.x+(i-2.5)*8,y:o.y-30,vx:(i-2.5)*.95,vy:-rock(o,i)[0],g:.15,r:4.6,life:240,d:o.d2,c:o.c})}if(o.t>=142&&o.t<152&&!o.h&&box(o,o.x-34,o.y-120,68,120))o.h=1;if(o.t>232)o.dead=1};
+  SIG_MV.greatworm.draw=(g,o)=>{if(o.t>=142)for(let i=0;i<6;i++){const[,t,x]=rock(o,i),q=(o.t-142)/t;if(q<1&&x>ARN.l&&x<ARN.r)mark(g,o,x,8,.5+.5*q)}if(o.t>150)return;const st=o.t>=112,h=st?9+(o.t-112)*.25:12+S(tk*.5)*2;g.fillStyle='#5a4428';g.beginPath();g.moveTo(o.x-36,o.y+1);g.quadraticCurveTo(o.x,o.y-h*2,o.x+36,o.y+1);g.fill();g.fillStyle='#8a6c42';g.beginPath();g.moveTo(o.x-28,o.y);g.quadraticCurveTo(o.x-4,o.y-h*1.9,o.x+20,o.y);g.fill();for(let i=-2;i<3;i++)ln(g,o.x+i*11,o.y,o.x+i*8+3,o.y-h*(1-A(i)*.28),'#2a1e10',1.5);if(st)mark(g,o,o.x,34,1)};
 
   /* 42 · crescents that go out low and come back high */
   def('moonsedge','Crescent Fall','Jump the crescents going out. Stay down when they come back.',{w:30,len:70,p:'sweep'});
@@ -230,9 +235,9 @@ const SIG_MV={};
 
   /* 43 · boils that burst when you come near, and stay until you do */
   def('rottingking','Garden of Boils','The boils burst when you come close. Pop them from range, or step in and roll out.',{w:34,len:50,p:'over'});
-  SIG_MV.rottingking.on=(e,x)=>{sfx('drink',e.x);const n=e.ph2?7:5;for(let i=0;i<n;i++)put('rottingking',{x:clamp(x.px+((i-(n-1)/2)||.35)*76+rf(-10,10),x.L+14,x.R-14),y:x.fy,fz:0,i,d:x.d(.55)})};
-  SIG_MV.rottingking.up=o=>{if(o.t<44)return;if(!o.fz){let nr=0;eachP(q=>{if(live(q)&&A(q.x+5-o.x)<30&&foot(q)>o.y-40)nr=1});if(!nr)for(const a of proj)if(a.own&&!a.dead&&Math.hypot(a.x-o.x,a.y-o.y+8)<18){a.dead=1;nr=1;break}if(nr){o.fz=1;sfx('swing',o.x)}else if(o.t>520)o.dead=1;return}if(++o.fz>22){o.dead=1;sfx('splash',o.x);sfx('smash',o.x);doShake(5);burst(o.x,o.y-10,'#a8d048',30,{sp:3,life:32});box(o,o.x-36,o.y-46,72,48)}};
-  SIG_MV.rottingking.draw=(g,o)=>{const q=Math.min(1,o.t/44)*(o.t>490&&!o.fz?Math.max(0,(520-o.t)/30):1),p=q*(1+(o.fz?o.fz*.022:S(tk*.1+o.i)*.05));mark(g,o,o.x,o.fz?36:30,o.fz?1:.25);if(o.fz)dGlow(g,o.x,o.y-8,40,o.c,.7);el2(g,o.x,o.y,15*p,14*p,'#3a4418');g.save();g.beginPath();g.rect(o.x-30,o.y-40,60,41);g.clip();el2(g,o.x,o.y,14*p,13*p,o.fz&&(tk>>1)%2?'#f4ffb0':'#8aa83a');el2(g,o.x-4*p,o.y-7*p,5*p,3.4*p,'#d8f080');el2(g,o.x+5*p,o.y-4*p,3*p,2.6*p,'#c86a5a');g.restore()};
+  SIG_MV.rottingking.on=(e,x)=>{sfx('drink',e.x);const n=e.ph2?7:5;for(let i=0;i<n;i++)put('rottingking',{x:clamp(x.px+(i-n/2+1)*84+rf(-6,6),x.L+14,x.R-14),y:x.fy,fz:0,i,d:x.d(.55)})};
+  SIG_MV.rottingking.up=o=>{if(o.t<44)return;if(!o.fz){let nr=0;eachP(q=>{if(live(q)&&A(q.x+5-o.x)<30&&foot(q)>o.y-40)nr=1});if(!nr)for(const a of proj)if(a.own&&!a.dead&&Math.hypot(a.x-o.x,a.y-o.y+8)<18){a.dead=1;nr=1;break}if(nr){o.fz=1;sfx('swing',o.x)}else if(o.t>520)o.dead=1;return}if(++o.fz>28){o.dead=1;sfx('splash',o.x);sfx('smash',o.x);doShake(5);burst(o.x,o.y-10,'#a8d048',30,{sp:3,life:32});box(o,o.x-36,o.y-46,72,48)}};
+  SIG_MV.rottingking.draw=(g,o)=>{const q=Math.min(1,o.t/44)*(o.t>490&&!o.fz?Math.max(0,(520-o.t)/30):1),p=q*(1+(o.fz?o.fz*.018:S(tk*.1+o.i)*.05));mark(g,o,o.x,o.fz?36:30,o.fz?1:.25);if(o.fz)dGlow(g,o.x,o.y-8,40,o.c,.7);el2(g,o.x,o.y,15*p,14*p,'#3a4418');g.save();g.beginPath();g.rect(o.x-30,o.y-40,60,41);g.clip();el2(g,o.x,o.y,14*p,13*p,o.fz&&(tk>>1)%2?'#f4ffb0':'#8aa83a');el2(g,o.x-4*p,o.y-7*p,5*p,3.4*p,'#d8f080');el2(g,o.x+5*p,o.y-4*p,3*p,2.6*p,'#c86a5a');g.restore()};
 
   /* 44 · rings of fire that close in with each heartbeat */
   def('emberheart','Three Heartbeats','The rings close in. Roll outward through each one.',{w:36,len:230,p:'raise'});
@@ -243,9 +248,9 @@ const SIG_MV={};
   /* 45 · he walks behind his own gate: only his back is open */
   def('gatekeeper','The Barred Gate','The gate turns every blow. Roll through it and strike his back.',{w:32,len:260,p:'dash',move:1,rest:1.2});
   SIG_MV.gatekeeper.on=(e,x)=>{sfx('clang',e.x);sfx('smash',e.x);doShake(9);e.gate=1;put('gatekeeper',{x:x.cx,y:x.fy,s:e.face,d:x.d(.6)})};
-  SIG_MV.gatekeeper.act=(e,x)=>{const o=dsh.find(z=>z.k==='sg'&&z.n==='gatekeeper');if(!o)return;if(e.t%86===0&&Math.sign(x.dx)!==o.s){o.s=Math.sign(x.dx)||o.s;o.gr=30;sfx('clang',e.x)}e.face=o.s;e.vx=appr(e.vx,o.s*(e.ph2?1.75:1.35),.12)};
+  SIG_MV.gatekeeper.act=(e,x)=>{const o=dsh.find(z=>z.k==='sg'&&z.n==='gatekeeper');if(!o)return;if(e.t%86===0&&Math.sign(x.dx)!==o.s){o.s=Math.sign(x.dx)||o.s;o.gr=40;sfx('clang',e.x)}e.face=o.s;e.vx=appr(e.vx,o.s*(e.ph2?1.75:1.35),.12)};
   SIG_MV.gatekeeper.up=o=>{const e=boss;if(!e||e.dead||e.st!=='sig'){o.dead=1;if(e)e.gate=0;return}o.x=e.x+e.w/2+o.s*(e.w/2+12);if(tk%22===0){doShake(2.5);sfx('thunk',o.x)}if(o.gr>0)o.gr--;else box(o,o.x-6,o.y-92,12,92,e.x+e.w/2)};
-  SIG_MV.gatekeeper.draw=(g,o)=>{const x=o.x,f=o.y,h=94*Math.min(1,o.t/8)*(1-(o.gr||0)/34);dGlow(g,x,f-46,50,o.c,.25);g.fillStyle='#17130c';g.fillRect(x-9,f-h,18,h);for(let i=0;i<4;i++){g.fillStyle=i%2?'#8a7440':'#c8a860';g.fillRect(x-8+i*4.4,f-h,3,h)}for(let y=10;y<h;y+=19){g.fillStyle='#4a3c20';g.fillRect(x-10,f-y-4,20,4);g.fillStyle='#e8cc80';g.fillRect(x-10,f-y-4,20,1.3)}for(let i=0;i<4;i++){const y=f-14-i*22;if(y>f-h)dPoly(g,[x+o.s*8,y-4,x+o.s*17,y,x+o.s*8,y+4],'#f0e0b0')}};
+  SIG_MV.gatekeeper.draw=(g,o)=>{if(o.gr>0)mark(g,o,o.x,16,1);const x=o.x,f=o.y,h=94*Math.min(1,o.t/8)*(1-(o.gr||0)/42);dGlow(g,x,f-46,50,o.c,.25);g.fillStyle='#17130c';g.fillRect(x-9,f-h,18,h);for(let i=0;i<4;i++){g.fillStyle=i%2?'#8a7440':'#c8a860';g.fillRect(x-8+i*4.4,f-h,3,h)}for(let y=10;y<h;y+=19){g.fillStyle='#4a3c20';g.fillRect(x-10,f-y-4,20,4);g.fillStyle='#e8cc80';g.fillRect(x-10,f-y-4,20,1.3)}for(let i=0;i<4;i++){const y=f-14-i*22;if(y>f-h)dPoly(g,[x+o.s*8,y-4,x+o.s*17,y,x+o.s*8,y+4],'#f0e0b0')}};
 
   /* 46 · a row of glass panes topples like dominoes */
   def('glassmonk','Falling Windows','The windows fall one after another. Roll through as they reach you.',{w:36,len:80,p:'over'});
@@ -275,10 +280,12 @@ const SIG_MV={};
 
   /* 50 · it listens. Do not make a sound */
   def('hollowgod','It Is Listening','Do not move, jump or strike while the ear is open.',{w:38,len:210,p:'raise'});
-  SIG_MV.hollowgod.on=(e,x)=>{put('hollowgod',{x:x.cx,y:x.fy,by:x.cy,on:0,mx:e.ph2?2:1,d:x.d(.7)})};
-  SIG_MV.hollowgod.up=o=>{const e=boss,P=190,u=o.t%P;if(e&&!e.dead){o.x=e.x+e.w/2;o.by=e.y+e.h/2}o.on=u>=62&&u<172?1:0;if(u===20||u===41)sfx('bell',o.x);if(o.on)eachP(q=>{if(!live(q))return;const k='s'+(q.pid||0),loud=A(q.vx)>.45||!q.onGround||!['normal','hurt','drink'].includes(q.state);o[k]=clamp((o[k]||0)+(q.state==='hurt'?-3:loud?1:-.5),0,16);if(o[k]>=16){o[k]=-0;const w=o.x;o.x=q.x+5;sfx('zap',o.x);sfx('boomBig',o.x);doShake(10);burst(o.x,q.y+10,'#fff4d8',30,{sp:3,glow:1,life:30});rings.push({x:o.x,y:q.y+12,r:46,t:0,c:o.c});smite(o,q);o.x=w}});if(o.t>=P*o.mx-6)o.dead=1};
+  SIG_MV.hollowgod.on=(e,x)=>{dsh=dsh.filter(o=>o.k==='sg');put('hollowgod',{x:x.cx,y:x.fy,by:x.cy,on:0,mx:e.ph2?2:1,d:x.d(.7)})};
+  SIG_MV.hollowgod.act=hold('hollowgod',210);
+  /* everything holds its breath with you: no shots left in the air, and his servants stand still while the ear is open */
+  SIG_MV.hollowgod.up=o=>{const e=boss,P=190,u=o.t%P;if(!e||e.dead||e.st!=='sig'){o.dead=1;return}if(u===50)proj=proj.filter(a=>a.own);if(u>=50&&u<172)for(const q of enemies)if(q!==e&&!q.dead)q.stun=Math.max(q.stun||0,2);{o.x=e.x+e.w/2;o.by=e.y+e.h/2}o.on=u>=62&&u<172?1:0;if(u===20||u===41)sfx('bell',o.x);if(o.on)eachP(q=>{if(!live(q))return;const k='s'+(q.pid||0),loud=A(q.vx)>.45||!q.onGround||!['normal','hurt','drink'].includes(q.state);o[k]=clamp((o[k]||0)+(q.state==='hurt'?-3:loud?1:-.5),0,16);if(o[k]>=16){o[k]=-0;const w=o.x;o.x=q.x+5;sfx('zap',o.x);sfx('boomBig',o.x);doShake(10);burst(o.x,q.y+10,'#fff4d8',30,{sp:3,glow:1,life:30});rings.push({x:o.x,y:q.y+12,r:46,t:0,c:o.c});smite(o,q);o.x=w}});if(o.t>=P*o.mx-6)o.dead=1};
   SIG_MV.hollowgod.draw=(g,o)=>{const u=o.t%190,q=Math.min(1,u/62),y=o.by;g.fillStyle=`rgba(6,4,12,${.34*q})`;g.fillRect(cam.x-10,cam.y-10,VW+20,VH+20);add(g,()=>{for(let i=0;i<4;i++){const r=o.on?((tk*1.4+i*46)%184):184*(1-q)+i*8;g.strokeStyle=rgba(o,(o.on?.5*(1-r/184):.25*q));g.lineWidth=1.6;g.beginPath();g.arc(o.x,y,Math.max(1,o.on?184-r:r),0,6.283);g.stroke()}});
-    if(pl&&live(pl)){const s=(o['s'+(pl.pid||0)]||0)/16,x=pl.x+5,yy=pl.y-22;g.fillStyle='rgba(5,4,7,.75)';g.fillRect(x-17,yy-4,34,7);g.fillStyle=s>.55?'#ff5a40':'#ffe9b0';g.fillRect(x-15,yy-2,30*s,3);words(g,o.on?'Still':'Wait',x,yy-8,9,o.on?'#ff8a70':'#ffe9b0')}};
+    if(pl&&live(pl)){const s=(o['s'+(pl.pid||0)]||0)/16,x=pl.x+5,yy=pl.y-22;g.fillStyle='rgba(5,4,7,.75)';g.fillRect(x-17,yy-4,34,7);g.fillStyle=s>.55?'#ff5a40':'#ffe9b0';g.fillRect(x-15,yy-2,30*s,3);words(g,o.on?'Stay still':'Get ready',x,yy-8,9,o.on?'#ff8a70':'#ffe9b0')}};
 
   /* ---------- hooks: into each boss, the shared shot list, and the drawing ---------- */
   for(const B of ABOSS){const k=B.k,D=SIG_MV[k],b=DB[k];if(!D||!b){console.warn('No signature attack for',k);continue}
