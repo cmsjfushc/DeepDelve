@@ -9,6 +9,15 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-23 v5.5: thirty agents went over the whole game (live once pushed)
+- One agent per area (heroes, foes, bosses, floors, traps, boons, Forge, Web, co-op, duels, phones, menus, HUD, controllers, sound, saves, speed, balance, wording and more). Every change was read, merged by hand and tested before release.
+- Bugs: floor 11's boss could vanish and lock the run; Continue sometimes rebuilt a different floor; the Prepared upgrade slowly pushed out kept Legendary boons; saves of the four newer heroes threw errors at start; guests missed camp upgrades when a run started below floor 1; mashing attack could pick a boon; holy ground healed the enemy in duels.
+- New in the code: `js/fixes5.js` (XP beside recruits), `SCN` scenery in deepart.js, `ownSave`/`gearUp` online, `cardFits`, `ABYFIT` (boss-suited boons), `pickHush` (boon screens ignore early presses), `wound` (armour stops at most 75% of a blow), `nf` (commas in numbers), `DUELDUD` boon filter for duels.
+- Players may find it harder: armour is capped, and the Ranger and Pyromancer take real damage on deep floors. Balance and duels were tuned with bots.
+- During testing, one script probably reached the real online relay (7 joins to a made-up room, no player data, no database writes). The test kit now blocks outside hosts.
+- Not tested: real phones, Safari, a real controller, two homes, more than two players, and nobody has listened to the new sound mix.
+- Ideas from the agents wait for the user's OK.
+
 ## 2026-12-23 v5.4: a signature attack for each of the 34 deep bosses (live once pushed)
 - Every boss on floors 17-50 has one attack no other boss uses, with its own way to beat it (`js/bosssig.js`). It comes every third attack; its name shows over the boss, and the first time in a fight a line says how to beat it. The Bestiary tips list it too.
 - The Forgemother no longer has the same attack list as the Cantor Engine.

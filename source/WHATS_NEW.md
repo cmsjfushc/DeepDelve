@@ -1,3 +1,27 @@
+# Deepdelve v5.5 patch notes: a pass over everything
+
+### Fixes
+- The Prism Wyrm on floor 11 no longer vanishes and leaves you stuck.
+- Continue always brings back the same floor you left.
+- Your best boons are no longer pushed out over many runs.
+- Pressing attack as a boon screen opens no longer picks a boon by accident.
+- The death screen names what really killed you.
+- Online: player 2 gets their camp upgrades on every run and can keep playing while the host is in a menu.
+- Duels: a round ends when someone leaves, holy ground no longer heals the enemy, and drafts only offer boons that work in a duel.
+
+### Better
+- New scenery on the deep floors, and boons that suit the boss you just beat.
+- Sound: clearer warnings, sounds from the left and right, longer music, and a bass line for every boss.
+- Menus fit small screens and fill big ones. W jumps, and arrow keys or a controller work in the menus.
+- The Bestiary is sorted by floor, and the "Too many boons" screen is clearer.
+
+### Balance
+- Armour stops at most 75% of a blow.
+- Bosses grow stronger more evenly from floor to floor.
+- On the deepest floors the Ranger and Pyromancer take more damage and the Caveman takes less.
+- Powder Kegs are weaker.
+- All nine heroes now have their own duel numbers.
+
 # Deepdelve v2.5 patch notes: The Caveman
 
 ### New hero: the Caveman
