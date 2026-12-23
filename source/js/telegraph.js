@@ -11,7 +11,7 @@ const TELE={
 /* the attacks themselves that can't be parried */
 const REDATK={ogre:['smash'],golem:['slam'],burrower:['erupt'],boss:['slam','charge','leap'],gaoler:['slam'],vermin:['leap','charge']};
 let redNow=false;
-const teleOf=e=>!e||e.dead||e.sleep?null:(TELE[e.k]&&TELE[e.k][e.st])||null;
+const teleOf=e=>!e||e.dead||e.sleep||e.srv/* a risen servant: its swings are no danger to you */?null:(TELE[e.k]&&TELE[e.k][e.st])||null;
 const isRedAtk=e=>!!(REDATK[e.k]&&REDATK[e.k].includes(e.st));
 /* wind-up sounds: a bright ring for parryable, a low warning horn for unparryable */
 function teleTick(e){if(typeof tokenTick==='function')tokenTick(e);if(e.st!==e.pst){e.pst=e.st;const c=teleOf(e);if(c&&near(e.x+e.w/2,VW*.75)){sfx(c==='r'?'telR':'telW',e.x);e.gl=0}}if(teleOf(e))e.gl=(e.gl||0)+1}

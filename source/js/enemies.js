@@ -81,13 +81,13 @@ function updProj(){
       if(a.tgt&&a.own){const e=enemies.find(q=>q.id===a.tgt&&!q.dead);if(e){const dx=e.x+e.w/2-(a.x+a.w/2),dy=e.y+e.h/2-(a.y+a.h/2);if(dx*Math.sign(a.vx)>0){const sp=Math.hypot(a.vx,a.vy),cu=Math.atan2(a.vy,a.vx);let d=Math.atan2(dy,dx)-cu;d=Math.atan2(Math.sin(d),Math.cos(d));const na=cu+clamp(d,-.07*aimMul(),.07*aimMul());a.vx=Math.cos(na)*sp;a.vy=Math.sin(na)*sp}}}
       a.vy+=a.g||0;a.x+=a.vx;a.y+=a.vy;if(a.own&&tk%2===0)parts.push({x:a.x+(a.vx>0?0:a.w),y:a.y+a.h/2,vx:0,vy:0,g:0,life:a.pow>=1?16:9,max:16,c:a.pow>=1?'#ffd890':'#9a958c',s:a.pow>=1?1:.6,glow:1,fric:1});
       if(solid(Math.floor((a.x+(a.vx>0?a.w:0))/TS),Math.floor((a.y+a.h/2)/TS))){a.stuck=1;a.life=50;sfx('thunk',a.x);burst(a.x,a.y,'#9a7040',3,{sp:1,life:10});continue}
-      if(a.own){const _o=pl,_w=ownerOf(a);if(_w)pl=_w;for(const e of enemies)if(!e.dead&&!a.hit.has(e.id)&&ov(a,e)){a.hit.add(e.id);if(damageEnemy(e,a.d,Math.sign(a.vx),1.2+2.4*(a.pow||0),{crit:a.crit,small:!(a.pow>=1),big:a.pow>=1,heavy:a.pow>=1,ranged:1})==='blocked'){a.dead=1;break}if(pl.st.poison&&!e.dead)addStatus(e,'poison',1);if(--a.pierce<0){a.dead=1;break}}
+      if(a.own){const _o=pl,_w=ownerOf(a);if(_w)pl=_w;for(const e of enemies)if(!e.dead&&!e.hide&&!a.hit.has(e.id)&&ov(a,e)){a.hit.add(e.id);if(damageEnemy(e,a.d,Math.sign(a.vx),1.2+2.4*(a.pow||0),{crit:a.crit,small:!(a.pow>=1),big:a.pow>=1,heavy:a.pow>=1,ranged:1})==='blocked'){a.dead=1;break}if(pl.st.poison&&!e.dead)addStatus(e,'poison',1);if(--a.pierce<0){a.dead=1;break}}
         for(const c of chests)if(!c.open&&ov(a,c)){openChest(c);a.dead=1}pl=_o}
       else eachP(q=>{if(!a.dead&&ov(a,q)&&hurtPlayer(a.d,a.x))a.dead=1});
     }else if(a.k==='bolt'){
       a.x+=a.vx;a.y+=a.vy||0;if(tk%1===0)burst(a.x+3,a.y+3,pick(a.soul?['#7dff9a','#2aff6a','#e0ffe8']:['#ffb04a','#ff7a2a','#ffe9a0']),2,{sp:.6,g:-.04,up:.2,glow:1,life:16});
       let boom=solid(Math.floor((a.x+3)/TS),Math.floor((a.y+3)/TS))||a.life<=0;
-      if(!boom)for(const e of enemies)if(!e.dead&&ov(a,e)){boom=true;break}
+      if(!boom)for(const e of enemies)if(!e.dead&&!e.hide&&ov(a,e)){boom=true;break}/* a foe under the floor or water doesn't stop a shot */
       if(!boom)for(const c of chests)if(!c.open&&ov(a,c))boom=true;
       if(boom){const _o=pl,_w=ownerOf(a);if(_w)pl=_w;SOULFX=!!a.soul;try{explode(a.x+3,a.y+3,20*pl.st.radius,a.d,2.2,false,1)}finally{pl=_o;SOULFX=false}a.dead=1}
     }else{

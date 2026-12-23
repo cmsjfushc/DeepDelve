@@ -30,7 +30,7 @@ function startRoll(){
   const p=pl,hd=(held.R?1:0)-(held.L?1:0);if(hd)p.face=hd;/* you roll the way you hold, even out of a swing or a stagger facing the other way */p.rb=p.ab=0;p.rcd=Math.round(p.st.rollCd);p.rollStart=tk;if(p.st.shadowstep){p.invis=Math.max(p.invis||0,60);p.amb=1}
   if(p.st.blink){const d=p.face;let n=0;burst(p.x+5,p.y+13,'#ff9a4a',18,{sp:1.6,glow:1,life:24,g:-.02});
     for(;n<16;n++){p.x+=d*4;const tx=Math.floor((d>0?p.x+p.w:p.x)/TS);let hit=false;for(let ty=Math.floor(p.y/TS);ty<=Math.floor((p.y+p.h-1)/TS);ty++)if(solid(tx,ty))hit=true;if(hit){p.x-=d*4;break}
-      if(n%2===0)ghosts.push({x:p.x,y:p.y,face:p.face,P:heroPose(p,0),life:14,c:'rgba(255,150,70,1)'})}
+      if(n%2===0)ghosts.push({x:p.x,y:p.y,face:p.face,P:heroPose(p,0),life:14,c:p.cls==='necro'?'rgba(110,255,150,1)':'rgba(255,150,70,1)'})}
     p.px=p.x;p.inv=Math.max(p.inv,FEEL.blinkIF);p.state='roll';p.t=12;sfx('blink');burst(p.x+5,p.y+13,'#ffd28a',18,{sp:1.8,glow:1,life:24,g:-.02});return}
   p.state='roll';p.t=0;p.vx=p.face*FEEL.rollSpd;sfx('roll');burst(p.x+5,p.y+p.h,'#5b5566',5,{sp:1,up:.6,g:.05,life:16})
 }
@@ -183,7 +183,7 @@ function attackTick(p,dir){
   }
   if(fam(p)==='pyro'){
     p.vx*=p.onGround?.8:.97;
-    if(p.t<=FEEL.pyroCast){const ma=aimFor(p);p.aimA=ma!==null?ma:p.onGround?lerp(p.aimA||0,autoAim(p,260),.35):FEEL.pyroAirAim}
+    if(p.t<=FEEL.pyroCast){const ma=aimFor(p);p.aimA=ma!==null?ma:p.onGround?lerp(p.aimA||0,autoAim(p,260),.35):autoAim(p,260)||FEEL.pyroAirAim}/* in the air: at a foe ahead, else down */
     if(p.t===FEEL.pyroCast&&!p.onGround&&(p.airHops||0)<2){p.vy=Math.min(p.vy,-FEEL.pyroAirHop);p.airHops=(p.airHops||0)+1}
     if(p.t===FEEL.pyroCast&&/^(frost|storm)$/.test(altAs(p))){const cr=Math.random()<s.crit;altCast(p,p.aimA,cr);burst(p.x+5+p.face*12,p.y+8,p.alt==='frost'?'#bfe8ff':p.alt==='storm'?'#c8b8ff':'#e8f0d8',8,{sp:1.4,glow:1,life:12,g:0})}
     else if(p.t===FEEL.pyroCast){sfx('cast');const cr=Math.random()<s.crit,a=p.aimA;proj.push({k:'bolt',own:1,x:p.x+5+p.face*10,y:p.y+8,w:7,h:7,vx:Math.cos(a)*4.6*p.face,vy:Math.sin(a)*4.6,g:0,d:Math.round(baseDmg()*(cr?1.7:1)*rf(.9,1.1)),crit:cr,life:80,soul:p.cls==='necro'?1:0});burst(p.x+5+p.face*12,p.y+8,p.cls==='necro'?'#7dff9a':'#ffb04a',8,{sp:1.4,glow:1,life:12,g:0});muzzle(p.x+5+p.face*12,p.y+8,p.face>0?a:Math.PI-a,'255,150,50',cr)}
