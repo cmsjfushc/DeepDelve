@@ -60,8 +60,8 @@ const ABY=[
  FL('The Hollow God','Below everything, something was always listening',16,160,.9,1.05,['gold',3],['revenant','revenant','golem','banshee','imp','wisp','shield','xbow'],[['col',6,'light'],['spur',5,'crystal']],'glass')];
 const ABYF=d=>ABY[d-ABYSS0];
 const RULEDESC={slip:'The floor is slick: you slide when you stop.',ember:'Embers fall from above. Watch for their glow on the floor.',haste:'Foes here move faster.',glass:'Everyone hits 35% harder, you and your foes.',
-  gold:'Foes drop twice the gold.',dark:'It is darker here. Keep to the light.',rock:'Loose rocks fall from the ceiling.',quake:'The ground shakes, and stones come down.',bloodmoon:'Foes slowly heal their wounds.',
-  fog:'A thick fog hides what lies ahead.',lowgrav:'You float: jumps go higher and fall slower.',wind:'Strong winds push everything sideways.',swarm:'More foes than usual.',vampire:'Every kill heals you.',
+  gold:'Foes drop twice the gold.',dark:'It is darker here. Look for foes and traps near the lights.',rock:'Loose rocks fall from the ceiling.',quake:'The ground shakes, and stones come down.',bloodmoon:'Foes slowly heal their wounds.',
+  fog:'A thick fog hides what lies ahead.',lowgrav:'You float: jumps go higher and fall slower.',wind:'Strong gusts push you and your foes sideways. Watch out near pits.',swarm:'More foes than usual.',vampire:'Every kill heals you.',
   star:'Lightning strikes from above. Watch for the marks.',frenzy:'Foes hit 25% harder but have 25% less health.',hail:'Hail falls from the ceiling.'};
 const ruleNow=()=>(typeof weekRule==='function'&&weekRule())||(inAbyss()&&ABYF(depth)?ABYF(depth).rule:null);
 
@@ -98,21 +98,23 @@ let DEB=[];const DEBK={ember:{c:'#ff8a3a',g:'255,140,60',n:'ember'},rock:{c:'#6a
 Object.assign(floorCause,{ember:'Burned by a falling ember',rock:'Crushed by falling rock',bolt:'Struck by lightning',ice:'Struck down by hail'});
 function debSpawn(kind,x){const col=Math.floor(x/TS);if(col<2||col>=LW-2||!(gnd[col]>0))return;const gy=gnd[col]*TS;DEB.push({x,y:(ceil[col]+1)*TS,gy,vy:0,warn:kind==='star'?40:56,k:kind,t:0})}
 {const _sr=startRun;startRun=function(...a){DEB=[];return _sr(...a)}}
-{const _gl=genLevel;genLevel=function(){DEB=[];const r=_gl.apply(this,arguments);const F=inAbyss()&&ABYF(depth);
+{const _gl=genLevel;genLevel=function(){DEB=[];windT=0;const r=_gl.apply(this,arguments);const F=inAbyss()&&ABYF(depth);
   if(F&&F.rule==='swarm'){for(const e of enemies.slice())if(!ET[e.k].isBoss&&!e.mini&&!e.sleep&&Math.random()<.4){spawn(e.k,e.x+rf(-24,24),e.y);freeFoe&&freeFoe(enemies.at(-1))}}
   if(F&&F.rule==='frenzy')for(const e of enemies)if(!ET[e.k].isBoss){e.hp=e.max=Math.round(e.max*.75);e.dmg=Math.round(e.dmg*1.25)}
   return r}}
 {const _cf=cardOnFloor;cardOnFloor=function(){const r=_cf.apply(this,arguments);const F=inAbyss()&&ABYF(depth);if(F)setTimeout(()=>toast(F.n,RULEDESC[F.rule]||''),2600);
   if(depth===ABYSS0)grant('abyss_in');if(depth===31)grant('abyss_mid');return r}}
-let windT=0,windDir=1;
+let windT=0,windDir=1,windSaid=null;
 {const _up=updatePlayer;updatePlayer=function(){const p=pl,R=ruleNow();if(!p||!R||p.state==='dead')return _up();const vx0=p.vx;_up();
   if(R==='slip'&&p.onGround&&!held.L&&!held.R&&p.state==='normal'&&Math.abs(vx0)>Math.abs(p.vx))p.vx=vx0*.955;
   if(R==='lowgrav'&&!p.onGround&&p.state!=='roll')p.vy-=.12;
-  if(R==='wind'&&windT>0&&p.state!=='roll'&&p.state!=='dead'){windPush(p,windDir*(p.onGround?.8:.55))}}}
+  if(R==='wind'&&windT>0&&p.state!=='roll'&&p.state!=='dead'){const x0=p.x;windPush(p,windDir*(p.onGround?.8:.55));/* standing still, the wind slides you to the edge but never over it: only a step or a jump of your own can end in a pit */if(p.onGround&&!held.L&&!held.R&&!standable(Math.floor((windDir>0?p.x+p.w-1:p.x)/TS),Math.floor((p.y+p.h+2)/TS)))p.x=x0}}}
 /* a gust shoves the body sideways, stopped by stone */
 function windPush(e,dx){const ox=e.x;e.x+=dx;const t0=Math.floor(e.y/TS),t1=Math.floor((e.y+e.h-.01)/TS),tx=Math.floor((dx>0?e.x+e.w-.01:e.x)/TS);for(let ty=t0;ty<=t1;ty++)if(solid(tx,ty)){e.x=ox;return}}
 {const _uh=updHazards;updHazards=function(){_uh();const R=ruleNow();if(!R||mode!=='play'||!pl)return;
-  if(R==='wind'){if(windT>0){windT--;if(tk%2===0)parts.push({x:cam.x+(windDir>0?-4:VW+4),y:cam.y+rf(10,VH-20),vx:windDir*rf(5,8),vy:rf(-.2,.2),g:0,life:70,max:70,c:'rgba(220,230,240,.5)',s:1,fric:1});for(const e of enemies)if(!e.dead&&!e.sleep&&!ET[e.k].isBoss&&(ET[e.k].res||0)<.5&&ET[e.k].w<=16)windPush(e,windDir*.4)}else if(tk%480===0){windT=200;windDir=Math.random()<.5?-1:1;sfx('hiss',pl.x);toast('A gust of wind',windDir>0?'blowing right':'blowing left')}}
+  if(R==='wind'){if(windT>0){windT--;if(tk%2===0)parts.push({x:cam.x+(windDir>0?-4:VW+4),y:cam.y+rf(10,VH-20),vx:windDir*rf(5,8),vy:rf(-.2,.2),g:0,life:70,max:70,c:'rgba(220,230,240,.5)',s:1,fric:1});for(const e of enemies)if(!e.dead&&!e.sleep&&!ET[e.k].isBoss&&(ET[e.k].res||0)<.5&&ET[e.k].w<=16)windPush(e,windDir*.4)}else{const c=tk%480;/* a few streaks run ahead of every gust, so you see which way it will push; the words come only with the first one on a floor */if(c===420)windDir=Math.random()<.5?-1:1;
+    if(c>=420&&tk%6===0)parts.push({x:cam.x+(windDir>0?-4:VW+4),y:cam.y+rf(10,VH-20),vx:windDir*rf(3,5),vy:0,g:0,life:120,max:120,c:'rgba(220,230,240,.45)',s:1,fric:1});
+    if(c===0){windT=200;sfx('hiss',pl.x);if(windSaid!==tl){windSaid=tl;toast('A gust of wind',windDir>0?'blowing right':'blowing left')}}}}
   const K2=DEBK[R];if(K2&&!(bi)&&!(boss&&boss.aggro)){const every=R==='quake'?600:R==='star'?130:R==='hail'?70:110;
     if(R==='quake'){if(tk%every===0){doShake(9);sfx('rumble');for(let i=0;i<5;i++)debSpawn('rock',pl.x+5+rf(-150,150))}}
     else if(tk%every===0)debSpawn(R,pl.x+5+pl.vx*30+rf(-120,120))}
@@ -127,7 +129,7 @@ function windPush(e,dx){const ox=e.x;e.x+=dx;const t0=Math.floor(e.y/TS),t1=Math
 {const _ue=updEnemy;updEnemy=function(e){_ue(e);const R=ruleNow();if(!R||e.dead||e.sleep||ET[e.k].isBoss)return;
   if(R==='haste'&&(tk+e.id)%5===0)_ue(e);
   if(R==='bloodmoon'&&(tk+e.id)%60===0&&e.hp<e.max){e.hp=Math.min(e.max,e.hp+Math.ceil(e.max*.025));if(near(e.x,200))burst(e.x+e.w/2,e.y+e.h/2,'#c01428',3,{sp:.6,g:-.03,life:18})}}}
-{const _ke=killEnemy;killEnemy=function(e){const was=e.dead;_ke(e);if(!was&&e.dead&&pl&&ruleNow()==='vampire'&&e.k!=='duelist'){const h=Math.ceil(pl.max*.03);pl.hp=Math.min(pl.max,pl.hp+h);hudKey=''}}}
+{const _ke=killEnemy;killEnemy=function(e){const was=e.dead;_ke(e);if(!was&&e.dead&&pl&&ruleNow()==='vampire'&&e.k!=='duelist'){const h=Math.min(pl.max-pl.hp,Math.ceil(pl.max*.03));if(h>0){pl.hp+=h;num(pl.x+5,pl.y-4,'+'+h,'#7ae08a',.9);burst(e.x+e.w/2,e.y+e.h/2,'#ff5a7a',6,{sp:1,glow:1,g:-.03,life:22})}hudKey=''}}}
 {const _st=stats;stats=function(p){const s=_st(p);if(ruleNow()==='gold')s.goldX=(s.goldX||1)*2;return s}}
 {const _de=damageEnemy;damageEnemy=function(e,d,dir,kb,o){if(ruleNow()==='glass'&&typeof d==='number')d=Math.round(d*1.35);return _de(e,d,dir,kb,o)}}
 {const _hp=hurtPlayer;hurtPlayer=function(d,fromX,trap){if(ruleNow()==='glass'&&typeof d==='number')d=Math.round(d*1.35);return _hp(d,fromX,trap)}}
