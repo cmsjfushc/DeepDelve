@@ -11,7 +11,9 @@ function morphSoul(a,k){const T=ET[k];if(!a||!T)return;a.src=k;const far=typeof 
 /* every kill is remembered, and a foe that dies as the necromancer's kill rises as itself */
 {const _k=killEnemy;killEnemy=function(e){const was=e.dead,ok=!was&&pl&&pl.cls==='necro'&&!(typeof training!=='undefined'&&training);if(ok&&!ET[e.k].isBoss&&e.k!=='dummy'&&!e.small){SOULSRC=e.k;RECENT.push(e.k);if(RECENT.length>6)RECENT.shift()}
   try{_k(e)}finally{SOULSRC=null}
-  if(ok&&e.dead&&ET[e.k].isBoss){pl.soul=e.k;pl.soulCd=Math.min(pl.soulCd||0,tk+60*20);toast('Soul taken: '+soulCase(bossName(e.k)),kpress('H')+' to raise it as your servant');sfx('relic')}}}
+  if(ok&&e.dead&&ET[e.k].isBoss){const solo=!(typeof MP!=='undefined'&&MP.kind)&&!(typeof NET!=='undefined'&&NET.role)&&!(typeof duelOn==='function'&&duelOn());
+    if(pl.soul&&pl.soul!==e.k&&solo){pl.soulNew=e.k;toast('A new soul stirs','You can keep only one boss soul')}else takeSoul(e.k)}}}
+function takeSoul(k){pl.soul=k;pl.soulNew=null;pl.soulCd=Math.min(pl.soulCd||0,tk+60*20);toast('Soul taken: '+soulCase(bossName(k)),kpress('H')+' to raise it as your servant');sfx('relic')}
 {const _rs=raiseSkel;raiseSkel=function(x,y){const n0=allies.length;_rs.apply(this,arguments);if(allies.length>n0){const a=allies[allies.length-1];if(a&&a.skel){const k=SOULSRC||(RECENT.length?RECENT[(Math.random()*RECENT.length)|0]:null);if(k)morphSoul(a,k);else a.k='sell'}}}}
 function summonSoul(){const p=pl;if(!p||p.cls!=='necro'||mode!=='play'||p.state==='dead'||bi)return false;
   if(typeof training!=='undefined'&&training){toast('No souls in the yard','Raise a boss soul in a real run');return true}
@@ -82,6 +84,21 @@ function svHit(a,hb,mult,kb,big,m){const d0=svBase(a)*mult;let hit=0;for(const e
   if(m&&a.mv===m){a.x=x0;a.vx=0;const D=SMV[m.n];m.t++;
     if(m.t===D.w)D.on(a,m);if(m.t>D.w&&m.t<=D.w+D.len&&D.act)D.act(a,m);
     if(m.t>=D.w+D.len+D.rest){a.mv=null;a.mvc=ri(60,95)}}}}
+/* v5.3: a second boss soul: choose to take the new one or keep the one you hold (solo; online and duels take the new one) */
+let SOULSEL=false;
+function soulBlurb(k){const L=soulMoves(k).map(m=>MVNAME[m]).join(', ');return 'Moves: '+L}
+function soulScreen(){SOULSEL=true;const el=$('pick'),box=cEl('div','pbox cpick bswap'),cur=pl.soul,nw=pl.soulNew;
+  box.append(cEl('h2','','Choose a soul'),cEl('p','psub','You can hold only one boss soul. Which one will rise for you?'));
+  const row=cEl('div','crow');row.style.cssText='justify-content:center;flex-wrap:wrap';
+  const card=(k,tag,fn)=>{const b=cEl('button','mcard rar-l');b.style.cssText='width:210px;min-height:0;margin:4px';b.append(cEl('span','ctag',tag),cEl('b','',soulCase(bossName(k)).replace(/^./,x=>x.toUpperCase())),cEl('span','cdesc',soulBlurb(k)));b.onclick=()=>{fn();SOULSEL=false;$('pick').hidden=true;hudKey=''};row.append(b)};
+  card(nw,'Take the new soul',()=>takeSoul(nw));
+  card(cur,'Keep your soul',()=>{pl.soulNew=null;toast('Kept',soulCase(bossName(cur)))});
+  box.append(row);el.replaceChildren(box);el.hidden=false;sfx('relic');if(inputMode==='pad')row.querySelector('button')?.focus()}
+{const _t=tick;tick=function(){
+  if(SOULSEL){if(!pl||!pl.soulNew||mode!=='play'){SOULSEL=false;$('pick').hidden=true}else{if(typeof pollPad==='function')pollPad();pressed.clear();return}}
+  try{if(pl&&pl.soulNew&&pl.cls==='necro'&&mode==='play'&&!picking&&!(typeof shopOpen!=='undefined'&&shopOpen)&&!CHESTPICK&&!SWAP&&$('pick').hidden){soulScreen();pressed.clear();return}}catch(e){SOULSEL=false}
+  return _t.apply(this,arguments)}}
+{const _pm=padMenu;padMenu=function(){if(SOULSEL)return $('pick');return _pm()}}
 /* a small prompt for the keyboard and pad: which soul you hold and when it can rise */
 {const _r=render;render=function(al){_r(al);if(!pl||pl.cls!=='necro'||!pl.soul||mode!=='play'||titleOn||(typeof introOn!=='undefined'&&introOn)||paused)return;
   const left=Math.max(0,((pl.soulCd||0)-tk)/60),nm=soulCase(bossName(pl.soul)).replace(/^./,c=>c.toUpperCase()),t=left>0?nm+', ready in '+Math.ceil(left)+'s':kp('H')+': raise '+nm;

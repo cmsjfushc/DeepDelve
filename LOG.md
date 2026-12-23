@@ -9,6 +9,9 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-23 v5.3: Necromancer chooses which boss soul to keep (live once pushed)
+- Killing a second, different boss as the Necromancer now opens a "Choose a soul" screen: take the new soul or keep the one you hold, each card showing the boss's moves. Solo only; online and duels still take the new one. `js/necro2.js`.
+
 ## 2026-12-23 v5.2: player reports and a ninth hero, the Beast Tamer (live once pushed)
 - New hero, the Beast Tamer (`js/heroes4.js`, class `tamer`): knight-style whip fighter with a tamed beast (wolf free; hawk 300, boar 500, bear 700 gold at camp or tamed after the first boss each run), Bond meter and frenzy, Call of the Wild special, own Endless Web. Beast is off in online and duel games. Database `submit_score` and `submit_weekly` now accept `tamer` (migrations `submit_score_allow_tamer`, `submit_weekly_allow_tamer`).
 - Combat: falling while attacking no longer hovers or slows you (air attack fall cap and swing pop removed); Whirlwind opens chests and cracked walls; mage bolts reach about 27% less. Roll-on-cooldown could not be reproduced; the high jump at run start is only explained if it was a checkpoint start on a low-gravity floor (a rule notice now shows); the hit-freeze setting already existed (Settings: Off, Low, Full).
