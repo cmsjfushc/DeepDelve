@@ -175,7 +175,7 @@ function swapScreen(){SWAP=true;const el=$('pick'),box=cEl('div','pbox cpick bsw
   if(MP.kind||(typeof NET!=='undefined'&&NET.role)||(typeof duelOn==='function'&&duelOn()))return out;
   const chips=[...w.querySelectorAll('.pchip')],ids=[...pl.cards];
   chips.forEach((s,i)=>{const id=ids[i];if(!id)return;s.style.cursor='pointer';s.setAttribute('role','button');s.tabIndex=0;let armed=false;
-    const go=()=>{if(!armed){armed=true;s.classList.add('arm');s.title='Click again to drop this boon';const b=s.querySelector('i');if(b)b.textContent='Click again to drop this boon for good.';return}
+    const go=()=>{if(!armed){armed=true;s.classList.add('arm');s.title='Choose it again to drop this boon';const b=s.querySelector('i');if(b)b.textContent='Choose it again to drop this boon for good.';return}
       dropBoon(id);toast('Dropped',CARD[id].n);buildPause()};
     s.onclick=go;s.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
-  w.append(cEl('p','psub','Click a boon twice to drop it.'))}catch(e){}return out}}
+  w.append(live(cEl('p','psub'),()=>onPad()?`Press ${padName(0)} on a boon twice to drop it.`:(onTouch()?'Tap':'Click')+' a boon twice to drop it.'))}catch(e){}return out}}

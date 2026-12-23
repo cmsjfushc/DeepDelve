@@ -72,7 +72,7 @@ function showCards(done){
     const sig=document.createElement('span');sig.className='csig';sig.textContent=['I','II','III'][i];
     const n=document.createElement('b');n.textContent=c.n;const d=document.createElement('span');d.className='cdesc';d.textContent=c.d;
     const k=document.createElement('span');k.className='ckey';live(k,()=>pickKey(i));
-    b.append(tag,sig,n,d,k);b.onclick=()=>takeCard(i);row.append(b)});
+    b.append(tag,sig,n,d,k);b.onclick=()=>{if(!pickFresh($('pick')))takeCard(i)};row.append(b)});
   box.append(h,sub,row);el.replaceChildren(box);el.hidden=false;sfx('pickup');
   if(inputMode==='pad')row.querySelector('button')?.focus();
 }
@@ -81,7 +81,7 @@ function takeCard(i){
   pl.cards.push(c.id);c.once?.(pl);restat();sfx('level');$('pick').hidden=true;
   done();setTimeout(()=>toast(c.n,c.d),400);
 }
-addEventListener('keydown',e=>{if(!picking||setOpen)return;const i=['1','2','3'].indexOf(e.key);if(i>=0&&i<picking.offer.length){e.preventDefault();e.stopImmediatePropagation();takeCard(i)}},true);
+addEventListener('keydown',e=>{if(!picking||setOpen)return;const i=['1','2','3'].indexOf(e.key);if(i>=0&&i<picking.offer.length){e.preventDefault();e.stopImmediatePropagation();if(!pickFresh($('pick')))takeCard(i)}},true);
 
 /* ---------- chosen cards on the pause screen ---------- */
 function pauseExtras(){
