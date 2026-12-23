@@ -75,7 +75,7 @@ while(DEEPHASTE.length<ABYSSEND)DEEPHASTE.push(6);
 /* ---------- looks: while a floor's scenery, stone, weather or music is made, it is its src floor in its own colours ---------- */
 function asSrc(f){const d=depth,F=ABYF(d);if(!inAbyss()||!F)return f();const s=F.src,kb=BIO[s],ka=DEEPAMB[s];BIO[s]=BIO[d];DEEPAMB[s]=F.amb;depth=s;try{return f()}finally{depth=d;BIO[s]=kb;DEEPAMB[s]=ka}}
 {const _bg=bgFor;bgFor=function(d){const F=d>=ABYSS0&&d<=ABYSSEND?ABYF(d):null;if(!F)return _bg(d);if(DBG&&DBG.d===d)return DBG;
-  if(DBG)for(const k of['sky','far','mid'])if(DBG[k])DBG[k].width=DBG[k].height=0;const S=DEEPBG[F.src],keep=depth;depth=F.src;
+  bgDrop(d);if(DBG)for(const k of['sky','far','mid'])if(DBG[k])DBG[k].width=DBG[k].height=0;const S=DEEPBG[F.src],keep=depth;depth=F.src;
   try{DBG={d,sky:turnCanvas(mk(VW,VH,S.sky),F.o),far:turnCanvas(mk(640,VH,S.far),F.o),mid:turnCanvas(mk(384,VH,S.mid),F.o)}}finally{depth=keep}return DBG}}
 {const _db=drawBack;drawBack=function(ox,oy){const F=inAbyss()&&ABYF(depth);if(!F)return _db(ox,oy);const b=bgFor(depth),S=DEEPBG[F.src],src=F.src;
   const lv=()=>{X.save();X.setTransform(K,0,0,K,0,0);try{asSrc(()=>S.live(turnedCtx(X,F.o),ox,RM?600:tk))}finally{X.restore()}X.globalCompositeOperation='source-over';X.globalAlpha=1};
@@ -156,10 +156,12 @@ function abyssDown(){FINAL=ABYSSEND;hudKey='';grant('sunless');const p=pl;if(!da
 ACH.push({id:'abyss_in',n:'Deeper Still',d:'Go below the Black Sun, to floor 17.',i:'▼'},{id:'abyss_mid',n:'Halfway to Nothing',d:'Reach floor 31.',i:'◆'},{id:'abyss_end',n:'Silence',d:'Beat the Hollow God on floor 50.',i:'✦'});
 
 /* ---------- moves the Abyss bosses are made of: col is the colour, s the shape of what they throw ---------- */
+/* the box of a blow in front of a boss, never so high that a tall boss swings over a hero who is standing still */
+const blow=(e,reach,h,yo)=>front(e,reach,h,Math.max(yo,e.h-h-16));
 const MV={
- slam:(c,s)=>({w:34,len:16,c:'r',p:'over',on(e,x){doShake(11);sfx('smash',e.x);burst(x.cx+e.face*30,x.fy,'rgb('+c+')',30,{sp:3,up:1.4,life:30});floorWave(e,x,s,e.ph2?3.2:2.6,18,.6)},act(e){strike(e,front(e,62,52,0),e.dmg)}}),
- cleave:c=>({w:24,len:14,c:'w',p:'sweep',on(e){sfx('swingBig',e.x)},act(e){strike(e,front(e,80,42,4),e.dmg)}}),
- thrust:c=>({w:22,len:18,c:'w',p:'thrust',move:1,lock:1,on(e){e.vx=e.face*6.6;sfx('swingBig',e.x)},act(e,x){strike(e,front(e,56,20,14),e.dmg);e.vx=appr(e.vx,0,.32);if(tk%2===0)burst(x.cx-e.face*8,x.cy,'rgb('+c+')',2,{sp:.8,glow:1,life:14,streak:1})}}),
+ slam:(c,s)=>({w:34,len:16,c:'r',p:'over',on(e,x){doShake(11);sfx('smash',e.x);burst(x.cx+e.face*30,x.fy,'rgb('+c+')',30,{sp:3,up:1.4,life:30});floorWave(e,x,s,e.ph2?3.2:2.6,18,.6)},act(e){strike(e,blow(e,62,52,0),e.dmg)}}),
+ cleave:c=>({w:24,len:14,c:'w',p:'sweep',on(e){sfx('swingBig',e.x)},act(e){strike(e,blow(e,80,42,4),e.dmg)}}),
+ thrust:c=>({w:22,len:18,c:'w',p:'thrust',move:1,lock:1,on(e){e.vx=e.face*6.6;sfx('swingBig',e.x)},act(e,x){strike(e,blow(e,56,20,14),e.dmg);e.vx=appr(e.vx,0,.32);if(tk%2===0)burst(x.cx-e.face*8,x.cy,'rgb('+c+')',2,{sp:.8,glow:1,life:14,streak:1})}}),
  charge:c=>({w:30,len:90,c:'r',p:'dash',lock:1,move:1,rest:1.3,on(e){sfx('roar',e.x)},act(e,x){if(e.n>9){e.vx=appr(e.vx,0,.4);return}e.vx=appr(e.vx,e.face*(e.ph2?5.8:5),.35);strike(e,{x:e.x-3,y:e.y+6,w:e.w+6,h:e.h-6},e.dmg);if(tk%2===0)burst(x.cx-e.face*20,x.fy,'rgb('+c+')',2,{sp:1.6,up:1,glow:1,life:16});
    if(e.face>0?e.x+e.w>=x.R-3:e.x<=x.L+3){doShake(13);sfx('smash',e.x);e.n=10;e.t=Math.max(e.t,78)}}}),
  leap:(c,s)=>({w:28,len:48,c:'r',p:'raise',move:1,on(e,x){e.landed=0;e.vy=-6.4;e.vx=clamp((x.px-x.cx)/34,-5,5);sfx('swingBig',e.x)},act(e,x){if(e.t>6&&e.onGround&&!e.landed){e.landed=1;e.vx=0;doShake(13);sfx('smash',e.x);burst(x.cx,x.fy,'rgb('+c+')',26,{sp:3,up:1.2,life:26});strike(e,{x:e.x-26,y:e.y+e.h-24,w:e.w+52,h:26},e.dmg);floorWave(e,x,s,2.8,16,.55)}}}),
@@ -171,7 +173,7 @@ const MV={
  sweep:c=>({w:34,len:60,c:'r',p:'cast',lock:1,on(e,x){const a=Math.atan2(x.py-x.cy,x.px-x.cx),s2=Math.random()<.5?1:-1;dShot({k:'beam',x:x.cx+e.face*18,y:x.cy,a:a+s2*.62,da:-s2*.026,len:620,w:9,warn:26,wm:26,act:48,d:x.d(.8),c})}}),
  nova:c=>({w:30,len:30,c:'r',p:'raise',on(e,x){sfx('boomBig',e.x);doShake(8);dShot({k:'nova',x:x.cx,y:x.cy,r:8,v:2.6,max:270,d:x.d(.7),c,red:1});if(e.ph2)dShot({k:'nova',x:x.cx,y:x.cy,r:8,v:2.6,max:270,warn:26,d:x.d(.7),c,red:1})}}),
  bounce:(c,s)=>({w:28,len:30,c:'w',p:'cast',on(e,x){sfx('cast',e.x);for(let i=0;i<(e.ph2?4:3);i++)dShot({k:'orb',s,x:x.cx,y:e.y+6,vx:e.face*(1.4+i*.7),vy:-3.4-i*.4,g:.14,bn:1,r:5,life:330,d:x.d(.55),c})}}),
- blink:c=>({w:24,len:30,c:'w',p:'thrust',move:1,on(e,x){const s2=Math.sign(x.dx)||1;burst(x.cx,x.cy,'rgb('+c+')',18,{sp:2,glow:1,life:20});e.x=clamp(x.px+s2*42-e.w/2,x.L,x.R-e.w);e.px=e.x;e.face=-s2;sfx('blink',e.x)},act(e){if(e.t>8)strike(e,front(e,48,30,6),e.dmg)}}),
+ blink:c=>({w:24,len:30,c:'w',p:'thrust',move:1,on(e,x){const s2=Math.sign(x.dx)||1;burst(x.cx,x.cy,'rgb('+c+')',18,{sp:2,glow:1,life:20});e.x=clamp(x.px+s2*42-e.w/2,x.L,x.R-e.w);e.px=e.x;e.face=-s2;sfx('blink',e.x)},act(e){if(e.t>8)strike(e,blow(e,48,30,6),e.dmg)}}),
  summon:c=>({w:30,len:30,c:'w',p:'raise',on(e,x){sfx('roar',e.x);const L=(DEEPPOOL[depth]||['wraith']).filter(k=>ET[k]&&!ET[k].isBoss);if(enemies.filter(q=>!q.dead&&!ET[q.k].isBoss).length>=5)return;
    for(const s2 of[-1,1]){const k=pick(L);spawn(k,clamp(x.px+s2*70,x.L+10,x.R-30),x.fy-ET[k].h-2);const q=enemies.at(-1);q.aggro=true;freeFoe&&freeFoe(q);burst(q.x+q.w/2,q.y+q.h,'rgb('+c+')',12,{sp:1.6,glow:1,life:20})}}})};
 const FLYOK=['fan','homing','beam','sweep','nova','bounce','rain','pillars','blink','summon','thrust','charge'];

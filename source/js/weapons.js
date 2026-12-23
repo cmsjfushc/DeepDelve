@@ -4,8 +4,8 @@
 const ALTW={
  knight:[{id:'great',n:'Greatsword',d:'Slow, enormous swings: +40% damage, longer reach, foes knocked flying.'},
          {id:'spear',n:'War Spear',d:'Fast, long thrusts with a big lunge. Keep them at arm\'s length.'}],
- ranger:[{id:'xbow',n:'Crossbow',d:'Every shot is a full-power bolt that pierces 2 foes. Slow to reload.'},
-         {id:'short',n:'Shortbow',d:'Rapid light arrows. No charging, no waiting.'}],
+ ranger:[{id:'xbow',n:'Crossbow',d:'Every shot is a full-power bolt that goes through every foe in its way. Slow to reload. Hold attack to keep shooting.'},
+         {id:'short',n:'Shortbow',d:'Rapid light arrows with no charging. Tap fast, or hold attack to keep shooting.'}],
  pyro:[{id:'frost',n:'Frost Staff',d:'Ice shards that chill. Three chills freeze a foe solid.'},
        {id:'storm',n:'Storm Staff',d:'Lightning that leaps between up to 4 foes.'}],
  rogue:[{id:'claws',n:'Iron Claws',d:'Quicker slashes, and every hit makes foes bleed.'},
@@ -133,7 +133,7 @@ function drawAltIcon(g,id,x,y){g.save();g.translate(x,y);g.rotate(-.75);g.scale(
 {const _di=drawItem;drawItem=function(g,k,x,y,it){if(k==='altw'&&it){g.save();g.globalCompositeOperation='lighter';const gr=g.createRadialGradient(x+5,y+5,0,x+5,y+5,13);gr.addColorStop(0,'rgba(230,220,190,.35)');gr.addColorStop(1,'rgba(230,220,190,0)');g.fillStyle=gr;g.fillRect(x-8,y-8,26,26);g.restore();
   if(it.wid==='base'){g.save();g.translate(x+5,y+5);g.rotate(-.75);g.scale(.6,.6);WT=pl.wep|0;const R=RIG[pl.cls];g.translate(0,-6);if(fam(pl)==='ranger')bow(g,8,0,'#4e3a26',false,BWT[WT]);else if(fam(pl)==='pyro')staff(g,0);else if(fam(pl)==='rogue')dagger(g,DWT[WT]||DWT[0]);else if(fam(pl)==='cave')club(g,CWT[WT]||CWT[0]);else sword(g,16,1.9,false,SWT[WT]);g.restore()}
   else drawAltIcon(g,it.wid,x+5,y-2);return}return _di(g,k,x,y,it)}}
-function drawRack(g){if(!RACK)return;const x=RACK.x,y=RACK.y;
+function drawRack(g){if(!RACK||RACK.x<cam.x-150||RACK.x>cam.x+VW+150)return;const x=RACK.x,y=RACK.y;
   g.fillStyle='#2a1c12';g.fillRect(x-9,y-20,2,20);g.fillRect(x+7,y-20,2,20);g.fillStyle='#3e2a1a';g.fillRect(x-10,y-18,20,2);g.fillRect(x-10,y-8,20,2);g.strokeStyle='#120c08';g.lineWidth=.5;g.strokeRect(x-10,y-18,20,2);g.strokeRect(x-10,y-8,20,2);
   if(RACK.w){if(RACK.w==='base')drawItem(g,'altw',x-5,y-18,{wid:'base'});else{g.save();g.translate(x,y-20);g.rotate(.25);g.scale(.8,.8);const keep=WT;WT=2;altArt(g,RACK.w,{pull:0});WT=keep;g.restore()}
     if(rackNear()){const nm=wName(pl,RACK.w);g.font='bold 6px Rubik,sans-serif';g.textAlign='center';g.fillStyle='rgba(0,0,0,.7)';const tk_=(onTouch()?'Use':onPad()?'↓':'S / ↓')+'  Take '+nm;g.fillText(tk_,x+.5,y-27.5);g.fillStyle=`rgba(232,208,150,${.6+Math.sin(tk*.12)*.3})`;g.fillText(tk_,x,y-28)}}}

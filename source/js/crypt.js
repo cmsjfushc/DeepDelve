@@ -35,7 +35,7 @@ function drawWater(g){if(!WATER)return;const y=waterY(),x0=cam.x-4,x1=cam.x+VW+4
 {const _hl=hazLights;hazLights=function(hole,ox,oy){_hl(hole,ox,oy);if(depth<5)return;for(const e of enemies)if(e.k==='wisp'&&!e.dead)hole(e.x+e.w/2-ox,e.y+e.h/2-oy,70,.8);for(const o of wispOrbs)hole(o.x-ox,o.y-oy,30,.6)}}
 /* ---------- the backdrop, props and music of the crypt ---------- */
 BG[5]=null;
-{const _bg=bgFor;bgFor=function(d){if(d!==5)return _bg(d);if(BG[5])return BG[5];
+{const _bg=bgFor;bgFor=function(d){if(d!==5)return _bg(d);if(BG[5])return BG[5];bgDrop(5);
   BG[5]={sky:mk(VW,VH,g=>{const gr=g.createLinearGradient(0,0,0,VH);gr.addColorStop(0,'#07151a');gr.addColorStop(.6,'#0f2d35');gr.addColorStop(1,'#184a52');g.fillStyle=gr;g.fillRect(0,0,VW,VH);
       for(let i=0;i<10;i++){const x=rf(0,VW),l=g.createLinearGradient(x,0,x+40,VH);l.addColorStop(0,'rgba(120,220,210,.08)');l.addColorStop(1,'rgba(120,220,210,0)');g.fillStyle=l;g.beginPath();g.moveTo(x,0);g.lineTo(x+12,0);g.lineTo(x+70,VH);g.lineTo(x+40,VH);g.fill()}
       for(let i=0;i<60;i++){g.fillStyle=`rgba(150,220,210,${rf(.04,.12)})`;g.beginPath();g.arc(rf(0,VW),rf(0,VH),rf(.5,1.6),0,6.283);g.fill()}}),

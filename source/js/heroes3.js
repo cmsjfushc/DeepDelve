@@ -47,13 +47,16 @@ const markOf=p=>p&&p.mk?enemies.find(q=>q.id===p.mk&&!q.dead):null;
   if(p&&p.cls==='huntress'&&!o.dot&&!o.env&&e.id===p.mk&&!e.dead){d=Math.round(d*(1+(p.st.markX||.35)));mark=true}
   const r=_de(e,d,dir,kb,o);
   if(p&&p.cls==='huntress'&&!o.dot&&!o.env&&r!=='blocked'){
-    if(o.ranged&&!e.dead&&!markOf(p)&&e.k!=='dummy'){p.mk=e.id;rings.push({x:e.x+e.w/2,y:e.y+e.h/2,r:22,t:0,c:'255,120,110'});sfx('lock')}
+    const mk=markOf(p);/* a marked foe you left behind (off the screen) gives the mark up to the next one you hit */
+    if(o.ranged&&!e.dead&&e.k!=='dummy'&&(!mk||mk!==e&&(Math.abs(mk.x-p.x)>VW*.75||Math.abs(mk.y-p.y)>VH))){p.mk=e.id;rings.push({x:e.x+e.w/2,y:e.y+e.h/2,r:22,t:0,c:'255,120,110'});sfx('lock')}
     if(mark&&e.dead){const t=Math.min(.9,p.st.thrill||.3);p.scd=Math.floor((p.scd||0)*(1-t));num(p.x+5,p.y-22,'Mark claimed','#ff9a8a',1);
       let best=null,bd=220;for(const q of enemies)if(!q.dead&&!q.hide&&!q.sleep&&q!==e){const dd=Math.abs(q.x-e.x)+Math.abs(q.y-e.y);if(dd<bd){bd=dd;best=q}}p.mk=best?best.id:0}}
   return r}}
 {const _up=updatePlayer;updatePlayer=function(){const p=pl,was=p&&p.state;_up();if(!p||p.cls!=='huntress'||p.state!=='roll'||was==='roll')return;
+  /* it always lies on the floor: a roll in the air drops it to the ground below, never into a pit or onto spikes */
+  let sx=p.x+5-p.face*8;const flr=x=>{const tx=Math.floor(x/TS),y=zGround(x,p.y+p.h),t=tAt(tx,Math.floor((y+1)/TS));return t>0&&t!==3&&y-p.y<240?y:null};let sy=flr(sx);if(p.onGround&&(sy===null||sy-p.y-p.h>8)){sx=p.x+5;sy=flr(sx)}if(sy===null)return;
   const max=p.st.snares||2;H3.snares=H3.snares.filter(s=>!s.dead);if(H3.snares.length>=max)H3.snares.shift();
-  H3.snares.push({x:p.x+5-p.face*8,y:p.y+p.h,t:900,arm:24,d:Math.round(baseDmg()*.9*(p.st.barbs||1))});burst(p.x+5,p.y+p.h,'#9aa4b4',6,{sp:1,up:.4,life:14})}}
+  H3.snares.push({x:sx,y:sy,t:900,arm:24,d:Math.round(baseDmg()*.9*(p.st.barbs||1))});burst(sx,sy,'#9aa4b4',6,{sp:1,up:.4,life:14})}}
 /* ---------- Necromancer ---------- */
 const skels=()=>allies.filter(a=>a.skel&&!a.bossSoul&&a.state!=='dead');
 function raiseSkel(x,y){if(!pl||pl.cls!=='necro'||(typeof training!=='undefined'&&training))return;const cap=pl.st.legion||3;if(skels().length>=cap)return;
