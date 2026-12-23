@@ -153,6 +153,8 @@ const fsLabel=()=>document.fullscreenElement?'Exit full screen':'Full screen';
   window.visualViewport&&visualViewport.addEventListener('resize',()=>{if(document.body.classList.contains('mplay'))unzoom()});
   const _s=tovSync;tovSync=function(force){_s(force);if(!TOV.hidden)unzoom()}}
 
+/* ---------- a call, another app or another tab: pause, the same as a window that loses focus. Phones often skip the blur event ---------- */
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&touchSeen){for(const k in held)held[k]=false;if(mode==='play'&&!paused)setPaused(true)}});
 // camp opens at the top (hero, difficulty), not scrolled down to the button that keyboard and controller players start on
 {const _g=goCamp;goCamp=function(){const r=_g.apply(this,arguments);if(onTouch()){const o=$('ov');if(o.contains(document.activeElement))document.activeElement.blur();o.scrollTop=0;const h=o.querySelector('.chero');if(h)h.scrollTop=0;scrollTo(0,0)}return r}}
 
