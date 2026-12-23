@@ -37,10 +37,10 @@ function lobbyEl(){let el=$('lobby');if(el)return el;el=document.createElement('
 function closeLobbyEl(){lobbyEl().hidden=true}
 function noTypeThrough(inp){inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')inp.blur()})}
 function showJoin(err){
-  const el=lobbyEl();el.hidden=false;el.className='over mpjoin';titleOn&&($('title').hidden=true);
+  const el=lobbyEl(),typed=err&&!el.hidden&&el.querySelector('.jcode')?.value||'';el.hidden=false;el.className='over mpjoin';titleOn&&($('title').hidden=true);
   const box=cEl('div','pbox lbox');box.append(cEl('h2','','Join a game'),cEl('p','psub','Ask the host for their 5-letter room code.'));
   const f=cEl('div','jform');
-  const code=document.createElement('input');code.type='text';code.maxLength=5;code.placeholder='ABCDE';code.className='jcode';code.autocomplete='off';code.spellcheck=false;code.setAttribute('aria-label','Room code');noTypeThrough(code);
+  const code=document.createElement('input');code.type='text';code.maxLength=5;code.placeholder='ABCDE';code.className='jcode';code.autocomplete='off';code.spellcheck=false;code.value=typed;code.setAttribute('aria-label','Room code');noTypeThrough(code);
   code.oninput=()=>{code.value=code.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,5)};
   const nm=document.createElement('input');nm.type='text';nm.maxLength=16;nm.value=mpName();nm.className='jname';nm.setAttribute('aria-label','Your name');noTypeThrough(nm);nm.onchange=()=>{nm.value=setMpName(nm.value)};
   const l1=cEl('label','','Room code');l1.append(code);const l2=cEl('label','','Your name');l2.append(nm);f.append(l1,l2);
@@ -116,7 +116,7 @@ function drawLobby(){
   // players
   const list=cEl('div','lplayers');
   for(let i=0;i<MPF.maxPlayers;i++){const p=LOBBY.players[i],row=cEl('div','lp'+(p?'':' empty'));
-    if(!p){if(i>LOBBY.players.length)continue;row.append(cEl('span','lpn',(H?'Waiting for friends… share the code':'Waiting for more players')+' ('+LOBBY.players.length+'/'+MPF.maxPlayers+')'));list.append(row);continue}
+    if(!p){if(i>LOBBY.players.length)continue;row.append(cEl('span','lpn',(H&&LOBBY.code?'Waiting for friends. They open Multiplayer, choose '+(LOBBY.kind==='duel'?'Duels, then Join Duel,':'Join Co-op')+' and type '+LOBBY.code:'Waiting for more players')+' ('+LOBBY.players.length+' of '+MPF.maxPlayers+' here)'));list.append(row);continue}
     row.style.setProperty('--pc',MPF.colors[p.pid]);const mine=p.pid===LOBBY.me;
     const nm=cEl('span','lpn');
     if(mine){const inp=document.createElement('input');inp.type='text';inp.maxLength=16;inp.value=p.name;inp.className='lpname';inp.dataset.k='name';inp.setAttribute('aria-label','Your name');noTypeThrough(inp);
@@ -153,7 +153,7 @@ function drawLobby(){
   // footer
   const ft=cEl('div','crow2');const lv=mkBtn('Leave','go alt',leaveLobby);lv.dataset.k='leave';ft.append(lv);
   if(H){const others=LOBBY.players.filter(p=>p.pid!==LOBBY.me),ok=LOBBY.code&&others.length>0&&others.every(p=>p.ready)&&(LOBBY.kind!=='duel'||LOBBY.players.length>=2);
-    const go=mkBtn(LOBBY.inRun?'Game in progress':others.length?(ok?'Start':'Waiting for everyone to be ready'):'Waiting for players','go descend',()=>{if(typeof mpStart==='function')mpStart()});go.dataset.k='start';go.disabled=!ok||!!LOBBY.inRun;ft.append(go)}
+    const go=!NET.role?mkBtn('Try again','go descend',()=>openHost(LOBBY.kind)):mkBtn(LOBBY.inRun?'Game in progress':others.length?(ok?'Start':'Waiting for everyone to be ready'):'Waiting for players','go descend',()=>{if(typeof mpStart==='function')mpStart()});go.dataset.k='start';go.disabled=!!NET.role&&(!ok||!!LOBBY.inRun);ft.append(go)}
   else if(me){const rd=mkBtn(me.ready?'Not ready':'Ready','go descend',()=>sendUp({ready:!me.ready}));rd.dataset.k='ready';ft.append(rd)}
   box.append(ft);
   el.replaceChildren(box);log.scrollTop=log.scrollHeight;

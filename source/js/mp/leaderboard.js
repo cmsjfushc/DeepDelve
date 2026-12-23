@@ -58,7 +58,7 @@ function openBoard(again){achOpen=true;const had=again&&document.activeElement?.
   const box=cEl('div','abox lbbox'),h=cEl('div','thead'),cl=live(mkBtn('','go',closeAch),()=>'Close'+kx(backKey()));cl.dataset.k='close';h.append(cEl('h2','','Leaderboard'),cl);
   const gl=glOn();if(!gl&&lbTab==='world')lbTab='all';const wd=lbTab==='world',all=lbRanked(),top=wd?GLS.rows[0]:all[0],hero=cEl('div','lbtop');
   if(top){hero.append(cEl('span','',wd?'Highest score in the world':gl?'Highest score among friends':'Highest score'),cEl('strong','',lbNum(top.s)),cEl('b','',top.n+(top.id===LB.id?' (you)':'')),cEl('small','',CLS[top.c].name+', '+lbWhat(top)+(wd&&top.mr>1&&typeof MRANK!=='undefined'?', '+MRANK[top.mr-1][1]:'')))}
-  else if(wd&&GLS.st==='err')hero.append(cEl('b','','Can\'t reach the leaderboard'),cEl('small','','Check your internet connection. It doesn\'t work on claude.ai.'));
+  else if(wd&&GLS.st==='err'){hero.append(cEl('b','','Can\'t reach the leaderboard'),cEl('small','','Check your internet connection. It doesn\'t work on claude.ai.'+(LB.due?' Your best score is safe and will be sent later.':'')));const ag=mkBtn('Try again','chip',()=>{GLS.st='load';openBoard(true);glLoad();if(LB.due)glSend()});ag.dataset.k='again';hero.append(ag)}
   else if(wd&&GLS.st!=='ok')hero.append(cEl('b','','Loading scores…'));
   else hero.append(cEl('b','','No scores yet'),cEl('small','','Finish a run to set the first one.'));
   const bar=cEl('div','lbbar'),tabs=cEl('div','mptabs');for(const[k,n]of[...(gl?[['world','World']]:[]),['all',gl?'Friends':'Players'],['mine','Your runs']]){const b=mkBtn(n,'chip'+(lbTab===k?' sel':''),()=>{lbTab=k;openBoard(true)});b.dataset.k='t'+k;b.setAttribute('aria-pressed',lbTab===k);tabs.append(b)}

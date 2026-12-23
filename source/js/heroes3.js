@@ -72,8 +72,8 @@ function raiseSkel(x,y){if(!pl||pl.cls!=='necro'||isClient()||(typeof training!=
     if(s.t%3===0)burst(s.x,s.y-6,'#ffe9a0',2,{sp:1,glow:1,g:-.03,life:14});
     const box={x:s.x-6,y:s.y-30,w:12,h:34};for(const e of enemies)if(!e.dead&&!e.hide&&!e.sleep&&!s.hit.has(e)&&ov(box,e)){s.hit.add(e);damageEnemy(e,s.d,s.dir,2.2,{big:1,smite:1});burst(e.x+e.w/2,e.y+e.h/2,'#fff3c0',12,{sp:2.6,glow:1,life:20});doShake(3)}});
   H3.smites=H3.smites.filter(s=>!s.dead);
-  for(const z of H3.zones)asOwner(z,()=>{z.t--;if(z.t%20===0){
-      eachP(p=>{if(Math.abs(p.x+5-z.x)<z.r&&Math.abs(p.y+p.h-z.y)<40&&p.state!=='dead'){const h=Math.ceil(p.max*.012*z.k);p.hp=Math.min(p.max,p.hp+h);hudKey=''}});
+  for(const z of H3.zones)asOwner(z,()=>{z.t--;if(z.t%20===0){const own=pl;
+      eachP(p=>{if((!duelOn()||teamOf(p)===teamOf(own))&&Math.abs(p.x+5-z.x)<z.r&&Math.abs(p.y+p.h-z.y)<40&&p.state!=='dead'){const h=Math.ceil(p.max*.012*z.k);p.hp=Math.min(p.max,p.hp+h);hudKey=''}});
       for(const e of enemies)if(!e.dead&&!e.hide&&!e.sleep&&Math.abs(e.x+e.w/2-z.x)<z.r+e.w/2&&Math.abs(e.y+e.h-z.y)<46)damageEnemy(e,Math.max(1,Math.round(baseDmg()*.3)),0,0,{dot:1,zone:1,small:1,c:'#ffe9a0'})}});
   H3.zones=H3.zones.filter(z=>z.t>0);
   for(const s of H3.snares)asOwner(s,()=>{s.t--;if(s.arm>0){s.arm--;return}
