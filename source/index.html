@@ -353,7 +353,7 @@ canvas.wicon{width:56px;height:56px}
 .folkbox{max-width:min(640px,94vw);padding:16px 18px}.folktop{display:flex;gap:14px;align-items:center;text-align:left}
 .folkpic{width:104px;height:104px;border-radius:2px;border:1px solid var(--ln2)}
 .folkrole{color:rgb(var(--fc));font-size:14px}
-.folktabs{display:flex;gap:6px;justify-content:center;margin-bottom:10px;flex-wrap:wrap}.folktabs .sel{border-color:var(--acc)}
+.folktabs{display:flex;gap:6px;justify-content:center;margin-bottom:10px;flex-wrap:wrap}.folktabs .go.sel{border-color:var(--acc);color:var(--acc)}
 .folkups{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px;margin:8px 0;max-height:46vh;overflow:auto}
 .fup{display:flex;flex-direction:column;gap:2px;text-align:left;padding:8px 10px;border-radius:2px;border:1px solid var(--ln);background:var(--p2);color:var(--ink);cursor:pointer}
 .fup span{font-size:13px;color:var(--mute)}.fup em{font-style:normal;font-size:13px;color:#e8875a}.fup.dim{opacity:.55}.fup.own{opacity:.8;border-color:#4a6a4a}.fup.own em{color:#8ac88a}
@@ -361,6 +361,7 @@ canvas.wicon{width:56px;height:56px}
 .pbox.bestbox{width:min(860px,96vw)}
 .bestwrap{width:100%;display:grid;grid-template-columns:1fr 240px;gap:14px;text-align:left}
 .bestgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:4px;max-height:52vh;overflow:auto;padding:2px}
+.bestgrid h4{grid-column:1/-1;margin:8px 0 2px;font:500 14px/1.2 var(--ui);color:var(--mute)}.bestgrid h4:first-child{margin-top:0}.bestdet{max-height:52vh;overflow:auto}
 .bcell{padding:0;border:1px solid var(--ln);border-radius:2px;background:var(--p2);cursor:pointer;aspect-ratio:1}.bcell canvas{width:100%;height:100%;display:block}
 .bcell.boss{border-color:#6a4a2a}.bcell.mini{border-color:#4a4a6a}.bcell.sel{outline:2px solid var(--acc)}.bcell.locked{opacity:.55}
 .bestdet canvas{width:100%;border-radius:2px;border:1px solid var(--ln)}.bestdet h3{margin:6px 0 2px;font:400 24px var(--disp);color:var(--ink)}.bestdet p{font-size:14px;color:var(--mute);margin:4px 0}.bestdet .bweak{color:var(--gold)}.bestdet small{color:var(--dim)}
