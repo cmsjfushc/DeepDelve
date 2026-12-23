@@ -33,7 +33,7 @@ const SIG_MV={};
   /* 17 · a slow line of ghosts with room to roll between them */
   def('mourner','Procession of Souls','Roll through each mourner as they pass.',{w:36,len:70,p:'raise'},
     null,null);
-  SIG_MV.mourner.on=(e,x)=>{sfx('bell',e.x);const s=x.px>(x.L+x.R)/2?-1:1;for(let i=0;i<(e.ph2?4:3);i++)put('mourner',{x:(s>0?x.L:x.R)-s*i*234,y:x.fy,vx:s*2,d:x.d(.55),i})};
+  SIG_MV.mourner.on=(e,x)=>{sfx('bell',e.x);let s=x.px>(x.L+x.R)/2?-1:1;if(Math.min(x.px-x.L,x.R-x.px)<(e.ph2?250:200))s=-s;/* never out of the wall right beside you */for(let i=0;i<(e.ph2?4:3);i++)put('mourner',{x:(s>0?x.L:x.R)-s*i*234,y:x.fy,vx:s*2,d:x.d(.55),i})};
   SIG_MV.mourner.up=o=>{o.x+=o.vx;if(o.vx>0?o.x>ARN.r:o.x<ARN.l)o.dead=1;if(o.x>ARN.l&&o.x<ARN.r)box(o,o.x-7,o.y-76,14,76,o.x-o.vx*6)};
   SIG_MV.mourner.draw=(g,o)=>{if(o.x<ARN.l-6||o.x>ARN.r+6)return;const f=Math.sign(o.vx)||1,b=S(o.t*.09+o.i)*3;g.translate(o.x,o.y-4+b);g.scale(f,1);dGlow(g,0,-34,46,o.c,.3);
     g.globalAlpha=.8;g.fillStyle='#8ea8d4';g.beginPath();g.moveTo(-14,0);g.quadraticCurveTo(-9,-40,-7,-60);g.quadraticCurveTo(0,-76,8,-60);g.quadraticCurveTo(11,-36,8,0);for(let i=0;i<4;i++)g.lineTo(8-5.5*i-2,i%2?0:-7+S(o.t*.2+i)*2);g.fill();
@@ -41,7 +41,7 @@ const SIG_MV={};
 
   /* 18 · burning apples fall, lie there with a fuse, then burst: put them out or get away */
   def('orchard','Falling Harvest','Strike the apples to put them out before they burst.',{w:34,len:40,p:'raise'});
-  SIG_MV.orchard.on=(e,x)=>{doShake(6);sfx('rumble');const n=e.ph2?7:5;for(let i=0;i<n;i++)put('orchard',{x:clamp(x.px+(i-(n-1)/2)*54+rf(-12,12),x.L+10,x.R-10),y:cy0()-i*22,vy:0,f:0,d:x.d(.6)})};
+  SIG_MV.orchard.on=(e,x)=>{doShake(6);sfx('rumble');const n=e.ph2?6:5;for(let i=0;i<n;i++)put('orchard',{x:clamp(x.px+(i-(n-1)/2)*54+rf(-12,12),x.L+10,x.R-10),y:cy0()-i*22,vy:0,f:0,d:x.d(.6)})};
   SIG_MV.orchard.up=o=>{if(!o.f){o.vy=Math.min(o.vy+.16,5);o.y+=o.vy;if(o.y>=fy()-7){o.y=fy()-7;o.f=1;sfx('thunk',o.x)}return}o.f++;
     if(struck(o.x,o.y,6)){o.dead=1;sfx('drink',o.x);burst(o.x,o.y,'#9a9088',12,{sp:1.2,up:1,life:26});return}
     if(o.f>160){o.dead=1;sfx('boomBig',o.x);doShake(6);sparks(o.x,o.y,o.c,26,3);box(o,o.x-38,o.y-34,76,42)}};
@@ -54,7 +54,7 @@ const SIG_MV={};
     if(o.air){o.vy+=.26;o.y+=o.vy;if(o.y>=fy()){o.y=fy();o.air=0}}if(o.x<ARN.l-4||o.x>ARN.r+4){o.dead=1;return}
     if(struck(o.x,o.y-9,8)){o.dead=1;sfx('thunk',o.x);burst(o.x,o.y-9,'#7a1a14',14,{sp:2.2});return}box(o,o.x-11,o.y-17,22,15,o.x-o.s*12)};
   SIG_MV.houndmaster.draw=(g,o)=>{if(o.wt>0){if(o.wt<34)add(g,()=>{dGlow(g,o.x+o.s*8,o.y-12,18,o.c,.5+.4*S(tk*.5))});return}g.translate(o.x,o.y);g.scale(o.s,1);if(o.air)g.rotate(clamp(o.vy*.08,-.35,.35));const r=S(o.t*.7)*6;
-    for(const[a,d]of[[-7,r],[-5,-r],[6,-r],[8,r]])ln(g,a,-8,a+(o.air?(a>0?6:-6):d),o.air?-3:0,'#1c100a',2.4);el2(g,0,-10,12,5,'#3a2216');el2(g,-1,-12,10,2.4,'#5e3a24');ln(g,-11,-12,-19,-17+S(o.t*.5)*2,'#3a2216',2.2);el2(g,12,-14,5.4,4,'#3a2216');dPoly(g,[14,-15,22,-13.6,14,-11],'#2a160e');dPoly(g,[9,-17,8,-23,13,-17],'#2a160e');el2(g,14,-15,1.2,1.2,'#ffb050');el2(g,2,-11,3,4.6,'#8a8a92');dPoly(g,[16,-12.6,17,-10.6,18,-12.6],'#f4ece0')};
+    for(const[a,d]of[[-7,r],[-5,-r],[6,-r],[8,r]])ln(g,a,-8,a+(o.air?(a>0?6:-6):d),o.air?-3:0,'#3a2216',2.4);el2(g,0,-10,12,5,'#70442a');el2(g,-1,-12,10,2.4,'#9c683e');ln(g,-11,-12,-19,-17+S(o.t*.5)*2,'#70442a',2.2);el2(g,12,-14,5.4,4,'#70442a');dPoly(g,[14,-15,22,-13.6,14,-11],'#4c2c1c');dPoly(g,[9,-17,8,-23,13,-17],'#4c2c1c');el2(g,14,-15,1.2,1.2,'#ffb050');el2(g,2,-11,3,4.6,'#8a8a92');dPoly(g,[16,-12.6,17,-10.6,18,-12.6],'#f4ece0')};
 
   /* 20 · walls of water, open at the bottom or higher up */
   def('tideglass','High Tide','Each wave has one gap. Stay down for a low one, jump through a high one.',{w:34,len:50,p:'cast'});
@@ -83,14 +83,14 @@ const SIG_MV={};
     else add(g,()=>{const a=1-(o.t-134)/18;dGlow(g,x,y-40,110,'255,255,235',a);g.fillStyle=rgba(o,.5*a);g.fillRect(x-74,y-100,148,100)})};
 
   /* 23 · organ pipes blow in time; the quiet pair moves one step along with every note */
-  def('cantor','The Great Organ','The dark pipe is safe. It moves one step with every note, so walk with it.',{w:36,len:200,p:'over'});
+  def('cantor','The Great Organ','The dark pipe is safe. After each note it moves one step, the way the arrow points.',{w:36,len:200,p:'over'});
   SIG_MV.cantor.on=(e,x)=>{const s=x.px<(x.L+x.R)/2?1:-1,W=(x.R-x.L)/11,i0=Math.floor((x.px-x.L)/W);put('cantor',{x:x.L,y:x.fy,w:W,s,i0:((i0%3)+3)%3,b:0,d:x.d(.6)})};
-  SIG_MV.cantor.up=o=>{const P=50,b=Math.floor(o.t/P),u=o.t%P,safe=(((o.i0+o.s*b)%3)+3)%3;o.b=b;o.u=u;o.sf=safe;if(b>=6){o.dead=1;return}if(u===36){doShake(4);sfx('bell');sfx('flameUp')}
-    if(u>=36&&u<46)eachP(q=>{if(!live(q))return;const i=Math.floor((q.x+5-o.x)/o.w);if(((i%3)+3)%3!==safe){const was=o.x;o.x=q.x+5;smite(o,q);o.x=was}})};
+  SIG_MV.cantor.up=o=>{const P=54,b=Math.floor(o.t/P),u=o.t%P,safe=(((o.i0+o.s*b)%3)+3)%3;o.b=b;o.u=u;o.sf=safe;if(b>=6){o.dead=1;return}if(u===40){doShake(4);sfx('bell');sfx('flameUp')}
+    if(u>=40&&u<50)eachP(q=>{if(!live(q))return;const i=Math.floor((q.x+5-o.x)/o.w);if(((i%3)+3)%3!==safe){const was=o.x;o.x=q.x+5;smite(o,q);o.x=was}})};
   SIG_MV.cantor.draw=(g,o)=>{if(o.u===undefined)return;const top=cy0(),f=o.y;for(let i=0;i<11;i++){const x=o.x+i*o.w,on=i%3!==o.sf;g.fillStyle='rgba(20,30,24,.75)';g.fillRect(x+o.w*.32,f-9,o.w*.36,9);g.fillStyle='#b8a050';g.fillRect(x+o.w*.28,f-11,o.w*.44,3);
-      if(!on){g.fillStyle='rgba(255,255,255,.08)';g.fillRect(x+2,top,o.w-4,f-top);continue}
-      if(o.u<36){add(g,()=>{const q=o.u/36;g.fillStyle=rgba(o,.05+.15*q);g.fillRect(x+2,top,o.w-4,f-top);g.fillStyle=rgba(o,.5*q);g.fillRect(x+2,f-3,o.w-4,3)})}
-      else add(g,()=>{const a=o.u<46?1:Math.max(0,1-(o.u-46)/4);const gr=g.createLinearGradient(x,0,x+o.w,0);gr.addColorStop(0,rgba(o,0));gr.addColorStop(.5,`rgba(235,255,235,${.85*a})`);gr.addColorStop(1,rgba(o,0));g.fillStyle=gr;g.fillRect(x,top,o.w,f-top);g.fillStyle=rgba(o,.4*a);g.fillRect(x+3,top,o.w-6,f-top)})}};
+      if(!on){g.fillStyle='rgba(255,255,255,.08)';g.fillRect(x+2,top,o.w-4,f-top);if(o.b<5){const cx=x+o.w/2+o.s*S(o.u*.2)*2,s=o.s;for(const[d,c]of[[1.6,'#0a1410'],[0,'#f4fff0']])dPoly(g,[cx-s*(9+d),f-19-d*.6,cx+s*1,f-19-d*.6,cx+s*1,f-23-d*1.5,cx+s*(10+d*1.5),f-17,cx+s*1,f-11+d*1.5,cx+s*1,f-15+d*.6,cx-s*(9+d),f-15+d*.6],c)}continue}
+      if(o.u<40){add(g,()=>{const q=o.u/40;g.fillStyle=rgba(o,.05+.15*q);g.fillRect(x+2,top,o.w-4,f-top);g.fillStyle=rgba(o,.5*q);g.fillRect(x+2,f-3,o.w-4,3)})}
+      else add(g,()=>{const a=o.u<50?1:Math.max(0,1-(o.u-50)/4);const gr=g.createLinearGradient(x,0,x+o.w,0);gr.addColorStop(0,rgba(o,0));gr.addColorStop(.5,`rgba(235,255,235,${.85*a})`);gr.addColorStop(1,rgba(o,0));g.fillStyle=gr;g.fillRect(x,top,o.w,f-top);g.fillStyle=rgba(o,.4*a);g.fillRect(x+3,top,o.w-6,f-top)})}};
 
   /* 24 · a stone hand follows overhead, stops, and comes down */
   def('giant','The Waking Hand','The hand follows you. Keep moving, then roll when it stops.',{w:36,len:70,p:'over'});
@@ -113,12 +113,14 @@ const SIG_MV={};
     for(let y=8;y<h;y+=11){const x=o.x+S(y*.11)*7,s=y%22<11?1:-1;dPoly(g,[x,f-y-2,x+s*10,f-y-4,x,f-y+2],'#e8d8c0');if(y%33<11)el2(g,x-s*3,f-y,3.6,3.4,'#d02a50')}if(o.hp<4){for(let i=0;i<4-o.hp;i++)ln(g,o.x-9,f-18-i*12,o.x+9,f-24-i*12,'#fff6d0',1.6)}};
 
   /* 26 · each toll sends rings both ways: low ones to jump, high ones to stay under */
-  def('bellringer','Toll of the Dead','Jump the low rings. Stay on the ground for the high ones.',{w:34,len:150,p:'over'});
+  def('bellringer','Toll of the Dead','Jump the low rings and stay down for the high ones. The marks by the bell show the next.',{w:34,len:150,p:'over'});
   SIG_MV.bellringer.on=(e,x)=>{put('bellringer',{x:x.cx,y:x.fy,r:0,mx:e.ph2?6:4,a:Math.random()<.5?1:0,e:x.d(.55),d:x.d(.55)})};
   SIG_MV.bellringer.up=o=>{if(o.r===0){const u=o.t%46;if(u===22){const n=Math.floor(o.t/46);sfx('bell',o.x);doShake(5);const hi=(n+o.a)%2;for(const s of[-1,1])put('bellringer',{x:o.x,y:o.y,r:1,s,hi,d:o.d})}if(o.t>=o.mx*46)o.dead=1;return}
     o.x+=o.s*3.5;if(o.x<ARN.l||o.x>ARN.r){o.dead=1;return}if(o.hi)box(o,o.x-5,cy0(),10,o.y-33-cy0(),o.x-o.s*20);else box(o,o.x-5,o.y-17,10,17,o.x-o.s*20)};
-  SIG_MV.bellringer.draw=(g,o)=>{if(o.r===0){const u=o.t%46,a=S(o.t*.137)*.5;g.save();g.translate(o.x,cy0()-4);g.rotate(a);ln(g,0,-10,0,8,'#6a5a3a',3);g.fillStyle='#8a7a4a';g.beginPath();g.moveTo(-7,8);g.quadraticCurveTo(-11,30,-20,38);g.lineTo(20,38);g.quadraticCurveTo(11,30,7,8);g.fill();g.fillStyle='#d8c888';g.fillRect(-18,34,36,3);el2(g,C(o.t*.137)*7,41,4,4,'#4a3a20');g.restore();if(u>=22&&u<34)dGlow(g,o.x,cy0()+30,50,o.c,1-(u-22)/12);return}
-    const t0=o.hi?cy0():o.y-17,b=o.hi?o.y-33:o.y;add(g,()=>{const gr=g.createLinearGradient(o.x-o.s*18,0,o.x+o.s*6,0);gr.addColorStop(0,rgba(o,0));gr.addColorStop(.85,rgba(o,.75));gr.addColorStop(1,'#fff');g.fillStyle=gr;g.fillRect(o.s>0?o.x-18:o.x-6,t0,24,b-t0);el2(g,o.x+o.s*4,o.hi?b:t0,6,2,'#fff')})};
+  SIG_MV.bellringer.draw=(g,o)=>{if(o.r===0){const u=o.t%46,a=S(o.t*.137)*.5;g.save();g.translate(o.x,cy0()-4);g.rotate(a);ln(g,0,-10,0,8,'#6a5a3a',3);g.fillStyle='#8a7a4a';g.beginPath();g.moveTo(-7,8);g.quadraticCurveTo(-11,30,-20,38);g.lineTo(20,38);g.quadraticCurveTo(11,30,7,8);g.fill();g.fillStyle='#d8c888';g.fillRect(-18,34,36,3);el2(g,C(o.t*.137)*7,41,4,4,'#4a3a20');g.restore();if(u>=22&&u<34)dGlow(g,o.x,cy0()+30,50,o.c,1-(u-22)/12);
+      /* what the next toll will send, shown beside the bell a beat ahead, so someone standing close can be ready */
+      const m=Math.floor(o.t/46)+(u>=22?1:0),q=(u>=22?u-22:u+24)/46;if(m<o.mx){const hi=(m+o.a)%2,t=hi?o.y-92:o.y-17,H=hi?59:17;for(const s of[-1,1]){const x=o.x+s*30-15;g.fillStyle=`rgba(24,20,60,${.3+.3*q})`;g.fillRect(x,t,30,H);g.strokeStyle=`rgba(255,240,190,${.35+.65*q*((tk>>2)%2?1:.6)})`;g.lineWidth=1.4;g.setLineDash([5,3]);g.strokeRect(x,t,30,H);g.setLineDash([])}}return}
+    const t0=o.hi?cy0():o.y-17,b=o.hi?o.y-33:o.y;g.fillStyle='rgba(24,20,60,.62)';g.fillRect(o.x-(o.s>0?13:7),t0,20,b-t0);/* the hall is full of pale fog: a dark core keeps the ring readable */add(g,()=>{const gr=g.createLinearGradient(o.x-o.s*18,0,o.x+o.s*6,0);gr.addColorStop(0,rgba(o,0));gr.addColorStop(.85,rgba(o,.75));gr.addColorStop(1,'#fff');g.fillStyle=gr;g.fillRect(o.s>0?o.x-18:o.x-6,t0,24,b-t0);el2(g,o.x+o.s*4,o.hi?b:t0,6,2,'#fff')})};
 
   /* 27 · it breathes in: run from the mouth */
   def('stareater','Devour the Sky','It is breathing in. Run away from its mouth and mind the stars it pulls.',{w:34,len:170,p:'cast',lock:1});
@@ -157,16 +159,17 @@ const SIG_MV={};
   SIG_MV.gardener.draw=(g,o)=>{const q=o.u<42?1:o.u<48?1-(o.u-42)/6:0,a=(.32+.75*Math.min(1,o.u/18))*q+(o.u>14&&o.u<42?S(tk*.9)*.02:0);if(o.u<48)add(g,()=>{g.fillStyle=rgba(o,.05+.12*Math.min(1,o.u/48));g.fillRect(o.s>0?o.x+4:o.x-204,o.y-56,200,58)});g.translate(o.x,o.y-2);g.scale(o.s,1);
     for(const[r,c1,c2]of[[0,'#8a9a90','#e8f4ea'],[-a,'#a8b8ae','#ffffff']]){g.save();g.rotate(r);dPoly(g,[-4,-4,30,-9,204,-1,30,4,-4,4],'#1c241e');dPoly(g,[0,-3,30,-7,198,-1,30,2,0,3],c1);dPoly(g,[6,-3,30,-7,198,-1.4],c2);ln(g,-4,0,-34,r?-10:8,'#5a3a24',5);g.restore()}el2(g,0,0,6,6,'#3a4a3e');el2(g,0,0,3,3,'#d8c070')};
 
-  /* 32 · bolts land where you were a moment ago: never stop, never double back */
-  def('thunderprince','Hunted by Thunder','Bolts strike where you were. Keep running and do not turn back.',{w:28,len:60,p:'raise'});
-  SIG_MV.thunderprince.on=(e,x)=>{put('thunderprince',{x:x.px,y:x.fy,r:0,mx:e.ph2?18:13,d:x.d(.55)})};
-  SIG_MV.thunderprince.up=o=>{if(o.r){if(o.t===26){sfx('zap',o.x);doShake(4)}if(o.t>=26&&o.t<32&&!o.h&&box(o,o.x-11,cy0()-20,22,o.y-cy0()+20))o.h=1;if(o.t>38)o.dead=1;return}const p=nearP(o.x,o.y);if(live(p))o.x=p.x+5;if(o.t%12===1)put('thunderprince',{x:o.x,y:o.y,r:1,d:o.d});if(o.t>o.mx*12)o.dead=1};
+  /* 32 · bolts land where you were a moment ago: never stop, never double back. The chase is no longer than the run from
+     the middle of the hall to a wall, so nobody is forced to turn round into it */
+  def('thunderprince','Hunted by Thunder','Bolts strike where you were. Run for the far wall and do not turn back.',{w:28,len:60,p:'raise'});
+  SIG_MV.thunderprince.on=(e,x)=>{put('thunderprince',{x:x.px,y:x.fy,r:0,mx:e.ph2?15:12,d:x.d(.55)})};
+  SIG_MV.thunderprince.up=o=>{if(o.r){if(o.t===26){sfx('zap',o.x);doShake(4)}if(o.t>=26&&o.t<32&&!o.h&&box(o,o.x-11,cy0()-20,22,o.y-cy0()+20))o.h=1;if(o.t>38)o.dead=1;return}const p=nearP(o.x,o.y);if(live(p))o.x=p.x+5;if(o.t%12===1&&o.t>1)put('thunderprince',{x:o.x,y:o.y,r:1,d:o.d});if(o.t>o.mx*12)o.dead=1};
   SIG_MV.thunderprince.draw=(g,o)=>{if(!o.r){const p=pl;const y=(p?p.y:o.y-26)-12,x=p?p.x+5:o.x;add(g,()=>dGlow(g,x,y,16,o.c,.6));dPoly(g,[x-7,y+3,x-8,y-4,x-4,y-1,x,y-7,x+4,y-1,x+8,y-4,x+7,y+3],'#ffe070');return}if(o.t<26)mark(g,o,o.x,13,o.t/26);else{const q=1-(o.t-26)/12;dZig(g,o.x+rf(-6,6),cy0()-20,o.x,o.y,`rgba(${o.c},${q})`,4,tk>>1);dGlow(g,o.x,o.y-4,34,o.c,.9*q)}};
 
   /* 33 · your own past, walking after you */
   const HX=new Map();
-  def('twin','Echo of Yourself','Your echo walks your own path. Do not stand still or cross your own trail.',{w:30,len:60,p:'thrust'});
-  SIG_MV.twin.on=(e,x)=>{sfx('blink',e.x);HX.clear();const L=e.ph2?[56,76]:[56];eachP(q=>{for(const lag of L)put('twin',{x:q.x+5,y:foot(q),f:q.face,pid:q.pid||0,lag,cl:fam(q),on:0,d:x.d(.55)})})};
+  def('twin','Echo of Yourself','Your echo walks where you walked. Keep moving, and roll through it when you turn back.',{w:30,len:60,p:'thrust'});
+  SIG_MV.twin.on=(e,x)=>{sfx('blink',e.x);HX.clear();const L=e.ph2?[56,64]:[56]/* close enough together that one roll passes both */;eachP(q=>{for(const lag of L)put('twin',{x:q.x+5,y:foot(q),f:q.face,pid:q.pid||0,lag,cl:fam(q),on:0,d:x.d(.55)})})};
   SIG_MV.twin.up=o=>{const key=o.pid+'|'+o.lag;let H=HX.get(key);if(!H)HX.set(key,H=[]);let me=null;eachP(q=>{if((q.pid||0)===o.pid)me=q});if(!me||!live(me)){o.dead=1;return}H.push([me.x+5,foot(me),me.face,A(me.vx)>.4?1:0]);if(o.t>=o.lag){const s=H.shift();if(!o.on){o.on=1;sfx('blink',s[0]);sparks(s[0],s[1]-12,o.c,16)}o.x=s[0];o.y=s[1];o.f=s[2];o.mv=s[3];if(o.t>o.lag+12)box(o,o.x-5,o.y-24,10,22)}if(o.t>340){o.dead=1;sparks(o.x,o.y-12,o.c,16);HX.delete(key)}};
   SIG_MV.twin.draw=(g,o)=>{if(!o.on){mark(g,o,o.x,12,1);return}dGlow(g,o.x,o.y-12,30,o.c,.55);g.translate(o.x,o.y);g.scale(o.f||1,1);const P=basePose(true,o.mv?1.8:0,0,o.t*.2,o.t,1.8);P.wpn=1.6;const T0=TINT;TINT='#4a2a86';try{mirrorFig(g,o.cl||'knight',P,.85)}finally{TINT=T0}el2(g,2,-20.5,1,1,'#fff')};
 
