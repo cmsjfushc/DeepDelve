@@ -64,5 +64,5 @@ const PITDMG=FEEL.pitDmg;
   ov.querySelector('.gnote.fell')?.remove();
   if(SET.tips!==false&&row&&mode==='dead'&&guideFree()&&(save.runs||0)<=3){
     const w=R.wep+1,buy=[w<CLS[selCls].weps.length&&[WPRICE[w],CLS[selCls].weps[w]],ARM[save.armor+1]&&[ARM[save.armor+1].c,ARM[save.armor+1].n]].find(x=>x&&x[0]<=save.gold);
-    const n=cEl('p','gnote fell','You keep your gold, your level and your boons. '+(buy?`You can afford a better ${w<CLS[selCls].weps.length&&buy[1]===CLS[selCls].weps[w]?'weapon':'armor'} now: ${buy[1]}, ${buy[0]} gold at the Forge.`:'Gold buys better gear at the Forge in camp.')+(R.pts>0?' You also have a skill point to spend.':''));
+    const n=cEl('p','gnote fell','You keep your gold, your level and your boons. '+(buy?`You can afford a better ${w<CLS[selCls].weps.length&&buy[1]===CLS[selCls].weps[w]?'weapon':'armour'} now: ${buy[1]}, ${buy[0]} gold at the Forge.`:'Gold buys better gear at the Forge in camp.')+(R.pts>0?' You also have a skill point to spend.':''));
     $('runstats').before(n);if(buy||R.pts>0){const[c,d]=row.children;c.classList.remove('alt');c.textContent='Spend it in camp';c.addEventListener('click',()=>{const p=ov.querySelector('.cpanel');if(p)ov.scrollTop+=p.getBoundingClientRect().top-ov.getBoundingClientRect().top});d?.classList.remove('descend');d?.classList.add('alt')}}}catch(e){}return r}}

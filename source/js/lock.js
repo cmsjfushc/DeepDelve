@@ -4,7 +4,7 @@ const freshSave=s=>!s.lock&&!(s.runs>0)&&!(s.gold>0)&&Object.values(s.cls).every
 let choosing=freshSave(save);
 /* how each hero plays, for the choice screen: where it fights, how hard it is to learn */
 const HOWPLAY={knight:['Fights up close','easy to learn'],ranger:['Fights from far away','takes some practice'],pyro:['Fights from far away','hard, breaks easily'],rogue:['Fights up close','hard, needs quick hands'],
- cave:['Fights up close','easy to learn'],paladin:['Fights up close','easy to learn, the toughest'],huntress:['Fights from far away','takes some practice'],necro:['Fights from far away with raised skeletons','takes some practice'],tamer:['Fights at mid range beside a wolf','takes some practice']};
+ cave:['Fights up close','easy to learn'],paladin:['Fights up close','easy to learn, the toughest'],huntress:['Fights from far away','takes some practice'],necro:['Fights from far away beside the foes he raises','takes some practice'],tamer:['Fights at mid range beside a wolf','takes some practice']};
 /* Enter on the choice screen asks once more, so hurrying through the story with Enter can't lock in a hero */
 let chAt=0,chArm='',chArmT=0;
 function beginSave(){if(!choosing)return;const di=save.diff??1;save.lock={cls:selCls,diff:di};save.diff=di;saveGame();choosing=false;buildHub();startRun(selCls,1)}

@@ -37,7 +37,7 @@ function keyFor(a){const ks=Object.keys(KM).filter(k=>KM[k]===a);if(!ks.length)r
 function padFor(a){if(a==='En')return padName(0);if(a==='D')return'Down';if(a==='L')return'Left';if(a==='R')return'Right';const b=padBtnsFor(a);return b.length?padName(b[0]):'—'}
 const onPad=()=>inputMode==='pad';
 /* on a touch screen, prompts name the on-screen buttons instead of keys */
-const TOUCHNAME={J:'Jump',A:'Attack',O:'Roll',S:'Special',W:'Swap',F:'Flask',B:'Parry',D:'↓',L:'←',R:'→',P:'Pause',T:'Skills',H:'Hire',En:'Tap',M:'',Rs:'Reroll'};
+const TOUCHNAME={J:'Jump',A:'Attack',O:'Roll',S:'Special',W:'Swap',F:'Flask',B:'Parry',D:'↓',L:'←',R:'→',P:'Pause',T:'Skills',H:'Rally',En:'Tap',M:'',Rs:'Reroll'};
 const onTouch=()=>inputMode==='touch';
 function kp(a){return onPad()?padFor(a):onTouch()?(TOUCHNAME[a]??''):keyFor(a)}
 const backKey=()=>onPad()?padName(1):onTouch()?'':document.fullscreenElement?kp('P'):'Esc';        // closes a menu
@@ -50,7 +50,7 @@ const kpress=a=>(onTouch()?'Tap ':'Press ')+kp(a);
 function live(el,fn){el._kp=fn;el.dataset.kp='';el.textContent=fn();return el}
 function refreshPrompts(){
   hudKey='';
-  const ck=$('campKeys');if(ck)ck.textContent=onTouch()?'Tap a hero, then tap Descend':onPad()?`D-pad: move · ${padName(0)}: choose · ${kp('T')}: skills · ${kp('P')}: descend`:`1-5: choose hero · ${kp('T')}: skills · ${kp('En')}: descend`;
+  const ck=$('campKeys');if(ck)ck.textContent=onTouch()?'Tap a hero, then tap Descend':onPad()?`D-pad: move, ${padName(0)}: choose, ${kp('T')}: skills, ${kp('P')}: descend`:`1-${Object.keys(CLS).length}: choose hero, ${kp('T')}: skills, ${kp('En')}: descend`;
   if(typeof atCamp==='function'&&atCamp()&&!treeOpen)buildHub();
   if(treeOpen)buildTree();
   if(typeof buildPause==='function'&&paused)buildPause();
@@ -64,8 +64,8 @@ function refreshPrompts(){
 const faceCls=n=>({'✕':'fx','○':'fo','□':'fs','△':'ft'})[n]||'';
 function padHelp(){
   const el=document.querySelector('.padkeys');if(!el||!onPad())return;const n=a=>padBtnsFor(a).map(padName);
-  const L=[[['Left stick','D-pad'],': run'],[n('J'),': jump, again to double-jump'],[n('A'),': attack, hold to charge a heavy'],[['Right stick'],': aim, or scroll a menu'],[n('O'),': dodge roll, or air dodge in the air'],[n('S'),': special'],[n('B'),': parry (Knight)'],[n('F'),': flask'],[n('W'),': swap weapon'],[n('H'),': call a hireling'],
-    [['Down'],' + attack in the air: down-strike (bounce off foes and spikes)'],[['Down'],' + jump: drop through planks'],[[...n('T'),...(padStyle()==='xbox'?[]:['Touchpad'])],': skill tree'],[[padName(9)],': pause'],[[padName(0)],': choose in menus'],[[padName(1)],': back']];
+  const L=[[['Left stick','D-pad'],': run'],[n('J'),': jump, again to double-jump'],[n('A'),': attack, hold to charge a heavy'],[['Right stick'],': aim, or scroll a menu'],[n('O'),': dodge roll, or air dodge in the air'],[n('S'),': special'],[n('B'),': parry (Knight, Paladin)'],[n('F'),': flask'],[n('W'),': swap weapon'],[n('H'),': rally a fallen recruit, raise a soul (Necromancer) or change beast (Beast Tamer)'],
+    [['Down'],' + attack in the air: down-strike (bounce off foes and spikes)'],[['Down'],' + jump: drop through planks'],[[...n('T'),...(padStyle()==='xbox'?[]:['Touchpad'])],': skills'],[[padName(9)],': pause'],[[padName(0)],': choose in menus'],[[padName(1)],': back']];
   el.replaceChildren(...L.filter(x=>x[0].length).map(([ks,t])=>{const s=document.createElement('span');ks.forEach((k,i)=>{if(i)s.append('/');const b=document.createElement('kbd');b.textContent=k;b.className=faceCls(k);s.append(b)});s.append(t);return s}))}
 
 /* ---------- the controller itself ---------- */
@@ -207,6 +207,6 @@ function pollPad(){
 /* give action a the button n; whatever n did before moves to a's old button */
 function setPadBind(a,n){const old=padBtnsFor(a)[0],was=PADB[n]||'';if(was===a)return;const b={...(SET.padBinds||{})};b[n]=a;if(old!==undefined)b[old]=was;SET.padBinds=b;applyPad();saveSettings();refreshPrompts()}
 addEventListener('gamepadconnected',e=>{if(PADCLAIM.has(e.gamepad.index))return;padIdx=e.gamepad.index;padAuto=padKind(e.gamepad.id);setInput('pad');refreshPrompts();
-  toast((padAuto==='ps5'?'PS5 controller':padAuto==='ps4'?'PlayStation controller':'Controller')+' connected',`${kp('J')} jump · ${kp('A')} attack · ${kp('O')} roll · ${kp('S')} special · ${padName(9)} pause`)});
+  toast((padAuto==='ps5'?'PS5 controller':padAuto==='ps4'?'PlayStation controller':'Controller')+' connected',`${kp('J')}: jump, ${kp('A')}: attack, ${kp('O')}: roll, ${kp('S')}: special, ${padName(9)}: pause`)});
 addEventListener('gamepaddisconnected',e=>{if(e.gamepad.index===padIdx)padIdx=-1;if(activePad())return;const was=onPad();setInput('kb');toast('Controller disconnected');
   if(was&&typeof mode!=='undefined'&&mode==='play'&&!paused&&!padMenu())setPaused(true)});

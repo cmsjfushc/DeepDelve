@@ -37,7 +37,7 @@ async function weekLoad(){const k=weekKey();if(typeof glOn!=='function'||!glOn()
 function fillWeekBoard(box){
   if(WKB.st==='off'){box.replaceChildren(cEl('p','wkmsg','The world board is off in test windows.'));return}
   if(WKB.st==='load'||!WKB.st){box.replaceChildren(cEl('p','wkmsg','Loading the world board...'));return}
-  if(WKB.st==='err'){box.replaceChildren(cEl('p','wkmsg','Can\'t reach the world board right now.'));return}
+  if(WKB.st==='err'){box.replaceChildren(cEl('p','wkmsg','Can\'t reach the world board. Check your internet and try again later.'));return}
   if(!WKB.rows.length){box.replaceChildren(cEl('p','wkmsg','Nobody has a score this week yet. Be the first.'));return}
   const ol=cEl('ol','wklist');WKB.rows.slice(0,10).forEach(r=>{const li=cEl('li',r.id===LB.id?'me':'');li.append(cEl('span','wkn',r.n),cEl('span','',(CLS[r.c]?.name||r.c)+', '+(r.w?'won':'floor '+r.f)),cEl('b','',nf(r.s)));ol.append(li)});
   const foot=cEl('p','wkmsg',WKB.total+(WKB.total===1?' player':' players')+' this week'+(WKB.rank?'. You are number '+WKB.rank+'.':'.'));box.replaceChildren(ol,foot)}

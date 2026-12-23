@@ -17,7 +17,7 @@ function doParry(fromX){if(RS&&++RS.parries>=10)grant('parry');
 const wound=(p,d)=>Math.max(1,Math.round(Math.max(d*.25,d-p.st.armor)));
 function hurtPlayer(d,fromX,trap){
   const p=pl;if(!trap&&p.invis>0&&p.inv<=0&&p.state!=='roll'&&p.state!=='dead'){p.invis=0;p.amb=0;d=Math.round(d*.5);num(p.x+5,p.y-14,'Revealed','#c9c2b2',.9)}
-  if(!trap&&redNow&&p.state==='parry'&&p.t<=PW*(p.st.parryX||1)&&!(p.redMsg>tk)){p.redMsg=tk+30;num(p.x+5,p.y-14,'Unparryable','#ff6a5a',.9)}
+  if(!trap&&redNow&&p.state==='parry'&&p.t<=PW*(p.st.parryX||1)&&!(p.redMsg>tk)){p.redMsg=tk+30;num(p.x+5,p.y-14,'Can\'t be parried','#ff6a5a',.9)}
   if(!trap&&!redNow&&p.state==='parry'&&(p.t<=PW*(p.st.parryX||1)||p.parried)&&(Math.sign(fromX-(p.x+5))===p.face||Math.abs(fromX-(p.x+5))<8))return doParry(fromX);if(!trap&&p.state==='roll'&&(p.inv<=0||p.st.blink)&&tk-(p.rollStart||0)<=FEEL.perfectWin&&!(p.pdT>tk))perfectDodge(p,fromX);
   if(p.inv>0||rollIF(p)||p.state==='dead'||p.state==='won')return false;
   d=wound(p,d*(p.st.taken||1));p.hp-=d;rsTaken(d);if(!trap)cardOnHurt(fromX);padRumble(.45,140);p.inv=FEEL.hurtIF;if(fxOn.flash())flashR=12;
@@ -255,7 +255,7 @@ function grab(it){sfx('pickup');
   const p=pl;
   if(it.k==='flask'){if(p.pot<p.potMax){p.pot++;toast('Flask refilled')}else{p.potMax++;p.pot++;toast('A new flask','You can carry '+p.potMax)}}
   if(it.k==='weapon'){p.wep++;toast(CLS[p.cls].weps[p.wep],'Damage '+Math.round(baseDmg()))}
-  if(it.k==='armor'){p.bArmor+=2;restat();toast('Armor reinforced','Armor '+p.st.armor)}
+  if(it.k==='armor'){p.bArmor+=2;restat();toast('Armour reinforced','Armour '+p.st.armor)}
   if(it.k==='heart'){p.bHp+=15;restat();toast('Heart of Oak','+15 maximum health')}
   if(it.k==='amulet'){endRun(true);return}
   if(it.k==='relic'){const R=BOSSES[it.rel].relic;R.ap(p);restat();p.relics=(p.relics||[]).concat(R.n);toast(R.n,R.d);sfx('level');rings.push({x:it.x+5,y:it.y+5,r:40,t:0,c:BOSSES[it.rel].col})}

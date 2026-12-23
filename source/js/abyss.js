@@ -221,7 +221,7 @@ const ABOSS=[
  BL('laststep','THE LAST STEP','Waits Where the Stairs Run Out','180,170,220','r','dking',1.35,230,.6,.9,'cruel',['blink','slam'],['homing','fan','pillars'],['summon','sweep'],'blink','shard'),
  BL('hollowgod','THE HOLLOW GOD','Below Everything, It Was Always Listening','255,240,200','d','blacksun',1.25,60,.6,1.2,'cunning',['blink','nova'],['sweep','homing','rain'],['summon','beam'],'blink','glass',1)];
 const RELICFX=[
- ['+12% damage.',s=>{s.dmg+=.12}],['+30 maximum health.',s=>{s.hp+=30}],['+3 armor.',s=>{s.armor+=3}],['+10% critical chance.',s=>{s.crit+=.1}],['Every kill heals 3.',s=>{s.life+=3}],
+ ['+12% damage.',s=>{s.dmg+=.12}],['+30 maximum health.',s=>{s.hp+=30}],['+3 armour.',s=>{s.armor+=3}],['+10% critical chance.',s=>{s.crit+=.1}],['Every kill heals 3.',s=>{s.life+=3}],
  ['Your special recharges 15% faster.',s=>{s.spCd*=.85}],['+8% run speed.',s=>{s.spd*=1.08}],['You take 10% less damage.',s=>{s.taken*=.9}]];
 const ABYSSHP=d=>14000+(d-RUNLEN)*900,ABYSSDMG=d=>72+(d-RUNLEN)*2;
 /* bosses whose drawn body is bigger than their old body: the hit box is made to cover the picture (bossart.js draws it smaller to match) */
@@ -231,9 +231,9 @@ ABOSS.forEach((B,i)=>{const d=ABYSS0+i,S=ET[B.src]||ET.first,col=B.col,shp=B.shp
   const RF=RELICFX[i%RELICFX.length],w=Math.round(Math.min(64,S.w*B.sc)),h=Math.round(Math.min(96,S.h*B.sc));
   const HB=BOXFIX[B.k]||[w,h];
   deepBoss({k:B.k,chase:B.chase,name:B.name,title:B.title,col,w:HB[0],h:HB[1],hp:ABYSSHP(d),dmg:ABYSSDMG(d),poise:260+i*4,blood:'rgb('+col+')',spd:B.temper==='aggressive'?.9:B.temper==='patient'?.55:.72,nr:86,fly:B.fly?1:0,low:B.src==='pharaoh'?1:0,gap:B.temper==='aggressive'?36:B.temper==='patient'?52:44,third:d>=36?[B.name+' will not fall','It is everything now']:null,rise:'rise',
-    relic:{n:'Heart of '+B.name.toLowerCase().replace(/(^|\s)\S/g,m=>m.toUpperCase()).replace(/^The /,''),d:RF[0],ic:'heart',c:hsl2hx(...((h=>[h[0],h[1],h[2]])(hx2hsl('#'+col.split(',').map(v=>(+v).toString(16).padStart(2,'0')).join(''))))),st:RF[1]},
+    relic:{n:'Heart of '+B.name.toLowerCase().replace(/(^|[\s-])(?!of\b)\S/g,m=>m.toUpperCase()).replace(/^The /,'the '),d:RF[0],ic:'heart',c:hsl2hx(...((h=>[h[0],h[1],h[2]])(hx2hsl('#'+col.split(',').map(v=>(+v).toString(16).padStart(2,'0')).join(''))))),st:RF[1]},
     page:ABY[i].tag+'.',tip:B.fly?'It strikes from the air. Wait under it, roll its big attacks, and punish it when it comes down.':'Its wind-ups glow: white you can parry, red you must roll. Hit it while it rests after a big move.',
-    say:[B.name.replace(/^THE /,'The ').toLowerCase().replace(/(^|\s)\S/g,m=>m.toUpperCase())+' grows desperate','It changes how it fights'],
+    say:[B.name.toLowerCase().replace(/(^|[\s-])(?!of\b)\S/g,m=>m.toUpperCase())+' grows desperate','It changes how it fights'],
     near:B.near.filter(m=>!B.fly||FLYOK.includes(m)),far:B.far.filter(m=>!B.fly||FLYOK.includes(m)),p2:B.p2,moves:mv});
   // the body: a recoloured, resized rig or drawing of an older boss
   const pal=palRule('ab_'+B.k,(hh,ss,ll)=>[hh+B.o.h,Math.min(1,ss*B.o.s),Math.min(1,ll*B.o.l)]),f=Math.min(w/S.w,h/S.h);

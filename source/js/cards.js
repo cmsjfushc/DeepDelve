@@ -3,7 +3,7 @@
 const CARDS=[
  {id:'glass',n:'Glass Cannon',t:'pact',d:'+35% damage. −25 maximum health.',st:s=>{s.dmg+=.35;s.hp-=25}},
  {id:'swift',n:'Quicksilver',t:'pact',d:'+30% run speed. −20 maximum health.',st:s=>{s.spd*=1.3;s.hp-=20}},
- {id:'iron',n:'Ironhide',t:'pact',d:'+3 armor. −10% run speed.',st:s=>{s.armor+=3;s.spd*=.9}},
+ {id:'iron',n:'Ironhide',t:'pact',d:'+3 armour. −10% run speed.',st:s=>{s.armor+=3;s.spd*=.9}},
  {id:'vamp',n:'Leech',t:'pact',d:'Every kill heals 4. −10 maximum health.',st:s=>{s.life+=4;s.hp-=10}},
  {id:'curse',n:'Cursed Gold',t:'pact',d:'Foes drop twice the gold. You take 25% more damage.',st:s=>{s.goldX*=2;s.taken*=1.25}},
  {id:'greed',n:'Greed',t:'pact',d:'Foes drop 50% more gold but have 15% more health.',st:s=>{s.goldX*=1.5;s.foeHp*=1.15}},

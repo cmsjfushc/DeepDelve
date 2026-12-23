@@ -59,7 +59,7 @@ function buildHub(){
   if(!ARM[save.armor]||!c.weps[r.wep])return;/* the first draws come before the Forge's later levels are loaded; the camp is drawn again after */
   const nw=r.wep+1,na=save.armor+1,all=save.lock?'':' All heroes.',A0=ARM[save.armor],A1=ARM[na],items=[
     nw<c.weps.length?{t:'Weapon',n:c.weps[nw],d:`Damage ${c.dmg+WDMG[r.wep]} to ${c.dmg+WDMG[nw]}. Now: ${c.weps[r.wep]}.`,p:WPRICE[nw],buy:()=>{r.wep=nw}}:{t:'Weapon',n:c.weps[r.wep],d:'The finest weapon there is.'},
-    na<ARM.length?{t:'Armor',n:ARM[na].n,d:`Armor ${A0.a} to ${A1.a}, health +${A0.hp} to +${A1.hp}.${all}`,p:ARM[na].c,buy:()=>{save.armor=na}}:{t:'Armor',n:ARM[save.armor].n,d:'The best armor there is.'},
+    na<ARM.length?{t:'Armour',n:ARM[na].n,d:`Armour ${A0.a} to ${A1.a}, health +${A0.hp} to +${A1.hp}.${all}`,p:ARM[na].c,buy:()=>{save.armor=na}}:{t:'Armour',n:ARM[save.armor].n,d:'The best armour there is.'},
     save.belt<BELT.length?{t:'Flask belt',n:`${flaskMax()+1} flasks`,d:`Carry one more healing flask.${all}`,p:BELT[save.belt],buy:()=>{save.belt++}}:{t:'Flask belt',n:`${flaskMax()} flasks`,d:'Your belt is full.'}];
   const shop=document.createElement('div');shop.className='shop';
   for(const it of items){const d=document.createElement('div');d.className='ware';
@@ -73,7 +73,7 @@ function buildHub(){
   const cp=(save.cp&&save.cp[selCls])||1;
   const go=document.createElement('button');go.className='go descend';go.textContent=cp>1?`Descend to floor ${cp}${kx(kp(inputMode==='pad'?'P':'En'))}`:`Descend as ${c.name}${kx(kp(inputMode==='pad'?'P':'En'))}`;go.onclick=()=>newRun(selCls,cp);
   const dr=document.createElement('div');dr.className='diffs';const di=save.diff??1;
-  DIFFS.forEach((D,i)=>{const b=document.createElement('button');b.className='dbtn'+(i===di?' sel':'');const n=document.createElement('b');n.textContent=D.n;const sm=document.createElement('small');sm.textContent=`${['Easy','Normal','Hard','Very hard'][i]}, gold ×${D.gold}`;b.append(n,sm);b.title=D.d;b.setAttribute('aria-label',D.n+'. '+D.d);b.onclick=()=>{save.diff=i;saveGame();buildHub()};dr.append(b)});
+  DIFFS.forEach((D,i)=>{const b=document.createElement('button');b.className='dbtn'+(i===di?' sel':'');const n=document.createElement('b');n.textContent=D.n;const sm=document.createElement('small');sm.textContent=`${['Easy','Normal','Hard','Very hard'][i]}${D.gold===1?'':`, ${Math.abs(Math.round(D.gold*100-100))}% ${D.gold<1?'less':'more'} gold`}`;b.append(n,sm);b.title=D.d;b.setAttribute('aria-label',D.n+'. '+D.d);b.onclick=()=>{save.diff=i;saveGame();buildHub()};dr.append(b)});
   const dd=document.createElement('p');dd.className='ddesc';dd.textContent=DIFFS[di].d;
   row.append(sk,mkBtn('Achievements '+achGot()+'/'+achList().length,'go alt',openAch),mkBtn('Settings','go alt',openSettings),mkBtn('Save','go alt',openSaves));if(cp>1){const f1=document.createElement('button');f1.className='go alt';f1.textContent='Start from floor 1';f1.onclick=()=>newRun(selCls,1);row.append(f1)}row.append(go);const top=document.createElement('div');top.className='htop';top.append(stat,dr);h.replaceChildren(top,shop,row,dailyPanel());
 }
@@ -86,7 +86,7 @@ for(const[i,k]of Object.keys(CLS).entries()){
   const cvs=document.createElement('canvas');cvs.width=300;cvs.height=300;
   const nm=document.createElement('b');nm.textContent=(i+1)+'. '+c.name;
   const ds=document.createElement('span');ds.textContent=c.desc;
-  const sm=document.createElement('small');sm.textContent=`Health ${c.hp} · Special: ${c.special}`;
+  const sm=document.createElement('small');sm.textContent=`Health ${c.hp}. Special: ${c.special}`;
   b.dataset.k=k;b.append(cvs,nm,ds,sm);b.onclick=()=>{selCls=k;buildHub()};$('cards').append(b);
   const pe={cls:k,x:0,y:0,face:1,state:'normal',t:0,onGround:true,vx:0,vy:0,run:0,runP:0,land:0,jsq:0,cape:mkChain(7,0,-18,3.1),plume:mkChain(4,0,-30,2.3)};
   prev.push({k,g:cvs.getContext('2d'),pe});

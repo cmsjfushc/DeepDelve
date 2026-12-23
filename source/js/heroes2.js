@@ -8,7 +8,7 @@ const hsl2hx=(h,s,l)=>{h=((h%360)+360)%360;const k=n=>(n+h/30)%12,a=s*Math.min(l
 const palRule=(id,fn)=>{const f=c=>{const[h,s,l]=hx2hsl(c);const r=fn(h,s,l);return hsl2hx(...r)};f.id=id;return f};
 const NEWHEROES={
  paladin:{base:'knight',name:'Paladin',hp:140,armor:3,dmg:11,spd:1.82,rollCd:70,spCd:420,special:'Holy Storm',
-  desc:'A holy warrior with a mace and a shield of faith. Heavy blows, the toughest armor, and a Holy Storm that heals him as it spins.',
+  desc:'A holy warrior. Every blow builds Faith; at full Faith your next swing sends a Smite along the floor. Holy Storm leaves Consecrated Ground that burns foes and heals you.',
   weps:['Wooden mace','Iron mace','Blessed mace','Sunforged hammer','Dawnbreaker','Hammer of the Saints'],
   // red cloth turns royal blue, gold stays gold, steel turns bright silver
   pal:palRule('pal',(h,s,l)=>s<.18?[h,s*.6,Math.min(.92,l*1.22+.04)]:(h>=25&&h<=65)?[h,s,l*1.08]:[218,Math.min(.75,s*1.1),Math.min(.6,l*1.15)]),
@@ -17,21 +17,21 @@ const NEWHEROES={
   alts:[{id:'pmaul',as:'great',n:'Great Maul',d:'Slow, crushing swings: +40% damage, longer reach, foes knocked flying.'},
         {id:'pflail',as:'spear',n:'Flail',d:'Quick, long swings on a chain with a big lunge. Keep them at arm\'s length.'}]},
  huntress:{base:'ranger',name:'Huntress',hp:95,armor:1,dmg:9,spd:2.1,rollCd:46,spCd:300,special:'Arrow Storm',
-  desc:'A winter hunter. Frost-tipped arrows that chill, the quickest feet, and an Arrow Storm that rains even more arrows.',
+  desc:'A winter hunter. Your first arrow marks a foe for extra damage; killing it recharges your Arrow Storm. Roll to drop Snares that stun and cut.',
   weps:['Birch bow','Ashwood bow','Wolfbone bow','Frostwood bow','Moonstring bow','Bow of the Wild Hunt'],
   // green turns icy blue, leather turns pale and grey-white like winter furs
   pal:palRule('hun',(h,s,l)=>(h>=60&&h<=180)?[205,Math.min(.6,s+.1),Math.min(.62,l*1.25+.05)]:(h>=15&&h<60)?[h,s*.45,Math.min(.85,l*1.35+.08)]:[h,s,l]),
   cape:['#5a8ab0','#2a4a6a',5.5,2.6],tough:d=>.76-.015*d,
-  moves:['Tap attack: quick frost arrow (chills)','Hold attack: full draw, pierces everything','Attack with a foe in your face: backstep kick','{S}: Arrow Storm (more arrows than a Volley)'],
+  moves:['Tap attack: quick frost arrow (chills)','Hold attack: full draw, pierces everything','Attack a foe right in front of you: backstep kick','{S}: Arrow Storm (more arrows than a Volley)'],
   alts:[{id:'hjav',as:'xbow',n:'Javelins',d:'Every throw is a heavy javelin that goes through every foe in its way. Slow to ready. Hold attack to keep throwing.'},
         {id:'hsling',as:'short',n:'Sling',d:'Rapid stones with no charging. Tap fast, or hold attack to keep slinging.'}]},
  necro:{base:'pyro',name:'Necromancer',hp:85,armor:0,dmg:14,spd:1.85,rollCd:64,spCd:420,special:'Soul Nova',
-  desc:'A pale mage of the grave. Soul bolts that drain life from every kill, and a Soul Nova that heals him for each foe it touches.',
+  desc:'A pale mage of the grave. Foes you kill rise as themselves to fight for you, and a slain boss can be raised as a servant. Soul Nova calls more and heals you for each foe it touches.',
   weps:['Bone wand','Grave rod','Skull staff','Wraithwood staff','Soulfire staff','Staff of the Last Night'],
   // crimson and flame turn deathly green, dark cloth turns black-violet
   pal:palRule('nec',(h,s,l)=>(h>=330||h<=50)?[135,Math.min(.8,s),l*(l>.5?1:.85)]:(h>=250&&h<330)?[275,s*.7,l*.8]:[h,s,l]),
   cape:['#1a2a1e','#08120a',6.5,3],tough:d=>.76-.016*d,
-  moves:['Tap attack: soul bolt (drains life from kills)','Hold attack: a stream of soul fire','Attack with a foe in your face: soul burst','{S}: Soul Nova (heals you for each foe it hits)'],
+  moves:['Tap attack: soul bolt (drains life from kills)','Hold attack: a stream of soul fire','Attack a foe right in front of you: soul burst','{S}: Soul Nova (heals you for each foe it hits)'],
   alts:[{id:'nbone',as:'frost',n:'Bone Staff',d:'Shards of bone that chill. Three chills freeze a foe solid.'},
         {id:'nsoul',as:'storm',n:'Soul Staff',d:'Soul lightning that leaps between up to 4 foes.'}]}};
 
@@ -74,7 +74,7 @@ for(const[k,h]of Object.entries(NEWHEROES)){const R=RIG[k],_w=R.wpn;if(!_w)conti
 const T2=(id,n,d,m,ap)=>({id,n,d,m,ap});
 TREE.paladin=[
  {n:'Mace',c:'#e0b84a',s:[T2('pa_might','Righteous Might','+15% damage per rank.',3,(s,r)=>{s.dmg+=.15*r}),T2('pa_crush','Crushing Blow','Your finisher deals +40% damage and makes foes bleed.',1,(s,r)=>{s.dmg+=.06}),T2('pa_zeal','Zeal','+8% critical chance per rank.',2,(s,r)=>{s.crit+=.08*r}),T2('pa_judge','Judgement','+60% damage to foes under 30% health.',1,(s,r)=>{s.exec=1})]},
- {n:'Faith',c:'#9ec4e8',s:[T2('pa_plate','Blessed Plate','+2 armor per rank.',3,(s,r)=>{s.armor+=2*r}),T2('pa_vit','Devotion','+15 maximum health per rank.',3,(s,r)=>{s.hp+=15*r}),T2('pa_martyr','Martyr','Once per floor, a killing blow leaves you at 1 health.',1,(s,r)=>{s.sw=Math.max(s.sw||0,1)}),T2('pa_thorn','Retribution','Foes that strike you take damage back.',1,(s,r)=>{s.thorns=1})]},
+ {n:'Faith',c:'#9ec4e8',s:[T2('pa_plate','Blessed Plate','+2 armour per rank.',3,(s,r)=>{s.armor+=2*r}),T2('pa_vit','Devotion','+15 maximum health per rank.',3,(s,r)=>{s.hp+=15*r}),T2('pa_martyr','Martyr','Once per floor, a killing blow leaves you at 1 health.',1,(s,r)=>{s.sw=Math.max(s.sw||0,1)}),T2('pa_thorn','Retribution','Foes that strike you take damage back.',1,(s,r)=>{s.thorns=1})]},
  {n:'Storm',c:'#fff0b0',s:[T2('pa_storm','Holy Wind','+25% Holy Storm damage per rank.',3,(s,r)=>{s.spDmg+=.25*r}),T2('pa_prayer','Prayer','Holy Storm recharges 20% faster per rank.',2,(s,r)=>{s.spCd*=1-.2*r}),T2('pa_grace','Grace','Every kill heals 3 per rank.',2,(s,r)=>{s.life+=3*r}),T2('pa_halo','Halo','You take 15% less damage.',1,(s,r)=>{s.taken*=.85})]}];
 TREE.huntress=[
  {n:'Frost',c:'#9ad8ff',s:[T2('hu_eye','Winter Eye','+15% damage per rank.',3,(s,r)=>{s.dmg+=.15*r}),T2('hu_pierce','Ice Point','Arrows pass through one more foe per rank.',2,(s,r)=>{s.pierce+=r}),T2('hu_crit','Cold Aim','+8% critical chance per rank.',3,(s,r)=>{s.crit+=.08*r}),T2('hu_shatter','Shatter Shot','Critical hits make foes bleed.',1,(s,r)=>{s.critBleed=1})]},
@@ -82,7 +82,7 @@ TREE.huntress=[
  {n:'Storm',c:'#7fb0ff',s:[T2('hu_more','Hail','Arrow Storm fires 2 more arrows per rank.',2,(s,r)=>{s.arrows=(s.arrows||0)+2*r}),T2('hu_quick','Gale','Arrow Storm recharges 20% faster per rank.',2,(s,r)=>{s.spCd*=1-.2*r}),T2('hu_bite','Frostbite','Arrow Storm deals 25% more damage per rank.',3,(s,r)=>{s.spDmg+=.25*r}),T2('hu_venom','Wolfsbane','All arrows poison foes over time.',1,(s,r)=>{s.poison=Math.max(s.poison||0,1)})]}];
 TREE.necro=[
  {n:'Soul',c:'#7dff9a',s:[T2('ne_dark','Dark Arts','+15% damage per rank.',3,(s,r)=>{s.dmg+=.15*r}),T2('ne_reap','Reaper','Soul bolt blasts are 30% wider per rank.',2,(s,r)=>{s.radius+=.3*r}),T2('ne_rot','Rot','Your hits poison foes.',1,(s,r)=>{s.poison=Math.max(s.poison||0,1)}),T2('ne_doom','Doom','+60% damage to foes under 30% health.',1,(s,r)=>{s.exec=1})]},
- {n:'Grave',c:'#a08ac8',s:[T2('ne_bone','Bone Ward','+2 armor per rank.',3,(s,r)=>{s.armor+=2*r}),T2('ne_vit','Undying','+12 maximum health per rank.',3,(s,r)=>{s.hp+=12*r}),T2('ne_lich','Lich Step','Your roll becomes a long teleport.',1,(s,r)=>{s.blink=1}),T2('ne_grave','Grave Pact','Once per floor, a killing blow leaves you at 1 health.',1,(s,r)=>{s.sw=Math.max(s.sw||0,1)})]},
+ {n:'Grave',c:'#a08ac8',s:[T2('ne_bone','Bone Ward','+2 armour per rank.',3,(s,r)=>{s.armor+=2*r}),T2('ne_vit','Undying','+12 maximum health per rank.',3,(s,r)=>{s.hp+=12*r}),T2('ne_lich','Lich Step','Your roll becomes a long teleport.',1,(s,r)=>{s.blink=1}),T2('ne_grave','Grave Pact','Once per floor, a killing blow leaves you at 1 health.',1,(s,r)=>{s.sw=Math.max(s.sw||0,1)})]},
  {n:'Nova',c:'#3aff7a',s:[T2('ne_nova','Soul Storm','+25% Soul Nova damage per rank.',3,(s,r)=>{s.spDmg+=.25*r}),T2('ne_quick','Hunger','Soul Nova recharges 20% faster per rank.',2,(s,r)=>{s.spCd*=1-.2*r}),T2('ne_drain','Drain','Every kill heals 2 more per rank.',2,(s,r)=>{s.life+=2*r}),T2('ne_crit','Death Mark','+8% critical chance per rank.',2,(s,r)=>{s.crit+=.08*r})]}];
 const T2AP={};for(const k of Object.keys(NEWHEROES))for(const br of TREE[k])for(const n of br.s)T2AP[n.id]=n.ap;
 {const _st=stats;stats=function(p){const s=_st(p);if(p&&NEWHEROES[p.cls]){const R=p.ranks||{};for(const id in R)if(T2AP[id]&&R[id]>0)T2AP[id](s,R[id]);s.hp=Math.max(20,s.hp)}return s}}
@@ -90,7 +90,7 @@ const T2AP={};for(const k of Object.keys(NEWHEROES))for(const br of TREE[k])for(
 /* boons of their own: one Rare and one Legendary each */
 const NEWHCARDS=[
  {id:'pa_light',n:'Light of Dawn',t:'class',c:'paladin',r:'r',d:'A parry heals you for 8% of your health.'},
- {id:'pa_avatar',n:'Avatar',t:'class',c:'paladin',r:'l',d:'+25% damage, +40 maximum health and +3 armor.',st:s=>{s.dmg+=.25;s.hp+=40;s.armor+=3}},
+ {id:'pa_avatar',n:'Avatar',t:'class',c:'paladin',r:'l',d:'+25% damage, +40 maximum health and +3 armour.',st:s=>{s.dmg+=.25;s.hp+=40;s.armor+=3}},
  {id:'hu_wolf',n:'Wolf Pack',t:'class',c:'huntress',r:'r',d:'Your arrows chill foes twice as often, and +10% damage.',st:s=>{s.dmg+=.1}},
  {id:'hu_moon',n:'Moonshot',t:'class',c:'huntress',r:'l',d:'+20% critical chance, +20% damage, and arrows pierce 2 more foes.',st:s=>{s.crit+=.2;s.dmg+=.2;s.pierce+=2}},
  {id:'ne_army',n:'Soul Harvest',t:'class',c:'necro',r:'r',d:'Every kill heals 4 more.',st:s=>{s.life+=4}},
@@ -104,7 +104,7 @@ CARDS.push(...NEWHCARDS);for(const c of NEWHCARDS)CARD[c.id]=c;
 for(const[k]of Object.entries(NEWHEROES)){const i=Object.keys(CLS).indexOf(k),c=CLS[k],b=document.createElement('button');b.className='card';
   const cvs=document.createElement('canvas');cvs.width=300;cvs.height=300;
   const nm=document.createElement('b');nm.textContent=c.name;const ds=document.createElement('span');ds.textContent=c.desc;
-  const sm=document.createElement('small');sm.textContent=`Health ${c.hp} · Special: ${c.special}`;
+  const sm=document.createElement('small');sm.textContent=`Health ${c.hp}. Special: ${c.special}`;
   b.dataset.k=k;b.append(cvs,nm,ds,sm);b.onclick=()=>{selCls=k;buildHub()};$('cards').append(b);
   prev.push({k,g:cvs.getContext('2d'),pe:{cls:k,x:0,y:0,face:1,state:'normal',t:0,onGround:true,vx:0,vy:0,run:0,runP:0,land:0,jsq:0,cape:mkChain(7,0,-18,3.1),plume:mkChain(4,0,-30,2.3)}})}
 // a save from before these heroes keeps its lock, but a new save can choose them

@@ -9,8 +9,8 @@ const NETID='deepdelve2-';
 const NETERR={
   timeout:'Couldn\'t connect to your friend. Both of you: reload the page and try again. If it still fails, one of you can try a phone hotspot. School and work networks often block online play.',
   missing:c=>'No game found with the code '+c+'. Check the code, and make sure your friend is still in their lobby.',
-  server:'Can\'t reach the matchmaking server. Check your internet connection and try again. Online play doesn\'t work on claude.ai: use the itch.io version or a downloaded copy instead.',
-  browser:'This browser can\'t do peer-to-peer play. Try a recent Chrome, Edge or Firefox.',
+  server:'Can\'t reach the matchmaking server. Check your internet connection and try again. Online play doesn\'t work on claude.ai: play on the Deepdelve website or itch.io instead.',
+  browser:'This browser can\'t play online. Try a recent Chrome, Edge or Firefox.',
   lost:'Lost the connection to the host.',
 };
 function netEmit(ev,...a){const f=NET.on[ev];if(f)try{f(...a)}catch(e){console.error(e)}}

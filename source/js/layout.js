@@ -55,7 +55,7 @@ function layCamp(){
   const folk=q('.folkrow');if(folk){folk.querySelector('.shardc')?.remove();pages.folk.append(cEl('p','plead','Spend Ember Shards on lasting upgrades. Shards drop from bosses, mini-bosses and some elites.'),folk)}
   // challenges
   const dr=q('.diffs');if(dr){const d=cEl('div','pblock');d.append(cEl('h4','','Difficulty'),dr,cEl('p','dnote',DIFFS[save.diff??1].d));pages.trials.append(d)}
-  const heat=q('.heatp');if(heat){heat.open=true;const d=cEl('div','pblock');d.append(cEl('h4','','Heat'),heat);pages.trials.append(d)}
+  const heat=q('.heatp');if(heat){heat.open=true;const d=cEl('div','pblock');d.append(cEl('h4','','Heat'),cEl('p','dnote',(heat.querySelector('summary small')?.textContent||'').trim()),heat);pages.trials.append(d)}
   const dly=q('.dly');if(dly){const d=cEl('div','pblock');d.append(cEl('h4','','Daily run'),dly);pages.trials.append(d)}
   const rush=find(/^Boss Rush/);if(rush){const d=cEl('div','pblock');d.append(cEl('h4','','Boss Rush'),rush);pages.trials.append(d)}
   // records

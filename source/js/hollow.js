@@ -49,7 +49,7 @@ function sigilGlyph(g,x,y,r,a,col){g.save();g.translate(x,y);g.rotate(a);g.strok
   if(S.kind==='sigil'){pickups.push({x:mx-5,y:fy-14,w:10,h:10,vy:-2.2,k:'sigil',f:S.sig,t:0});burst(mx,fy-10,'#b49aff',30,{sp:2.4,glow:1,g:-.04,life:40});rings.push({x:mx,y:fy-10,r:46,t:0,c:'180,150,255'});
     toast('A sealed reliquary','Something ashen burns inside');sfx('bell')}
   else if(S.kind==='armory'){chests.push({x:mx-8,y:fy-11,w:16,h:11,open:0,rich:1});const L=typeof altFor==='function'&&pl?altFor(pl):[];
-    if(L.length)pickups.push({x:mx+6,y:fy-14,w:10,h:10,vy:-2.4,k:'altw',wid:pick(L),t:0});else dropCoins(mx,fy-8,20);toast('A forgotten armory','Steel left behind by the keep\'s guard')}
+    if(L.length)pickups.push({x:mx+6,y:fy-14,w:10,h:10,vy:-2.4,k:'altw',wid:pick(L),t:0});else dropCoins(mx,fy-8,20);toast('A forgotten armoury','Steel left behind by the keep\'s guard')}
   else if(S.kind==='cache'){if(typeof dropShards==='function')dropShards(mx,fy-10,2);dropCoins(mx,fy-8,24);burst(mx,fy-8,'#ff9a4a',20,{sp:2,glow:1,g:-.04,life:30});toast('An ember cache','Ember Shards, still warm')}
   else if(S.kind==='captive'){const k=pick(['sell','bow','witch']);if(typeof newAlly==='function'&&allies.filter(a=>a.state!=='dead').length<HIRE_MAX){const a=newAlly(k,mx-5,fy-26,true);a.face=-S.dir;toast('A prisoner, freed',HIRE[k].n+' will fight for you, free of charge')}
     else{dropCoins(mx,fy-8,30);toast('A prisoner, freed','Your company is full, so he pays you instead')}sfx('chain')}}}
@@ -281,7 +281,7 @@ function hollowReward(){const H=HOL,p=pl;if(!p||p.state==='dead')return;const x=
   p.hp=p.max;hudKey='';pickups.push({x:x-5,y:y-12,w:10,h:10,vy:-3.6,k:'relic',rid:'halo',t:0});pickups.push({x:x+8,y:y-10,w:10,h:10,vy:-3,k:'legend',t:0});dropCoins(x,y-6,50);
   save.hollowKills=(save.hollowKills||0)+1;const first=typeof unlockCos==='function'&&unlockCos(p.cls,'cape','hollow');grant('hollow');if(RS&&(RS.flasks||0)===H.flask0)grant('hollow_clean');
   if(!save.lore.l17){pickups.push({x:x-14,y:y-10,w:10,h:10,vy:-2.6,k:'lore',t:0})}
-  toast('The Hollow falls quiet','Health restored'+(first?' · Hollow violet cape unlocked':''));saveGame()}
+  toast('The Hollow falls quiet','Health restored'+(first?'. Hollow violet cape unlocked':''));saveGame()}
 /* the lore page it leaves is always its own confession the first time */
 {const _g=grab;grab=function(it){if(it.k!=='lore')return _g(it);
   if(HOL&&HOL.done&&!save.lore.l17){save.lore.l17=1;saveGame();sfx('pickup');showLore(LORE.find(l=>l.id==='l17'));hudKey='';if(typeof bAch==='function')bAch();return}

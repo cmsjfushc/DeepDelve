@@ -2,7 +2,7 @@
    more health and poise, and better loot (gold, often a relic). Their attacks still flash the usual warnings. */
 const ELMOD={
  vicious:{n:'Vicious',c:'#e0503a',d:'hits 40% harder'},
- armored:{n:'Armored',c:'#a8b4c4',d:'takes 35% less damage'},
+ armored:{n:'Armoured',c:'#a8b4c4',d:'takes 35% less damage'},
  volatile:{n:'Volatile',c:'#ff9a2a',d:'explodes when it dies'},
  swift:{n:'Swift',c:'#7ae0c8',d:'moves and attacks faster'},
  vampiric:{n:'Vampiric',c:'#c03a6a',d:'heals when it hurts you'},

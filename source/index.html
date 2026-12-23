@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Deepdelve">
 <title>Deepdelve: a dark medieval roguelite you can play free in your browser</title>
-<meta name="description" content="Deepdelve is a free dark medieval action roguelite you play in your browser. Pick a hero, fight down 16 floors of a ruined castle, beat the bosses and climb the world leaderboard. Online co-op and duels.">
+<meta name="description" content="Deepdelve is a free dark medieval action roguelite you play in your browser. Pick a hero, fight down 50 floors of a ruined castle, beat a boss on every one and climb the world leaderboard. Online co-op and duels.">
 <meta property="og:title" content="Deepdelve">
-<meta property="og:description" content="Deepdelve is a free dark medieval action roguelite you play in your browser. Pick a hero, fight down 16 floors of a ruined castle, beat the bosses and climb the world leaderboard. Online co-op and duels.">
+<meta property="og:description" content="Deepdelve is a free dark medieval action roguelite you play in your browser. Pick a hero, fight down 50 floors of a ruined castle, beat a boss on every one and climb the world leaderboard. Online co-op and duels.">
 <meta property="og:type" content="website">
-<meta name="claude:search" content="A real-time side-scrolling action roguelite set in a ruined medieval castle at night. Choose a Knight, Ranger, Pyromancer or Rogue, fight through floors of traps, foes and bosses, and spend gold and skill points at camp between runs. Dark, gritty art with torchlight. Includes online co-op and duels for up to four players with a room code; online play needs a copy of the game opened outside this page.">
+<meta name="claude:search" content="A real-time side-scrolling action roguelite set in a ruined medieval castle at night. Choose one of nine heroes, fight through floors of traps, foes and bosses, and spend gold and skill points at camp between runs. Dark, gritty art with torchlight. Includes online co-op and duels for up to four players with a room code; online play needs a copy of the game opened outside this page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Pirata+One&family=Rubik:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -801,7 +801,7 @@ body:not(.mplay) #hud #lvlT{display:none}
 <div class="wrap">
 <header>
   <h1>Deepdelve</h1>
-  <p>Pick a hero, cut through the floors of a ruined keep, slay the Ember Warden and carry the Amulet down through sixteen floors, past the Last Throne to the Black Sun. Every floor has its own boss, and each is harder than the one above. Death is permanent; every keep is new.</p>
+  <p>Pick a hero, cut through a ruined keep, slay the Ember Warden and carry the Amulet down fifty floors, past the Last Throne and the Black Sun, to the Hollow God. Every floor has its own boss. When you fall, the run ends, but you keep your gold, gear, levels and skills. No two keeps are the same.</p>
 </header>
 <div class="frame" id="frame"><div class="stage" id="stage">
   <canvas id="cv"></canvas>
@@ -814,7 +814,7 @@ body:not(.mplay) #hud #lvlT{display:none}
   <div id="bossbar" hidden><div class="bbn"><div><span id="bbName"></span><span id="bbTitle"></span></div></div><div class="bbf"><i id="bbGhost"></i><i id="bossFill"></i><i class="bbm"></i></div><div class="bbp"><i id="bbPoise"></i></div></div>
   <div id="toast"></div>
   <div id="tree" class="over" hidden></div>
-  <div id="ov" class="over"><h2 id="ovt">Deepdelve</h2><p id="ovp">Choose a hero, arm them at the forge, then descend. Your gold, gear, levels and skills are kept when you die.</p><div id="runstats" hidden></div><div class="cards" id="cards"></div><div id="hub"></div><p class="k" id="campKeys">1-4: choose hero · T: skills · Enter: descend</p></div>
+  <div id="ov" class="over"><h2 id="ovt">Deepdelve</h2><p id="ovp">Choose a hero, arm them at the forge, then descend. Your gold, gear, levels and skills are kept when you die.</p><div id="runstats" hidden></div><div class="cards" id="cards"></div><div id="hub"></div><p class="k" id="campKeys">1-9: choose hero, T: skills, Enter: descend</p></div>
   <div id="pause" class="over" hidden></div>
   <div id="settings" class="over" hidden></div>
   <div id="pick" class="over" hidden></div>
@@ -827,8 +827,8 @@ body:not(.mplay) #hud #lvlT{display:none}
   <div><button data-k="T">Skills</button><button data-k="F">Flask</button><button data-k="S">Special</button><button data-k="O">Roll</button><button data-k="A" class="big">Attack</button><button data-k="J" class="big">Jump</button></div>
 </div>
 <details class="info"><summary>Controls</summary>
-  <div class="keys"><span><kbd>A</kbd><kbd>D</kbd>: run</span><span><kbd>Space</kbd>/<kbd>W</kbd>: jump, again to double-jump</span><span><kbd>J</kbd>/click: attack, hold to charge a heavy</span><span><kbd>S</kbd> + attack in the air: down-strike (bounce off foes and spikes)</span><span><kbd>K</kbd> in the air: air dodge</span><span>Roll just as a blow lands: perfect dodge</span><span><kbd>E</kbd>/right-click: special</span><span><kbd>K</kbd>/<kbd>Shift</kbd>: dodge roll</span><span><kbd>F</kbd>/<kbd>I</kbd>: parry (Knight)</span><span><kbd>G</kbd>: swap weapon</span><span><kbd>Q</kbd>: flask</span><span><kbd>T</kbd>: skill tree</span><span><kbd>S</kbd> + jump: drop through planks</span><span><kbd>Esc</kbd>: pause</span><span><kbd>M</kbd>: sound on/off</span></div><div class="keys padkeys"><span><kbd>Left stick</kbd>: run</span><span><kbd>A</kbd>: jump</span><span><kbd>X</kbd>/<kbd>RT</kbd>: attack, hold to charge</span><span><kbd>Down</kbd> + <kbd>X</kbd> in the air: down-strike</span><span><kbd>B</kbd> in the air: air dodge</span><span><kbd>Y</kbd>: special</span><span><kbd>B</kbd>: dodge roll</span><span><kbd>RB</kbd>: parry (Knight)</span><span><kbd>LT</kbd>: swap weapon</span><span><kbd>LB</kbd>: flask</span><span><kbd>Right stick</kbd>: aim</span><span><kbd>View</kbd>: skill tree</span><span><kbd>Down</kbd> + <kbd>A</kbd>: drop through planks</span><span><kbd>Menu</kbd>: pause</span></div>
-  <div>Weapon: <b id="iWep">-</b> · Damage <b id="iDmg">-</b> · Armor <b id="iDef">-</b><br>Kill foes for XP; each level gives a skill point. Smash chests for loot. <span id="iBest"></span></div>
+  <div class="keys"><span><kbd>A</kbd><kbd>D</kbd>: run</span><span><kbd>Space</kbd>/<kbd>W</kbd>: jump, again to double-jump</span><span><kbd>J</kbd>/click: attack, hold to charge a heavy</span><span><kbd>S</kbd> + attack in the air: down-strike (bounce off foes and spikes)</span><span><kbd>K</kbd> in the air: air dodge</span><span>Roll just as a blow lands: perfect dodge</span><span><kbd>E</kbd>/right-click: special</span><span><kbd>K</kbd>/<kbd>Shift</kbd>: dodge roll</span><span><kbd>F</kbd>/<kbd>I</kbd>: parry (Knight, Paladin)</span><span><kbd>G</kbd>: swap weapon</span><span><kbd>Q</kbd>: flask</span><span><kbd>T</kbd>: skills</span><span><kbd>H</kbd>: rally a fallen recruit, raise a soul (Necromancer) or change beast (Beast Tamer)</span><span><kbd>Y</kbd>: orders for your recruits</span><span><kbd>S</kbd> + jump: drop through planks</span><span><kbd>Esc</kbd>: pause</span><span><kbd>M</kbd>: sound on/off</span></div><div class="keys padkeys"><span><kbd>Left stick</kbd>: run</span><span><kbd>A</kbd>: jump</span><span><kbd>X</kbd>/<kbd>RT</kbd>: attack, hold to charge</span><span><kbd>Down</kbd> + <kbd>X</kbd> in the air: down-strike</span><span><kbd>B</kbd> in the air: air dodge</span><span><kbd>Y</kbd>: special</span><span><kbd>B</kbd>: dodge roll</span><span><kbd>RB</kbd>: parry (Knight, Paladin)</span><span><kbd>LT</kbd>: swap weapon</span><span><kbd>LB</kbd>: flask</span><span><kbd>Right stick</kbd>: aim</span><span><kbd>View</kbd>: skills</span><span><kbd>Down</kbd> + <kbd>A</kbd>: drop through planks</span><span><kbd>Menu</kbd>: pause</span></div>
+  <div>Weapon: <b id="iWep">-</b>, damage <b id="iDmg">-</b>, armour <b id="iDef">-</b><br>Kill foes for XP; each level gives a skill point. Smash chests for loot. <span id="iBest"></span></div>
 </details>
 </div>
 <script src="js/net/ns.js"></script><script src="js/core.js"></script><script src="js/feel.js"></script>

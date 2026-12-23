@@ -16,7 +16,7 @@ const BEAST=[
  ['revenant','Revenant','Falls into a pile of bones... and gets back up.','Break the pile before it rises again.'],
  ['banshee','Banshee','Half there. Only solid when she screams.','Wait for the scream, roll it, then strike while she is solid.'],
  ['imp','Ember Imp','Cackles from above and lobs fireballs.','Fireballs arc: keep moving. Ranged attacks bring it down.'],
- ['golem','Forge Golem','Armored. Slams the floor, then vents its core.','Wait for the vent and hit the glowing core for big damage.'],
+ ['golem','Forge Golem','Armoured. Slams the floor, then vents its core.','Wait for the vent and hit the glowing core for big damage.'],
  ['drowned','Drowned Knight','Rusted, waterlogged, still swinging a heavy blade.','Its wind-up is long. Roll in and hit it from behind.'],
  ['eel','Crypt Eel','Hides under the water and leaps out to bite.','Can\'t be hurt while submerged. Hit it when it leaps.'],
  ['wisp','Lantern Wisp','A floating ghost-light that fires homing orbs.','Shoot the orbs down, or close in. It has little health.'],

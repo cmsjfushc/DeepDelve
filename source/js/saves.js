@@ -28,20 +28,20 @@ function downloadSlot(n){const d=slotData(n);if(!d.save||typeof d.save!=='object
   const file={game:'deepdelve',kind:'save',format:1,version:DD_VERSION,made:new Date().toISOString(),best:d.best||0,save:d.save};
   const name='deepdelve-save-'+new Date().toISOString().slice(0,10)+'.json';
   try{const url=URL.createObjectURL(new Blob([JSON.stringify(file)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
-    toast('Save downloaded',name)}catch(e){toast('Couldn\'t download the save','Your browser blocked the download.')}}
+    toast('Save downloaded',name)}catch(e){toast('Couldn\'t download the save','Your browser blocked the download. Allow downloads for this page and try again.')}}
 /* read a save file's text; returns {save,best} or an error message */
 function readSaveFile(txt){let f;try{f=JSON.parse(txt)}catch(e){return'That isn\'t a Deepdelve save file.'}
   if(!f||typeof f!=='object'||f.game!=='deepdelve'||f.kind!=='save')return'That isn\'t a Deepdelve save file.';
-  const s=f.save;if(!s||typeof s!=='object'||Array.isArray(s)||!s.cls||typeof s.cls!=='object')return'That save file is damaged.';
+  const s=f.save;if(!s||typeof s!=='object'||Array.isArray(s)||!s.cls||typeof s.cls!=='object')return'That save file is damaged. Try an older copy if you have one.';
   if(!(+f.format<=1))return'That save is from a newer version of Deepdelve. Update the game first.';
   const b=Math.max(0,Math.min(99,Math.floor(+f.best||0)));return{save:s,best:b}}
 function loadSaveInto(n,txt){const r=readSaveFile(txt);if(typeof r==='string'){toast('Couldn\'t load the save',r);return false}
   r.save.t=Math.max(Date.now(),(save.t||0)+1);// a loaded file counts as the newest copy of this slot (cloud saves)
-  try{localStorage.setItem(slotKey(n),JSON.stringify(r.save));localStorage.setItem(bestKey(n),r.best)}catch(e){toast('Couldn\'t load the save','There is no room to store it in this browser.');return false}
+  try{localStorage.setItem(slotKey(n),JSON.stringify(r.save));localStorage.setItem(bestKey(n),r.best)}catch(e){toast('Couldn\'t load the save','There is no room to store it in this browser. Free some space and try again.');return false}
   if(typeof csDirty==='function')csDirty(n);
   if(n===SLOT){location.reload();return true}
   openSaves();return true}
 function pickSaveFile(n){const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.style.display='none';
   i.onchange=async()=>{const f=i.files&&i.files[0];i.remove();if(!f)return;if(f.size>SAVEFILE_MAX){toast('Couldn\'t load the save','That file is too big to be a Deepdelve save.');return}
-    let t='';try{t=await f.text()}catch(e){toast('Couldn\'t load the save','The file couldn\'t be read.');return}loadSaveInto(n,t)};
+    let t='';try{t=await f.text()}catch(e){toast('Couldn\'t load the save','The file couldn\'t be read. Try again, or pick another copy.');return}loadSaveInto(n,t)};
   document.body.append(i);i.click()}
