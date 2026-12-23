@@ -47,7 +47,7 @@ function addBlades(){const arena=(typeof ARN!=='undefined'&&ARN&&ARN.l)?Math.flo
     if(gnd[x]<0||gnd[x]-ceil[x]<8)continue;let flat=true;for(let i=-3;i<=3;i++)if(gnd[x+i]!==gnd[x])flat=false;if(!flat)continue;if(!bladeFree(x))continue;
     if(hazards.some(h=>Math.abs(h.x-x*TS)<14*TS))continue;if(chests.some(c=>Math.abs(c.x-x*TS)<5*TS))continue;
     if(typeof MER!=='undefined'&&MER&&Math.abs(MER.x-x*TS)<8*TS)continue;if(typeof SEC!=='undefined'&&SEC.some(S=>x>=S.a-3&&x<=S.a+10))continue;
-    if(door&&Math.abs(door.x-x*TS)<10*TS)continue;
+    if(door&&Math.abs(door.x-x*TS)<10*TS)continue;if(typeof EVS!=='undefined'&&EVS.some(E=>Math.abs(E.x-x*TS)<7*TS))continue;if(typeof RACK!=='undefined'&&RACK&&Math.abs(RACK.x-x*TS)<6*TS)continue;
     const py=(ceil[x]+1)*TS,len=gnd[x]*TS-py-13;hazards.push({k:'blade',x:x*TS+8,y:py,len,per:Math.round(ri(130,165)*BLADE_SLOW),ph:ri(0,160),amp:rf(.9,1.05),a:0,pa:0,hit:0,extra:1});n++}}
 /* ---------- the 1 2 3 4 skill bar (keyboard) ---------- */
 const HOT=[['S',()=>CLS[pl.cls].special],['F',()=>'Flask'],['W',()=>'Swap'],['H',()=>'Rally']];

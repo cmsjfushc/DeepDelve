@@ -76,18 +76,20 @@ let BBFOR=0;
 {const _cf=cardOnFloor;cardOnFloor=function(){BBFOR=0;return _cf.apply(this,arguments)}}
 {const _sr=startRun;startRun=function(...a){BBFOR=0;CHESTPICK=null;return _sr(...a)}}
 {const _dco=drawCardOffer;drawCardOffer=function(){
-  if(BBFOR&&!(typeof duelOn==='function'&&duelOn())){const own=new Set(pl.cards),L=bossBoonsFor(BBFOR).filter(c=>!own.has(c.id));if(L.length)return L.slice()}
+  if(BBFOR&&!(typeof duelOn==='function'&&duelOn())){const own=new Set(pl.cards),L=bossBoonsFor(BBFOR).filter(c=>!own.has(c.id));
+    if(rerolling){const R=BOSSBOONS.filter(c=>!own.has(c.id)&&!L.includes(c)),out=[];while(out.length<3&&R.length)out.push(R.splice(ri(0,R.length-1),1)[0]);if(out.length)return out}
+    if(L.length)return L.slice()}
   if(CHESTPICK){const own=new Set(pl.cards),L=CARDS.filter(c=>c.r===CHESTPICK.r&&c.t!=='pact'&&!own.has(c.id)&&(!c.c||c.c===pl.cls)),out=[];
     while(out.length<3&&out.length<L.length){const c=pick(L);if(!out.includes(c))out.push(c)}if(out.length)return out}
   return _dco()}}
-/* the pick screen says whose spoils these are; a boss offer can't be rerolled (it is always the same three) */
+/* the pick screen says whose spoils these are. A Twist of Fate swaps the boss's three for Boss boons of other foes, and draws new ones from a chest */
 {const _sc=showCards;showCards=function(done){
   const boss=BBFOR&&!(typeof duelOn==='function'&&duelOn())?BOSSES[BBFOR-1]:null;
   if(CHESTPICK){const real=seeded;seeded=(t,f)=>f();try{_sc(done)}finally{seeded=real}}else _sc(done);
   if(!picking)return;const box=$('pick').querySelector('.pbox');
   if(boss&&picking.offer.every(c=>c.r==='b')){box.classList.add('bosspick');const h=box.querySelector('h2');if(h)h.textContent='Spoils of '+bbName(boss.name);
-    const sub=box.querySelector('.psub');if(sub)sub.textContent='Boss boons, made from the foe you just beat. Choose one; your hero keeps it for later runs.';$('rerollB')?.remove()}
-  if(CHESTPICK){const lg=CHESTPICK.r==='l',h=box.querySelector('h2');if(h)h.textContent=lg?'A legendary find':'A boon in the chest';const sub=box.querySelector('.psub');if(sub)sub.textContent='Choose one '+(lg?'legendary':'common')+' boon. It lasts until this run ends.';$('rerollB')?.remove()}}}
+    const sub=box.querySelector('.psub');if(sub)sub.textContent=(rerolling?'Fate twists: Boss boons from other foes.':'Boss boons, made from the foe you just beat.')+' Choose one; your hero keeps it for later runs.'}
+  if(CHESTPICK){const lg=CHESTPICK.r==='l',h=box.querySelector('h2');if(h)h.textContent=lg?'A legendary find':'A boon in the chest';const sub=box.querySelector('.psub');if(sub)sub.textContent='Choose one '+(lg?'legendary':'common')+' boon. It lasts until this run ends.'}}}
 const bbName=n=>n.toLowerCase().replace(/(^|\s)\S/g,m=>m.toUpperCase());
 
 /* ---------- chest boons: a choice of three Common boons, with the game held still ---------- */
