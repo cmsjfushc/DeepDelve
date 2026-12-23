@@ -44,7 +44,7 @@ const runOther=d=>!!(d||(typeof trainGo!=='undefined'&&trainGo)||(typeof trainin
 let RUNCONT=false;
 {const _sr=startRun;startRun=function(){if(!RUNCONT&&save&&save.run&&!arguments[2]&&!runOther(false)){delete save.run}return _sr.apply(this,arguments)}}
 function runContinue(){const R=save.run;if(!R)return;RUNCONT=true;try{startRun(R.cls,R.depth)}finally{RUNCONT=false}
-  if(R.FINAL)FINAL=R.FINAL;for(const k in R.pl)pl[k]=R.pl[k];if(typeof applyAlt==='function')applyAlt(pl);restat();pl.hp=Math.min(pl.max,Math.max(1,R.pl.hp||pl.max));
+  if(R.FINAL)FINAL=R.FINAL;for(const k in R.pl)pl[k]=R.pl[k];if(typeof applyAlt==='function')applyAlt(pl);const fh=pl.st.foeHp||1;restat();foeCut((pl.st.foeHp||1)/fh);pl.hp=Math.min(pl.max,Math.max(1,R.pl.hp||pl.max));
   if(R.RS&&RS)Object.assign(RS,R.RS);if(R.heat&&typeof RUNHEAT!=='undefined')RUNHEAT=R.heat.slice();
   if(R.snow&&typeof XM!=='undefined'&&XM){XM.snow=true;XM.done=true;try{xmasSnowSpawn()}catch(e){}}
   for(const k of R.hire||[])try{newAlly(k,pl.x-14,pl.y-20)}catch(e){}
@@ -109,18 +109,18 @@ const TREE5=[[{n:'Mastery',d:'+6% damage per rank.',m:3,ap:(s,r)=>{s.dmg+=.06*r}
 const TREE5AP={};
 for(const c in TREE){const T=TREE[c];if(!Array.isArray(T))continue;T.forEach((br,i)=>{if(!br||!br.s)return;const L=TREE5[i%3];L.forEach((n,j)=>{const id=`t5_${c}_${i}_${j}`;if(br.s.some(x=>x.id===id))return;br.s.push({id,n:n.n,d:n.d,m:n.m});TREE5AP[id]=n.ap})})}
 {const _st=stats;stats=function(p){const s=_st(p);const R=p.ranks||{};for(const id in TREE5AP){const r=R[id]||0;if(r>0)TREE5AP[id](s,r)}
-  const X=p.rx;if(X){s.armor+=X.armor||0;s.crit+=X.crit||0;if(X.spd)s.spd*=1+X.spd;s.life+=X.life||0;s.hp+=X.hp||0}return s}}
+  const X=p.rx;if(X){s.armor+=X.armor||0;s.crit+=X.crit||0;if(X.spd)s.spd*=1+X.spd;s.life+=X.life||0;s.hp+=X.hp||0;s.taken*=1-Math.min(.5,X.taken||0)}return s}}
 
 /* ---------- the Peddler's extra wares: two of these each visit ---------- */
 const WARES3=[
- {k:'x_plate',n:'Iron Plates',d:'+3 armor for the rest of this run.',b:80,go:()=>{(pl.rx=pl.rx||{}).armor=(pl.rx.armor||0)+3}},
+ {k:'x_plate',n:'Iron Plates',d:'+3 armor, and you take 4% less damage for the rest of this run.',b:80,go:()=>{(pl.rx=pl.rx||{}).armor=(pl.rx.armor||0)+3;pl.rx.taken=(pl.rx.taken||0)+.04}},
  {k:'x_vigor',n:'Troll Broth',d:'+25 maximum health for the rest of this run.',b:85,go:()=>{(pl.rx=pl.rx||{}).hp=(pl.rx.hp||0)+25;pl.hp+=25}},
  {k:'x_flask',n:'Spare Flask',d:'Carry one more flask, and it comes full.',b:95,go:()=>{pl.potMax++;pl.pot++}},
- {k:'x_lens',n:'Hunter\'s Lens',d:'+6% critical chance for the rest of this run.',b:80,go:()=>{(pl.rx=pl.rx||{}).crit=(pl.rx.crit||0)+.06}},
+ {k:'x_lens',n:'Hunter\'s Lens',d:'+10% critical chance for the rest of this run.',b:80,go:()=>{(pl.rx=pl.rx||{}).crit=(pl.rx.crit||0)+.1}},
  {k:'x_boots',n:'Oiled Boots',d:'+6% run speed for the rest of this run.',b:70,go:()=>{(pl.rx=pl.rx||{}).spd=(pl.rx.spd||0)+.06}},
  {k:'x_leech',n:'Leech Jar',d:'Every kill heals 2 for the rest of this run.',b:90,go:()=>{(pl.rx=pl.rx||{}).life=(pl.rx.life||0)+2}},
  {k:'x_merc',n:'Sellsword\'s Contract',d:'Pay once and a hireling fights beside you.',b:60,go:()=>{if(typeof newAlly==='function')newAlly(save.hirePick&&HIRE[save.hirePick]?save.hirePick:pick(['sell','bow','witch']),pl.x-14,pl.y-20)}},
  {k:'x_map',n:'Treasure Map',d:'Leads to buried gold: you get back nearly twice what you paid.',b:40,go:it=>{const n=Math.round((it&&it.p?it.p:40)*1.8);const gx=pl.st&&pl.st.goldX;pl.gold+=Math.max(0,n-6);num(pl.x+5,pl.y-22,'+'+n+' gold','#ffd24a',1.1);if(pl.st)pl.st.goldX=1;try{dropCoins(pl.x+5,pl.y-6,6)}finally{if(pl.st)pl.st.goldX=gx}}}];
 {const _ms=merStock;merStock=function(){const L=_ms.apply(this,arguments);try{const W=WARES3.slice(),out=[];while(out.length<2&&W.length){const w=W.splice(ri(0,W.length-1),1)[0];out.push({k:w.k,n:w.n,d:w.d,p:merPrice(w.b)})}L.push(...out)}catch(e){}return L}}
 {const _bw=buyWare;buyWare=function(i){const it=MER&&MER.stock[i];const W=it&&!it.sold&&WARES3.find(w=>w.k===it.k);if(!W)return _bw.apply(this,arguments);
-  if(pl.gold<it.p){merLine('poor');sfx('deny');buildShop();return}pl.gold-=it.p;it.sold=1;if(RS)RS.spent=(RS.spent||0)+it.p;sfx('coin');sfx('level');W.go(it);restat();hudKey='';toast(W.n,W.d);buildShop()}}
+  if(pl.gold<it.p){merLine('poor');sfx('deny');buildShop();return}pl.gold-=it.p;it.sold=1;if(RS)RS.spent=(RS.spent||0)+it.p;sfx('coin');sfx('level');W.go(it);restat();hudKey='';toast(W.n,W.d);merLine('buy');buildShop()}}
