@@ -163,7 +163,7 @@ const mid=mk(384,VH,g=>{
     g.strokeStyle='rgba(120,160,190,.25)';g.lineWidth=.6;g.beginPath();g.arc(x+64,112,34,Math.PI,0);g.stroke()}
   g.fillStyle='#0d1115';g.fillRect(0,30,384,12);for(let x=0;x<384;x+=12)g.fillRect(x,22,8,8)});
 const vig=mk(VW,VH,g=>{const gr=g.createRadialGradient(VW/2,VH/2,VH*.38,VW/2,VH/2,VW*.62);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.6,'rgba(1,2,4,.22)');gr.addColorStop(1,'rgba(0,0,0,.8)');g.fillStyle=gr;g.fillRect(0,0,VW,VH)});
-const grain=document.createElement('canvas');grain.width=grain.height=256;{const g=grain.getContext('2d'),d=g.createImageData(256,256);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}g.putImageData(d,0,0)}
+const grain=document.createElement('canvas');grain.width=grain.height=256;{const g=grain.getContext('2d'),d=g.createImageData(256,256);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}g.putImageData(d,0,0);grain.px=d.data}
 /* gritty colour grade: drain saturation, cool the shadows, add film grain */
 /* the film look. Every blend mode here makes the graphics chip copy the whole picture first, so the fewer passes the better:
    the dimming is a plain see-through black, and in a run the grain and the floor's tint are one tile laid down once (biome.js) */
@@ -174,7 +174,7 @@ function grade(){gradeBase();X.globalCompositeOperation='overlay';X.globalAlpha=
 let tintTile={k:'',c:null};
 function grainTint(tint){if(tintTile.k===tint)return tintTile.c;
   const c=tintTile.c||document.createElement('canvas'),g=c.getContext('2d'),N=grain.width,m=tint.match(/[\d.]+/g).map(Number),A=m[3]??1,B=.25,lo=B*(1-B),hi=.25;/* hi: soft light's stronger pull above mid grey at brightness B */
-  if(c.width!==N)c.width=c.height=N;const src=grain.getContext('2d').getImageData(0,0,N,N).data,d=g.createImageData(N,N),D=d.data;
+  if(c.width!==N)c.width=c.height=N;const src=grain.px,d=g.createImageData(N,N),D=d.data;
   const T=[0,1,2].map(i=>{const t=m[i]/255,q=A*(2*t-1)*(t<=.5?lo:hi);return Uint8ClampedArray.from({length:256},(_,v)=>{const w=q+.07*(2*v/255-1)*B;return 255*(.5+w/(2*(w<0?lo:hi)))})});
   for(let i=0;i<D.length;i+=4){D[i]=T[0][src[i]];D[i+1]=T[1][src[i]];D[i+2]=T[2][src[i]];D[i+3]=255}
   g.putImageData(d,0,0);tintTile={k:tint,c};return c}
