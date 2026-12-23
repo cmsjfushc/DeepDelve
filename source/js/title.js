@@ -140,7 +140,7 @@ function buildTitle(){
   $('title').replaceChildren(box,ver);
 }
 function leaveTitle(then){if(!save.introSeen)playIntro(then);else{titleOn=false;$('title').hidden=true;then()}}
-function goCamp(){titleOn=false;introOn=null;$('title').hidden=true;$('ov').hidden=false;$('hud').hidden=true;buildHub();$('hub').querySelector('.go')?.focus()}
+function goCamp(){chAt=performance.now();titleOn=false;introOn=null;$('title').hidden=true;$('ov').hidden=false;$('hud').hidden=true;buildHub();const f=choosing?$('cards').querySelector('.card.sel'):$('hub').querySelector('.descend');f?.focus({preventScroll:true});$('ov').scrollTop=0}
 function showTitle(){titleOn=true;introOn=null;titleSub='';titleT=Math.max(titleT,60);mode='title';$('ov').hidden=true;$('hud').hidden=true;$('bossbar').hidden=true;$('title').hidden=false;buildTitle();$('title').querySelector('button:not([disabled])')?.focus()}
 $('ov').hidden=true;buildTitle();
 /* ---------- hooks ---------- */

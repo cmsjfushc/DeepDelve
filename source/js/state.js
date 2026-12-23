@@ -1,9 +1,9 @@
 /* Deepdelve: Classes, skills, saved progress, difficulty and game state. */
 /* =========================== classes & skills =========================== */
 const CLS={
- knight:{name:'Knight',hp:120,armor:2,dmg:10,spd:1.9,rollCd:66,spCd:360,special:'Whirlwind',desc:'Sword and steel. Three-hit combos, a spinning Whirlwind and the heaviest armor.',
+ knight:{name:'Knight',hp:120,armor:2,dmg:10,spd:1.9,rollCd:66,spCd:360,special:'Whirlwind',desc:'Sword and steel. Three-hit combos, a spinning Whirlwind, and a parry that turns blows aside.',
    weps:['Old sword','Broadsword',"Knight's blade",'Runed longsword','Ember sword','Starsteel blade']},
- ranger:{name:'Ranger',hp:90,armor:0,dmg:8,spd:2.05,rollCd:48,spCd:300,special:'Volley',desc:'Fast and deadly at range. Rapid arrows, a raining Volley and the quickest roll.',
+ ranger:{name:'Ranger',hp:90,armor:0,dmg:8,spd:2.05,rollCd:48,spCd:300,special:'Volley',desc:'Fast and deadly at range. Rapid arrows, a raining Volley and a quick roll.',
    weps:['Hunting bow','Yew longbow','Recurve bow','Elven bow','Storm bow','Starshot bow']},
  pyro:{name:'Pyromancer',hp:80,armor:0,dmg:15,spd:1.85,rollCd:66,spCd:420,special:'Flame Nova',desc:'Firebolts that burst on impact and a Flame Nova that scorches everything near.',
    weps:['Ash staff','Ember rod','Cinder staff','Blazewood staff','Sunfire staff','Phoenix staff']},
