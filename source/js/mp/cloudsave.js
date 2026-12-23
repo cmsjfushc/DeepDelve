@@ -16,38 +16,46 @@ function csLocal(n){if(n===SLOT)return csStored(n)?{save,best}:{save:null,best:0
 function csWrite(n,data,b){try{if(data&&data.cls){localStorage.setItem(slotKey(n),JSON.stringify(data));localStorage.setItem(bestKey(n),+b||0)}else{localStorage.removeItem(slotKey(n));localStorage.removeItem(bestKey(n))}}catch(e){}}
 
 /* every save carries the time it was made, so the newest copy wins; changes go up a few seconds later */
-{const _s=saveGame;saveGame=function(){save.t=Date.now();const r=_s.apply(this,arguments);csDirty(SLOT);return r}}
-function csDirty(n){if(!csOn())return;CS.dirty.add(n);clearTimeout(CS.timer);CS.timer=setTimeout(()=>csPush(),4000)}
-async function csPush(keep){if(!csOn()||!CS.dirty.size)return;if(CS.busy){clearTimeout(CS.timer);CS.timer=setTimeout(()=>csPush(),2000);return}
+{const _s=saveGame;saveGame=function(){if(CS.swap)return;/* another copy was just put in place: the page is about to reload */save.t=Math.max(Date.now(),(save.t||0)+1);/* always newer than the copy it came from, even if this device's clock is behind */const r=_s.apply(this,arguments);csDirty(SLOT);return r}}
+function csDirty(n){if(!csOn())return;if(CS.hold&&mode!=='play'&&mode!=='trans'){CS.hold=false;csSync()}CS.dirty.add(n);clearTimeout(CS.timer);CS.timer=setTimeout(()=>csPush(),4000)}
+/* nothing goes up before this session has once compared itself with the cloud (it may have opened offline while another
+   device played on). LB.base is the time of the last copy both sides agreed on: if both changed since, the copy that
+   is further along wins, not just the last one to save */
+const csAgree=t=>{LB.base=t;lbSave()};
+async function csPush(keep){if(!csOn()||!CS.dirty.size||CS.hold)return;if(!CS.synced){csSync();return}if(CS.busy){clearTimeout(CS.timer);CS.timer=setTimeout(()=>csPush(),2000);return}
   CS.busy=true;const todo=[...CS.dirty];CS.dirty.clear();
-  try{for(const n of todo){const l=csLocal(n);if(!l.save)continue;
-      const a=await csCall('cloud_put',{p_id:LB.id,p_secret:LB.sec,p_slot:n,p_data:l.save,p_best:l.best||0,p_at:l.save.t||0},keep);
-      if(a==='denied'){csLost();return}}}
+  try{for(const n of todo){const l=csLocal(n);if(!l.save)continue;const at=l.save.t||0;
+      const a=await csCall('cloud_put',{p_id:LB.id,p_secret:LB.sec,p_slot:n,p_data:l.save,p_best:l.best||0,p_at:at},keep);
+      if(a==='denied'){csLost();return}if(a==='busy')CS.dirty.add(n);else if(a==='ok')csAgree(at)}}
   catch(e){for(const n of todo)CS.dirty.add(n)}finally{CS.busy=false}}
 function csLost(){LB.cloud=0;delete LB.user;lbSave();toast('Signed out','Sign in again from Save to keep syncing.')}
 
 /* compare the save with the cloud: the newer copy wins in each direction */
-async function csSync(){if(!csOn()||CS.busy)return;CS.lastSync=Date.now();let a;
-  try{a=await csCall('cloud_get',{p_id:LB.id,p_secret:LB.sec})}catch(e){return}
+async function csSync(){if(!csOn()||CS.busy||CS.syncing)return;CS.lastSync=Date.now();let a;CS.syncing=true;
+  try{a=await csCall('cloud_get',{p_id:LB.id,p_secret:LB.sec});
+    // a Reset made while offline: empty the cloud copy now, unless another device has played since
+    if(LB.wipe&&Array.isArray(a)){const c=a.find(r=>r&&r.slot===1);if(c&&+c.at<=LB.wipe&&c.data&&c.data.cls){await csCall('cloud_put',{p_id:LB.id,p_secret:LB.sec,p_slot:1,p_data:{},p_best:0,p_at:LB.wipe});a=a.filter(r=>r!==c)}delete LB.wipe;lbSave()}}catch(e){return}finally{CS.syncing=false}
   if(a==='denied'){csLost();return}if(!Array.isArray(a))return;
-  const cloud={};for(const r of a)if(r&&r.slot===1)cloud[r.slot]=r;let reload=false;
+  CS.synced=true;const cloud={};for(const r of a)if(r&&r.slot===1)cloud[r.slot]=r;let reload=false;
   for(const n of[SLOT]){const l=csLocal(n),lt=l.save&&+l.save.t||0,c=cloud[n],ct=c?+c.at||0:0;
-    if(c&&ct>lt){const has=c.data&&typeof c.data==='object'&&c.data.cls;
+    const has=c&&c.data&&typeof c.data==='object'&&c.data.cls,both=has&&l.save&&LB.base>0&&ct>LB.base&&lt>LB.base,run=mode==='play'||mode==='trans';
+    if(c&&(both?csProg(c.data)>csProg(l.save):ct>lt)){
       if(!has&&!csStored(n))continue;// both empty
       if(!has&&!lt)continue;// the cloud copy was reset and this is already a fresh game: nothing to wipe (wiping it again looped forever)
-      if(n===SLOT&&mode==='play')continue;// never swap the save under a run; the next sync takes it
-      // never reload twice in a row for a sync: a second swap waits a minute, for the next sync
-      {let last=0;try{last=+sessionStorage.getItem('deepdelve-csreload')||0}catch(e){}if(n===SLOT&&Date.now()-last<60000)continue}
-      csWrite(n,has?c.data:null,c.best);if(n===SLOT)reload=true}
-    else if(l.save&&lt>ct)CS.dirty.add(n)}
-  if(reload){try{sessionStorage.setItem('deepdelve-csreload',Date.now())}catch(e){}location.reload();return}
+      if(run&&!(RS&&RS.t<3600)){CS.hold=true;toast('A newer save was found','You played on another device. That save loads when this run ends.');continue}// never swap the save under a long run
+      // never reload twice for the same copy (if it couldn't be stored, it would go round and round)
+      {let last=0;try{last=+sessionStorage.getItem('deepdelve-csreload')||0}catch(e){last=ct}if(n===SLOT&&last===ct)continue}
+      csWrite(n,has?c.data:null,c.best);csAgree(ct);if(n===SLOT)reload=ct}
+    else if(l.save&&(lt>ct||both)){if(ct>=lt)l.save.t=ct+1;CS.dirty.add(n)}else if(l.save&&lt===ct)csAgree(ct)}
+  if(reload){CS.swap=true;try{sessionStorage.setItem('deepdelve-csreload',reload)}catch(e){}location.reload();return}
   if(CS.dirty.size)csPush();if(typeof openSaves==='function'&&achOpen&&$('achs').querySelector('.cloudbox'))openSaves()}
 /* a reset save is sent up as empty first, so the other devices empty it too */
 {const _w=wipeSlot;wipeSlot=function(n){if(!csOn())return _w(n);
-  csCall('cloud_put',{p_id:LB.id,p_secret:LB.sec,p_slot:n,p_data:{},p_best:0,p_at:Date.now()},true).catch(()=>{}).finally(()=>_w(n))}}
+  const at=LB.wipe=Math.max(Date.now(),(save.t||0)+1);clearTimeout(CS.timer);CS.dirty.clear();CS.swap=true;lbSave();// remembered until the cloud has it (csSync tries again)
+  csCall('cloud_put',{p_id:LB.id,p_secret:LB.sec,p_slot:n,p_data:{},p_best:0,p_at:at},true).then(a=>{if(a==='ok'){delete LB.wipe;LB.base=at;lbSave()}}).catch(()=>{}).finally(()=>_w(n))}}
 
 /* this device starts syncing: stamp old saves that have no time yet, then send everything up */
-async function csStart(){LB.cloud=1;lbSave();const now=Date.now();
+async function csStart(){LB.cloud=1;CS.synced=true;lbSave();const now=Date.now();
   for(const n of[SLOT]){const l=csLocal(n);if(!l.save)continue;if(!l.save.t){l.save.t=now;if(n===SLOT)saveGame();else csWrite(n,l.save,l.best)}CS.dirty.add(n)}
   await csPush()}
 /* accounts: a username and password carry the player id and secret to every device (tools/accounts.sql) */
@@ -88,19 +96,19 @@ async function csJoin(a){
   const oldId=LB.id,oldSec=LB.sec,mine=LB.all[oldId];
   if(oldId!==a.id){LB.id=a.id;LB.sec=a.sec;if(mine){const o=LB.all[a.id];if(!o||mine.s>o.s){LB.all[a.id]={...mine,id:a.id,r:Math.max(mine.r||1,o?o.r||1:1)};LB.due=(LB.due||0)+1}delete LB.all[oldId]}
     if(mine&&glShare())csCall('remove_score',{p_id:oldId,p_secret:oldSec},true).catch(()=>{})}
-  LB.cloud=1;LB.user=a.user;setMpName(a.user);lbSave();
+  LB.cloud=1;LB.user=a.user;delete LB.wipe;delete LB.base;CS.synced=true;setMpName(a.user);lbSave();
   // the account's save replaces the one on this device. An account with no save yet takes this device's save instead
   const pick=got.filter(r=>r&&[1,2,3].includes(r.slot)&&r.data&&r.data.cls).sort((x,y)=>(x.slot===1?-1:0)-(y.slot===1?-1:0)||csProg(y.data)-csProg(x.data))[0];
   if(pick)csWrite(SLOT,{...pick.data,t:pick.slot===1?+pick.at||Date.now():Date.now()},pick.best);
   else if(csStored(SLOT)){const l=csLocal(SLOT);csWrite(SLOT,{...l.save,t:Date.now()},l.best)}
   {try{save=JSON.parse(localStorage.getItem(slotKey(SLOT)))||save;best=+localStorage.getItem(bestKey(SLOT))||0}catch(e){}}  // memory now holds what was written
-  if(!pick||pick.slot!==1)CS.dirty.add(SLOT);
+  if(!pick||pick.slot!==1)CS.dirty.add(SLOT);else csAgree(save.t||0);
   if(LB.due)await glSend().catch(()=>{});
   if(CS.dirty.size)await csPush(true);
   try{sessionStorage.setItem('deepdelve-linked',a.user)}catch(e){}
   location.reload()}
 /* sign out: this device keeps its saves but becomes a new player, so the account is untouched */
-function csSignOut(){clearTimeout(CS.timer);CS.dirty.clear();LB.cloud=0;delete LB.user;
+function csSignOut(){clearTimeout(CS.timer);CS.dirty.clear();LB.cloud=0;delete LB.user;delete LB.wipe;delete LB.base;CS.synced=CS.hold=false;
   LB.id='u'+Math.random().toString(36).slice(2,12);LB.sec=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
   lbSave();CS.view='';CS.msg='';toast('Signed out','Your save stays on this device, but stops syncing.');openSaves()}
 
@@ -146,5 +154,5 @@ function csBox(){const b=cEl('div','cloudbox');b.append(cEl('h3','',csUser()?'Ac
 
 /* sync when the game opens, when the player comes back to this tab, and send changes when they leave it */
 if(csOn())csSync();
-document.addEventListener('visibilitychange',()=>{if(!csOn())return;if(document.hidden){clearTimeout(CS.timer);csPush(true)}else if(Date.now()-CS.lastSync>30000&&mode!=='play')csSync()});
+document.addEventListener('visibilitychange',()=>{if(!csOn())return;if(document.hidden){clearTimeout(CS.timer);csPush(true)}else if(Date.now()-CS.lastSync>30000&&mode!=='play'&&mode!=='trans')csSync()});
 try{const u=sessionStorage.getItem('deepdelve-linked');if(u){sessionStorage.removeItem('deepdelve-linked');setTimeout(()=>toast('Signed in as '+u,'This device now has your account\'s save, and it syncs by itself.'),800)}}catch(e){}
