@@ -9,6 +9,15 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-23 v5.2: player reports and a ninth hero, the Beast Tamer (live once pushed)
+- New hero, the Beast Tamer (`js/heroes4.js`, class `tamer`): knight-style whip fighter with a tamed beast (wolf free; hawk 300, boar 500, bear 700 gold at camp or tamed after the first boss each run), Bond meter and frenzy, Call of the Wild special, own Endless Web. Beast is off in online and duel games. Database `submit_score` and `submit_weekly` now accept `tamer` (migrations `submit_score_allow_tamer`, `submit_weekly_allow_tamer`).
+- Combat: falling while attacking no longer hovers or slows you (air attack fall cap and swing pop removed); Whirlwind opens chests and cracked walls; mage bolts reach about 27% less. Roll-on-cooldown could not be reproduced; the high jump at run start is only explained if it was a checkpoint start on a low-gravity floor (a rule notice now shows); the hit-freeze setting already existed (Settings: Off, Low, Full).
+- Floors: events keep clear of chests and each other (overlaps 48 of 222 to 0); Bone Market redone as a bone-stall market (fewer spikes, hooks and cleavers); Glass Sea secret rooms in glass; Sunken Crypt swimming, water jets instead of fire, drowning 6%; wind gusts push you; Tideglass hitbox covers its body.
+- Progression: 15 boon cap with a drop-or-skip screen (solo; online drops the oldest); bosses much tougher (x1.35 health floors 6-16, x1.5-1.83 floors 17-50, more damage, 5% per boon), foes grow with depth, Damned harder; Treasure Map pays exactly 1.8x; leaderboard client accepts scores up to 99,999,999 and keeps your own row.
+- Art: new greatsword, Sword and Shield ground icon, snowy Santa arena and a more detailed Santa, the pinned man gets up and walks off, bigger Gardener, Glass Monk and Last Step, lighter Ember Heart plates, a real quill for the Scribe.
+- Checked by script on all nine heroes and 17 floors; not played by hand. Boss difficulty not tuned by play.
+- Left open: the sea boss trident lag could not be reproduced (ask a player for the floor); hooks and cleavers reuse the icicle trigger (they fall when you stand under them); hawk wing art is simple; whip arcs use sword colours; "won but shows floor 29" likely the database keeping the highest-scoring run.
+
 ## 2026-12-23 v5.1: every boss on floors 17-50 has its own body (live once pushed)
 - The 34 re-skinned Abyss bosses are redrawn from scratch in `js/bossart.js` (after `deepart.js`): a widow of mist, a walking apple tree, a huntsman with three hounds, a glass wave, a brass organ, a bell, a star-eating leviathan, a pocket watch, a sand-worm, a jellyfish, a cracked white mask and more. Each has idle motion, a wind-up and strike pose from its move state, and a phase-2 glow. Stats, moves and hitboxes are unchanged.
 - Checked: all 34 ran ~900 ticks with no errors, contact sheet shows no two alike. Not played by hand.
