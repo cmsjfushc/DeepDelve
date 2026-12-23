@@ -267,6 +267,8 @@ MPH.ach=(L,m)=>{if(isClient()&&m.id)grant(m.id)};
    the game goes on and the host's hero stands still. This has to wrap every other tick, so it goes on last, once all scripts are in. */
 const hostMenu=()=>paused||treeOpen||setOpen||achOpen;
 function closeHostMenus(){if(setOpen)closeSettings();if(achOpen)closeAch();if(treeOpen)closeTree();if(paused)setPaused(false)}
+// the host's own hero closes the run on the host, whoever took the Amulet or fell last: achievements, score, history and gold were taken from the guest's hero
+addEventListener('DOMContentLoaded',()=>{const _er=endRun;endRun=function(){const o=pl;if(isHost()&&PLAYERS.length&&!duelOn())pl=mpView();try{return _er.apply(this,arguments)}finally{pl=o}}});
 addEventListener('DOMContentLoaded',()=>{const _t=tick;tick=function(){
   if(!(isHost()&&hostMenu()&&(mode==='play'||mode==='trans')&&!duelOn()&&coopOthers()))return _t.apply(this,arguments);
   pollPad();if(pressed.has('M'))toggleMute();

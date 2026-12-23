@@ -109,7 +109,7 @@ function offerFor(p){const o=pl;pl=p;try{return seeded('cards'+depth+'|'+p.pid,d
   if(PLAYERS.filter(p=>!p.gone).length<2||MP.kind==='client')return _sc(done);
   const all=PLAYERS.filter(p=>!p.gone),local=all.filter(p=>!p.inp||p.inp.src!=='net'),remote=all.filter(p=>p.inp&&p.inp.src==='net');
   CPICK={queue:local.slice(),who:null,remote:new Map(),t:MPF.cardTimer,done,picks:[]};
-  for(const p of remote){const ids=offerFor(p).map(c=>c.id);CPICK.remote.set(p.pid,ids);const L=NET.peers.get(p.lid);if(L)netSend(L,{t:'cards',ids,tm:MPF.cardTimer})}
+  for(const p of remote){const ids=offerFor(p).map(c=>c.id);CPICK.remote.set(p.pid,ids);const L=NET.peers.get(p.lid);if(L)netSend(L,{t:'cards',fl:depth,ids,tm:MPF.cardTimer})}
   nextLocalPick()}}
 function nextLocalPick(){const C=CPICK;if(!C)return;
   const p=C.queue.shift();if(!p){C.who=null;maybeCardsDone();return}
@@ -134,8 +134,8 @@ function coopTimers(){const C=CPICK;if(!C)return;if(--C.t>0)return;
 let CCARD=null;
 MPH.cards=(L,m)=>{if(MP.kind!=='client')return;CCARD={ids:m.ids,t:m.tm};const ids=m.ids;
   const _d=drawCardOffer;drawCardOffer=()=>ids.map(id=>CARD[id]).filter(Boolean);
-  try{SC_ORIG(()=>{})}finally{drawCardOffer=_d}const b=$('rerollB');if(b)b.onclick=()=>{b.remove();netSend(netHostLink(),{t:'rer'})}};// the host rolls the new offer
-MPH.rer=(L,m)=>{if(MP.kind!=='host'||!CPICK)return;const p=PLAYERS.find(q=>q.lid===L.id);if(!p||!p.reroll||!CPICK.remote.has(p.pid))return;p.reroll--;const o=pl;pl=p;let ids;try{ids=drawCardOffer().map(c=>c.id)}finally{pl=o}CPICK.remote.set(p.pid,ids);netSend(L,{t:'cards',ids,tm:CPICK.t})};
+  const fl=depth;if(m.fl)depth=m.fl;try{SC_ORIG(()=>{})}finally{drawCardOffer=_d;depth=fl}const b=$('rerollB');if(b)b.onclick=()=>{b.remove();netSend(netHostLink(),{t:'rer'})}};// the host rolls the new offer
+MPH.rer=(L,m)=>{if(MP.kind!=='host'||!CPICK)return;const p=PLAYERS.find(q=>q.lid===L.id);if(!p||!p.reroll||!CPICK.remote.has(p.pid))return;p.reroll--;const o=pl;pl=p;let ids;try{ids=drawCardOffer().map(c=>c.id)}finally{pl=o}CPICK.remote.set(p.pid,ids);netSend(L,{t:'cards',fl:depth,ids,tm:CPICK.t})};
 {const _tc2=takeCard;takeCard=function(i){if(MP.kind==='client'&&CCARD&&picking){const c=picking.offer[i];if(c)netSend(netHostLink(),{t:'card',id:c.id});CCARD=null}return _tc2(i)}}
 MPH.cardauto=(L,m)=>{if(MP.kind!=='client')return;if(picking){const i=picking.offer.findIndex(c=>c.id===m.id);takeCard(Math.max(0,i))}CCARD=null};
 {const _ct=clientTick;clientTick=function(){if(CCARD&&CCARD.t>0)CCARD.t--;return _ct()}}
