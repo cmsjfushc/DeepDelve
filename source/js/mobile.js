@@ -87,8 +87,6 @@ function tovLive(){if(!pl||TOV.hidden)return;const p=pl,show=(b,v)=>{if(b.hidden
 
 /* ---------- full-screen layout while playing on a touch screen ---------- */
 {const _s=tovSync;tovSync=function(force){_s(force);const on=touchSeen&&(!TOV.hidden||!!(tovOn()&&pl&&!titleOn&&!introOn&&$('ov').hidden&&!(typeof atCamp==='function'&&atCamp())));// stays full screen through the death scene, until the results open
-    
-  
   if(document.body.classList.contains('mplay')!==on){document.body.classList.toggle('mplay',on);if(on)tovLive()}}}
 // the skill-point badge in the HUD opens the tree
 $('pts').addEventListener('click',()=>{if(onTouch()&&mode==='play'&&!paused)openTree()});
