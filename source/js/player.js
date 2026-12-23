@@ -89,7 +89,7 @@ function updatePlayer(){
   if(p.onGround){p.coy=FEEL.coyote;p.jumps=1;p.airDodge=1;p.airHops=0;if(p.state!=='roll')p.airRoll=0}else if(p.coy>0&&p.state!=='roll')p.coy--;
   const canJump=p.state==='normal'||p.state==='spin'||p.state==='charge'||p.state==='flame'||(p.state==='atk'&&atkPhase(p)!=='active')||(p.state==='roll'&&p.t>=FEEL.rollJumpCancel&&!p.st.blink);
   if(p.jb&&canJump){
-    const onPlank=p.onGround&&tAt(Math.floor((p.x+5)/TS),Math.floor((p.y+p.h+1)/TS))===2;
+    const fy=Math.floor((p.y+p.h+1)/TS),ft=[p.x,p.x+5,p.x+p.w-.01].map(x=>tAt(Math.floor(x/TS),fy)),onPlank=p.onGround&&ft.includes(2)&&!ft.some(t=>t===1||t===4||t===5);/* either foot on the plank is enough, so its ends work too */
     if(held.D&&onPlank){p.drop=10;p.jb=0;p.y+=1}
     else if(p.coy>0){sfx('jump');p.vy=-FEEL.jumpV;p.coy=0;p.jb=0;p.jsq=7;p.jumped=1;if(p.state==='atk'||p.state==='roll')p.state='normal';burst(p.x+5,p.y+p.h,'#6b6478',6,{sp:1.2,up:.3,g:.04,life:16})}
     else if(p.jumps>0){sfx('jump2');p.jumps--;p.vy=-FEEL.jump2V;p.jb=0;p.jsq=7;p.jumped=1;if(p.state==='atk'||p.state==='roll')p.state='normal';burst(p.x+5,p.y+p.h,'#9ad8ff',12,{sp:1.6,up:-.5,g:0,glow:1,life:16})}
