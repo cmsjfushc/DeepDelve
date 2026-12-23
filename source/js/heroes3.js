@@ -59,7 +59,7 @@ const skels=()=>allies.filter(a=>a.skel&&!a.bossSoul&&a.state!=='dead');
 function raiseSkel(x,y){if(!pl||pl.cls!=='necro'||(typeof training!=='undefined'&&training))return;const cap=pl.st.legion||3;if(skels().length>=cap)return;
   const a=newAlly('skel',x-5,y-20,true);a.skel=1;a.ttl=Math.round(60*(pl.st.boneT||14));a.max=a.hp=Math.round(a.max*.5*(pl.st.boneHp||1));a.inv=20;
   burst(x,y,'#6cff9a',16,{sp:2,glow:1,g:-.04,life:26});rings.push({x,y:y+8,r:24,t:0,c:'110,255,160'});sfx('hex',x)}
-{const _k=killEnemy;killEnemy=function(e){const was=e.dead;_k(e);if(was||!e.dead||!pl||pl.cls!=='necro'||ET[e.k].isBoss||e.k==='dummy'||e.small)return;raiseSkel(e.x+e.w/2,e.y+e.h)}}
+{const _k=killEnemy;killEnemy=function(e){const was=e.dead;_k(e);if(was||!e.dead||!pl||pl.cls!=='necro'||ET[e.k].isBoss||e.k==='dummy'||e.small||Math.abs(e.x-pl.x)>VW)return;/* a foe that a trap killed far away stays dead */raiseSkel(e.x+e.w/2,e.y+e.h)}}
 {const _up=updatePlayer;updatePlayer=function(){const p=pl,was=p&&p.state;_up();if(!p||p.cls!=='necro'||p.state!=='nova'||was==='nova')return;raiseSkel(p.x-14,p.y+p.h);raiseSkel(p.x+24,p.y+p.h)}}
 {const _da=drawAlly;drawAlly=function(g,a,al){if(!a.skel)return _da.apply(this,arguments);const was=PALF;PALF=NEWHEROES.necro.pal;try{return _da.apply(this,arguments)}finally{PALF=was}}}
 /* ---------- the tick: smites, ground, snares, minion timers ---------- */
