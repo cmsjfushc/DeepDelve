@@ -169,7 +169,7 @@ AI.hunger=function(e,dx,dy,adx){const H=HOL;if(!H){e.vx*=.9;e.vy*=.9;return}
   e.x=clamp(e.x,H.l,H.r-e.w);e.y=clamp(e.y,(H.top+1)*TS,fy-e.h)};
 /* its projectiles: homing orbs, pillars of light, falling shards */
 function updHproj(){const H=HOL;if(!H){hproj=[];return}
-  for(const o of hproj){o.life--;
+  for(const o of nearEach(hproj)){o.life--;
     if(o.k==='orb'){o.age++;if(o.age>26&&o.age<120){const dx=pl.x+5-o.x,dy=pl.y+12-o.y,d=Math.hypot(dx,dy)||1;o.vx=clamp(o.vx+dx/d*.028,-1.9,1.9);o.vy=clamp(o.vy+dy/d*.028,-1.9,1.9)}
       o.x+=o.vx;o.y+=o.vy;if(tk%3===0)parts.push({x:o.x,y:o.y,vx:0,vy:0,g:0,life:12,max:12,c:'#d8c8ff',s:.8,glow:1,fric:1});
       if(pl.state!=='dead'&&ov({x:o.x-3,y:o.y-3,w:6,h:6},pl)){redNow=true;if(hurtPlayer(o.d,o.x))o.dead=1;redNow=false}

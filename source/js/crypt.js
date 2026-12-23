@@ -123,13 +123,13 @@ DRAW.wisp=(g,e,al)=>{const t=tk+al+e.ph,b=Math.sin(t*.1)*1.4,cast=e.st==='castW'
   if(!TINT){g.fillStyle='#ffffff';g.fillRect(-.6,-2.2,1.2,2)}g.strokeStyle=C('#1a2a28');g.lineWidth=.5;g.beginPath();g.moveTo(0,-5);g.lineTo(0,3);g.stroke();
   if(!TINT){g.strokeStyle='rgba(150,240,220,.4)';g.lineWidth=.5;for(let i=0;i<3;i++){g.beginPath();g.moveTo(-2+i*2,3);g.quadraticCurveTo(-3+i*2+Math.sin(t*.2+i)*2,7,-1+i*2,10+Math.sin(t*.15+i)*2);g.stroke()}}};
 let wispOrbs=[];
-function updWisps(){for(const o of wispOrbs){o.life--;const dx=pl.x+5-o.x,dy=pl.y+8-o.y,d=Math.hypot(dx,dy)||1;o.vx=clamp(o.vx+dx/d*.03,-1.8,1.8);o.vy=clamp(o.vy+dy/d*.03,-1.8,1.8);o.x+=o.vx;o.y+=o.vy;
+function updWisps(){for(const o of nearEach(wispOrbs)){o.life--;const dx=pl.x+5-o.x,dy=pl.y+8-o.y,d=Math.hypot(dx,dy)||1;o.vx=clamp(o.vx+dx/d*.03,-1.8,1.8);o.vy=clamp(o.vy+dy/d*.03,-1.8,1.8);o.x+=o.vx;o.y+=o.vy;
     if(tk%3===0)parts.push({x:o.x,y:o.y,vx:0,vy:0,g:0,life:14,max:14,c:'#9ae8d8',s:.8,glow:1,fric:1});
     if(solid(Math.floor(o.x/TS),Math.floor(o.y/TS))||o.life<=0){o.dead=1;continue}
     if(pl.state!=='dead'&&ov({x:o.x-3,y:o.y-3,w:6,h:6},pl)){const r=hurtPlayer(o.d,o.x);if(r)o.dead=1}
     for(const a of proj)if(a.own&&!a.dead&&Math.hypot(a.x-o.x,a.y-o.y)<8){o.dead=1;burst(o.x,o.y,'#9ae8d8',6,{sp:1.4,glow:1,life:12})}}
   wispOrbs=wispOrbs.filter(o=>!o.dead);
-  for(const k of kproj)updKproj(k);kproj=kproj.filter(k=>!k.dead)}
+  for(const k of nearEach(kproj))updKproj(k);kproj=kproj.filter(k=>!k.dead)}
 function drawWispFx(g){g.save();g.globalCompositeOperation='lighter';for(const o of wispOrbs){const gr=g.createRadialGradient(o.x,o.y,0,o.x,o.y,6);gr.addColorStop(0,'rgba(230,255,250,1)');gr.addColorStop(.4,'rgba(120,240,220,.8)');gr.addColorStop(1,'rgba(60,200,190,0)');g.fillStyle=gr;g.beginPath();g.arc(o.x,o.y,6,0,6.283);g.fill()}g.restore();
   for(const k of kproj)drawKproj(g,k)}
 ONKILL.wisp=e=>{burst(e.x+e.w/2,e.y+e.h/2,'#bff8ee',22,{sp:2.4,glow:1,life:26});rings.push({x:e.x+e.w/2,y:e.y+e.h/2,r:20,t:0,c:'150,240,220'})};

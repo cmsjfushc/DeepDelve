@@ -90,7 +90,7 @@ function staff(g,cast){
   if(!TINT){const gr=g.createRadialGradient(0,16.6,0,0,16.6,r);gr.addColorStop(0,PAL(c[0]));gr.addColorStop(.5,PAL(c[1]));gr.addColorStop(1,PAL(c[2]));g.fillStyle=gr}else g.fillStyle=TINT;
   g.beginPath();g.arc(0,16.6,r,0,6.283);g.fill();
   if(st.ring&&!TINT){g.strokeStyle=PAL(hot);g.globalAlpha=.7;g.lineWidth=.4;for(let i=0;i<st.ring;i++){g.beginPath();g.ellipse(0,16.6,r+1.6+i*1.4,(r+1.6+i*1.4)*.35,tk*.04*(i?-1:1),0,6.283);g.stroke()}g.globalAlpha=1}
-  if(!TINT){g.globalCompositeOperation='lighter';const gl=g.createRadialGradient(0,16.6,0,0,16.6,r*4);gl.addColorStop(0,PAL(WT>=5?'rgba(120,190,255,.45)':'rgba(255,140,50,.45)'));gl.addColorStop(1,PAL('rgba(255,140,50,0)'));g.fillStyle=gl;g.fillRect(-r*4,16.6-r*4,r*8,r*8);g.globalCompositeOperation='source-over'}
+  if(!TINT){g.globalCompositeOperation='lighter';const gl=g.createRadialGradient(0,16.6,0,0,16.6,r*4);gl.addColorStop(0,st.glow?`rgba(${st.glow},.45)`:PAL(WT>=5?'rgba(120,190,255,.45)':'rgba(255,140,50,.45)'));gl.addColorStop(1,PAL('rgba(255,140,50,0)'));g.fillStyle=gl;g.fillRect(-r*4,16.6-r*4,r*8,r*8);g.globalCompositeOperation='source-over'}
 }
 
 /* --- hero rigs --- */

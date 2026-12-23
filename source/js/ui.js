@@ -14,7 +14,7 @@ function endRun(won){
     $('ovt').textContent=won?'Victory':'You have fallen';$('ovt').style.color=won?'#c9a24a':'#9e2a36';
     $('ovp').textContent=(won?`The Amulet of Embers is yours. ${pl.kills} ${pl.kills===1?"foe":"foes"} slain.`
       :`${pl.cause||'Slain'} on floor ${depth}, ${FLOORS[depth-1]}. ${pl.kills} ${pl.kills===1?"foe":"foes"} slain.`)+` You bring back ${nf(earned)} gold. `+(dsc!==null?`Daily score: ${nf(dsc)}.`:'Arm yourself and descend again.');
-    showRunStats(won,earned);selCls=pl.cls;buildHub();$('ov').hidden=false;$('hud').hidden=true;
+    showRunStats(won,earned);selCls=pl.cls;buildHub();$('ov').hidden=titleOn;$('hud').hidden=true;// not over the title, when an online run ended because the host was lost
   },won?1400:900);
 }
 
@@ -57,16 +57,16 @@ function buildHub(){
   const B=t=>{const b=document.createElement('b');b.textContent=t;return b};
   stat.append('Gold ',B(save.gold),` · ${c.name} level `,B(r.lvl),' · ',B(r.pts),r.pts===1?' skill point':' skill points');
   if(!ARM[save.armor]||!c.weps[r.wep])return;/* the first draws come before the Forge's later levels are loaded; the camp is drawn again after */
-  const nw=r.wep+1,na=save.armor+1,items=[
-    nw<c.weps.length?{t:'Weapon',n:c.weps[nw],d:`Damage ${c.dmg+WDMG[r.wep]} → ${c.dmg+WDMG[nw]}. Now: ${c.weps[r.wep]}.`,p:WPRICE[nw],buy:()=>{r.wep=nw}}:{t:'Weapon',n:c.weps[r.wep],d:'The finest weapon there is.'},
-    na<ARM.length?{t:'Armor',n:ARM[na].n,d:`Armor ${ARM[save.armor].a} → ${ARM[na].a}, +${ARM[na].hp} health. All heroes.`,p:ARM[na].c,buy:()=>{save.armor=na}}:{t:'Armor',n:ARM[save.armor].n,d:'The best armor there is.'},
-    save.belt<BELT.length?{t:'Flask belt',n:`${4+save.belt} flasks`,d:'Carry one more healing flask. All heroes.',p:BELT[save.belt],buy:()=>{save.belt++}}:{t:'Flask belt',n:`${3+save.belt} flasks`,d:'Your belt is full.'}];
+  const nw=r.wep+1,na=save.armor+1,all=save.lock?'':' All heroes.',A0=ARM[save.armor],A1=ARM[na],items=[
+    nw<c.weps.length?{t:'Weapon',n:c.weps[nw],d:`Damage ${c.dmg+WDMG[r.wep]} to ${c.dmg+WDMG[nw]}. Now: ${c.weps[r.wep]}.`,p:WPRICE[nw],buy:()=>{r.wep=nw}}:{t:'Weapon',n:c.weps[r.wep],d:'The finest weapon there is.'},
+    na<ARM.length?{t:'Armor',n:ARM[na].n,d:`Armor ${A0.a} to ${A1.a}, health +${A0.hp} to +${A1.hp}.${all}`,p:ARM[na].c,buy:()=>{save.armor=na}}:{t:'Armor',n:ARM[save.armor].n,d:'The best armor there is.'},
+    save.belt<BELT.length?{t:'Flask belt',n:`${flaskMax()+1} flasks`,d:`Carry one more healing flask.${all}`,p:BELT[save.belt],buy:()=>{save.belt++}}:{t:'Flask belt',n:`${flaskMax()} flasks`,d:'Your belt is full.'}];
   const shop=document.createElement('div');shop.className='shop';
   for(const it of items){const d=document.createElement('div');d.className='ware';
     const s=document.createElement('small');s.textContent=it.t;const n=document.createElement('b');n.textContent=it.n;const ds=document.createElement('span');ds.textContent=it.d;
     const b=document.createElement('button');b.className='go';
     if(!it.buy){b.textContent='Owned';b.disabled=true}
-    else{b.textContent=`Buy · ${nf(it.p)} gold`;b.disabled=save.gold<it.p;b.onclick=()=>{if(save.gold<it.p)return;save.gold-=it.p;it.buy();saveGame();buildHub()}}
+    else{b.textContent=`Buy · ${nf(it.p)} gold`;b.disabled=save.gold<it.p;b.onclick=()=>{if(save.gold<it.p)return;save.gold-=it.p;it.buy();saveGame();sfx('level');buildHub();toast(it.n,it.d.replace(/ Now: .*| All heroes\./,''))}}
     d.append(s,n,ds,b);shop.append(d)}
   const row=document.createElement('div');row.className='hbtns';
   const sk=document.createElement('button');sk.className='go alt';sk.textContent='Skills'+kx(kp('T'))+(r.pts?` · ${r.pts} to spend`:'');sk.onclick=openTree;
@@ -92,16 +92,18 @@ for(const[i,k]of Object.keys(CLS).entries()){
   prev.push({k,g:cvs.getContext('2d'),pe});
 }
 buildHub();
+/* a long blade, mace or whip needs room: from the third sword on the point was cut off the picture */
+const longArm=(cls,w)=>fam({cls})==='knight'&&(w>0||cls==='tamer');
 function drawPreviews(){
   const ov=$('ov');if(ov.classList.contains('result'))return;/* no hero cards on the results screen */
   for(const p of prev){if(p.g.canvas.parentNode.hidden)continue;/* a save has one hero: the other cards are hidden */
-    const g=p.g,pe=p.pe;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,300,300);
+    const g=p.g,pe=p.pe,far=longArm(pe.cls,save.cls[pe.cls].wep);g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,300,300);
     const gr=g.createRadialGradient(150,170,10,150,170,150);gr.addColorStop(0,'rgba(255,140,70,.08)');gr.addColorStop(1,'rgba(255,160,80,0)');g.fillStyle=gr;g.fillRect(0,0,300,300);
-    g.fillStyle='rgba(0,0,0,.5)';g.beginPath();g.ellipse(150,250,44,7,0,0,6.283);g.fill();
+    g.fillStyle='rgba(0,0,0,.5)';g.beginPath();g.ellipse(far?112:150,250,far?38:44,7,0,0,6.283);g.fill();
     pe.wep=save.cls[pe.cls].wep;pe.t++;const P=heroPose(pe,0),J=rig(RIG[pe.cls],P);
     updChain(pe.cape,J.sB[0]-.6,J.sB[1]+1,-.05+Math.sin(tk*.03)*.04,.24,0);
     if(fam(pe)==='knight')updChain(pe.plume,J.head[0]-1.6,J.head[1]-4,-.12,.12,0);
-    g.setTransform(7,0,0,7,150,250);
+    far?g.setTransform(5.8,0,0,5.8,112,250):g.setTransform(7,0,0,7,150,250);
     drawHero(g,pe,P,0,0);
   }
 }

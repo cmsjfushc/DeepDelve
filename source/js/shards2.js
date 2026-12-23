@@ -9,12 +9,12 @@ const FOLKADD={
  smith:[{id:'sm1',n:'Honed edge',d:'+4% damage.',cost:4},{id:'sm2',n:'Hardened edge',d:'Another +4% damage.',cost:7,req:'sm1'},{id:'sm3',n:'Plate rivets',d:'+1 armor.',cost:5},{id:'sm4',n:'Ember steel',d:'Another +6% damage.',cost:12,req:'sm2'}],
  alch:[{id:'fl4',n:'Elixir of vigor',d:'+15 maximum health.',cost:6},{id:'fl5',n:'Third bottle',d:'Start every run with one more flask, on top of the Deep belt.',cost:12,req:'fl3'}],
  lib:[{id:'lb4',n:'Hunter\'s lore',d:'Foes drop 8% more gold.',cost:4},{id:'lb5',n:'Scholar\'s focus',d:'+10% experience from foes.',cost:5},{id:'lb6',n:'Deep study',d:'Another +6% damage against elites, mini-bosses and bosses.',cost:8,req:'lb1'}],
- cart:[{id:'ct4',n:'Lucky start',d:'Begin each run with one boon reroll.',cost:4},{id:'ct5',n:'Rich purse',d:'Start each run with 60 more gold.',cost:6,req:'ct1'}]};
+ cart:[{id:'ct4',n:'Lucky start',d:'Begin each run with one boon reroll.',cost:4},{id:'ct5',n:'Rich purse',d:'Start each run with another 60 gold.',cost:6,req:'ct1'}]};
 for(const F of FOLK){const add=FOLKADD[F.k];if(add){const o=F.ups;F.ups=()=>o().concat(add)}}
 {const _s=stats;stats=function(p){const s=_s(p);
   if(metaHas('sm1'))s.dmg+=.04;if(metaHas('sm2'))s.dmg+=.04;if(metaHas('sm4'))s.dmg+=.06;if(metaHas('sm3'))s.armor+=1;
   if(metaHas('fl4'))s.hp+=15;if(metaHas('lb4'))s.goldX=(s.goldX||1)*1.08;return s}}
 {const _sr=startRun;startRun=function(cls,fl=1,dly=false){const r=_sr(cls,fl,dly);if(dly||!pl)return r;
-  if(metaHas('fl5')){pl.potMax++;pl.pot++}if(metaHas('ct5'))pl.gold+=60;if(metaHas('ct4')&&fl===1)pl.reroll=(pl.reroll||0)+1;return r}}
+  if(metaHas('fl5')){pl.potMax++;pl.pot++}if(metaHas('ct5'))gift(60);if(metaHas('ct4')&&!RUNCONT)pl.reroll=(pl.reroll||0)+1;return r}}
 {const _de=damageEnemy;damageEnemy=function(e,d,dir,kb,o={}){if(metaHas('lb6')&&typeof d==='number'&&(e.elN||e.mini||ET[e.k].isBoss))d=Math.round(d*1.06);return _de(e,d,dir,kb,o)}}
-{const _gx=gainXp;gainXp=function(n){return _gx(metaHas('lb5')?Math.round(n*1.1):n)}}
+{const _gx=gainXp;gainXp=function(n){return _gx(metaHas('lb5')?Math.floor(n*1.1+Math.random()):n)}}

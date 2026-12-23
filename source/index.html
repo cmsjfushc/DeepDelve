@@ -463,7 +463,7 @@ button.go.introskip{position:absolute;right:12px;top:12px;z-index:3;min-height:4
 #tov .tk-t{border-color:rgba(255,215,120,.85);color:#ffe2a0;opacity:1;animation:tUse 1s ease-in-out infinite alternate}
 /* tap a small tag (a kept boon, a relic, a skill) to read what it does: a mouse shows it on hover */
 #ttip{position:fixed;z-index:90;max-width:min(280px,calc(100vw - 24px));padding:9px 12px;background:var(--p1);border:1px solid var(--acc);border-radius:4px;box-shadow:0 8px 22px #000;color:var(--ink);font:500 15px/1.35 var(--ui);pointer-events:none}#ttip[hidden]{display:none}
-.tmode .kchip,.tmode .webp{padding:7px 10px;font-size:14px}
+.tmode .kchip{padding:7px 10px;font-size:14px}
 /* touch screen: no key letters on cards, and the skill-point badge can be tapped */
 .tmode kbd:empty,.tmode .ckey:empty{display:none}
 .tmode #hud{z-index:25}.menuup.tmode #hud{visibility:hidden}html,body{touch-action:manipulation}.tmode #hud #pts{pointer-events:auto;cursor:pointer;padding:2px 6px;border:1px solid rgba(255,210,120,.5);border-radius:6px}
@@ -564,7 +564,7 @@ button.ctab.sel{color:var(--gold)}
 /* the Forge's buy buttons stay quiet so the Descend plate is the bold one */
 #ov .shop .ware button.go:not(:disabled){background:transparent;color:var(--gold);border:1px solid var(--acc);font-weight:600}
 #ov .shop .ware button.go:not(:disabled):hover{background:var(--acc);color:var(--brassInk)}
-#ov .shop .ware button.go:disabled{background:transparent;border:1px solid var(--ln);color:var(--dim)}
+#ov .shop .ware button.go:disabled{background:transparent;border:1px solid var(--ln);color:var(--mute);opacity:1;filter:none}
 button.go.descend{min-height:44px;font-size:21px}
 button.mcard{min-height:160px;justify-content:flex-start}button.mcard .cdesc{flex:1}
 @media (prefers-reduced-motion:reduce){button.mcard,button.go{transition:none}}
@@ -775,7 +775,13 @@ body:not(.mplay) #hud #lvlT{display:none}
 /* camp tabs as metal tabs */
 #ov.camp .ctab{border-radius:3px 3px 0 0}
 #ov.camp .ctab[aria-selected=true],#ov.camp .ctab.on{background:linear-gradient(#3a3226,#262019);box-shadow:inset 0 2px 0 var(--acc),0 0 0 1px var(--brassD)}
-.webbox{margin-top:22px;padding:14px;border:1px solid var(--ln);background:var(--p2);border-radius:3px}.webbox h4{margin:12px 0 8px;font:500 15px var(--ui);color:var(--ink)}.webnote{margin:0 0 8px;color:var(--mute);font-size:13px}.webth{display:flex;flex-wrap:wrap;gap:6px}.webt{border:1px solid;border-radius:2px;padding:3px 8px;font-size:13px}.webdone{margin-top:8px;display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:var(--mute)}.webrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}@media(max-width:700px){.webrow{grid-template-columns:1fr}}
+.webbox{padding:12px 14px;border:1px solid var(--ln);background:var(--p2);border-radius:3px}.webbox h3{margin:0 0 2px;color:#f0d090;font-size:19px}.webbox h4{margin:14px 0 6px;font:500 16px var(--ui);color:var(--ink)}.webnote{margin:0;color:var(--mute);font-size:14px}.webno{margin-bottom:8px;color:var(--gold)}.webxp{margin-top:10px}
+.webrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.webch{align-content:start;padding:10px;background:var(--p1)}.webch .pp{grid-column:2;font-size:13px;letter-spacing:0}.webch .ic{grid-row:span 2}.webch small{grid-column:1/-1;font-size:14px;color:var(--ink);margin-top:4px}.webch.off{cursor:default}.webch.off .ic,.webch.off>b{opacity:.7}.webch.av:hover{border-color:var(--acc2);background:var(--p3)}
+.webd{grid-column:1/-1;display:flex;flex-direction:column;gap:1px;margin-top:6px;padding-top:6px;border-top:1px solid var(--ln);font-size:14px;color:var(--mute)}.webd i{font-style:normal}.webd b,.node .webd b{color:#9fe0a8;font-size:14px;font-weight:700}.webd b.bad,.node .webd b.bad{color:#f2a48e}
+.websum{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px 14px;border:0;margin:0;padding:0}
+.webth{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.webt{display:flex;flex-direction:column;gap:1px;text-align:left;font:inherit;color:var(--ink);background:var(--p1);border:1px solid var(--ln2);border-left:3px solid var(--c);border-radius:2px;padding:7px 10px;min-height:44px;cursor:pointer}.webt b{color:var(--c);font-weight:500;font-size:15px}.webt small{font-size:13px;line-height:1.3;color:var(--mute)}.webt:hover,.webt.on{border-color:var(--c)}
+.weblist{margin-top:8px;padding:8px 12px;background:var(--p1);border:1px solid var(--ln2);font-size:14px;color:var(--mute)}.weblist p{margin:2px 0}.weblist b{color:var(--ink);font-weight:500}
+@media(max-width:700px){.webrow,.webth{grid-template-columns:1fr}}@media(max-height:430px){.webbox h3{display:none}.webbox h4{margin-top:8px}}
 .ctabs{overflow-x:auto;flex-wrap:nowrap}.ctab{white-space:nowrap;flex:0 0 auto}
 /* a phone held upright: all five camp tabs in view (Records and Challenges sat past the edge) */
 @media(max-width:560px){#ov.camp .ctabs{flex-wrap:wrap;overflow:visible;padding:4px 8px 0}#ov.camp button.ctab{flex:1 0 auto;padding:10px 4px 8px;font-size:15px}}
