@@ -6,6 +6,7 @@
    L leans back while winding and forward while striking, rest is the moment after a big move. Keep each one cheap:
    no canvas filters, a few glows each. */
 const BA={};
+const BAFULL=K>2; // false on Low graphics (inside the block below, K is the pose reader)
 {const F=c=>TINT||c;
   const ell=(g,x,y,rx,ry,c,r=0,o=1)=>{g.beginPath();g.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),r,0,6.283);g.fillStyle=F(c);g.fill();if(o){g.lineWidth=.7;g.strokeStyle=OUT;g.stroke()}};
   const poly=(g,p,c,o=1)=>{g.beginPath();g.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.closePath();g.fillStyle=F(c);g.fill();if(o){g.lineWidth=.7;g.lineJoin='round';g.strokeStyle=OUT;g.stroke()}};
@@ -262,7 +263,7 @@ const BA={};
     poly(g,[hx-w*.2,hy-h*.04,hx+w*.2,hy-h*.04,hx+w*.12,hy-h*.1,hx+w*.02,hy-h*.34-S(t*.1)*.5,hx-w*.1,hy-h*.1],'#c8c0b0');line(g,hx+w*.0,hy-h*.12,hx+w*.02,hy-h*.3,'#2a2620',1,0);
     ell(g,hx-w*.12,hy-h*.04,w*.14,h*.02,'#a09888',0,0);
     line(g,-w*.1,-h*.7,-w*.38,-h*.42,'#5a5650',w*.2);ell(g,-w*.4,-h*.4,w*.07,w*.07,'#b8b0a0');
-    const ang=k.q>0?-1.9*k.q+S(t*.1)*.05:k.x>0?1.3*k.x+.2:sw,cl=h*.34;g.save();g.translate(w*.28,-h*.62);line(g,0,0,w*.1,h*.12,'#5a5650',w*.18);g.translate(w*.1,h*.1);g.rotate(ang*(k.x>0||k.q>0?1:1));
+    const ang=k.q>0?1.9*k.q+S(t*.1)*.05:k.x>0?-1.35*k.x-.2:sw,cl=h*.34;g.save();g.translate(w*.28,-h*.62);line(g,0,0,w*.1,h*.12,'#5a5650',w*.18);g.translate(w*.1,h*.1);g.rotate(ang*(k.x>0||k.q>0?1:1));
     g.strokeStyle=F('#6a6a70');g.lineWidth=.9;g.setLineDash([2,1.4]);g.beginPath();g.moveTo(0,0);g.lineTo(0,cl);g.stroke();g.setLineDash([]);ell(g,0,cl+3,w*.14,w*.14,'#3a3430');line(g,-w*.1,cl+3,w*.1,cl+3,'#8a8478',.7,0);glow(g,0,cl+3,w*.6+k.q*6+k.x*10,'255,150,60',.5);
     for(let i=0;i<4;i++){const p=(t*.6+i*7)%24;ell(g,S(i*2+p*.1)*3,cl-p*.8,2+p*.07,2+p*.07,'rgba(110,104,98,'+(.5-p/60)+')',0,0)}g.restore();
     for(let i=0;i<7;i++){const p=(t*.5+i*9)%40,x=-w*.3+(i*5%7)*w*.1+S(t*.05+i)*3;if(!TINT){g.fillStyle='rgba(120,114,108,'+(.8-p/50)+')';g.fillRect(x,-h*.6+p*h*.012*3,1.6,1.2)}}});
@@ -401,7 +402,7 @@ const BA={};
     if(k.x>0&&!TINT){g.strokeStyle='rgba(255,170,80,'+k.x+')';g.lineWidth=2;g.beginPath();g.arc(0,0,s*(1.2+(1-k.x)*2.5),0,6.283);g.stroke()}g.restore()});
 
   /* 45 THE GATEKEEPER: a walking gatehouse, stone arch with a face on the keystone, a portcullis for a ribcage, a giant key for a club */
-  reg('gatekeeper',(g,w,h,k)=>{const t=k.t,wk=k.mv?S(t*.2)*1.5:0,rs=k.q*h*.28-k.x*h*.0,dr=k.x>0?0:rs;
+  reg('gatekeeper',(g,w,h,k,e)=>{const t=k.t,wk=k.mv?S(t*.2)*1.5:0,rs=k.q*h*.28-k.x*h*.0,dr=k.x>0?0:rs;
     for(const s2 of[-1,1]){poly(g,[s2*w*.5-w*.12,0,s2*w*.5+w*.12,0,s2*w*.5+w*.1,-h*.12,s2*w*.5-w*.1,-h*.12],'#6a5a40');}
     poly(g,[-w*.52,-h*.1,-w*.3,-h*.1,-w*.3,-h*.62,-w*.52,-h*.62],'#8a7a5a');poly(g,[w*.3,-h*.1,w*.52,-h*.1,w*.52,-h*.62,w*.3,-h*.62],'#8a7a5a');
     g.save();g.beginPath();g.rect(-w*.3,-h*.62,w*.6,h*.52);g.clip();ell(g,0,-h*.35,w*.28,h*.3,'#0a0806',0,0);glow(g,0,-h*.35,w*.45,'255,210,120',.4+k.q*.4);eye(g,-w*.08,-h*.32,w*.04,'255,210,120');eye(g,w*.08,-h*.32,w*.04,'255,210,120');
@@ -411,7 +412,7 @@ const BA={};
     poly(g,[-w*.1,-h*.8,w*.1,-h*.8,w*.12,-h*.98,0,-h*1.04,-w*.12,-h*.98],'#c8b080');eye(g,-w*.04,-h*.92,w*.025,'255,210,120');eye(g,w*.04,-h*.92,w*.025,'255,210,120');line(g,-w*.04,-h*.85,w*.04,-h*.85,'#2a2418',.9,0);
     for(let i=0;i<4;i++)line(g,-w*.5,-h*(.2+i*.1),-w*.3,-h*(.2+i*.1),'#6a5a40',.7,0);
     line(g,-w*.52,-h*.55,-w*.7,-h*.28+S(t*.05)*1.5,'#3a3a40',w*.14);ell(g,-w*.7,-h*.26,w*.1,w*.1,'#5a5a62');
-    const ra=k.q>0?-2.5*k.q+.2:k.x>0?.9:.35+S(t*.05)*.03;g.save();g.translate(w*.52,-h*.55);g.rotate(ra);line(g,0,0,0,h*.3,'#3a3a40',w*.15);g.translate(0,h*.3);
+    const ra=k.q>0?-2.75-k.q*.8:k.x>0&&!e.gate?-.98-.5*k.x:-2.75+S(t*.05)*.03;g.save();g.translate(w*.52,-h*.55);g.rotate(ra);line(g,0,0,0,h*.3,'#3a3a40',w*.15);g.translate(0,h*.3);
     line(g,0,0,0,h*.55,'#e8c870',w*.07);g.strokeStyle=F('#e8c870');g.lineWidth=w*.07;g.beginPath();g.arc(0,h*.62,w*.09,0,6.283);g.stroke();poly(g,[w*.0,h*.38,w*.14,h*.38,w*.14,h*.44,w*.07,h*.44,w*.07,h*.5,0,h*.5],'#e8c870');g.restore()});
 
   /* 46 THE GLASS MONK: a hooded man of faceted glass at prayer, a broken halo of shards behind him, glass beads circling his hands */
@@ -461,22 +462,36 @@ const BA={};
     const bx=w*.1+sh,by=-h*.34-h*.065*0;poly(g,[bx,by,bx+w*.3,by,bx+w*.3,by-h*.03,bx,by-h*.03],'#8a84a8',0);
     const lean=k.L*5+S(t*.04)*.8;crv(g,[bx+w*.02,by,bx-w*.04+lean,by-h*.3,bx+w*.0+lean,by-h*.55,bx+w*.18+lean,by-h*.58,bx+w*.24+lean*.8,by-h*.3,bx+w*.3,by,bx+w*.12,by-h*.04],'#2a2640');
     for(let i=0;i<4;i++)poly(g,[bx+w*.02+i*w*.05,by,bx+w*.07+i*w*.05,by,bx+w*.0+i*w*.05+S(t*.1+i)*2,by+h*.09+i%2*3],'#2a2640');
-    const hx=bx+w*.12+lean,hy=by-h*.6;ell(g,hx,hy,w*.12,h*.07,'#1a1628');ell(g,hx+w*.04,hy+1,w*.07,h*.04,'#06040c',0,0);eye(g,hx+w*.07,hy+1,1,'200,190,255');
-    let ex,ey;if(k.q>0){ex=bx+w*.0;ey=by-h*(.9+k.q*.1)}else if(k.x>0){ex=bx+w*(.7+k.x*.5);ey=by-h*.35}else{ex=bx+w*.5+S(t*.04)*2;ey=by-h*.34+S(t*.05)*1.5}
-    for(const s2 of[0,1]){g.strokeStyle=OUT;g.lineWidth=w*.1+1.2;g.lineCap='round';g.beginPath();g.moveTo(hx,by-h*.45);g.lineTo(ex,ey+s2*2);g.stroke();line(g,hx,by-h*.45,ex,ey+s2*2,'#3a3452',w*.1,0)}
-    line(g,ex,ey,ex+3,ey+4,'#d8d0f0',.9,0);const lx=bx+w*.45,ly=by-h*.1+S(t*.06)*2;if(k.q<=0){line(g,ex,ey,lx,ly-h*.08,'#6a6a70',.7,0);poly(g,[lx-2,ly-h*.08,lx+2,ly-h*.08,lx+3,ly,lx-3,ly],'#2a2a30');ell(g,lx,ly-3,1.8,2.4,'#cfc0ff',0,0);glow(g,lx,ly-3,w*.5,'190,170,255',.55)}});
+    const hx=bx+w*.12+lean,hy=by-h*.6;poly(g,[hx-w*.2,hy+h*.09,hx-w*.17,hy-h*.05,hx-w*.02,hy-h*.15,hx+w*.15,hy-h*.06,hx+w*.19,hy+h*.03,hx+w*.12,hy+h*.1],'#2a2640');ell(g,hx+w*.05,hy+h*.015,w*.1,h*.06,'#06040c',0,0);eye(g,hx+w*.03,hy+h*.01,.9,'200,190,255');eye(g,hx+w*.11,hy+h*.01,.9,'200,190,255');
+    let ex,ey;if(k.q>0){ex=bx+w*.14;ey=by-h*(.5+k.q*.42)}else if(k.x>0){ex=bx+w*(.7+k.x*.5);ey=by-h*.35}else{ex=bx+w*.5+S(t*.04)*2;ey=by-h*.34+S(t*.05)*1.5}
+    for(const s2 of[0,1]){g.strokeStyle=OUT;g.lineWidth=w*.1+1.2;g.lineCap='round';const x2=ex+(k.q>0?(s2?1:-1)*w*(.2+.3*k.q):0),y2=ey+s2*2,x1=hx+(k.q>0?(s2?w*.08:-w*.1):0);g.beginPath();g.moveTo(x1,by-h*.45);g.lineTo(x2,y2);g.stroke();line(g,x1,by-h*.45,x2,y2,'#3a3452',w*.1,0);if(k.q>0||k.x>0)for(let f=-1;f<2;f++)line(g,x2,y2,x2+(k.q>0?f*2.6:4),y2+(k.q>0?-5+Math.abs(f):f*2.6),'#d8d0f0',1.1,0)}
+    if(k.q<=0&&k.x<=0)line(g,ex,ey,ex+3,ey+4,'#d8d0f0',.9,0);const lx=bx+w*.45,ly=by-h*.1+S(t*.06)*2;if(k.q<=0){line(g,ex,ey,lx,ly-h*.08,'#6a6a70',.7,0);poly(g,[lx-2,ly-h*.08,lx+2,ly-h*.08,lx+3,ly,lx-3,ly],'#2a2a30');ell(g,lx,ly-3,1.8,2.4,'#cfc0ff',0,0);glow(g,lx,ly-3,w*.5,'190,170,255',.55)}});
 
-  /* 50 THE HOLLOW GOD: a cracked white mask with tall empty eyes and no mouth, and a wheel of long pale hands turning behind it, listening */
-  reg('hollowgod',(g,w,h,k)=>{const t=k.t,cy=-h*.5+S(t*.04)*2;g.save();g.translate(0,cy);const R0=h*(.3+k.q*.12+S(t*.05)*.02)-k.x*h*.08,n=10,spin=t*.012*(1+k.q*3);
-    glow(g,0,0,w*1.1,'255,240,210',.3+k.q*.3+k.x*.3);
-    for(let i=0;i<n;i++){const a=spin+i*6.283/n,ca=C(a),sa=S(a),L=h*(.42+(i%2)*.06),sp=.15+k.q*.35;g.save();g.rotate(a);
-      poly(g,[R0,-1.8,R0+L*.6,-1.4,R0+L*.65,1.4,R0,2.2],'#e8e0d0');for(let f=0;f<4;f++){const fa=(f-1.5)*sp;line(g,R0+L*.62,0,R0+L*.62+C(fa)*L*.38,S(fa)*L*.38,'#f0e8d8',1.3,0)}g.restore()}
-    crv(g,[0,-h*.4,w*.2,-h*.34,w*.3,-h*.05,w*.2,h*.3,0,h*.42,-w*.2,h*.3,-w*.3,-h*.05,-w*.2,-h*.34],'#f0ece0');
-    g.strokeStyle=F('#8a8478');g.lineWidth=.8;g.beginPath();g.moveTo(w*.05,-h*.4);g.lineTo(w*.12,-h*.2);g.lineTo(w*.04,-h*.1);g.moveTo(-w*.2,-h*.2);g.lineTo(-w*.12,-h*.05);g.stroke();
-    for(const s2 of[-1,1]){poly(g,[s2*w*.12-w*.04,-h*.16,s2*w*.12+w*.04,-h*.16,s2*w*.1+w*.03,h*.14,s2*w*.1-w*.03,h*.14],'#0a0808',0);
-      const p=(t*.6+(s2>0?7:0))%22;if(!TINT){g.fillStyle='rgba(10,8,8,'+(.8-p/30)+')';g.fillRect(s2*w*.1-1,h*.14+p*.6,1.6,3)}}
-    poly(g,[-w*.1,h*.22,w*.1,h*.22,w*.06,h*.32,-w*.06,h*.32],'#1a1614',0);
-    if(k.ph)glow(g,0,0,w*.5,'255,255,255',.25);g.restore()});
+  /* 50 THE HOLLOW GOD: a tall white mask, broken open where the mouth should be, on a wheel of long pale arms that reach,
+     grab and, while it listens, cup themselves round it like ears. It cracks as it is hurt, and splits in phase 2 */
+  reg('hollowgod',(g,w,h,k,e)=>{const t=k.t,cy=-h*.52+S(t*.04)*2,ear=k.st==='sig'?1:0,hurt=1-clamp((e.hp||0)/(e.max||1),0,1),q=ear?0:k.q,x=ear?0:k.x,n=9,spin=t*.009*(ear?.3:1);
+    // one ring of n arms, drawn as shared paths: limbs, hands, joints
+    const arms=(n,a0,L,sc,c,c2)=>{const A=new Path2D(),H=new Path2D(),J=new Path2D(),R=h*.24;for(let i=0;i<n;i++){const a=a0+i*6.283/n,ca=C(a),sa=S(a),x0=ca*R*.8,y0=sa*R,len=L*(sa>0?1-.42*sa:1)*(1+q*.22-x*.1),bend=ear?.5:.28+S(t*.05+a*3)*.08-q*.2,x1=x0+C(a-bend)*len*.5,y1=y0+S(a-bend)*len*.5;let ha=a+bend*(ear?2.6:.9);if(x>0)ha=lerp(ha,0,x*.5);const x2=x1+C(ha)*len*.42+x*w*.22*(ca>-.3?1:0),y2=Math.min(-cy-3,y1+S(ha)*len*.42),fa=Math.atan2(y2-y1,x2-x1),op=.2+q*.34-x*.1+(ear?.06:0),cl=ear?.75:.12+x*.9;
+      A.moveTo(x0,y0);A.lineTo(x1,y1);A.lineTo(x2,y2);J.moveTo(x1+1.9*sc,y1);J.arc(x1,y1,1.9*sc,0,6.283);J.moveTo(x2+2.5*sc,y2);J.arc(x2,y2,2.5*sc,0,6.283);
+      for(let f=0;f<4;f++){const f1=fa+(f-1.5)*op,ax=x2+C(f1)*5.4*sc,ay=y2+S(f1)*5.4*sc;H.moveTo(x2,y2);H.lineTo(ax,ay);H.lineTo(ax+C(f1+cl)*4.6*sc,ay+S(f1+cl)*4.6*sc)}const th=fa+.95+op;H.moveTo(x2,y2);H.lineTo(x2+C(th)*4.4*sc,y2+S(th)*4.4*sc)}
+      g.lineCap=g.lineJoin='round';const st=(p,c,w)=>{g.strokeStyle=TINT||c;g.lineWidth=w;g.stroke(p)};if(sc===1){st(A,OUT,4.3);st(H,OUT,2.7)}st(A,c,3*sc);st(H,c,1.4*sc);g.fillStyle=TINT||c2;g.fill(J);if(!TINT){g.lineWidth=.7;g.strokeStyle=OUT;g.stroke(J)}};
+    g.save();g.translate(0,cy);glow(g,0,0,w*(1.25+q*.2),'255,240,205',.26+q*.25+x*.25);
+    if(!TINT){g.globalAlpha*=.5;for(let i=0;i<3;i++){g.strokeStyle='#e8dcc0';g.lineWidth=.7;g.beginPath();g.arc(0,0,h*(.62+i*.13)+S(t*.05+i)*1.2,t*.01*(i%2?1:-1)+i,t*.01*(i%2?1:-1)+i+4.2);g.stroke()}g.globalAlpha/=.5}
+    if(BAFULL)arms(5,-spin*.8+.35,h*.74,.85,'#8a8272','#a39a88');
+    arms(n,spin,h*.6,1,'#d6cdb9','#efe8d8');
+    // the mask
+    const sp=k.ph?1.3+S(t*.09)*.35+q:0,W=w*.29,T=-h*.5,B=h*.5;ell(g,0,0,W*.95,h*.44,'#070506',0,0);if(k.ph)glow(g,0,0,h*.55,'255,236,180',.75);
+    for(const s2 of[-1,1]){g.save();g.translate(s2*sp,0);g.rotate(s2*sp*.02);
+      g.beginPath();g.moveTo(0,T);g.quadraticCurveTo(s2*W*1.02,T*.98,s2*W*1.08,-h*.12);g.quadraticCurveTo(s2*W*1.02,h*.2,s2*W*.5,B*.86);g.lineTo(s2*W*.3,B*.62);g.lineTo(s2*W*.42,h*.2);g.lineTo(s2*W*.16,h*.12);g.lineTo(0,h*.17);g.closePath();
+      if(TINT)g.fillStyle=TINT;else{const gr=g.createLinearGradient(-W,0,W,0);gr.addColorStop(0,'#b9b1a0');gr.addColorStop(.55,'#f6f1e4');gr.addColorStop(1,'#d8cfbc');g.fillStyle=gr}g.fill();g.lineWidth=.9;g.lineJoin='round';g.strokeStyle=OUT;g.stroke();
+      // tall empty eyes, shut while it listens
+      const ex=s2*W*.5;if(ear)qc(g,ex-W*.28,-h*.1,ex,-h*.03,ex+W*.28,-h*.1,'#1a1512',1.3);else{poly(g,[ex-W*.24,-h*.17,ex,-h*.27-q*2,ex+W*.24,-h*.17,ex+W*.16,h*.04,ex,h*.09,ex-W*.16,h*.04],'#060405',0);if(!TINT){g.fillStyle='#fff6da';g.beginPath();g.arc(ex+W*.08,-h*.08,.9+q*.7+(k.ph?.4:0),0,6.283);g.fill();glow(g,ex+W*.08,-h*.08,5+q*4,'255,236,180',.7)}}
+      if(!TINT){qc(g,ex-s2*W*.02,h*.1,ex+s2*W*.06,h*.2,ex,h*.32,'rgba(20,14,12,.55)',1.1)}g.restore()}
+    // cracks spread as it is hurt; the hole in the brow is an ear
+    if(!TINT){const cr=[[.05,-.5,.2,-.38,.06,-.3],[-.9,-.2,-.6,-.28,-.42,-.42],[.95,.02,.72,.1,.8,.22],[-.7,.24,-.52,.12,-.66,.02],[.3,-.46,.62,-.36,.86,-.3]];g.strokeStyle='#5a5044';g.lineWidth=.8;for(let i=0;i<1+hurt*4.4&&i<5;i++){const c=cr[i];g.beginPath();g.moveTo(c[0]*W,c[1]*h);g.lineTo(c[2]*W,c[3]*h);g.lineTo(c[4]*W,c[5]*h);g.stroke()}
+      const er=2.6+ear*1.6+S(t*.12)*.3;ell(g,0,-h*.36,er*.8,er,'#0a0607',0,0);g.strokeStyle='#8a7e6a';g.lineWidth=.8;g.beginPath();g.ellipse(0,-h*.36,er*.8+1,er+1.1,0,.6,5.6);g.stroke();if(ear)glow(g,0,-h*.36,12,'255,236,180',.6+.3*S(t*.2));
+      for(let i=0;i<5;i++){const p=(t*.5+i*9)%44;g.fillStyle='rgba(12,8,10,'+(.7-p/64)+')';g.fillRect((i-2)*W*.22+S(t*.05+i)*1.5,h*.2+p*.45,1.8,3)}}
+    g.restore()});
 }
 
 /* v5.1: three bosses read bigger at a glance (drawn larger around their feet; hitboxes unchanged) */

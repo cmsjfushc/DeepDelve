@@ -10,7 +10,7 @@ function tokenTick(e){
   if(idleSt(e.st))e.tok=false;
   if(teleOf(e)&&!e.tok){
     const busy=enemies.filter(q=>q!==e&&q.tok&&!q.dead&&!ET[q.k].isBoss).length;
-    if(busy>=tokenCap()||!onScreen(e,-4)){e.st='walk';e.t=0;e.pst='walk';e.cd=Math.max(e.cd||0,ri(18,36));e.wait=ri(40,80);return}
+    if(busy>=tokenCap()||!onScreen(e,-4)){e.st=e.k==='burrower'?'under':'walk';e.t=0;e.pst=e.st;e.cd=Math.max(e.cd||0,ri(18,36));e.wait=ri(40,80);return}
     e.tok=true;e.wait=0}
 }
 function waitTick(e){
@@ -22,8 +22,8 @@ function waitTick(e){
   if(Math.abs(tx-cx)>6)walk(e,Math.sign(tx-cx),(T.spd||1)*.8);else{e.vx=appr(e.vx,0,.2);e.face=Math.sign(px-cx)||e.face}
   if(e.wait===0)e.side=0;
 }
-/* a crowd nudges foes apart gently: a push never speeds a foe past 2.2 (it used to stack up and fling them across the screen) */
-function sepPush(o,dv){if(o.stun>0)return;const nv=o.vx+dv;if(Math.abs(nv)>Math.abs(o.vx)&&Math.abs(nv)>2.2)return;o.vx=nv}
+/* a crowd nudges foes apart gently: a push never speeds a foe past 2.2 (it used to stack up and fling them across the screen), nor off an edge */
+function sepPush(o,dv){if(o.stun>0)return;const nv=o.vx+dv;if(Math.abs(nv)>Math.abs(o.vx)&&Math.abs(nv)>2.2)return;if(o.onGround&&Math.sign(nv)===Math.sign(dv)&&blocked(o,Math.sign(dv)))return;o.vx=nv}
 function separate(){
   const L=enemies.filter(e=>!e.dead&&!e.sleep&&!e.hide&&!ET[e.k].isBoss);
   for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];if(!!ET[a.k].fly!==!!ET[b.k].fly)continue;
@@ -31,7 +31,7 @@ function separate(){
       sepPush(a,-s*f);sepPush(b,s*f);
       if(ET[a.k].fly){a.vy-=.05;b.vy+=.05}}}
 }
-{const _ue=updEnemy;updEnemy=function(e){_ue(e);if(!e.dead&&!e.sleep&&!(e.stun>0)&&e.aggro)waitTick(e);if(!e.dead&&!ET[e.k].isBoss&&!(e.stun>0)&&Math.abs(e.vx)>12)e.vx=Math.sign(e.vx)*12}}
+{const _ue=updEnemy;updEnemy=function(e){const v0=e.vx,w=e.wait>0&&e.st==='walk'&&!ET[e.k].fly;_ue(e);if(!e.dead&&!e.sleep&&!(e.stun>0)&&e.aggro){if(w&&e.wait>0&&e.st==='walk'&&!e.hw)e.vx=v0;/* undo the step toward you, or the two cancel out and it marches on the spot */waitTick(e)}if(!e.dead&&!ET[e.k].isBoss&&!(e.stun>0)&&Math.abs(e.vx)>12)e.vx=Math.sign(e.vx)*12}}
 {const _up=updProj;updProj=function(){_up();if(mode==='play')separate()}}
 /* edge warnings for enemy shots and wind-ups just off-screen */
 function drawEdgeWarn(){

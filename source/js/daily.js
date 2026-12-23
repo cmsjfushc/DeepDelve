@@ -23,12 +23,15 @@ function dailyScore(won){return depth*1000+pl.kills*15+pl.gold+(won?5000+Math.ma
 function recordDaily(won){
   const sc=dailyScore(won),e={date:save.daily.today,score:sc,floor:depth,cls:pl.cls,won:!!won,kills:pl.kills,t:RS?RS.t:0};
   const S=save.daily.scores.filter(x=>x.date!==e.date);S.push(e);S.sort((a,b)=>b.score-a.score);save.daily.scores=S.slice(0,30);saveGame();return sc}
+/* closing the page in the middle of a daily or weekly run still keeps the score so far */
+function dailyKeep(){if(daily&&pl&&pl.state!=='dead'&&(mode==='play'||mode==='trans'))try{recordDaily(false,true)}catch(e){}}
+addEventListener('pagehide',dailyKeep);document.addEventListener('visibilitychange',()=>{if(document.hidden)dailyKeep()});
 function dailyPanel(){
   const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
   const box=el('div','dly'),head=el('div','dly-h');
   const done=dailyDone(),mine=save.daily.scores.find(s=>s.date===todayKey());
   const tx=el('div');tx.append(el('b','',new Date().toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})),
-    el('small','',done?(mine?`Today's score: ${mine.score}. A new keep opens tomorrow.`:'Today\'s attempt is under way.'):'The same keep for everyone today. Sellsword difficulty, one attempt.'));
+    el('small','',done?(mine?`Today's score: ${mine.score}. A new keep opens tomorrow.`:'Today\'s attempt is under way.'):'Five floors, the same for everyone today. Sellsword difficulty, one attempt.'));
   const b=el('button','go'+(done?' alt':''),done?'Done for today':`Start daily as ${CLS[selCls].name}`);b.disabled=done;b.onclick=startDaily;
   head.append(tx,b);box.append(head);
   const past=save.daily.scores.slice(0,5);

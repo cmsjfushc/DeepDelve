@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <meta name="claude:search" content="A real-time side-scrolling action roguelite set in a ruined medieval castle at night. Choose a Knight, Ranger, Pyromancer or Rogue, fight through floors of traps, foes and bosses, and spend gold and skill points at camp between runs. Dark, gritty art with torchlight. Includes online co-op and duels for up to four players with a room code; online play needs a copy of the game opened outside this page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Pirata+One&family=Rubik:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Pirata+One&family=Rubik:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 /* ============ Deepdelve UI ============
    One palette: soot panels, bone text, a single ember accent for actions and selection.
@@ -84,6 +84,8 @@ h2,h3,h4{font-weight:500}
 #toast{position:absolute;left:50%;top:15%;transform:translateX(-50%);font:400 clamp(20px,3.4vw,36px)/1.1 var(--disp);color:var(--ink);text-shadow:0 2px 0 #000,0 0 14px #000;pointer-events:none;opacity:0;white-space:nowrap;text-align:center}
 #toast small{display:block;font:500 clamp(12px,1.5vw,15px) var(--ui);color:var(--mute)}
 #toast.on{animation:toast 2.6s ease-out}#toast.low{top:64%}
+#toast.menu{position:fixed;top:64px;z-index:30;box-sizing:border-box;width:max-content;max-width:min(460px,92%);padding:11px 16px;white-space:normal;font-size:20px;background:var(--bg);border:1px solid var(--acc);border-radius:4px;box-shadow:0 6px 24px rgba(0,0,0,.6);text-shadow:none}
+#toast.menu.on{animation-duration:6s}#toast.menu small{margin-top:5px;font-size:14px;line-height:1.35;color:var(--ink)}
 @keyframes toast{0%{opacity:0;transform:translate(-50%,8px)}12%,75%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
 #rushT{position:absolute;left:50%;top:8px;transform:translateX(-50%);font:500 14px var(--ui);color:var(--gold);background:rgba(10,8,7,.7);padding:2px 10px;pointer-events:none;z-index:15}#rushT[hidden]{display:none}
 /* ---------- boss bar ---------- */
@@ -203,6 +205,13 @@ button.rrow b{font-weight:500;font-size:17px}button.rrow span{color:var(--mute);
 #ov.choose #hub>:not(.htop):not(.newsave){display:none!important}#ov.choose #hub{display:flex;flex-direction:column;gap:10px;align-items:center}
 .newsave{width:min(540px,94%);margin:4px auto;display:grid;gap:8px;justify-items:center}
 .newsave b{font:400 26px/1 var(--disp);color:var(--ink)}.newsave p{margin:0;font-size:15px;color:var(--mute)}
+#ov.choose:not([hidden]){display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:10px}#ov.choose>*,#ov.choose #hub>*{flex:none}#ov.choose #hub{display:contents}#ov.choose #ovt{font-size:clamp(26px,4vw,46px)}
+#ov.choose .cards{grid-template-columns:repeat(9,minmax(0,1fr))!important;gap:6px;width:min(1040px,100%)}#ov.choose .card{padding:6px 2px 8px;gap:2px}#ov.choose .card b{font-size:clamp(13px,1.45vw,19px)}#ov.choose .card small{display:none}#ov.choose .card.sel{background:rgba(191,154,74,.16);box-shadow:0 0 0 1px var(--acc)}
+.newsave.hinfo{width:min(720px,100%);gap:4px;min-height:112px;align-content:start}#ov.choose .newsave p{max-width:none}#ov.choose .newsave p.htag{color:var(--gold)}
+#ov.choose .htop{flex-direction:column;gap:6px}.newsave.begin{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 12px;width:auto;position:sticky;bottom:-14px;padding:6px 10px 10px;background:rgba(11,10,9,.94)}.newsave.begin .chkeys{flex-basis:100%;font-size:14px}
+@media(max-width:900px){#ov.choose:not([hidden]){gap:6px;padding:8px 10px}#ov.choose #ovt{font-size:26px}#ov.choose #ovp,#ov.choose .newsave p{font-size:14px;line-height:1.35}#ov.choose .card canvas{max-width:56px}.newsave.hinfo{min-height:82px;gap:2px}.newsave.hinfo b{font-size:22px}#ov.choose .htop{gap:3px}#ov.choose .dbtn{padding:4px 10px}.newsave.begin{bottom:-8px;padding:4px 10px 6px}}
+@media(max-width:700px) and (orientation:portrait){#ov.choose:not([hidden]){background:var(--bg)}#ov.choose .cards{grid-template-columns:repeat(5,minmax(0,1fr))!important}#ov.choose .card b{font-size:12.5px}#ov.choose .diffs{display:grid;grid-template-columns:1fr 1fr;width:min(330px,100%)}.newsave.hinfo{min-height:118px}.newsave.begin{width:100%;flex-wrap:nowrap;background:var(--bg)}.newsave.begin .chkeys{display:none}.newsave.begin .go{white-space:nowrap;padding:9px 14px}}
+@media(max-height:500px) and (orientation:landscape){#ov.choose:not([hidden]){gap:5px;padding:6px 10px}#ov.choose #ovt{font-size:24px}#ov.choose #ovp{font-size:13px;max-width:none}#ov.choose .card canvas{max-width:44px}#ov.choose .card{padding:2px 2px 4px}.newsave.hinfo{min-height:74px;gap:2px}.newsave.hinfo b{font-size:20px}#ov.choose .newsave p{font-size:13px;line-height:1.3}#ov.choose .dbtn{padding:3px 10px}#ov.choose .htop .ddesc{font-size:13px;line-height:1.2}.newsave.begin{bottom:-6px;padding:2px 10px 4px;background:var(--bg)}}
 .ddesc{margin:0;font-size:14px;color:var(--mute)}
 /* ---------- skill tree ---------- */
 #tree{z-index:5}
@@ -229,6 +238,7 @@ button.rrow b{font-weight:500;font-size:17px}button.rrow span{color:var(--mute);
 .pbox h2{font:400 clamp(34px,5vw,54px)/1 var(--disp);margin:0;color:var(--ink)}
 .psub{margin:0;color:var(--mute);font-size:14px}
 .pcol{display:grid;gap:8px;width:min(260px,100%)}.pcol .go{width:100%}
+@media(max-height:500px) and (orientation:landscape){#pause .pbox{gap:8px;padding-top:14px}#pause h2{font-size:30px}#pause .pcol{grid-template-columns:1fr 1fr;width:min(460px,88vw)}#pause .pcol .go{width:auto}#pause .pcol .go:first-child{grid-column:1/-1}}
 #settings{place-content:safe center;z-index:3}
 .sbox{width:min(720px,94%);display:grid;gap:8px;text-align:left;padding:16px 18px}
 .sbox h3{margin:8px 0 0;font:500 17px/1 var(--ui);color:var(--ink);padding-bottom:6px;border-bottom:1px solid var(--ln)}
@@ -246,7 +256,7 @@ button.chip:hover{border-color:var(--mute)}button.chip.add{color:var(--dim)}
 button.chip.wait{border-color:var(--acc2);color:var(--acc2);animation:pulse .8s infinite alternate}
 button.chip i{font-style:normal;margin-left:6px;color:var(--dim)}button.chip i:hover{color:#e0605a}
 .snote{margin:2px 0;font-size:13px;color:var(--dim)}
-.tmodes .go{padding:4px 10px;margin-left:4px;min-height:32px}.tmodes .sel{border-color:var(--acc)}
+.tmodes .go{padding:4px 10px;margin-left:4px;min-height:32px}.tmodes .sel{border-color:var(--acc)}#settings .tmodes .go.sel{color:#fff;background:linear-gradient(180deg,#7a6230,#54421d)!important;border-color:var(--acc2)!important}#settings .tmodes .go.sel::after{content:'\2713';margin-left:5px}
 .srow.tmodes{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px 0}.srow.tmodes>span:first-child{flex:1 1 120px;text-align:left}.srow.tmodes .go{white-space:nowrap}
 .hbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 /* save slots */
@@ -266,6 +276,9 @@ button.chip i{font-style:normal;margin-left:6px;color:var(--dim)}button.chip i:h
 /* ---------- boon cards, shop, events ---------- */
 #pick{background:rgba(10,8,7,.88);z-index:3}
 .cpick{gap:12px}
+/* phones: all three boons fit on the screen: side by side and shorter sideways, stacked and wide upright */
+@media(max-width:700px) and (orientation:portrait){.cpick{width:min(460px,92vw)}#pick .cpick .mcard{width:100%;min-height:0;padding:16px 14px 12px!important;gap:4px}}
+@media(max-height:500px) and (orientation:landscape){.cpick{gap:6px;padding-top:0}#pick .cpick h2{font-size:26px}.cpick .psub{margin:0;font-size:13px}.cpick .gnote{margin:0;padding:4px 12px}#pick .cpick .mcard{width:min(230px,30vw);min-height:130px;padding:16px 12px 12px!important;gap:5px}}
 .crow{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
 button.mcard{--b:var(--ln2);--g:216,180,108;position:relative;width:176px;min-height:210px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 12px 30px;text-align:center;background:var(--p1);border:1px solid var(--b);border-radius:3px;color:var(--ink);cursor:pointer;font:inherit;animation:cardIn .4s cubic-bezier(.2,.8,.3,1) both;animation-delay:var(--d);transition:transform .15s,border-color .15s}
 button.mcard:hover,button.mcard:focus{transform:translateY(-5px);border-color:rgb(var(--g));outline:none}
@@ -287,13 +300,20 @@ button.mcard b{font:500 18px/1.15 var(--ui);color:var(--ink)}
 .pchip b{font-weight:500;color:var(--ink);font-size:13px}.pchip i{font-style:normal}
 .pchip.pact,.rs-chip.pact{border-color:#6a2a26}.pchip.class,.rs-chip.class{border-color:#3e5a6a}
 .rchip{display:grid!important;grid-template-columns:28px 1fr;column-gap:6px;align-items:center}.rchip canvas{grid-row:span 2;width:28px;height:28px}
-.mshop{max-width:96%}.mshop .crow{gap:10px;flex-wrap:nowrap}.mshop h2{font-size:clamp(28px,4vw,44px)}
+.mshop{max-width:96%}.mshop .crow{gap:10px;flex-wrap:nowrap;max-width:100%}#pick .mshop .ware{min-width:0;flex:0 1 176px;padding-left:8px!important;padding-right:8px!important}@media(max-width:900px){.mshop .crow{flex-wrap:wrap}#pick .mshop .ware{flex:0 1 150px;min-height:0}}.mshop h2{font-size:clamp(28px,4vw,44px)}
 button.mcard.ware{width:min(118px,15vw);min-height:200px;padding:12px 8px 28px;gap:5px}button.mcard.ware b{font-size:15px}button.mcard.ware .cdesc{font-size:12px}button.mcard.ware.dim{opacity:.5}
+/* phones: the Peddler's wares are rows (picture, name, price) instead of narrow cards that ran off both sides */
+@media(max-width:700px) and (orientation:portrait),(max-height:500px) and (orientation:landscape){
+  .mshop{width:min(760px,94vw);gap:6px}.mshop .crow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;width:100%;padding:0 5px}.mshop .go{min-height:44px}
+  #pick .mshop button.mcard.ware{display:grid;grid-template-columns:38px 1fr auto;grid-template-rows:auto 1fr;gap:0 10px;align-items:center;width:100%;min-height:58px;padding:7px 10px!important;text-align:left}
+  #pick .mshop .ware::after,.mshop .ware .ctag{display:none}#pick .mshop .ware .wicon{width:38px;height:38px;grid-area:1/1/3/2}
+  .mshop .ware b{grid-area:1/2;align-self:end}.mshop .ware .cdesc{grid-area:2/2;line-height:1.3;align-self:start;overflow-wrap:break-word}.mshop .ware .ckey{position:static;grid-area:1/3/3/4;font-size:14px;color:var(--gold);padding:3px 7px}}
 canvas.wicon{width:56px;height:56px}
 .sgold{margin:0;color:var(--gold);font:500 15px var(--ui)}
 .evbox{max-width:min(620px,94vw)}.evscene{width:min(480px,86vw);height:auto;border:1px solid var(--ln2);border-radius:2px;display:block;margin:0 auto 8px}
+@media(max-height:500px) and (orientation:landscape){.pbox.evbox{padding:10px 14px;gap:6px}.evscene{width:auto;height:27vh}.pbox.evbox h2{font-size:26px}}
 .evrow{display:flex;flex-direction:column;gap:6px;margin-top:8px}
-.evch{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;text-align:left;padding:8px 12px;background:var(--p2);border:1px solid var(--ln);border-radius:2px;color:var(--ink);cursor:pointer}
+.evch{min-height:44px;align-content:center;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;text-align:left;padding:8px 12px;background:var(--p2);border:1px solid var(--ln);border-radius:2px;color:var(--ink);cursor:pointer}
 .evch:hover,.evch:focus{border-color:var(--acc)}.evch kbd{grid-row:span 2;align-self:center;min-width:1.6em;text-align:center}.evch b{font-size:16px;font-weight:500}.evch span{font-size:14px;color:var(--mute)}.evch.dim{opacity:.45}
 .curseoff{margin-top:10px;text-align:center}.curseoff small{display:block;color:#c0a0d8;margin-bottom:4px}
 .mcard.curse{border-color:#5e3a78;max-width:320px;margin:0 auto;display:flex;flex-direction:column;gap:3px}.mcard.curse .cpen{color:#e88a8a;font-size:13px}.mcard.curse .crew{color:var(--gold);font-size:13px}.curseoff.taken .mcard{opacity:.55}
@@ -325,6 +345,8 @@ canvas.wicon{width:56px;height:56px}
 .arow b{display:block;font-size:15px;font-weight:500;color:var(--ink)}.arow small{display:block;font-size:13px;color:var(--mute);line-height:1.3}.arow em{font-style:normal;font-size:12px;color:var(--gold)}
 #achpop{position:absolute;top:12px;right:12px;z-index:9;display:flex;gap:10px;align-items:center;min-width:230px;max-width:320px;padding:9px 14px 9px 10px;background:var(--p1);border:1px solid var(--ln2);border-left:2px solid var(--gold);border-radius:2px;box-shadow:0 10px 24px #000;transform:translateX(130%);opacity:0;transition:transform .4s cubic-bezier(.2,.9,.3,1.1),opacity .3s;pointer-events:none}
 #achpop.on{transform:none;opacity:1}
+/* on a phone or tablet it stays clear of the pause button, the health bar and menu titles */
+.mplay #achpop{top:62px}@media(orientation:portrait){.mplay #achpop{top:calc(100% + 92px)}}.menuup.mplay #achpop{position:fixed;top:auto;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60}
 #achpop .ai{color:var(--gold);border-color:var(--gold);width:34px;height:34px;font-size:17px}
 #achpop small{display:block;font-size:13px;color:var(--mute)}#achpop b{display:block;font:500 17px/1.2 var(--ui);color:var(--ink)}#achpop i{display:block;font-style:normal;font-size:13px;color:var(--mute)}
 /* ---------- camp folk, bestiary, wardrobe windows ---------- */
@@ -336,8 +358,8 @@ canvas.wicon{width:56px;height:56px}
 .fup{display:flex;flex-direction:column;gap:2px;text-align:left;padding:8px 10px;border-radius:2px;border:1px solid var(--ln);background:var(--p2);color:var(--ink);cursor:pointer}
 .fup span{font-size:13px;color:var(--mute)}.fup em{font-style:normal;font-size:13px;color:#e8875a}.fup.dim{opacity:.55}.fup.own{opacity:.8;border-color:#4a6a4a}.fup.own em{color:#8ac88a}
 .pbox.folkbox,.pbox.evbox,.pbox.bestbox,.pbox.wardbox{padding:16px 18px}
-.pbox.bestbox{max-width:min(860px,96vw)}
-.bestwrap{display:grid;grid-template-columns:1fr 240px;gap:14px;text-align:left}
+.pbox.bestbox{width:min(860px,96vw)}
+.bestwrap{width:100%;display:grid;grid-template-columns:1fr 240px;gap:14px;text-align:left}
 .bestgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:4px;max-height:52vh;overflow:auto;padding:2px}
 .bcell{padding:0;border:1px solid var(--ln);border-radius:2px;background:var(--p2);cursor:pointer;aspect-ratio:1}.bcell canvas{width:100%;height:100%;display:block}
 .bcell.boss{border-color:#6a4a2a}.bcell.mini{border-color:#4a4a6a}.bcell.sel{outline:2px solid var(--acc)}.bcell.locked{opacity:.55}
@@ -354,6 +376,7 @@ canvas.wicon{width:56px;height:56px}
 .wsw.sel{border-color:var(--acc)}.wsw.lock{opacity:.6}.wsw.lock span{color:var(--dim);font-size:13px}
 #ending{position:absolute;inset:0;width:100%;height:100%;z-index:60;background:#000;cursor:pointer}
 #tsign{position:absolute;top:10px;right:10px;max-width:270px;display:flex;flex-direction:column;gap:3px;padding:10px 12px;background:rgba(20,17,15,.92);border:1px solid var(--ln2);color:var(--ink);font-size:13px;line-height:1.35;pointer-events:none;z-index:4}#tsign b{font:400 20px/1 var(--disp);color:var(--ink);margin-bottom:3px}
+body.mplay #tsign{left:43%;right:118px;max-width:none;top:6px;padding:5px 9px;font-size:11px;line-height:1.25;gap:1px;background:rgba(20,17,15,.72)}body.mplay #tsign b{font-size:15px;margin:0}@media(orientation:portrait){body.mplay #tsign{left:3%;right:3%;top:calc(56.25vw + 118px + env(safe-area-inset-top))}}
 /* ---------- title screen ---------- */
 #title{background:none;place-content:end center;padding:0 0 4%;z-index:2;animation:fade 1.2s}
 .tmenu{display:grid;gap:0;justify-items:center;width:max-content;min-width:min(320px,80vw);max-width:100%;margin-top:12%}
@@ -363,14 +386,21 @@ button.tbtn:hover:not(:disabled),button.tbtn:focus{color:#fff;outline:none;text-
 button.tbtn:disabled{color:#5e584f;cursor:default}
 .tcred{place-self:center;width:min(520px,90%);gap:8px;background:var(--p1);border:1px solid var(--ln);border-radius:3px;padding:18px 22px;margin:0 0 8%}
 .tcred h2{font:400 44px/1 var(--disp);color:var(--ink);margin:0}.tcred p{margin:0;color:var(--mute)}.tcred p.b{font:400 26px var(--disp);color:var(--ink)}.tcred p.s{font-size:14px;color:var(--dim);max-width:44ch}
+button.go.introskip{position:absolute;right:12px;top:12px;z-index:3;min-height:44px}
 #title .tver{position:absolute;right:12px;bottom:10px;font:500 13px var(--ui);color:rgba(235,227,212,.55);pointer-events:none}
 /* phones held upright: the picture is only a strip, so the title menu sits below it instead of over the logo */
 @media(max-width:700px) and (orientation:portrait){
+  body:not(.mplay) header{display:none}
   #title:not([hidden]){position:relative;inset:auto;display:grid;place-content:start center;padding:16px 0 22px;background:linear-gradient(#050404,var(--bg) 60%);animation:none}
   #title .tmenu{margin-top:0;width:100%;gap:4px;grid-template-columns:minmax(0,1fr)}
   #title button.tbtn{font-size:24px;line-height:1.45}
   #title .tsub{width:auto;max-width:100%;margin-top:12px}#title .tsub button.tbtn{font-size:18px;padding:2px 10px}
   #title .tver{position:static;text-align:center;margin-top:12px}}
+/* phones held sideways: the picture fits the height and the menu sits under the logo in three columns, all in view */
+@media(max-height:500px) and (orientation:landscape) and (pointer:coarse){
+  body:not(.mplay) .wrap{max-width:none;padding:0}body:not(.mplay) header{display:none}
+  body:not(.mplay) .frame{width:min(100vw,177.78vh);margin:0 auto}@supports (height:100dvh){body:not(.mplay) .frame{width:min(100vw,177.78dvh)}}
+  #title .tmenu:not(.tcred){grid-template-columns:repeat(3,auto);justify-content:center;margin-top:0;width:100%;padding:0 6px}#title .tnote,#title .tsub{grid-column:1/-1;margin:0}#title .tsub{max-width:100%}}
 #lorep{position:absolute;left:50%;bottom:8%;transform:translate(-50%,20px);width:min(440px,80%);padding:12px 16px 10px;background:#d6c7a2;color:#2a1e10;border:1px solid #6a5030;box-shadow:0 14px 30px #000;border-radius:1px;opacity:0;pointer-events:none;transition:opacity .4s,transform .4s;z-index:6;font-family:Georgia,serif}
 #lorep.on{opacity:1;transform:translate(-50%,0)}#lorep b{display:block;font:400 22px/1 var(--disp);color:#4a2a10;margin-bottom:4px}#lorep p{margin:0 0 6px;font-size:15px;line-height:1.4;font-style:italic}#lorep small{font:500 12px var(--ui);color:#6a5030}
 /* ---------- touch ---------- */
@@ -381,7 +411,7 @@ button.tbtn:disabled{color:#5e584f;cursor:default}
 @media(pointer:coarse),(max-width:700px){.touch{display:flex}}
 .tov-on .touch{display:none!important}
 /* phones: held upright the game picture is only a strip, and sideways it is taller than the screen, so menus open over the whole screen instead of inside it */
-@media(max-width:700px) and (orientation:portrait),(max-height:500px) and (orientation:landscape){.frame{z-index:30}.frame .over:not(#title){position:fixed;inset:0;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));background:var(--bg)}
+@media(max-width:700px) and (orientation:portrait),(orientation:portrait) and (pointer:coarse),(max-height:500px) and (orientation:landscape){.frame{z-index:30}.frame .over:not(#title){position:fixed;inset:0;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));background:var(--bg)}
   .ctop{flex-wrap:wrap;padding:8px 10px}.clinks{flex-wrap:wrap;gap:6px 16px}.clinks .lnk{white-space:nowrap}}
 #tov{position:absolute;inset:0;pointer-events:none;z-index:20;--ts:1;--to:.55;--tl:0%;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
 #tov[hidden]{display:none}
@@ -419,6 +449,11 @@ button.tbtn:disabled{color:#5e584f;cursor:default}
 #tov .tk-u{right:calc(150px*var(--ts));bottom:calc(150px*var(--ts));--s:62px;border-color:rgba(255,220,140,.9);color:#ffe7b0;opacity:1;animation:tUse .8s ease-in-out infinite alternate}
 @keyframes tUse{from{box-shadow:0 0 4px rgba(255,210,120,.3)}to{box-shadow:0 0 20px rgba(255,210,120,.8)}}
 #tov .tbadge{position:absolute;right:2px;top:2px;z-index:2;min-width:calc(16px*var(--ts));height:calc(16px*var(--ts));border-radius:8px;background:#b8324a;color:#fff;font:700 calc(10px*var(--ts))/calc(16px*var(--ts)) var(--ui);text-align:center;padding:0 3px}
+/* a narrow phone held upright: the buttons stack above the right thumb, so Roll and Flask stay out from under the stick */
+@media(max-width:400px) and (orientation:portrait){
+  #tov .tcl{width:calc(172px*var(--ts));height:calc(290px*var(--ts))}
+  #tov .tk-o{right:calc(84px*var(--ts));bottom:calc(88px*var(--ts))}#tov .tk-w{right:calc(10px*var(--ts));bottom:calc(170px*var(--ts))}
+  #tov .tk-f{right:calc(68px*var(--ts));bottom:calc(154px*var(--ts))}#tov .tk-b{right:calc(124px*var(--ts));bottom:calc(150px*var(--ts))}#tov .tk-u{right:calc(66px*var(--ts));bottom:calc(210px*var(--ts))}}
 /* top row: hire, skills, pause */
 #tov .ttop{position:absolute;right:calc(max(2%,env(safe-area-inset-right)) + 2px);top:calc(3% + env(safe-area-inset-top));display:flex;gap:8px;pointer-events:none}
 #tov .tb.top{position:relative;--s:0px;width:auto;min-width:calc(46px*var(--ts));height:calc(42px*var(--ts));padding:0 calc(9px*var(--ts));border-radius:10px;flex-direction:row;gap:5px}
@@ -426,6 +461,9 @@ button.tbtn:disabled{color:#5e584f;cursor:default}
 #tov .tb.top .tl{font-size:calc(11px*var(--ts))}
 #tov .tk-p .tl{display:none}
 #tov .tk-t{border-color:rgba(255,215,120,.85);color:#ffe2a0;opacity:1;animation:tUse 1s ease-in-out infinite alternate}
+/* tap a small tag (a kept boon, a relic, a skill) to read what it does: a mouse shows it on hover */
+#ttip{position:fixed;z-index:90;max-width:min(280px,calc(100vw - 24px));padding:9px 12px;background:var(--p1);border:1px solid var(--acc);border-radius:4px;box-shadow:0 8px 22px #000;color:var(--ink);font:500 15px/1.35 var(--ui);pointer-events:none}#ttip[hidden]{display:none}
+.tmode .kchip,.tmode .webp{padding:7px 10px;font-size:14px}
 /* touch screen: no key letters on cards, and the skill-point badge can be tapped */
 .tmode kbd:empty,.tmode .ckey:empty{display:none}
 .tmode #hud{z-index:25}.menuup.tmode #hud{visibility:hidden}html,body{touch-action:manipulation}.tmode #hud #pts{pointer-events:auto;cursor:pointer;padding:2px 6px;border:1px solid rgba(255,210,120,.5);border-radius:6px}
@@ -443,7 +481,7 @@ body.mplay .stage{width:min(100vw,177.78dvh);width:min(100vw,177.78vh)}
   body.mplay #tov .tzone{top:calc(56.25vw + 150px)}
 }
 /* ---------- small screens ---------- */
-@media(max-width:820px){
+@media(max-width:820px),(max-height:500px) and (orientation:landscape){
   #ov.camp #hub{grid-template:auto auto auto auto/minmax(0,1fr);height:auto}
   .chero{border-right:0;border-bottom:1px solid var(--ln)}.cbig{display:none}
   .folkrow{grid-template-columns:1fr}#ov.camp .ware{grid-template-columns:1fr auto}#ov.camp .ware small{display:none}#ov.camp .ware span{grid-column:1}#ov.camp .ware button{grid-column:2}
@@ -468,6 +506,7 @@ input.jcode{font:700 32px/1.2 ui-monospace,Menlo,Consolas,'Courier New',monospac
 .lp.empty{grid-template-columns:1fr;color:var(--dim);background:none;border:1px dashed var(--ln)}
 .lpn{color:var(--ink);font-weight:600;min-width:0}.lpn small,.lpc small{color:var(--dim);font-weight:400}
 .lpname{width:100%;padding:4px 6px!important;font-size:15px!important}
+@media(pointer:coarse){.lbox button.lnk{min-width:44px;min-height:44px}.lbox input.lpname,.lbox .chatin{min-height:44px}.lbox .lpname{font-size:16px!important}}
 .lpc{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.lpc b{color:var(--ink)}
 .lpx{color:var(--mute);font-size:13px}.lpp{color:var(--mute);font-size:13px;text-align:right}.lpp.bad{color:#e0a080}
 .lpr{font-size:13px;text-align:center;padding:2px 6px;border:1px solid var(--ln2);color:var(--dim)}.lpr.on{color:#bfe0a0;border-color:#5a7a4a}
@@ -551,8 +590,11 @@ body.mplay #hud{background:none;border:0;padding:0}
 /* D3: an upright tablet centres the game instead of leaving the lower half empty */
 @media (orientation:portrait) and (min-width:600px) and (pointer:coarse){body:not(.mplay) .wrap{min-height:100vh;display:flex;flex-direction:column;justify-content:center;box-sizing:border-box}}
 #ov.camp .cfoot{position:sticky;bottom:0;z-index:3;background:var(--p1);border-top:1px solid var(--ln)}
+@media(max-width:700px) and (orientation:portrait),(orientation:portrait) and (pointer:coarse),(max-height:500px) and (orientation:landscape){#ov.camp .cfoot{bottom:calc(-1*max(12px,env(safe-area-inset-bottom)));padding-bottom:max(12px,env(safe-area-inset-bottom))}}
+@media(max-height:500px) and (orientation:landscape){#ov.camp #cards .card{flex:1 0 9%}#ov.camp .cfoot{padding-top:6px;padding-bottom:max(8px,env(safe-area-inset-bottom))}}
 /* F6: touch targets of at least 44px on touch screens */
 @media (pointer:coarse){#ov.camp button.lnk,#ov.camp button.ctab,#ov.camp .hbtns button,#ov.camp .chb button,#ov .shop .ware button.go{min-height:44px}#ov.camp button.lnk{padding:0 8px}}
+@media (pointer:coarse){button.tog,.sbox .sjump button,.sbox .srow button.go,button.chip,.lquick .chip{min-height:44px;min-width:44px}.jcode,.jname,.abox input[type=text]{min-height:44px}.srow input[type=range]{min-height:36px}}
 /* F9: why some title items are greyed out */
 .tnote{margin:2px 0 0;font:500 13px/1.3 var(--ui);color:var(--mute);text-align:center}
 /* F11: jump links at the top of Settings */
@@ -566,7 +608,8 @@ body.mplay #hud{background:none;border:0;padding:0}
 #guide.gok{border-color:var(--acc)}
 .mplay #guide{bottom:3%;max-width:42%;padding:6px 12px}
 p.gnote{max-width:560px;margin:6px auto 10px;padding:7px 12px;border-left:2px solid var(--acc);background:rgba(191,154,74,.08);color:var(--ink);font-size:14px;line-height:1.4;text-align:left}
-p.gnote.camp{margin:0 0 10px}
+p.gnote.camp{margin:0 0 10px}#ov p.gnote.fell{width:min(560px,94%);max-width:none;margin:0 auto 4px;color:var(--ink)}
+@media(max-width:700px) and (orientation:portrait),(max-height:500px) and (orientation:landscape){#ov.result:not([hidden]){display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:8px;background:var(--bg)}#ov.result>*{flex:none}#ov.result #hub{display:contents}#ov.result .resbtns{position:sticky;bottom:-12px;width:100%;margin:0;padding:6px 0 10px;background:var(--bg)}#ov.result h2{font-size:32px}}
 
 /* weekly challenge, past runs, mastery */
 .wk small{display:block;margin-top:3px;color:var(--dim);line-height:1.4}
@@ -696,6 +739,8 @@ body:not(.mplay) #hud #lvlT{display:none}
 #ov.camp .ctab[aria-selected=true],#ov.camp .ctab.on{background:linear-gradient(#3a3226,#262019);box-shadow:inset 0 2px 0 var(--acc),0 0 0 1px var(--brassD)}
 .webbox{margin-top:22px;padding:14px;border:1px solid var(--ln);background:var(--p2);border-radius:3px}.webbox h4{margin:12px 0 8px;font:500 15px var(--ui);color:var(--ink)}.webnote{margin:0 0 8px;color:var(--mute);font-size:13px}.webth{display:flex;flex-wrap:wrap;gap:6px}.webt{border:1px solid;border-radius:2px;padding:3px 8px;font-size:13px}.webdone{margin-top:8px;display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:var(--mute)}.webrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}@media(max-width:700px){.webrow{grid-template-columns:1fr}}
 .ctabs{overflow-x:auto;flex-wrap:nowrap}.ctab{white-space:nowrap;flex:0 0 auto}
+/* a phone held upright: all five camp tabs in view (Records and Challenges sat past the edge) */
+@media(max-width:560px){#ov.camp .ctabs{flex-wrap:wrap;overflow:visible;padding:4px 8px 0}#ov.camp button.ctab{flex:1 0 auto;padding:10px 4px 8px;font-size:15px}}
 </style></head>
 <body>
 <div class="wrap">

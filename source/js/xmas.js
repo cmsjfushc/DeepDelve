@@ -2,7 +2,7 @@
    the snowman turns up and offers to take you to Santa. If you go, you fight a giant Santa Claus in a snowy hall. Win,
    and you get full health, a sack of gold, a Legendary boon pick and a Warrior Snowman who fights beside you for the
    rest of the run (it doesn't count as one of your two hirelings, and it rebuilds itself on each new floor). Then the
-   sleigh drops you back at the start of your floor. Not in daily or weekly runs, Boss Rush, the yard, duels or online.
+   sleigh drops you back where you were (flSnap/flApply in batch3.js). Not in daily or weekly runs, Boss Rush, the yard, duels or online.
    While the fight is on, BOSSES[depth-1] is swapped for Santa's entry, so the usual boss intro and bar show him. */
 const XMAS_ON=()=>{const d=new Date(),m=d.getMonth();return m===11||(m===0&&d.getDate()<=10)};
 let XM=null;
@@ -55,10 +55,10 @@ function drawSnowman(g,s,sword,swing){const F=c=>TINT||c;g.save();g.scale(s,s);
 function xmasAsk(){XM.done=true;achOpen=true;pl.vx=0;for(const k in held)held[k]=false;
   const box=cEl('div','abox xmasbox'),cv2=document.createElement('canvas');cv2.width=120;cv2.height=130;cv2.className='xmascv';{const g=cv2.getContext('2d');g.translate(60,122);drawSnowman(g,2.6,false,0)}
   const cl=mkBtn('Not this time','go alt',()=>{xmasClose();toast('Frost waves goodbye','Maybe next run.')}),go=mkBtn('Go to Santa','go',xmasGo);
-    const tx=cEl('div','xmastx');tx.append(cEl('h2','','A visitor from the north'),cEl('p','','Frost the snowman tips his hat. "The big man in red is bored, and he has a sack full of the best loot in the world. Beat him and it is yours, and I will fight beside you. Coming?"'),cEl('p','thint','If you go, you come back to the start of this floor afterwards.'));
+    const tx=cEl('div','xmastx');tx.append(cEl('h2','','A visitor from the north'),cEl('p','','Frost the snowman tips his hat. "The big man in red is bored, and he has a sack full of the best loot in the world. Beat him and it is yours, and I will fight beside you. Coming?"'),cEl('p','thint','If you go, the sleigh brings you back right here afterwards. If you fall to Santa, your run ends.'));
   const row=cEl('div','crow2');row.append(cl,go);tx.append(row);box.append(cv2,tx);$('achs').replaceChildren(box);$('achs').hidden=false;go.focus();sfx('bell')}
 function xmasClose(){achOpen=false;$('achs').hidden=true}
-function xmasGo(){xmasClose();sfx('door');mode='trans';fadeTo=1;onFaded=()=>{xmasBuild();mode='play';fadeTo=0;toast('Santa\'s Hall','Walk in when you are ready.')}}
+function xmasGo(){xmasClose();XM.fl=flSnap();sfx('door');mode='trans';fadeTo=1;onFaded=()=>{xmasBuild();mode='play';fadeTo=0;toast('Santa\'s Hall','Walk in when you are ready.')}}
 function xmasBuild(){XM.active=true;XM.depth=depth;XM.old=BOSSES[depth-1];BOSSES[depth-1]=SANTADEF;XM.fname=FLOORS[depth-1];FLOORS[depth-1]='Santa\'s Hall';hudKey='';
   const base=ET[XM.old.k]||ET.first;/* not an easy fight (asked for): twice the floor boss's health, a third harder hits, three phases */ET.santa.hp=Math.round(Math.max(3500,base.hp*SANTA_HP));ET.santa.dmg=Math.round(Math.max(26,base.dmg*SANTA_DMG));ET.santa.xp=Math.round((base.xp||150)*1.5);ET.santa.gold=Math.round((base.gold||60)*1.5);
   LW=70;vq=null;bi=null;tl=new Uint8Array(LW*LH);gnd=new Int16Array(LW).fill(-1);ceil=new Int16Array(LW);
@@ -87,7 +87,7 @@ function xmasWin(){const p=pl;if(!p||p.state==='dead')return;p.hp=p.max;hudKey='
   setTimeout(()=>{if(!(XM&&XM.active)||mode==='dead')return;const own=new Set(p.cards);
     const done=()=>{CHESTPICK=null;hudKey='';xmasSnowJoin();setTimeout(xmasBack,2600)};
     if(CARDS.some(c=>c.r==='l'&&c.t!=='pact'&&!own.has(c.id)&&(!c.c||c.c===p.cls))){CHESTPICK={r:'l'};showCards(done);if(!picking){CHESTPICK=null;done()}else{const h=$('pick').querySelector('h2');if(h)h.textContent='Santa\'s sack'}}else done()},2200)}
-function xmasBack(){if(!(XM&&XM.active))return;mode='trans';fadeTo=1;onFaded=()=>{BOSSES[XM.depth-1]=XM.old;FLOORS[XM.depth-1]=XM.fname;XM.active=false;hudKey='';genLevel();if(typeof cardOnFloor==='function')cardOnFloor();mode='play';fadeTo=0;toast(FLOORS[depth-1],'The sleigh drops you back at the start of the floor.')}}
+function xmasBack(){if(!(XM&&XM.active))return;mode='trans';fadeTo=1;onFaded=()=>{BOSSES[XM.depth-1]=XM.old;FLOORS[XM.depth-1]=XM.fname;XM.active=false;hudKey='';FLNEXT=XM.fl?XM.fl.s:0;try{genLevel();cardOnFloor()}finally{FLNEXT=0}try{flApply(XM.fl)}catch(e){}mode='play';fadeTo=0;toast(FLOORS[depth-1],'The sleigh drops you back where Frost found you.')}}
 {const _er=endRun;endRun=function(){const on=XM&&XM.active;if(on){BOSSES[XM.depth-1]=XM.old;XM.active=false}const r=_er.apply(this,arguments);if(on)FLOORS[XM.depth-1]=XM.fname;return r}}
 /* ---------- the Warrior Snowman ---------- */
 function xmasSnowJoin(){XM.snow=true;xmasSnowSpawn();toast('Frost joins you','A Warrior Snowman fights beside you for the rest of this run.')}

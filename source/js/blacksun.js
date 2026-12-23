@@ -80,6 +80,6 @@ DRAW.blacksun=(g,e,al)=>{g.translate(0,-e.h/2);const t=tk+al+(e.ph||0),s=e.st||'
 {const _k=killEnemy;killEnemy=function(e){const was=e.dead;_k(e);if(!was&&e.dead&&e.k==='first'&&!daily)grant('throne')}}
 ACH.push({id:'sunless',n:'Sunset',d:'Put out the Black Sun on floor 16.',i:'●'});
 {const _er=endRun;endRun=function(won){if(won&&depth>=RUNLEN&&!daily)grant('sunless');return _er.apply(this,arguments)}}
-END_TXT.deep=['The Black Sun breaks, and the hunger under the Deeps goes quiet.','The Amulet was its heart. You close your hand, and it is only a stone.','Sixteen floors above you, the door is open. It is morning.'];
-{const i=CREDITS.findIndex(c=>/The First King/.test(c[0]));if(i>0)CREDITS[i]=['The First King · The Black Sun','n']}
+END_TXT.deep=['The Hollow God was only a hunger with a name. Now it is quiet.','You climb fifty floors, with the Amulet warm in your hand.','The door is open. It is morning, and nothing below is listening.'];
+{const i=CREDITS.findIndex(c=>/The First King/.test(c[0]));if(i>0)CREDITS[i]=['The First King, the Black Sun','n']}
 {const c=CAPES.find(c=>c.id==='firstk');if(c)c.req='Put out the Black Sun on floor 16 with this hero.'}

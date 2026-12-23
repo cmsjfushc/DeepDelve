@@ -9,9 +9,9 @@ if(Array.isArray(FEEL.bossDmgX))FEEL.bossDmgX[4]=FEEL.bossDmgX[4]||(FEEL.bossDmg
 BOSSES.push({k:'dking',name:'THE DROWNED KING',title:'Lord Beneath the Lake',col:'100,210,200'});
 const cryptOpen=()=>!!(save&&save.crypt);
 /* Daily Runs and Boss Rush keep their old length (five floors once the crypt is open) so times and scores compare */
-{const _sr=startRun;startRun=function(cls,fl=1,dly=false){FINAL=dly||RUSH?(cryptOpen()?5:4):(typeof ABYSSEND!=='undefined'?ABYSSEND:RUNLEN);/* every run is fifty floors */return _sr(cls,Math.min(fl,FINAL),dly)}}
+{const _sr=startRun;startRun=function(cls,fl=1,dly=false){FINAL=dly?5:RUSH?(cryptOpen()?5:4):(typeof ABYSSEND!=='undefined'?ABYSSEND:RUNLEN);/* every run is fifty floors */return _sr(cls,Math.min(fl,FINAL),dly)}}
 {const _er=endRun;endRun=function(won){if(won&&!daily){if(depth>=4&&!save.crypt){save.crypt=1;save.cryptNew=1}if(depth===5)save.kingSlain=(save.kingSlain||0)+1;saveGame()}const d=depth,nw=save.cryptNew;save.cryptNew=0;const r=_er(won);
-  if(won)setTimeout(()=>{const p=$('ovp');if(!p)return;if(d>=RUNLEN){$('ovt').textContent='The Sun Goes Out';p.textContent='The Black Sun breaks, and the hunger that built this place goes with it. You climb sixteen floors toward the real sun, and nothing follows you. '+p.textContent.replace(/^The Amulet of Embers is yours\.\s*/,'')}else if(d>=5){$('ovt').textContent='The Lake Is Still';p.textContent='The Drowned King sinks for the last time and the black water goes quiet. You climb out of Deepdelve with the Amulet of Embers, and the keep finally sleeps. '+p.textContent.replace(/^The Amulet of Embers is yours\.\s*/,'')}else if(nw&&!daily)p.textContent+=' The Amulet pulls downward... a fifth floor, the Sunken Crypt, is now open.'},1460);return r}}
+  if(won)setTimeout(()=>{const p=$('ovp');if(!p)return;if(d>=ABYSSEND){$('ovt').textContent='The Deep Is Silent';p.textContent='The Hollow God was only a hunger with a name. For the first time in a thousand years, nothing below the world is listening. You climb fifty floors with the Amulet warm in your hand. '+p.textContent.replace(/^The Amulet of Embers is yours\.\s*/,'').replace('Arm yourself and descend again.','Rest, or descend again.')}else if(d>=RUNLEN){$('ovt').textContent='The Sun Goes Out';p.textContent='The Black Sun breaks, and the hunger that built this place goes with it. You climb sixteen floors toward the real sun, and nothing follows you. '+p.textContent.replace(/^The Amulet of Embers is yours\.\s*/,'')}else if(d>=5){$('ovt').textContent='The Lake Is Still';p.textContent='The Drowned King sinks for the last time and the black water goes quiet. You climb out of Deepdelve with the Amulet of Embers, and the keep finally sleeps. '+p.textContent.replace(/^The Amulet of Embers is yours\.\s*/,'')}else if(nw&&!daily)p.textContent+=' The Amulet pulls downward... a fifth floor, the Sunken Crypt, is now open.'},1460);return r}}
 {const _g=grab;grab=function(it){if(it.k==='amulet'&&depth<FINAL){sfx('legend');flashW=12;pl.amulet=1;burst(it.x+5,it.y+5,'#ff4fa3',40,{sp:3,glow:1,g:-.05,life:44});rings.push({x:it.x+5,y:it.y+5,r:60,t:0,c:'255,80,160'});
   toast(...amuletLine());hudKey='';return}return _g(it)}}
 /* ---------- water ---------- */
@@ -82,14 +82,14 @@ RIG.drowned={...RIG.skeleton,
 BPOSE.drowned=BPOSE.revenant;
 AI.drowned=function(e,dx,dy,adx){
   if(!e.aggro)return patrol(e,.6);
-  if(e.st==='walk'){walk(e,Math.sign(dx)||e.face,.62);if(adx<34&&Math.abs(dy)<26&&e.cd===0){e.st='wind';e.t=0;e.vx=0;sfx('growl',e.x)}}
+  if(e.st==='walk'){closeIn(e,dx,.62);if(adx<34&&Math.abs(dy)<26&&e.cd===0){e.st='wind';e.t=0;e.vx=0;sfx('growl',e.x)}}
   else if(e.st==='wind'){e.vx=appr(e.vx,0,.3);e.face=Math.sign(dx)||e.face;if(e.t>=30){e.st='slash';e.t=0;e.hit=false;e.vx=e.face*2;sfx('swingBig',e.x)}}
-  else if(e.st==='slash'){strike(e,front(e,26,24,0),e.dmg);if(e.t===3){doShake(2);burst(e.x+e.w/2+e.face*20,e.y+e.h,'#9ad8d0',8,{sp:1.6,up:1,life:16})}if(e.t>=12){e.st='rest';e.t=0}}
+  else if(e.st==='slash'){if(blocked(e,e.face))e.vx=0;strike(e,front(e,26,24,0),e.dmg);if(e.t===3){doShake(2);burst(e.x+e.w/2+e.face*20,e.y+e.h,'#9ad8d0',8,{sp:1.6,up:1,life:16})}if(e.t>=12){e.st='rest';e.t=0}}
   else{e.vx=appr(e.vx,0,.2);if(e.t>=40){e.st='walk';e.t=0;e.cd=50}}};
 AI.eel=function(e,dx,dy,adx){
   const sub=WATER&&e.y>waterY()-2;e.nostun=e.st==='eelS'?1:0;
   if(e.st==='walk'||e.st==='lurk'){e.st='lurk';e.hide=sub?1:0;
-    if(!sub){e.vx=appr(e.vx,Math.sin(tk*.2+e.ph)*.6,.2);if(tk%20===0)burst(e.x+e.w/2,e.y+e.h,'#6aa89a',2,{sp:1,up:1,life:14});if(adx<40&&e.cd===0&&e.onGround){e.st='eelW';e.t=0}return}
+    if(!sub){if(!WATER&&e.aggro)walk(e,Math.sign(dx)||e.face,.8);/* a floor with no lake: it slithers after you */else e.vx=appr(e.vx,Math.sin(tk*.2+e.ph)*.6,.2);if(tk%20===0)burst(e.x+e.w/2,e.y+e.h,'#6aa89a',2,{sp:1,up:1,life:14});if(adx<40&&e.cd===0&&e.onGround){e.st='eelW';e.t=0}return}
     walk(e,Math.sign(dx)||e.face,adx<110?1.1:.3);if(tk%14===0)parts.push({x:e.x+e.w/2,y:waterY(),vx:0,vy:-.2,g:0,life:20,max:20,c:'rgba(200,250,240,.6)',s:1.4,fric:1});
     if(adx<46&&Math.abs(dy)<70&&e.cd===0){e.st='eelW';e.t=0;e.vx=0;sfx('gurgle',e.x)}}
   else if(e.st==='eelW'){e.hide=0;e.vx=0;e.face=Math.sign(dx)||e.face;if(e.t%4===0)burst(e.x+e.w/2,Math.min(e.y,waterY()),'#bfe8e0',3,{sp:1.4,up:1.4,life:16});
