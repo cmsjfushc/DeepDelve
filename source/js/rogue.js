@@ -24,7 +24,7 @@ function dagger(g,st){
   g.beginPath();g.moveTo(-2.2,.4);g.lineTo(2.2,.4);g.lineTo(1.8,1.3);g.lineTo(-1.8,1.3);g.closePath();shape(g,C(st.gd),.6);
 }
 RIG.rogue={th:6.2,sh:6.3,tor:8.4,hr:3.1,hsc:.82,ua:4.5,la:4.5,lw:2.5,aw:2.1,legF:'#2e2830',legB:'#1e1a22',armF:'#3a3240',armB:'#26202c',boot:'#1a1418',
- handB(g,J,P){inW(g,J.hB,P.wpn2??2.2,()=>dagger(g,DWT[WT]||DWT[0]))},
+ handB(g,J,P){inW(g,J.hB,P.wpn2??2.2,()=>ALTD==='claws'||ALTD==='knives'?altArt(g,ALTD,P):dagger(g,DWT[WT]||DWT[0]))},
  torso(g,J){inT(g,J,()=>{
    g.beginPath();g.moveTo(-3.6,1.6);g.lineTo(-4,-7.6);g.quadraticCurveTo(0,-9.2,4,-7.6);g.lineTo(3.6,1.6);g.quadraticCurveTo(0,2.6,-3.6,1.6);shape(g,lg(g,-4,0,4,0,'#1e1a22','#3a3240','#26202c'));
    g.strokeStyle=C('#4a3a2a');g.lineWidth=1;g.beginPath();g.moveTo(3.2,-7.2);g.lineTo(-3,-.8);g.moveTo(-3.2,-7.2);g.lineTo(3,-.8);g.stroke();
@@ -55,12 +55,12 @@ function rogueAttack(p,dir){
     const aa=p.aimA||0,reach=sw.reach+p.wep*.6,rw=reach*(1-.3*Math.abs(Math.sin(aa)));
     const hb={x:p.face>0?p.x+p.w-4:p.x-rw+4,y:p.y-4+Math.sin(aa)*reach*.7,w:rw,h:p.h+6+Math.max(0,-Math.sin(aa)*reach*.7)};
     for(const e of enemies)if(!e.dead&&!p.hitSet.has(e.id)&&ov(hb,e)){p.hitSet.add(e.id);
-      const back=e.face===p.face&&!ET[e.k].fly,amb=p.amb>0,cr=amb||Math.random()<s.crit;
+      const back=e.face===p.face,amb=p.amb>0,cr=amb||Math.random()<s.crit;
       let m=sw.d*(back?s.back||1.75:1)*(cr?1.7:1);
       const r=damageEnemy(e,Math.round(baseDmg()*m*rf(.9,1.1)),p.face,sw.kb,{big:sw.big,fin:sw.big,crit:cr||back,back,ang:p.face>0?aa:Math.PI-aa});
       if(r!=='blocked'){
-        if(back){num(e.x+e.w/2,e.y-12,'Backstab','#c9a2ff',1);burst(e.x+e.w/2,e.y+e.h/2,'#c9a2ff',6,{sp:2,glow:1,life:12,streak:1})}
-        if(amb)num(e.x+e.w/2,e.y-20,'Ambush','#e6d6ff',1.1);
+        if(back){num(e.x+e.w/2,e.y-34,'Backstab','#c9a2ff',1);burst(e.x+e.w/2,e.y+e.h/2,'#c9a2ff',6,{sp:2,glow:1,life:12,streak:1})}
+        if(amb)num(e.x+e.w/2,e.y-46,'Ambush','#e6d6ff',1.1);
         if(s.bleed&&!e.dead)addStatus(e,'bleed',1);if(hasCard('gtoxin')&&!e.dead)addStatus(e,'poison',1)}}
     if(p.amb>0&&p.t===sw.w+sw.a-1)p.amb=0;
     for(const c of chests)if(!c.open&&ov(hb,c))openChest(c);
@@ -80,7 +80,7 @@ function roguePose(P,p,st,t){
 }
 function rogueSpecial(p){
   if(p.t===7){const x=p.x+5+p.face*6,y=p.y+p.h-4;sfx('smokeB');doShake(3);
-    fx2.push({k:'smoke',x,y:y-10,r:44,life:150+60*(p.st.cloud||0),max:150+60*(p.st.cloud||0),own:1});
+    fx2.push({k:'smoke',x,y:y-10,r:44,life:150+60*(p.st.cloud||0),max:150+60*(p.st.cloud||0),own:1,pid:p.pid??null});
     for(let i=0;i<30;i++)parts.push({x:x+rf(-10,10),y:y-rf(0,12),vx:rf(-2.2,2.2),vy:rf(-1.6,.2),g:-.01,life:rf(40,70),max:70,c:pick(['rgba(110,104,120,.55)','rgba(80,76,90,.6)','rgba(140,134,150,.45)']),s:rf(3,6),fric:.92});
     p.invis=Math.max(p.invis||0,180+60*(p.st.cloud||0));p.amb=1;
     for(const e of enemies)if(!e.dead&&!e.sleep&&!ET[e.k].isBoss&&Math.hypot(e.x+e.w/2-x,e.y+e.h/2-y)<56){e.stun=Math.max(e.stun,50);e.aggro=false;num(e.x+e.w/2,e.y-6,'?','#c9c2b2',1)}}
@@ -89,13 +89,21 @@ function rogueSpecial(p){
 function rogueSmokeTick(a){
   a.life--;if(a.life<=0)a.dead=1;const q=a.life/a.max;
   if(tk%2===0)parts.push({x:a.x+rf(-a.r,a.r)*.8,y:a.y+rf(-a.r*.4,a.r*.3),vx:rf(-.2,.2),vy:-rf(.05,.3),g:0,life:50,max:50,c:`rgba(110,104,122,${.4*q})`,s:rf(4,7),fric:1});
-  if(pl.st.choke&&tk%30===0)for(const e of enemies)if(!e.dead&&!e.sleep&&Math.hypot((e.x+e.w/2-a.x)/a.r,(e.y+e.h/2-a.y)/(a.r*.6))<1)damageEnemy(e,Math.max(2,Math.round(baseDmg()*.3)),0,0,{dot:1,c:'#9a90b0'});
+  const own=ownerOf(a)||pl;/* the smoke is the thrower's, also when player 2 throws it */
+  if(own.st.choke&&tk%30===0){const keep=pl;pl=own;try{for(const e of enemies)if(!e.dead&&!e.sleep&&Math.hypot((e.x+e.w/2-a.x)/a.r,(e.y+e.h/2-a.y)/(a.r*.6))<1)damageEnemy(e,Math.max(2,Math.round(baseDmg()*.3)),0,0,{dot:1,c:'#9a90b0'})}finally{pl=keep}}
+}
+/* around the hero, drawn by drawPl: how long you stay hidden (a ring that empties, red for the last second), and how long until you can roll after a press that came too early */
+function drawSelf(g,px,py){const p=pl;
+  if(p.invis>0&&p.state!=='dead'){if(!(p.invM>=p.invis))p.invM=p.invis;const q=p.invis/p.invM,last=p.invis<60;g.save();g.lineCap='round';g.lineWidth=2.4;g.strokeStyle='rgba(10,8,16,.55)';g.beginPath();g.arc(px,py-13,19,0,6.283);g.stroke();
+    g.lineWidth=1.3;g.strokeStyle=last?`rgba(255,120,110,${.65+.3*Math.sin(tk*.5)})`:'rgba(201,162,255,.9)';g.beginPath();g.arc(px,py-13,19,-Math.PI/2,-Math.PI/2+q*6.283);g.stroke();g.restore()}else p.invM=0;
+  if(p.rno>0&&p.state!=='dead'){const a=Math.min(1,p.rno/8),q=clamp(1-p.rcd/(p.st.rollCd||1),0,1),w=20;g.save();g.globalAlpha=a;g.fillStyle='rgba(8,8,12,.85)';g.fillRect(px-w/2-1,py+3,w+2,4);g.fillStyle=q<1?'#e0605a':'#bfe8ff';g.fillRect(px-w/2,py+4,w*q,2);g.restore()}
 }
 function drawSmoke(g,a){const q=Math.min(1,a.life/50);g.save();for(let i=0;i<6;i++){const ox=Math.sin(tk*.02+i*1.9)*a.r*.55,oy=Math.cos(tk*.017+i*2.3)*a.r*.22-4,r=a.r*(.5+hr(i,7,2)*.35),gr=g.createRadialGradient(a.x+ox,a.y+oy,0,a.x+ox,a.y+oy,r);
   gr.addColorStop(0,`rgba(96,90,108,${.42*q})`);gr.addColorStop(1,'rgba(70,66,80,0)');g.fillStyle=gr;g.fillRect(a.x+ox-r,a.y+oy-r,r*2,r*2)}g.restore()}
 Object.assign(SFX,{
  stab(){nz(.09,'bandpass',1400*vr(),3200,2,.22);tn('triangle',900*vr(),600,.05,.04)},
  smokeB(){nz(.12,'highpass',2000,1200,1,.25);nz(.8,'lowpass',900,150,1,.4,.05);tn('sine',120,60,.3,.15)},
+ noRoll(){tn('triangle',150,95,.08,.07)},
  unseen(){nz(.5,'bandpass',800,300,3,.12);tn('sine',500,250,.4,.04)}
 });
 CARDS.push(

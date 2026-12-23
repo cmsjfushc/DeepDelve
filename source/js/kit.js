@@ -39,9 +39,9 @@ function lungeTick(p){const q=p.chQ||0;
   if(p.t===1){sfx('lunge');p.lungeHit=0}
   if(p.t<FEEL.lungeLen&&!p.lungeHit){p.vx=p.face*FEEL.lungeSpd*(.7+.3*q);if(p.t%2===0)ghosts.push({x:p.x,y:p.y,face:p.face,P:heroPose(p,0),life:10,c:'rgba(200,170,255,1)'});
     const hb={x:p.face>0?p.x+p.w-2:p.x-16,y:p.y,w:18,h:p.h};
-    for(const e of enemies)if(!e.dead&&!e.hide&&ov(hb,e)){const back=e.face===p.face&&!ET[e.k].fly,cr=true;
+    for(const e of enemies)if(!e.dead&&!e.hide&&ov(hb,e)){const back=e.face===p.face,cr=true;
       damageEnemy(e,Math.round(baseDmg()*FEEL.lungeDmg*(.6+.4*q)*(back?(p.st.back||1.75):1)),p.face,3.2,{big:1,heavy:1,fin:1,crit:cr,back,ang:p.face>0?0:Math.PI});
-      if(back)num(e.x+e.w/2,e.y-12,'Backstab','#c9a2ff',1);p.lungeHit=1;p.vx=-p.face*1.5;break}}
+      if(back)num(e.x+e.w/2,e.y-34,'Backstab','#c9a2ff',1);p.lungeHit=1;p.vx=-p.face*1.5;break}}
   else p.vx*=.75;
   if(p.t>=FEEL.lungeLen+10)p.state='normal'}
 /* Pyromancer: hold to pour fire */

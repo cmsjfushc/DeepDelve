@@ -152,7 +152,7 @@ deepBoss({k:'archiv',chase:'tome',name:'THE ARCHIVIST',title:'Keeper of Your Las
     pages:{w:28,len:34,c:'w',p:'cast',act(e,c){if(e.t===2||e.t===18||e.ph2&&e.t===30){sfx('swing',e.x);aimFan(c.cx+e.face*12,e.y+16,e.ph2?7:5,.2,2.7,{s:'page',c:'255,225,150',d:c.d(.5),br:1})}}},
     quills:{w:32,len:34,c:'r',p:'raise',on(e,c){sfx('bell');const n=e.ph2?15:11,d=pick([-1,1]);for(let i=0;i<n;i++)dropAt(c,(d>0?c.L+14:c.R-14)+d*i*(c.R-c.L-28)/(n-1),24+i*7,{s:'quill',w:8,h:24,d:c.d(.65),c:'255,120,110'})}},
     tome:{w:34,len:40,c:'w',p:'over',move:1,drift(e,c){hover(e,c.px-(Math.sign(c.dx)||1)*70,c.fy-92,.2,2.6)},on(e,c){const a=Math.atan2(c.py-c.cy,c.dx);e.vx=Math.cos(a)*6;e.vy=Math.sin(a)*6;sfx('swoop',e.x)},act(e,c){strike(e,{x:e.x-12,y:e.y+4,w:e.w+24,h:e.h},e.dmg);if(e.y+e.h>=c.fy-3&&!e.n){e.n=1;e.vy=0;doShake(9);sfx('smash',e.x);floorWave(e,c,'gold',2.6,16,.5)}if(e.t>16){e.vx*=.88;e.vy*=.88}else{e.vx/=.97;e.vy/=.97}}},
-    script:{w:38,len:74,c:'r',p:'raise',rest:1.3,on(e,c){sfx('bell');doShake(6);const n=10;for(let i=0;i<n;i++){const a=i/n*6.283;dShot({k:'orb',s:'page',x:c.px+Math.cos(a)*92,y:c.py-26+Math.sin(a)*58,vx:0,vy:0,wt:40+i*6,sp:4,r:4.4,life:130,d:c.d(.5),c:'255,225,150',br:1,gh:1})}},act(e,c){if(e.t===10||e.t===44)dShot({k:'nova',x:c.cx,y:c.cy,r:8,v:2.7,max:260,d:c.d(.7),c:'255,205,110',red:1})}}}});
+    script:{w:38,len:108,c:'r',p:'raise',rest:1.3,on(e,c){sfx('bell');doShake(6);const n=10;for(let i=0;i<n;i++){const a=i/n*6.283;dShot({k:'orb',s:'page',x:c.px+Math.cos(a)*92,y:c.py-26+Math.sin(a)*58,vx:0,vy:0,wt:40+i*6,sp:4,r:4.4,life:130,d:c.d(.5),c:'255,225,150',br:1,gh:1})}},act(e,c){if(e.t===4||e.t===100)dShot({k:'nova',x:c.cx,y:c.cy,r:8,v:2.7,max:260,d:c.d(.7),c:'255,205,110',red:1})}}}});
 
 /* ---------- 9 · THE CLOCKMAKER'S HEART ---------- */
 deepBoss({k:'engine',chase:'ram',name:'OLD GRINDER',title:'The Engine That Dug the Deeps',col:'255,180,80',w:50,h:44,hp:5200,dmg:44,poise:320,blood:'#ffc060',spd:.6,nr:90,rise:'drop',
@@ -175,7 +175,8 @@ deepBoss({k:'cardinal',chase:'tide',name:'THE CRIMSON CARDINAL',title:'Who Drink
     reap:{w:30,len:18,c:'w',p:'sweep',next:'reap',nMax:2,nx1:1,move:1,on(e){e.vx=e.face*4.6;sfx('swingBig',e.x);burst(e.x+e.w/2+e.face*40,e.y+26,'#ff5068',12,{sp:2.4,glow:1,life:16,streak:1})},act(e){strike(e,front(e,70,40,6),e.dmg);e.vx=appr(e.vx,0,.3);if(e.n>=1&&!e.ph2)e.n=2}},
     tide:{w:32,len:24,c:'r',p:'over',on(e,c){doShake(9);sfx('smash',e.x);sfx('splash',e.x);floorWave(e,c,'blood',3.1,28,.65);if(e.ph2)floorWave(e,c,'blood',1.9,20,.5)}},
     rain:{w:34,len:40,c:'r',p:'raise',on(e,c){sfx('hex',e.x);const n=e.ph2?14:10;for(let i=0;i<n;i++)dropAt(c,c.px+rf(-130,130),26+i*6,{s:'blood',w:9,h:17,d:c.d(.55),c:'255,70,90',sts:'bleed'})}},
-    choir:{w:40,len:86,c:'r',p:'raise',rest:1.3,on(e){sfx('bell');doShake(8)},act(e,c){if(e.t===4||e.t===30||e.t===56){sfx('bell');dShot({k:'nova',x:c.cx,y:c.cy,r:8,v:2.5,max:280,d:c.d(.7),c:'255,70,90',red:1})}if(e.t%14===8&&e.t<70)dShot({k:'orb',s:'blood',x:c.cx,y:e.y,vx:rf(-2,2),vy:-2,hm:.05,r:4.6,life:230,d:c.d(.5),c:'255,70,90',br:1})}}}});
+    // rings start 96 frames apart: a roll takes up to 72 to recharge, and rolling in brings the next ring sooner
+    choir:{w:40,len:108,c:'r',p:'raise',rest:1.3,on(e){sfx('bell');doShake(8)},act(e,c){if(e.t===4||e.t===100){sfx('bell');dShot({k:'nova',x:c.cx,y:c.cy,r:8,v:2.5,max:280,d:c.d(.7),c:'255,70,90',red:1})}if(e.t%14===8&&e.t<80)dShot({k:'orb',s:'blood',x:c.cx,y:e.y,vx:rf(-2,2),vy:-2,hm:.05,r:4.6,life:230,d:c.d(.5),c:'255,70,90',br:1})}}}});
 
 /* ---------- 11 · THE PRISM WYRM ---------- */
 deepBoss({k:'wyrm',chase:'swoop',name:'THE PRISM WYRM',title:'It Sings the Walls Awake',col:'170,200,255',w:34,h:26,hp:5000,dmg:51,poise:260,fly:1,blood:'#c8b0ff',nr:60,gap:44,rise:'fade',
@@ -234,7 +235,7 @@ deepBoss({k:'first',chase:'sweep',name:'THE FIRST KING',title:'Who Was Here Befo
     swords:{w:31,len:40,c:'w',p:'cast',on(e,c){sfx('bell');const n=e.ph3b?10:e.ph2?8:6;for(let i=0;i<n;i++)dShot({k:'orb',s:'sword',x:spot(c,c.cx+(i-(n-1)/2)*26,12),y:Math.max(3*TS+16,e.y-18-Math.sin(i/(n-1)*Math.PI)*16),vx:0,vy:0,wt:26+i*9,sp:5.4,r:4.6,life:160,d:c.d(.5),c:'255,215,110',gh:1})}},
     decree:{w:35,len:66,c:'r',p:'raise',act(e,c){if(e.t===2||e.t===36){const o=e.t>2?22:0;for(let i=-3;i<=3;i++)pilAt(c,c.px+i*44+o,32,{s:'gold',h:78,w:22,d:c.d(.75),c:'255,205,90',sts:'burn'})}}},
     eclipse:{w:44,len:170,c:'r',p:'raise',rest:1.6,on(e,c){sfx('phase2',e.x);doShake(12);e.nostun=1;const x=(c.L+c.R)/2,y=3*TS+22,s=pick([-1,1]);for(let i=0;i<4;i++)dShot({k:'beam',x,y,a:.35+i*.82,da:s*.0055,len:420,w:8,warn:44,wm:44,act:84,d:c.d(.7),c:'255,190,80'})},
-      act(e,c){if(e.t===20||e.t===70||e.t===120)dShot({k:'nova',x:(c.L+c.R)/2,y:3*TS+22,r:6,v:2.2,max:380,d:c.d(.65),c:'255,215,110',red:1});if(e.ph3b&&e.t%30===10)pilAt(c,c.px,32,{s:'gold',h:78,w:22,d:c.d(.7),c:'255,205,90'})}}}});
+      act(e,c){if(e.t===20||e.t===116)dShot({k:'nova',x:(c.L+c.R)/2,y:3*TS+22,r:6,v:2.2,max:380,d:c.d(.65),c:'255,215,110',red:1});if(e.ph3b&&e.t%30===10)pilAt(c,c.px,32,{s:'gold',h:78,w:22,d:c.d(.7),c:'255,205,90'})}}}});
 
 /* ---------- bodies ---------- */
 const dEyes=(g,L,c,r=1)=>{if(TINT||CUR_E&&CUR_E.eyes===0)return;g.save();g.globalCompositeOperation='lighter';for(const[x,y]of L){dGlow(g,x,y,r*5,c,.75);g.fillStyle='#fff';g.beginPath();g.arc(x,y,r*.75,0,6.283);g.fill()}g.restore()};
