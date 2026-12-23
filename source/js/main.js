@@ -7,7 +7,7 @@ function tick(){
   if(pressed.has('M'))toggleMute();
   tk++;
   if(pressed.has('P')&&treeOpen){closeTree();pressed.delete('P')}
-  if(atCamp()&&!treeOpen){for(const[i,k]of['c1','c2','c3','c4','c5','c6','c7','c8','c9'].entries())if(pressed.has(k)){selCls=Object.keys(CLS)[i];buildHub()}if(pressed.has('En')){pressed.clear();startRun(selCls,(save.cp&&save.cp[selCls])||1);return}}
+  if(atCamp()&&!treeOpen){for(const[i,k]of['c1','c2','c3','c4','c5','c6','c7','c8','c9'].entries())if(pressed.has(k)){selCls=Object.keys(CLS)[i];buildHub()}if(pressed.has('En')){pressed.clear();newRun(selCls,(save.cp&&save.cp[selCls])||1);return}}
   if(pressed.has('T')&&!paused&&(mode==='play'||atCamp())){treeOpen?closeTree():openTree()}
   if(pressed.has('P')){if(treeOpen)closeTree();else if(mode==='play')setPaused(!paused)}
   if(paused||treeOpen){pressed.clear();return}
@@ -23,7 +23,7 @@ function tick(){
   if(vq){vq.t++;if(vq.t===70)bossReward();if(vq.t===110&&ARN){ARN.opening=1;for(let y=3;y<ARN.fy;y++)tl[y*LW+ARN.gx]=0;sfx('gate')}if(vq.t>220)vq=null}
   if(ARN&&ARN.opening){ARN.gate=appr(ARN.gate,0,.025);if(!ARN.gate)ARN.opening=0}
   if(slowT>0)slowT--;
-  if(stop>0){stop--;return}
+  if(stop>0){stop--;eachP(p=>{if(p.state==='roll')p.rollStart++});return}/* a freeze (a hireling's kill, say) doesn't use up a roll's safe frames */
   if(mode==='play'&&ARN&&!bi&&boss&&boss.sleep&&pl.x>ARN.trig&&pl.state!=='dead'&&pl.state!=='roll')startIntro();
   if(bi){updIntro();if(pl.state==='cine'){pl.vx=appr(pl.vx,bi&&bi.t<24?1.3:0,.12);pl.face=bi&&bi.t<24?1:Math.sign(boss.x-pl.x)||1}}
   if(mode==='play'||mode==='dead'||mode==='win'){

@@ -7,7 +7,7 @@ const RELICS=[
  {id:'vcrown',n:'Vermin Crown',d:'+25 maximum health.',ic:'crown',c:'#9ab05a',boss:1,st:s=>{s.hp+=25}},
  {id:'censer',n:"Abbot's Censer",d:'Your special recharges 30% faster.',ic:'bell',c:'#7ae08c',boss:1,st:s=>{s.spCd*=.7}},
  {id:'fang',n:'Whetted Fang',d:'+8% critical chance.',ic:'tooth',c:'#e8e0c8',st:s=>{s.crit+=.08}},
- {id:'buckle',n:'Iron Buckle',d:'+2 armor.',ic:'buckle',c:'#8a8e96',st:s=>{s.armor+=2}},
+ {id:'buckle',n:'Iron Buckle',d:'+2 armor, and you take 5% less damage.',ic:'buckle',c:'#8a8e96',st:s=>{s.armor+=2;s.taken*=.95}},
  {id:'hare',n:"Hare's Foot",d:'+10% run speed.',ic:'foot',c:'#c8b090',st:s=>{s.spd*=1.1}},
  {id:'sand',n:'Hourglass Sand',d:'Your dodge roll recharges 20% faster.',ic:'glass',c:'#e0c070',st:s=>{s.rollCd*=.8}},
  {id:'leech',n:'Leech Tooth',d:'Every kill heals 2.',ic:'tooth',c:'#c05050',st:s=>{s.life+=2}},
@@ -24,10 +24,10 @@ const RELICS=[
  {id:'mirror',n:'Cracked Mirror',d:'+20% damage, but you take 15% more.',ic:'mirror',c:'#b0c0d0',cursed:1,st:s=>{s.dmg+=.2;s.taken*=1.15}},
  {id:'eye',n:'Glass Eye',d:'+15% critical chance, −15 maximum health.',ic:'eye',c:'#7ab0e0',cursed:1,st:s=>{s.crit+=.15;s.hp-=15}},
  {id:'flask',n:'Spare Flask',d:'Carry one more flask (and it comes full).',ic:'flask',c:'#e05a6a',once:p=>{p.potMax++;p.pot++}},
- {id:'coin',n:'Lucky Coin',d:'Gain 60 gold now, and chests drop more coins.',ic:'coin',c:'#f0c850',once:p=>{p.gold+=60}},
+ {id:'coin',n:'Lucky Coin',d:'Gain gold now (more on deeper floors), and chests drop more coins.',ic:'coin',c:'#f0c850',once:p=>{const n=merPrice(60);p.gold+=n;num(p.x+5,p.y-22,'+'+n+' gold','#ffd24a',1.1)}},
  {id:'bell',n:"Pilgrim's Bell",d:'Slowly regain health while no foe is near.',ic:'bell',c:'#c9a24a'},
  {id:'keg',n:"Warden's Ember",d:'Slain foes leave a keg that bursts a moment later.',ic:'ember',c:'#e0502a',st:s=>{s.bombs=1}},
- {id:'dirt',n:'Grave Dirt',d:'Foes have 8% less health.',ic:'pouch',c:'#5a4a3a',st:s=>{s.foeHp*=.92}},
+ {id:'dirt',n:'Grave Dirt',d:'Foes have 12% less health.',ic:'pouch',c:'#5a4a3a',st:s=>{s.foeHp*=.88},once:()=>foeCut(.88)},
  {id:'dice',n:'Bone Dice',d:'+5% damage, +5% crit, +5% run speed.',ic:'dice',c:'#e8dcc0',st:s=>{s.dmg+=.05;s.crit+=.05;s.spd*=1.05}},
  {id:'scrown',n:'Shattered Crown',d:'+30% special damage, special recharges 15% faster.',ic:'crown',c:'#c9a24a',st:s=>{s.spDmg+=.3;s.spCd*=.85}},
  {id:'purse',n:"Miser's Purse",d:'Chests burst with twice the coins.',ic:'pouch',c:'#c9a24a'},
@@ -45,9 +45,15 @@ function giveRelic(id,x,y){
   if(!pl.rel)pl.rel=[];if(pl.rel.includes(id))return false;const R=RELIC[id];pl.rel.push(id);pl.relics=(pl.relics||[]).concat(R.n);R.once?.(pl);restat();
   toast(R.n+(R.cursed?' (cursed)':''),R.d);sfx('relic');rings.push({x,y,r:44,t:0,c:R.cursed?'200,60,60':'230,200,120'});burst(x,y,R.c,24,{sp:2.2,glow:1,g:-.04,life:36});hudKey='';relKey='';
   if(save){save.relicsSeen=save.relicsSeen||{};if(!save.relicsSeen[id]){save.relicsSeen[id]=1;saveGame()}}return true}
-function randRelic(cursedOk=true){const own=new Set(pl.rel||[]);const L=RELICS.filter(r=>!r.boss&&!own.has(r.id)&&(cursedOk||!r.cursed));return L.length?pick(L).id:null}
+/* foes already on the floor (new floors get this through cardOnFloor) */
+function foeCut(m){if(m!==1)for(const e of enemies)if(!e.dead&&!ET[e.k].isBoss){e.max=Math.max(1,Math.round(e.max*m));e.hp=Math.min(e.max,Math.max(1,Math.round(e.hp*m)))}}
+/* would this relic do anything for this hero right now? Not Raven Fletching for a sword, not Thorn Ring on top of Thorned Mail */
+function relFits(id){const R=RELIC[id],f=fam(pl);if(!R)return false;if((pl.rel||[]).includes(id))return false;
+  if(id==='fletch'&&f!=='ranger'||id==='coal'&&f==='pyro'||id==='rime'&&(f==='ranger'||f==='pyro')||id==='feather'&&pl.phx)return false;
+  if(R.st&&pl.st){const s={...pl.st};R.st(s,pl);return JSON.stringify(s)!==JSON.stringify(pl.st)}return true}
+function randRelic(cursedOk=true){const L=RELICS.filter(r=>!r.boss&&(cursedOk||!r.cursed)&&relFits(r.id));return L.length?pick(L).id:null}
 {const _g=grab;grab=function(it){
-  if(it.k==='relic'){const id=it.rid||(it.rel!=null?BOSS_RELIC[it.rel]:null)||randRelic();if(id)giveRelic(id,it.x+5,it.y+5);else{dropCoins(it.x+5,it.y,25)}return}
+  if(it.k==='relic'){const id=it.rid||(it.rel!=null?BOSS_RELIC[it.rel]:null)||randRelic();if(!id||!giveRelic(id,it.x+5,it.y+5))dropCoins(it.x+5,it.y,25);return}
   return _g(it)}}
 // chests: a small chance of a relic, strongboxes more often
 {const _oc=openChest;openChest=function(c){const was=c.open;_oc(c);if(was||c.wall||!c.open)return;
@@ -56,17 +62,16 @@ function randRelic(cursedOk=true){const own=new Set(pl.rel||[]);const L=RELICS.f
 // the Peddler keeps one relic under the counter
 if(typeof merStock==='function'){const _ms=merStock;merStock=function(){const L=_ms();const id=randRelic(false);if(id)L.splice(3,0,{k:'relic',n:RELIC[id].n,d:RELIC[id].d,p:merPrice(110),rid:id});return L}
   const _bw=buyWare;buyWare=function(i){const it=MER.stock[i];if(it&&it.k==='relic'&&!it.sold&&pl.gold>=it.p){
-    if((pl.rel||[]).includes(it.rid)){/* picked up elsewhere since the stock was made: sell another, or nothing, never charge for a relic you hold */const id=randRelic(false);if(!id){it.sold=1;sfx('deny');buildShop();return}it.rid=id;it.n=RELIC[id].n;it.d=RELIC[id].d}
+    if((pl.rel||[]).includes(it.rid)&&!freshWare(it)){it.sold=1;sfx('deny');buildShop();return}
     pl.gold-=it.p;it.sold=1;if(RS)RS.spent=(RS.spent||0)+it.p;sfx('coin');giveRelic(it.rid,pl.x+5,pl.y+5);merLine('buy');buildShop();return}return _bw(i)}
-  const _dw=drawWare;drawWare=function(g,it){if(it.k==='relic'){g.setTransform(6,0,0,6,0,0);drawRelicIcon(g,RELIC[it.rid],16);return}return _dw(g,it)}}
+  const _dw=drawWare;drawWare=function(g,it){if(it.k==='relic'){g.setTransform(6,0,0,6,0,0);drawRelicIcon(g,RELIC[it.rid]||{c:'#e0c070',ic:'coin'},16);return}return _dw(g,it)}}
 /* Pilgrim's Bell regen and Phoenix Feather */
 {const _t=tick;tick=function(){const r=_t();if(!pl||mode!=='play'||paused||titleOn)return r;
   if(tk%45===0)eachP(()=>{if(hasRelic('bell')&&pl.hp>0&&pl.hp<pl.max&&!enemies.some(e=>!e.dead&&!e.hide&&Math.abs(e.x-pl.x)<170)){pl.hp=Math.min(pl.max,pl.hp+1);hudKey=''}});
   return r}}
-{const _h=hurtPlayer;hurtPlayer=function(d,fromX,trap){const r=_h(d,fromX,trap);
-  if(pl.hp<=0&&hasRelic('feather')&&!pl.phx){pl.phx=1;pl.hp=Math.ceil(pl.max/2);pl.state=pl.state==='dead'?'normal':pl.state;if(mode==='dead')mode='play';pl.inv=90;
+function featherRise(){pl.phx=1;pl.hp=Math.ceil(pl.max/2);pl.state=pl.state==='dead'?'normal':pl.state;if(mode==='dead')mode='play';pl.inv=90;
     pl.rel.splice(pl.rel.indexOf('feather'),1);relKey='';hudKey='';sfx('legend');flashW=10;burst(pl.x+5,pl.y+8,'#ff9a3a',50,{sp:3.4,glow:1,g:-.05,life:50});rings.push({x:pl.x+5,y:pl.y+8,r:70,t:0,c:'255,150,60'});toast('Phoenix Feather','You rise again')}
-  return r}}
+{const _h=hurtPlayer;hurtPlayer=function(d,fromX,trap){const r=_h(d,fromX,trap);if(pl.hp<=0&&hasRelic('feather')&&!pl.phx)featherRise();return r}}
 /* ---------- icons ---------- */
 function drawRelicIcon(g,R,sz){
   const c=R.c;g.save();g.translate(sz/2,sz/2);const s=sz/16;g.scale(s,s);g.lineJoin='round';

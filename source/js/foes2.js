@@ -107,7 +107,7 @@ DRAW.revenant=(g,e,al)=>{
   g.restore();
 };
 DRAW.bloat=(g,e,al)=>{
-  const sw=e.st==='swell'?eOut(clamp((e.t+al)/42,0,1)):0,jit=sw?Math.sin((tk+al)*2.3)*sw*1.2:0,ph=(tk+al+e.ph)*.4*Math.min(1.5,Math.abs(e.vx)+.3);
+  const sw=e.st==='swell'?eOut(clamp((e.t+al)/42,0,1)):0,jit=sw?Math.sin((tk+al)*2.3)*sw*1.2:0,ph=e.ph+stride(e,al,.4,1.5,1,.3);
   if(e.dead)g.scale(1+e.dt*.04,1-e.dt*.03);g.scale(e.face,1);g.translate(jit,0);
   for(const[lx,p]of[[-5,0],[-2,Math.PI],[2,0],[5,Math.PI]]){const s=Math.sin(ph+p)*1.4;limb(g,[[lx,-4],[lx+s,-1.6],[lx+s*1.5,0]],1.1,'#3a3228')}
   const R=1+sw*.45,by=-8-sw*2;
@@ -158,7 +158,7 @@ DRAW.imp=(g,e,al)=>{
     const gr=g.createRadialGradient(3,-8.4,0,3,-8.4,r*2.2);gr.addColorStop(0,'rgba(255,240,180,1)');gr.addColorStop(.4,'rgba(255,140,40,.8)');gr.addColorStop(1,'rgba(255,60,20,0)');g.fillStyle=gr;g.fillRect(3-r*2.2,-8.4-r*2.2,r*4.4,r*4.4);g.globalCompositeOperation='source-over'}
 };
 DRAW.golem=(g,e,al)=>{
-  g.scale(e.face,1);const s=e.st,t=e.t+al,ph=(tk+al+e.ph)*.16*Math.min(1.5,Math.abs(e.vx)*3+.15);
+  g.scale(e.face,1);const s=e.st,t=e.t+al,ph=e.ph+stride(e,al,.16,1.5,3,.15);
   let arm=.25,lean=0,open=0;
   if(s==='slamW'){const q=eOut(clamp(t/40,0,1));arm=.25+q*2.7;lean=-.15*q}
   if(s==='slam'){const q=eOut(clamp(t/4,0,1));arm=2.95-q*2.6;lean=.3*q}
@@ -186,8 +186,9 @@ Object.assign(AI,{
  xbow(e,dx,dy,adx){
   if(!e.aggro)return patrol(e,.8);
   const d=Math.sign(dx)||e.face;
-  if(e.st==='walk'){if(adx<90)walk(e,-d,.9);else if(adx>200)walk(e,d,.8);else e.vx=appr(e.vx,0,.2);e.face=d;
-    if(e.cd===0&&adx<260&&Math.abs(dy)<60){e.st='aimW';e.t=0;e.vx=0;sfx('xload',e.x)}}
+  const ready=e.cd===0&&e.onGround,sees=!ready||seeP(e);
+  if(e.st==='walk'){if(!sees)walk(e,d,.8);else if(adx<90)walk(e,-d,.9);else if(adx>200)walk(e,d,.8);else e.vx=appr(e.vx,0,.2);e.face=d;
+    if(ready&&sees&&adx<260&&Math.abs(dy)<60){e.st='aimW';e.t=0;e.vx=0;sfx('xload',e.x)}}
   else if(e.st==='aimW'){e.vx=appr(e.vx,0,.3);
     if(e.t<40){e.face=d;e.tx=pl.x+5;e.ty=pl.y+12}
     const sx=e.x+e.w/2+e.face*9,sy=e.y+9;e.aimA=clamp(Math.atan2(e.ty-sy,(e.tx-sx)*e.face),-.9,.9);
@@ -199,7 +200,7 @@ Object.assign(AI,{
   const d=Math.sign(dx)||e.face;
   if(e.st==='walk'){if(adx<80)walk(e,-d,1.1);else if(adx>170)walk(e,d,.9);else e.vx=appr(e.vx,0,.2);e.face=d;
     if(e.cd===0){const t=enemies.find(q=>q!==e&&!q.dead&&!q.sleep&&!q.hide&&!ET[q.k].isBoss&&q.hp<q.max&&Math.abs(q.x-e.x)<150&&Math.abs(q.y-e.y)<80);
-      if(t){e.st='heal';e.t=0;e.tgt=t.id;e.vx=0;sfx('healW',e.x)}else if(adx<220){e.st='hexW';e.t=0;e.vx=0}}}
+      if(t){e.st='heal';e.t=0;e.tgt=t.id;e.vx=0;sfx('healW',e.x)}else if(!seeP(e)){walk(e,d,.9);e.face=d}else if(adx<220){e.st='hexW';e.t=0;e.vx=0}}}
   else if(e.st==='heal'){e.vx=appr(e.vx,0,.3);const t=enemies.find(q=>q.id===e.tgt);
     if(!t||t.dead||e.t>=80){e.st='walk';e.t=0;e.cd=ri(70,100);return}
     e.face=Math.sign(t.x-e.x)||e.face;
@@ -225,9 +226,9 @@ Object.assign(AI,{
   if(e.st==='pile'){e.vx=appr(e.vx,0,.3);if(e.t>=220){e.st='rise';e.t=0;sfx('rise',e.x)}return}
   if(e.st==='rise'){e.vx=0;if(e.t>=36){e.st='walk';e.t=0;e.pile=0;e.nostun=0;e.hp=Math.round(e.max*.6);e.cd=40;burst(e.x+e.w/2,e.y+e.h-4,'#cfc6ae',10,{sp:1.6,life:20})}return}
   if(!e.aggro)return patrol(e,.8);
-  if(e.st==='walk'){walk(e,Math.sign(dx)||e.face,.85);if(adx<30&&Math.abs(dy)<24&&e.cd===0){e.st='wind';e.t=0;e.vx=0}}
+  if(e.st==='walk'){closeIn(e,dx,.85);if(adx<30&&Math.abs(dy)<24&&e.cd===0){e.st='wind';e.t=0;e.vx=0}}
   else if(e.st==='wind'){e.vx=appr(e.vx,0,.3);if(e.t>=22){e.st='slash';e.t=0;e.hit=false;e.vx=e.face*2.4;sfx('swing',e.x)}}
-  else if(e.st==='slash'){strike(e,front(e,18,20,2),e.dmg);if(e.t>=10){e.st='rest';e.t=0}}
+  else if(e.st==='slash'){if(blocked(e,e.face))e.vx=0;strike(e,front(e,18,20,2),e.dmg);if(e.t>=10){e.st='rest';e.t=0}}
   else{e.vx=appr(e.vx,0,.2);if(e.t>=30){e.st='walk';e.t=0;e.cd=50}}},
  banshee(e,dx,dy,adx){
   const cx=e.x+e.w/2,cy=e.y+e.h/2,tx=pl.x+5,ty=pl.y+6,solidSt=e.st==='screamW'||e.st==='scream'||e.st==='rest';

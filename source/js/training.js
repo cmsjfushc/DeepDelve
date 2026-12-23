@@ -35,10 +35,10 @@ const MOVES={
  pyro:['Tap attack: firebolt (burns)','Hold attack: flamethrower','Attack with a foe in your face: fire burst','{S}: Flame Nova'],
  cave:['Tap attack: club, club, overhead smash','Hold attack: throw a boulder that bursts','Every hit you give or take builds Rage: more damage','A perfect dodge makes you angry too','{S}: Primal Roar (scatters and stuns foes)'],
  rogue:['Tap attack: fast dagger combo (bleeds)','Hold attack: lunge','Hit a foe from behind: backstab','{S}: Smoke Bomb (vanish)']};
-function signText(cls){const all=[...MOVES[cls],'{D} + attack in the air: down-strike, bounce off foes','{O} in the air: air dodge','Roll just as a blow lands: perfect dodge',(onPad()||onTouch()?'{P}':'Esc')+': leave the yard'];
+function signText(cls){const all=onTouch()?[...MOVES[cls],'{P}: leave the yard']:[...MOVES[cls],'{D} + attack in the air: down-strike, bounce off foes','{O} in the air: air dodge','Roll just as a blow lands: perfect dodge',(onPad()||onTouch()?'{P}':'Esc')+': leave the yard'];
   return all.map(s=>s.replace(/\{(\w)\}/g,(_,k)=>kp(k)))}
 function showSign(on){let el=$('tsign');if(!on){if(el)el.remove();return}if(!el){el=document.createElement('div');el.id='tsign';$('frame').append(el)}
-  const h=document.createElement('b');h.textContent='Training yard · '+CLS[pl.cls].name;el.replaceChildren(h,...signText(pl.cls).map(s=>{const d=document.createElement('span');d.textContent=s;return d}))}
+  const h=document.createElement('b');h.textContent='Training yard, '+CLS[pl.cls].name+(onTouch()?' (nothing here can kill you)':'');el.replaceChildren(h,...signText(pl.cls).map(s=>{const d=document.createElement('span');d.textContent=s;return d}))}
 function genTraining(){
   LW=60;vq=null;bi=null;seedL=4242;tl=new Uint8Array(LW*LH);gnd=new Int16Array(LW).fill(-1);ceil=new Int16Array(LW);
   enemies=[];proj=[];coins=[];pickups=[];chests=[];torches=[];plats=[];banners=[];parts=[];texts=[];ghosts=[];boss=null;chunks=new Map();decals=[];door=null;hazards=[];fx2=[];
@@ -54,7 +54,7 @@ function genTraining(){
   pl.cape=mkChain(7,pl.x,pl.y+6,3.1);pl.plume=mkChain(4,pl.x,pl.y-2,2.3);
   cam.x=cam.px=clamp(pl.x-VW/2,0,LW*TS-VW);cam.y=cam.py=clamp(pl.y-VH*.55,0,LH*TS-VH);$('bossbar').hidden=true}
 let trainGo=false;
-function startTraining(cls){training=true;trainGo=true;startRun(cls,1);trainGo=false;genTraining();pl.pot=pl.potMax;toast('Training yard','Nothing here can kill you. Pause to leave.');showSign(true)}
+function startTraining(cls){training=true;trainGo=true;startRun(cls,1);trainGo=false;genTraining();pl.pot=pl.potMax;if(!onTouch())toast('Training yard','Nothing here can kill you. Pause to leave.');showSign(true)}
 function leaveTraining(){training=false;showSign(false);setPaused(false);mode='dead';$('hud').hidden=true;$('bossbar').hidden=true;
   $('ovt').textContent='Camp';$('ovt').style.color='#c9a24a';$('ovp').textContent='Back from the training yard. Arm yourself and descend.';$('runstats').hidden=true;buildHub();$('ov').hidden=false}
 /* no rewards, no deaths, no achievements in the yard */

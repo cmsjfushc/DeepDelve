@@ -18,6 +18,7 @@ Object.assign(floorCause,{drown:'Drowned in the crypt'});
   if(WATER&&p&&mode==='play'&&p.state==='normal'&&!(ARN&&p.x>ARN.l-20)&&p.y+p.h-waterY()>16){
     p.jb=0;p.jumped=0;const want=held.J?-1.5:held.D?1.5:.5;
     p.vy=clamp(p.vy,-2.2,2.2);p.vy+=(want-p.vy)*.22-(want<0?FEEL.gUpHeld:FEEL.gDown);p.vx*=.93;p.swim=1;
+    if(SET.tips!==false&&PLAYERS.length<2){const F=tutState().f;if(!F.swim){F.swim=1;saveGame();toast('You are swimming','Hold '+kp('J')+' to swim up. The bubbles over your head are your breath.')}}
     if(tk%18===0)parts.push({x:p.x+rf(1,p.w-1),y:p.y+rf(0,6),vx:rf(-.1,.1),vy:-rf(.4,.8),g:0,life:26,max:26,c:'rgba(210,245,250,.6)',s:1.1,fric:1})}
   else if(p)p.swim=0;
   return _up.apply(this,arguments)}}

@@ -263,16 +263,16 @@ function mpBackToLobby(){
 {const _g=grant;grant=function(id){if(isHost()&&pl&&pl.inp&&pl.inp.src==='net'){const L=NET.peers.get(pl.lid);if(L)netSend(L,{t:'ach',id});return}return _g(id)}}
 MPH.ach=(L,m)=>{if(isClient()&&m.id)grant(m.id)};
 {const _u=updProj;updProj=function(){ONL.sim++;return _u()}}// steps the world really moved (not while a hard hit holds it)
-/* the host's own menus never stop the world for the others: with Settings, skills, records, an event or the pause menu open,
+/* the host's own menus never stop the world for the others: with Settings, skills, records or the pause menu open (mpfix2.js does the shop and events),
    the game goes on and the host's hero stands still. This has to wrap every other tick, so it goes on last, once all scripts are in. */
-const hostMenu=()=>paused||treeOpen||setOpen||achOpen||evOpen;
-function closeHostMenus(){if(setOpen)closeSettings();if(achOpen)closeAch();if(evOpen)closeEv();if(treeOpen)closeTree();if(paused)setPaused(false)}
+const hostMenu=()=>paused||treeOpen||setOpen||achOpen;
+function closeHostMenus(){if(setOpen)closeSettings();if(achOpen)closeAch();if(treeOpen)closeTree();if(paused)setPaused(false)}
 addEventListener('DOMContentLoaded',()=>{const _t=tick;tick=function(){
   if(!(isHost()&&hostMenu()&&(mode==='play'||mode==='trans')&&!duelOn()&&coopOthers()))return _t.apply(this,arguments);
   pollPad();if(pressed.has('M'))toggleMute();
-  if(pressed.has('P')||pressed.has('T')&&treeOpen){if(setOpen)closeSettings();else if(achOpen)closeAch();else if(evOpen)closeEv();else if(treeOpen)closeTree();else setPaused(false)}
+  if(pressed.has('P')||pressed.has('T')&&treeOpen){if(setOpen)closeSettings();else if(achOpen)closeAch();else if(treeOpen)closeTree();else setPaused(false)}
   pressed.clear();if(!hostMenu())return _t.apply(this,arguments);
-  const kb={...held},open=[paused,treeOpen,setOpen,achOpen,evOpen],pp=pollPad;for(const k in held)held[k]=false;
-  paused=treeOpen=setOpen=achOpen=evOpen=false;pollPad=()=>{};
+  const kb={...held},open=[paused,treeOpen,setOpen,achOpen],me=PLAYERS.find(p=>!(p.inp&&p.inp.src==='net')),pp=pollPad;for(const k in held)held[k]=false;
+  paused=treeOpen=setOpen=achOpen=false;pollPad=()=>{};
   try{return _t.apply(this,arguments)}
-  finally{pollPad=pp;Object.assign(held,kb);[paused,treeOpen,setOpen,achOpen,evOpen]=open;if(picking||mode!=='play'&&mode!=='trans')closeHostMenus()}}});
+  finally{pollPad=pp;Object.assign(held,kb);[paused,treeOpen,setOpen,achOpen]=open;if(me)me.idle=me.away=0;if(picking||mode!=='play'&&mode!=='trans')closeHostMenus()}}});

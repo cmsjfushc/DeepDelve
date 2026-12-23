@@ -46,7 +46,7 @@ function burst(x,y,c,n,o={}){
 }
 function num(x,y,v,c,sc=1){if(texts.length>=36)texts.shift();texts.push({x,y,s:String(v),c,sc,life:46,vy:-1.3})}
 function doShake(a){if(a>=3)padRumble(Math.min(1,a/16),60+a*12,Math.min(1,a/9));if(!RM&&SET.shake)shake=Math.max(shake,a)}
-function toast(t,sub=''){const el=$('toast');el.textContent=t;if(sub){const s=document.createElement('small');s.textContent=sub;el.append(s)}el.classList.remove('on');void el.offsetWidth;el.classList.add('on')}
+function toast(t,sub=''){const el=$('toast');el.textContent=t;if(sub){const s=document.createElement('small');s.textContent=sub;el.append(s)}el.classList.remove('on');el.classList.toggle('menu',mode!=='play'&&mode!=='trans'&&(!$('ov').hidden||!$('title').hidden||!$('achs').hidden));/* in the menus it needs its own box, over them */void el.offsetWidth;el.classList.add('on')}
 /* a big drop is a few fat coins, not hundreds of loose ones: each coin carries a value `v` (many coins on a floor lagged slow computers) */
 function dropCoins(x,y,n){n=Math.round(n*((pl&&pl.st&&pl.st.goldX)||1));if(n<=0)return;const k=Math.min(n,depth>=17?4:6),base=Math.floor(n/k);let extra=n-base*k;
   for(let i=0;i<k;i++){const v=base+(i<extra?1:0);if(!v)continue;
