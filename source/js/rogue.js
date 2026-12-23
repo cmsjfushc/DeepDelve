@@ -89,13 +89,21 @@ function rogueSpecial(p){
 function rogueSmokeTick(a){
   a.life--;if(a.life<=0)a.dead=1;const q=a.life/a.max;
   if(tk%2===0)parts.push({x:a.x+rf(-a.r,a.r)*.8,y:a.y+rf(-a.r*.4,a.r*.3),vx:rf(-.2,.2),vy:-rf(.05,.3),g:0,life:50,max:50,c:`rgba(110,104,122,${.4*q})`,s:rf(4,7),fric:1});
-  if(pl.st.choke&&tk%30===0)for(const e of enemies)if(!e.dead&&!e.sleep&&Math.hypot((e.x+e.w/2-a.x)/a.r,(e.y+e.h/2-a.y)/(a.r*.6))<1)damageEnemy(e,Math.max(2,Math.round(baseDmg()*.3)),0,0,{dot:1,c:'#9a90b0'});
+  const own=ownerOf(a)||pl;/* the smoke is the thrower's, also when player 2 throws it */
+  if(own.st.choke&&tk%30===0){const keep=pl;pl=own;try{for(const e of enemies)if(!e.dead&&!e.sleep&&Math.hypot((e.x+e.w/2-a.x)/a.r,(e.y+e.h/2-a.y)/(a.r*.6))<1)damageEnemy(e,Math.max(2,Math.round(baseDmg()*.3)),0,0,{dot:1,c:'#9a90b0'})}finally{pl=keep}}
+}
+/* around the hero, drawn by drawPl: how long you stay hidden (a ring that empties, red for the last second), and how long until you can roll after a press that came too early */
+function drawSelf(g,px,py){const p=pl;
+  if(p.invis>0&&p.state!=='dead'){if(!(p.invM>=p.invis))p.invM=p.invis;const q=p.invis/p.invM,last=p.invis<60;g.save();g.lineCap='round';g.lineWidth=2.4;g.strokeStyle='rgba(10,8,16,.55)';g.beginPath();g.arc(px,py-13,19,0,6.283);g.stroke();
+    g.lineWidth=1.3;g.strokeStyle=last?`rgba(255,120,110,${.65+.3*Math.sin(tk*.5)})`:'rgba(201,162,255,.9)';g.beginPath();g.arc(px,py-13,19,-Math.PI/2,-Math.PI/2+q*6.283);g.stroke();g.restore()}else p.invM=0;
+  if(p.rno>0&&p.state!=='dead'){const a=Math.min(1,p.rno/8),q=clamp(1-p.rcd/(p.st.rollCd||1),0,1),w=20;g.save();g.globalAlpha=a;g.fillStyle='rgba(8,8,12,.85)';g.fillRect(px-w/2-1,py+3,w+2,4);g.fillStyle=q<1?'#e0605a':'#bfe8ff';g.fillRect(px-w/2,py+4,w*q,2);g.restore()}
 }
 function drawSmoke(g,a){const q=Math.min(1,a.life/50);g.save();for(let i=0;i<6;i++){const ox=Math.sin(tk*.02+i*1.9)*a.r*.55,oy=Math.cos(tk*.017+i*2.3)*a.r*.22-4,r=a.r*(.5+hr(i,7,2)*.35),gr=g.createRadialGradient(a.x+ox,a.y+oy,0,a.x+ox,a.y+oy,r);
   gr.addColorStop(0,`rgba(96,90,108,${.42*q})`);gr.addColorStop(1,'rgba(70,66,80,0)');g.fillStyle=gr;g.fillRect(a.x+ox-r,a.y+oy-r,r*2,r*2)}g.restore()}
 Object.assign(SFX,{
  stab(){nz(.09,'bandpass',1400*vr(),3200,2,.22);tn('triangle',900*vr(),600,.05,.04)},
  smokeB(){nz(.12,'highpass',2000,1200,1,.25);nz(.8,'lowpass',900,150,1,.4,.05);tn('sine',120,60,.3,.15)},
+ noRoll(){tn('triangle',150,95,.08,.07)},
  unseen(){nz(.5,'bandpass',800,300,3,.12);tn('sine',500,250,.4,.04)}
 });
 CARDS.push(

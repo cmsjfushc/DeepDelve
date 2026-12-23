@@ -76,7 +76,7 @@ h2,h3,h4{font-weight:500}
 #sp,#rl{position:relative;padding:2px 8px;background:rgba(8,6,5,.8);border:1px solid var(--ln2);overflow:hidden;color:#f0d6ac}
 #sp i,#rl i{position:absolute;inset:0 auto 0 0;background:rgba(216,180,108,.22);display:block}
 #sp span,#rl span{position:relative}#rl{color:#d3e2ea}#rl i{background:rgba(106,166,194,.22)}#rl.cd{color:var(--dim)}
-#rl.ping{animation:ping .25s}@keyframes ping{50%{border-color:#e0605a;color:#ffa09a}}
+#rl.ping{animation:ping .5s}@keyframes ping{0%,60%{outline:2px solid #e0605a;color:#ffa09a}100%{outline:2px solid transparent}}
 #pts{color:var(--gold);animation:pulse 1.2s infinite alternate}#pts[hidden]{display:none}
 #psts{display:inline-flex;gap:4px}.sts{font-size:12px;padding:0 6px;border:1px solid var(--c);color:var(--c);background:rgba(10,8,7,.75)}.sts.fade{animation:stsF .4s steps(2) infinite}@keyframes stsF{50%{opacity:.35}}
 #wpnT{font-size:clamp(10px,1.3vw,13px);color:#dccfb4}

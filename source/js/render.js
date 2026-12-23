@@ -201,7 +201,7 @@ function drawPl(g,al){
       if(q>=1){const gr=g.createRadialGradient(hx,hy,0,hx,hy,9);gr.addColorStop(0,'rgba(255,225,150,.55)');gr.addColorStop(1,'rgba(255,225,150,0)');g.fillStyle=gr;g.fillRect(hx-9,hy-9,18,18)}g.restore()}
     g.restore();TINT=null;
   }
-  drawCharge(g,px,py);
+  drawCharge(g,px,py);drawSelf(g,px,py);
   // Rage: one ember over the Caveman's head for each point
   if(fam(pl)==='cave'&&pl.rage>0&&pl.state!=='dead'){g.save();g.globalCompositeOperation='lighter';for(let i=0;i<pl.rage;i++){g.fillStyle=pl.rage>=CAVE.rageMax?'rgba(255,110,50,.95)':'rgba(255,160,90,.75)';g.beginPath();g.arc(px+(i-(pl.rage-1)/2)*3.6,py-37,1.1,0,6.283);g.fill()}g.restore()}
   // whirlwind ring
