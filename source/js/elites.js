@@ -37,7 +37,7 @@ let booms=[];
   if(isEl(e,'volatile'))booms.push({x:cx,y:cy,t:0,d:Math.round(e.dmg*1.3)})}}
 function updBooms(){for(const b of booms){b.t++;if(b.t%8===0)sfx('tick',b.x);
   if(b.t===40){b.dead=1;sfx('boom',b.x);doShake(5);burst(b.x,b.y,'#ff9a2a',30,{sp:3,glow:1,life:26});burst(b.x,b.y,'#3a3036',12,{sp:1.4,life:40,g:-.04});rings.push({x:b.x,y:b.y,r:36,t:0,c:'255,150,60'});
-    if(Math.hypot(pl.x+5-b.x,pl.y+pl.h/2-b.y)<40)hurtPlayer(b.d,b.x);for(const e of enemies)if(!e.dead&&Math.hypot(e.x+e.w/2-b.x,e.y+e.h/2-b.y)<36)damageEnemy(e,b.d,Math.sign(e.x-b.x)||1,2,{dot:1})}}
+    eachP(()=>{if(Math.hypot(pl.x+5-b.x,pl.y+pl.h/2-b.y)<40)hurtPlayer(b.d,b.x)});for(const e of enemies)if(!e.dead&&Math.hypot(e.x+e.w/2-b.x,e.y+e.h/2-b.y)<36)damageEnemy(e,b.d,Math.sign(e.x-b.x)||1,2,{dot:1})}}
   booms=booms.filter(b=>!b.dead)}
 /* swift: shorter cooldowns and a quicker step */
 function updSwift(){for(const e of enemies){if(e.cd&&(e.cd<0||e.cd%1))e.cd=Math.max(0,Math.round(e.cd));if(e.dead||!isEl(e,'swift')||e.stun>0||e.stag>0)continue;/* whole steps only (many foes wait for cd===0): an extra tick off the cooldown every other tick, so 1.5 times as fast */if(e.cd>0&&tk%2===0)e.cd--;if(!(e.cd>=0))e.cd=0;

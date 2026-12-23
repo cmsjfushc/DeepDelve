@@ -49,7 +49,7 @@ for(const k of ['boss','gaoler','vermin','abbot']){const f=AI[k];AI[k]=function(
   if(BIGATK.includes(prev)&&e.st!==prev&&(e.st==='rest'||e.st==='walk'))e.restMin=FEEL.punish}}
 /* Vermin's plague globs */
 {const _up=updProj;updProj=function(){_up();
-  for(const b of globs){b.vy+=.16;b.x+=b.vx;b.y+=b.vy;if(tk%2===0)parts.push({x:b.x,y:b.y,vx:0,vy:0,g:0,life:12,max:12,c:'#9adf4a',s:1,glow:1,fric:1});
+  for(const b of nearEach(globs)){b.vy+=.16;b.x+=b.vx;b.y+=b.vy;if(tk%2===0)parts.push({x:b.x,y:b.y,vx:0,vy:0,g:0,life:12,max:12,c:'#9adf4a',s:1,glow:1,fric:1});
     const p=pl;if(p.state!=='dead'&&ov({x:b.x-3,y:b.y-3,w:6,h:6},p)){redNow=false;const r=hurtPlayer(b.d,b.x);if(r===true)pAddStatus('poison',1);b.dead=1}
     else if(b.y>=ARN.fy*TS-2||hitWall(b.x,b.y)){b.dead=1;fx2.push({k:'gas',x:b.x,y:ARN.fy*TS-14,r:24,life:150,max:150});burst(b.x,b.y,'#9adf4a',10,{sp:1.6,glow:1,life:20})}}
   globs=globs.filter(b=>!b.dead);for(const w of bwarn)w.life--;bwarn=bwarn.filter(w=>w.life>0)}}

@@ -17,6 +17,8 @@ const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* ---------- heroes: single-player has none in PLAYERS and uses pl alone; co-op and duels list every hero, and pl is the one being simulated or drawn right now ---------- */
 let PLAYERS=[];
 const mpOn=()=>PLAYERS.length>0;
+/* go through shots, clouds and flames with pl as the hero nearest to each, so they chase and hurt whoever is there, not only the host */
+function*nearEach(list){const o=pl;try{for(const a of list){pl=PLAYERS.length?nearP(a.x,a.y||0):o;yield a}}finally{pl=o}}
 function eachP(fn){if(!PLAYERS.length)return fn(pl);const o=pl;try{for(const p of PLAYERS){if(p.gone)continue;pl=p;fn(p)}}finally{pl=o}}
 function anyP(fn){if(!PLAYERS.length)return!!fn(pl);return PLAYERS.some(p=>!p.gone&&fn(p))}
 function nearP(x,y){if(!PLAYERS.length)return pl;let b=null,bd=1e9;for(const p of PLAYERS){if(p.gone||p.state==='dead'||p.down)continue;const d=Math.abs(p.x+5-x)+Math.abs(p.y+p.h/2-y)*.6;if(d<bd){bd=d;b=p}}return b||PLAYERS.find(p=>!p.gone)||pl}

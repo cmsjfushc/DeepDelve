@@ -277,8 +277,7 @@ ONKILL.bloat=e=>{const cx=e.x+e.w/2,cy=e.y+e.h/2;sfx('pop',cx);doShake(5);burst(
 const hitWall=(x,y)=>solid(Math.floor(x/TS),Math.floor(y/TS));
 function envHurt(d,x,cause){const p=pl;if(p.state==='dead')return;hurtPlayer(d,x,true);if(p.state==='dead')p.cause=cause}
 function updFoes2(){
-  const p=pl;
-  for(const a of fx2){a.t=(a.t||0)+1;
+  for(const a of nearEach(fx2)){const p=pl;a.t=(a.t||0)+1;
     if(a.k==='xbolt'||a.k==='hex'||a.k==='fball'){a.life--;
       if(a.k==='hex'){const dx=p.x+5-a.x,dy=p.y+12-a.y,d=Math.hypot(dx,dy)||1;a.vx=appr(a.vx,dx/d*1.6,.05);a.vy=appr(a.vy,dy/d*1.6,.05);if(tk%3===0)parts.push({x:a.x,y:a.y,vx:0,vy:0,g:0,life:16,max:16,c:'#7ae08a',s:1,glow:1,fric:1})}
       if(a.k==='fball'){a.vy+=a.g;if(tk%2===0)parts.push({x:a.x,y:a.y,vx:rf(-.2,.2),vy:-.2,g:-.02,life:18,max:18,c:pick(['#ffb04a','#ff5a2a']),s:1.2,glow:1,fric:1})}
