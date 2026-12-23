@@ -73,7 +73,7 @@ function updatePlayer(){
       burst(p.x+5+p.face*8,p.y+8,'#fff3c0',8,{sp:1.6,glow:1,life:12,g:0})}
     if(p.t>=24)p.state='normal'}
   if(p.state==='nova'){p.vx*=.8;if(p.t===14){const R=62*s.radius;explode(p.x+5,p.y+14,R,Math.round(baseDmg()*2.4*s.spDmg),3.6,true);if(s.phoenix){const h=Math.round(p.max*.12);p.hp=Math.min(p.max,p.hp+h);num(p.x+5,p.y-6,'+'+h,'#7dff8a',1)}}if(p.t>=30)p.state='normal'}
-  if(p.rb===5&&p.rcd>=5&&!(PLAYERS.length&&ONL&&ONL.replay)){/* too early to be remembered: say so, at the hero's feet and on the Roll plate */p.rno=36;sfx('noRoll');padRumble(.15,40);const el=$('rl');el.classList.remove('ping');void el.offsetWidth;el.classList.add('ping')}
+  if(p.rb===5&&p.rcd>=5&&isMine(p)&&!ONL.replay){/* too early to be remembered: say so, at the hero's feet and on the Roll plate */p.rno=36;sfx('noRoll');padRumble(.15,40);const el=$('rl');el.classList.remove('ping');void el.offsetWidth;el.classList.add('ping')}
   if(p.rb&&p.rcd===0&&canRoll(p))startRoll();
   if(p.sb&&p.scd===0&&(p.state==='normal'||p.state==='atk'))startSpecial();
   else if(p.sb===5&&p.scd>0)toast(CLS[p.cls].special+' recharging');
