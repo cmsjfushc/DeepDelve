@@ -30,7 +30,7 @@
 {const _er=endRun;endRun=function(won){const d=depth,fin=FINAL,r=_er.apply(this,arguments);if(won&&d===RUNLEN&&fin===RUNLEN)setTimeout(()=>{const p=$('ovp');if(p&&!p.querySelector('.abynote'))p.append(cEl('span','abynote',' There is more: thirty floors of the Abyss lie below the Black Sun. Next time, choose to descend.'))},80);return r}}
 
 /* ---------- save a run, and continue it ---------- */
-const RUNKEEP=['hp','gold','pot','potMax','kills','cards','rel','relics','wpns','wi','alt','shards','thunN','bHp','bArmor','rdmg','rspc','rx','reroll','wep','phxUsed','phx','curses','soul','soulNew','swUsed','scd','bond','amulet','prep'];
+const RUNKEEP=['hp','gold','pot','potMax','kills','cards','rel','relics','wpns','wi','alt','shards','thunN','bHp','bArmor','rdmg','rspc','rx','reroll','wep','phxUsed','phx','curses','soul','soulNew','swUsed','scd','bond','amulet','prep','gift','giftF'];
 /* a floor is built from its own seed, so a saved run (or a trip to Santa) can come back to the same floor, with the
    same chests opened, foes dead, walls broken and boss beaten. Daily and weekly floors use the day's or week's seed for
    the whole floor, later additions included, so everyone gets the same. SEC is cleared first: the old floor's secret
@@ -84,7 +84,7 @@ let RUNCONT=false;
 {const _sr=startRun;startRun=function(){if(!RUNCONT&&save&&save.run&&!arguments[2]&&!runOther(false)){delete save.run}return _sr.apply(this,arguments)}}
 /* a new descent over a saved run asks first (press twice), and then its gold and boons come home, as if it was abandoned */
 let NEWARM=0;
-function newRun(cls,fl){const R=save.run;if(R&&R.pl&&!(typeof choosing!=='undefined'&&choosing)){const g=Math.round((+R.pl.gold||0)*(+R.goldX||1)),dt=Date.now()-NEWARM;
+function newRun(cls,fl){const R=save.run;if(R&&R.pl&&!(typeof choosing!=='undefined'&&choosing)){const g=Math.round(((+R.pl.gold||0)-giftBack(R.pl,R.depth))*(+R.goldX||1)),dt=Date.now()-NEWARM;
     if(dt>8000||dt<350){if(dt>8000)NEWARM=Date.now();sfx('deny');toast('End your saved run on floor '+R.depth+'?','Press again to end it and start a new one'+(g?'. You keep its '+g+' gold':'')+'. Choose Continue run to go on with it.');return}
     NEWARM=0;save.gold+=g;const k=save.keep||(save.keep={});k[R.cls]=[...new Set([...(k[R.cls]||[]),...(R.pl.cards||[]).filter(id=>keepable(id)&&id!==R.pl.prep)])]}
   startRun(cls,fl)}
