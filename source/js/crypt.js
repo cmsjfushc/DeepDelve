@@ -89,7 +89,7 @@ AI.drowned=function(e,dx,dy,adx){
 AI.eel=function(e,dx,dy,adx){
   const sub=WATER&&e.y>waterY()-2;e.nostun=e.st==='eelS'?1:0;
   if(e.st==='walk'||e.st==='lurk'){e.st='lurk';e.hide=sub?1:0;
-    if(!sub){e.vx=appr(e.vx,Math.sin(tk*.2+e.ph)*.6,.2);if(tk%20===0)burst(e.x+e.w/2,e.y+e.h,'#6aa89a',2,{sp:1,up:1,life:14});if(adx<40&&e.cd===0&&e.onGround){e.st='eelW';e.t=0}return}
+    if(!sub){if(!WATER&&e.aggro)walk(e,Math.sign(dx)||e.face,.8);/* a floor with no lake: it slithers after you */else e.vx=appr(e.vx,Math.sin(tk*.2+e.ph)*.6,.2);if(tk%20===0)burst(e.x+e.w/2,e.y+e.h,'#6aa89a',2,{sp:1,up:1,life:14});if(adx<40&&e.cd===0&&e.onGround){e.st='eelW';e.t=0}return}
     walk(e,Math.sign(dx)||e.face,adx<110?1.1:.3);if(tk%14===0)parts.push({x:e.x+e.w/2,y:waterY(),vx:0,vy:-.2,g:0,life:20,max:20,c:'rgba(200,250,240,.6)',s:1.4,fric:1});
     if(adx<46&&Math.abs(dy)<70&&e.cd===0){e.st='eelW';e.t=0;e.vx=0;sfx('gurgle',e.x)}}
   else if(e.st==='eelW'){e.hide=0;e.vx=0;e.face=Math.sign(dx)||e.face;if(e.t%4===0)burst(e.x+e.w/2,Math.min(e.y,waterY()),'#bfe8e0',3,{sp:1.4,up:1.4,life:16});
