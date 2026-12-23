@@ -14,7 +14,7 @@ const stsDmg=(e,f)=>Math.max(1,Math.round(baseDmg()*f*(ET[e.k].isBoss?FEEL.stsBo
 function addStatus(e,k,n=1){
   if(!e||e.dead||e.sleep)return;const S=e.sts||(e.sts={}),s=S[k]||(S[k]={n:0,t:0,tk:0});
   if(k==='chill'&&e.frz>0)return;
-  s.n=Math.min(STS[k].max+(k==='burn'&&pl&&pl.st.burnX?1:0),s.n+n);s.t=FEEL[k+'Dur'];
+  s.n=Math.min(STS[k].max+(k==='burn'&&pl&&pl.st.burnX?1:0)+(k==='poison'&&pl&&pl.st.poisonX||0),s.n+n);s.t=FEEL[k+'Dur'];
   if(k==='bleed'&&s.n>=STS.bleed.max){delete S.bleed;bleedBurst(e)}
   else if(k==='chill'&&s.n>=STS.chill.max){delete S.chill;freeze(e)}
   if(S.burn&&S.poison)toxic(e);else if(S.burn&&(S.chill||e.frz>0))steam(e);
@@ -45,7 +45,7 @@ function stsTick(e){
       else if(k==='chill')burst(x,y,'#cfeaff',1,{sp:.3,g:.02,glow:1,life:22});
       else burst(x,y,'#9adf4a',1,{sp:.2,g:-.03,up:.3,glow:1,life:26})}
     if(s.tk%FEEL.stsTick===0){
-      if(k==='burn'){damageEnemy(e,stsDmg(e,FEEL.burnDmg*s.n),0,0,{dot:1,c:STS.burn.c,status:'burn'});
+      if(k==='burn'){damageEnemy(e,stsDmg(e,FEEL.burnDmg*s.n*(pl.st.burnD||1)),0,0,{dot:1,c:STS.burn.c,status:'burn'});
         if(!e.dead)for(const q of enemies)if(q!==e&&!q.dead&&!q.hide&&!(q.sts&&q.sts.burn)&&Math.abs(q.x+q.w/2-(e.x+e.w/2))<FEEL.burnSpread&&Math.abs(q.y-e.y)<24)addStatus(q,'burn',1)}
       else if(k==='poison')damageEnemy(e,stsDmg(e,FEEL.poisonDmg*s.n),0,0,{dot:1,c:STS.poison.c,status:'poison'});
       if(e.dead)return}}

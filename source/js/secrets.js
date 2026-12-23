@@ -67,7 +67,7 @@ function breakWall(S){
   sfx('crack',c.x);doShake(2);burst(c.x+8,c.y+16,'#8a8070',8,{sp:1.8,up:.8,life:20});
   if(c.wall.hp<=0){breakWall(c.wall);chests.splice(chests.indexOf(c),1)}}}
 function giveCard(rar){
-  const own=new Set(pl.cards),pool=CARDS.filter(c=>!own.has(c.id)&&(!c.c||c.c===pl.cls));
+  const own=new Set(pl.cards),pool=CARDS.filter(c=>!own.has(c.id)&&cardFits(c));
   let L=pool.filter(c=>c.r===rar);if(!L.length)L=pool.filter(c=>c.r!=='c');if(!L.length)L=pool;if(!L.length)return null;
   const c=pick(L);pl.cards.push(c.id);c.once?.(pl);restat();sfx(rar==='l'?'legend':'level');toast(RAR[c.r].n+' boon: '+c.n,c.d);return c}
 {const _g=grab;grab=function(it){

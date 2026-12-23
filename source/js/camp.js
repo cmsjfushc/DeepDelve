@@ -27,7 +27,7 @@ function dropShards(x,y,n){for(let i=0;i<n;i++)pickups.push({x:x-5+rf(-6,6),y:y-
 {const _sr=startRun;startRun=function(cls,fl=1,dly=false){const r=_sr(cls,fl,dly);if(dly||!pl)return r;
   if(metaHas('fl3')){pl.potMax++;pl.pot++}
   if(metaHas('ct1'))pl.gold+=40;
-  if(metaHas('ct2')&&fl===1){const own=new Set(pl.cards),L=CARDS.filter(c=>c.r==='c'&&c.t!=='pact'&&!own.has(c.id)&&(!c.c||c.c===pl.cls));if(L.length){const c=pick(L);pl.cards.push(c.id);c.once?.(pl);restat();setTimeout(()=>toast('Prepared: '+c.n,c.d),900)}}
+  if(metaHas('ct2')&&fl===1){const own=new Set(pl.cards),L=CARDS.filter(c=>c.r==='c'&&c.t!=='pact'&&!own.has(c.id)&&cardFits(c));if(L.length){const c=pick(L);pl.cards.push(c.id);c.once?.(pl);restat();setTimeout(()=>toast('Prepared: '+c.n,c.d),900)}}
   if(metaHas('ct3')&&fl===1&&typeof randRelic==='function'){const id=randRelic(false);if(id)giveRelic(id,pl.x+5,pl.y-10)}
   hudKey='';return r}}
 {const _de=damageEnemy;damageEnemy=function(e,d,dir,kb,o={}){if(metaHas('lb1')&&typeof d==='number'&&(e.elN||e.mini||ET[e.k].isBoss))d=Math.round(d*1.06);return _de(e,d,dir,kb,o)}}

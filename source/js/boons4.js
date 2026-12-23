@@ -105,7 +105,7 @@ function g4fire(tr){const p=pl;if(G4.busy||!p||!p.cards||p.state==='dead'||mode!
 /* the pick screen: more than half the slots come from the new boons (they are seven times as many as the old ones) */
 {const _dco=drawCardOffer;drawCardOffer=function(){const base=_dco.apply(this,arguments);
   if((typeof CHESTPICK!=='undefined'&&CHESTPICK)||base.some(c=>c.r==='b'))return base;
-  const own=new Set(pl.cards),pool=CARDS.filter(c=>!own.has(c.id)&&(!c.c||c.c===pl.cls)),nu=pool.filter(c=>c.g),old=pool.filter(c=>!c.g&&!c.c),cls=pool.filter(c=>!c.g&&c.c),out=[];
+  const own=new Set(pl.cards),pool=CARDS.filter(c=>!own.has(c.id)&&cardFits(c)),nu=pool.filter(c=>c.g),old=pool.filter(c=>!c.g&&!c.c),cls=pool.filter(c=>!c.g&&c.c),out=[];
   /* rarity weights and at most one legendary, as in cards2.js (a flat pick made a third of all slots legendary) */
   const wp=L=>{L=L.filter(c=>!(c.r==='l'&&out.some(o=>o.r==='l')));if(!L.length)return null;let x=Math.random()*L.reduce((a,c)=>a+RAR[c.r].w,0);for(const c of L){x-=RAR[c.r].w;if(x<=0)return c}return L[L.length-1]};
   if(cls.length&&Math.random()<.6)out.push(wp(cls)||pick(cls));

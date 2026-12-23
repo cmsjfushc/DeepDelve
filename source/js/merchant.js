@@ -11,7 +11,7 @@ const MER_LINES={
 function merLine(k){merSay={t:pick(MER_LINES[k]),life:240};sfx('mumble')}
 const merPrice=b=>Math.round(b*(1+.45*Math.min(4,depth-1)+.12*Math.max(0,depth-5))*(daily?1:1));
 function merStock(){
-  const own=new Set(pl.cards),pool=CARDS.filter(c=>!own.has(c.id)&&(!c.c||c.c===pl.cls));
+  const own=new Set(pl.cards),pool=CARDS.filter(c=>!own.has(c.id)&&cardFits(c));
   const boons=pool.filter(c=>c.t!=='pact'),pacts=pool.filter(c=>c.t==='pact');
   const boon=boons.length?pick(boons.filter(c=>c.r!=='l').length?boons.filter(c=>c.r!=='l'):boons):null,pact=pacts.length?pick(pacts):null;
   return[
@@ -41,7 +41,7 @@ function merNear(){return MER&&pl&&Math.abs(pl.x+5-MER.x)<30&&Math.abs(pl.y+pl.h
 /* the stock is made with the floor. Anything you have found since (that relic, that boon) is changed for another before you see it */
 function freshWare(it){
   if(it.k==='relic'){const id=randRelic(false);if(!id)return false;it.rid=id;it.n=RELIC[id].n;it.d=RELIC[id].d;return true}
-  const own=new Set(pl.cards),L=CARDS.filter(c=>!own.has(c.id)&&(!c.c||c.c===pl.cls)&&(it.k==='curse'?c.t==='pact':c.t!=='pact'&&c.r!=='l'));
+  const own=new Set(pl.cards),L=CARDS.filter(c=>!own.has(c.id)&&cardFits(c)&&(it.k==='curse'?c.t==='pact':c.t!=='pact'&&c.r!=='l'));
   if(!L.length)return false;it.card=pick(L);if(it.k==='curse'){it.n=it.card.n;it.d=it.card.d+' (Cursed, half price.)'}return true}
 /* why a ware would be wasted on you right now ('' if it wouldn't) */
 const noNeed=it=>it.k==='heal'&&pl.hp>=pl.max?'Health is full':'';

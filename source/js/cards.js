@@ -24,6 +24,8 @@ const CARDS=[
 ];
 const CARD=Object.fromEntries(CARDS.map(c=>[c.id,c]));
 function applyCards(s,p){s.goldX=1;s.taken=1;s.foeHp=1;s.parryX=1;for(const id of p.cards||[])CARD[id]?.st?.(s,p)}
+/* can this hero use it? c: only that hero; no: hero families it would do nothing for (a melee boon for an archer, burning for a fire mage) */
+const cardFits=c=>(!c.c||c.c===pl.cls)&&!(c.no&&c.no.includes(fam(pl)));
 const hasCard=id=>!!(pl&&pl.cards&&pl.cards.includes(id));
 
 /* ---------- card effects that happen during play ---------- */
@@ -56,7 +58,7 @@ function drawKeg(g,a){
 /* ---------- the pick screen ---------- */
 let picking=null;
 function drawCardOffer(){
-  const own=new Set(pl.cards),pool=CARDS.filter(c=>!own.has(c.id)&&(!c.c||c.c===pl.cls));
+  const own=new Set(pl.cards),pool=CARDS.filter(c=>!own.has(c.id)&&cardFits(c));
   const cls=pool.filter(c=>c.c),gen=pool.filter(c=>!c.c),out=[];
   if(cls.length&&Math.random()<.6)out.push(pick(cls));
   while(out.length<3&&out.length<pool.length){const c=pick(Math.random()<.2&&cls.length?cls:gen.length?gen:cls);if(!out.includes(c))out.push(c)}
