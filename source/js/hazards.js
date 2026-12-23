@@ -40,7 +40,7 @@ function genHazards(arena){
 const near=(x,d=VW*.7)=>Math.abs(x-(pl.x+5))<d;
 function trapHit(h,frac,fromX){
   const p=pl;if(p.state==='dead'||p.inv>0||rollIF(p))return;
-  const lethal=p.hp<=Math.max(1,Math.round(p.max*frac-p.st.armor));
+  const lethal=p.hp<=wound(p,p.max*frac);
   if(hurtPlayer(Math.round(p.max*frac),fromX,true)&&lethal&&p.state==='dead')p.cause=floorCause[h.k];
 }
 /* traps kill ordinary foes outright (bosses take nothing, mini-bosses a share of their health) */

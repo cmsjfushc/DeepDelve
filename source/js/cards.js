@@ -45,7 +45,7 @@ function cardOnFloor(){
 function updKeg(a){
   a.vy=Math.min(a.vy+.3,5);const ny=a.y+a.vy;if(!standable(Math.floor(a.x/TS),Math.floor((ny+5)/TS)))a.y=ny;else a.vy=0;
   if(tk%3===0)parts.push({x:a.x+1,y:a.y-5,vx:rf(-.2,.2),vy:-.6,g:0,life:12,max:12,c:'#ffd27a',s:.7,glow:1,fric:1});
-  if(a.t>=55){a.dead=1;sfx('boom',a.x);explode(a.x,a.y,30,Math.round(baseDmg()*1.2),2.4,false);burst(a.x,a.y,'#ff9a4a',20,{sp:2.6,glow:1,life:24})}
+  if(a.t>=55){a.dead=1;sfx('boom',a.x);explode(a.x,a.y,30,Math.round(baseDmg()*.8),2.4,false);burst(a.x,a.y,'#ff9a4a',20,{sp:2.6,glow:1,life:24})}
 }
 function drawKeg(g,a){
   g.save();g.translate(a.x,a.y);el(g,0,0,3.2,4);shape(g,lg(g,-3,0,3,0,'#4a3018','#7a5430','#4a3018'),1);

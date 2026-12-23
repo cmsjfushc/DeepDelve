@@ -37,7 +37,7 @@ const ABY=[
  FL('The Drowned Stars','The sky fell into the sea and kept shining',6,60,1.1,.95,['mote',4],['drowned','drowned','wisp','wraith','banshee','bat','golem'],[['icicle',6,'icicle'],['col',4,'tide']],'lowgrav'),
  FL('The Salt Wastes','Nothing grows. Nothing rots. Nothing forgets',13,-40,.35,1.15,['sand',1],['revenant','revenant','burrower','golem','xbow','hound','shield'],[['spur',5,'crystal'],['crumble',4]],'wind'),
  FL('The Lantern Bog','Follow the lights. They know the way down',7,40,1,.85,['mote',3],['bloat','bloat','wisp','wisp','drowned','shaman','burrower'],[['col',5,'spore'],['icicle',4,'lamp']],'dark'),
- FL('The Iron Vein','The mountain bleeds metal here',9,180,.9,.9,['spark',3],['golem','golem','golem','shield','shield','xbow','ogre'],[['press',6],['blade',2]],'swarm'),
+ FL('The Iron Vein','The mountain bleeds metal here',9,180,.9,.9,['spark',3],['golem','golem','shield','shield','xbow','ogre','imp'],[['press',6],['blade',2]],'swarm'),
  FL('The Pale Gardens','Flowers bloom only where something died',10,120,.55,1.15,['petal',6],['banshee','banshee','wraith','revenant','shaman','wisp','drowned'],[['col',5,'light'],['spur',4,'spear']],'vampire'),
  FL('The Storm Wells','Lightning falls up here',12,220,1.1,1,['rain',1],['xbow','xbow','wraith','imp','imp','shield','hound'],[['col',7,'bolt'],['blade',2]],'star'),
  FL('The Mirror Mines','Every tunnel shows you a worse road',14,300,1,.95,['shard',6],['golem','wisp','revenant','revenant','xbow','banshee','imp'],[['icicle',5,'glass'],['spur',5,'crystal']],'frenzy'),

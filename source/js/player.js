@@ -13,12 +13,14 @@ function doParry(fromX){if(RS&&++RS.parries>=10)grant('parry');
     num(e.x+e.w/2,e.y-6,'Staggered','#e6d6b4',.9);initPoise(e);if(!(e.stag>0)){e.poise-=e.pmax*FEEL.poiseParry;e.pT=0;if(e.poise<=0)breakPoise(e,Math.sign(e.x-p.x)||1)}}
   return 'parry';
 }
+/* armor takes its number off a blow, but never more than three quarters of it (stacked armor used to turn every blow into 1) */
+const wound=(p,d)=>Math.max(1,Math.round(Math.max(d*.25,d-p.st.armor)));
 function hurtPlayer(d,fromX,trap){
   const p=pl;if(!trap&&p.invis>0&&p.inv<=0&&p.state!=='roll'&&p.state!=='dead'){p.invis=0;p.amb=0;d=Math.round(d*.5);num(p.x+5,p.y-14,'Revealed','#c9c2b2',.9)}
   if(!trap&&redNow&&p.state==='parry'&&p.t<=PW*(p.st.parryX||1)&&!(p.redMsg>tk)){p.redMsg=tk+30;num(p.x+5,p.y-14,'Unparryable','#ff6a5a',.9)}
   if(!trap&&!redNow&&p.state==='parry'&&(p.t<=PW*(p.st.parryX||1)||p.parried)&&(Math.sign(fromX-(p.x+5))===p.face||Math.abs(fromX-(p.x+5))<8))return doParry(fromX);if(!trap&&p.state==='roll'&&(p.inv<=0||p.st.blink)&&tk-(p.rollStart||0)<=FEEL.perfectWin&&!(p.pdT>tk))perfectDodge(p,fromX);
   if(p.inv>0||rollIF(p)||p.state==='dead'||p.state==='won')return false;
-  d=Math.max(1,Math.round(d*(p.st.taken||1)-p.st.armor));p.hp-=d;rsTaken(d);if(!trap)cardOnHurt(fromX);padRumble(.45,140);p.inv=FEEL.hurtIF;if(fxOn.flash())flashR=12;
+  d=wound(p,d*(p.st.taken||1));p.hp-=d;rsTaken(d);if(!trap)cardOnHurt(fromX);padRumble(.45,140);p.inv=FEEL.hurtIF;if(fxOn.flash())flashR=12;
   num(p.x+5,p.y-4,d,'#c23040',1.1);burst(p.x+5,p.y+10,'#6a0e16',14,{sp:2.6});splat(p.x+5,p.y+p.h-2,'#4a0a10',3);doShake(FEEL.shakeHurt);hitstop(FEEL.stopHurt);
   if(p.hp<=0&&p.st.sw&&!p.swUsed){p.hp=1;p.swUsed=true;p.inv=100;toast('Second Wind');burst(p.x+5,p.y+12,'#fff3c0',30,{sp:2.6,glow:1,life:40})}
   if(p.hp<=0){p.hp=0;p.state='dead';if(!trap&&!p.cause)p.cause=rsCause(fromX);p.t=0;p.vx=Math.sign(p.x-fromX||1)*2;p.vy=-3.5;hitstop(FEEL.stopDeath);doShake(FEEL.shakeDeath);burst(p.x+5,p.y+10,'#b3192c',40,{sp:3.5,life:50});return true}
