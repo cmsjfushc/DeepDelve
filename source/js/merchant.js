@@ -69,9 +69,10 @@ function buyWare(i){
   if(RS)RS.spent=(RS.spent||0)+it.p;hudKey='';merLine(it.cursed?'curse':'buy');buildShop();
 }
 /* reroll button on the next boon offer */
+let rerolling=false;
 {const _sc=showCards;showCards=function(done){_sc(done);if(!picking||!pl.reroll)return;
   const box=$('pick').querySelector('.pbox');const b=live(mkBtn('','go',()=>{if(!picking||!pl.reroll)return;pl.reroll--;const d=picking.done;picking=null;$('pick').hidden=true;
-    const real=seeded;seeded=(t,f)=>f();try{showCards(d)}finally{seeded=real}sfx('legend')}),()=>'Twist of Fate: reroll'+kx(onPad()?padName(2):'R'));b.id='rerollB';box.append(b)}}
+    const real=seeded;seeded=(t,f)=>f();rerolling=true;try{showCards(d)}finally{seeded=real;rerolling=false}sfx('legend')}),()=>'Twist of Fate: reroll'+kx(onPad()?padName(2):'R'));b.id='rerollB';box.append(b)}}
 addEventListener('keydown',e=>{if(e.key.toLowerCase()==='r'&&picking&&$('rerollB')){e.preventDefault();e.stopImmediatePropagation();$('rerollB').click()}},true);
 addEventListener('keydown',e=>{if(!shopOpen)return;const i=['1','2','3','4','5'].indexOf(e.key);if(i>=0){e.preventDefault();e.stopImmediatePropagation();buyWare(i)}},true);
 {const _pm=padMenu;padMenu=function(){if(shopOpen)return $('pick');return _pm()}}

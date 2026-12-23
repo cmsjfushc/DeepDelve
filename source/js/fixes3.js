@@ -57,4 +57,4 @@ const abyBoons=()=>typeof BBFOR!=='undefined'&&BBFOR>=16&&!(typeof duelOn==='fun
   return _d.apply(this,arguments)}}
 {const _sc=showCards;showCards=function(done){const ab=abyBoons();const r=_sc.apply(this,arguments);
   try{if(ab&&picking&&picking.offer.length&&picking.offer.every(c=>c.r==='b')){const box=$('pick').querySelector('.pbox');box.classList.add('bosspick');
-    const h=box.querySelector('h2');if(h)h.textContent='Spoils of the deep';const sub=box.querySelector('.psub');if(sub)sub.textContent='Down here every boon is a Boss boon. Choose one; your hero keeps it for later runs.';$('rerollB')?.remove()}}catch(e){}return r}}
+    const h=box.querySelector('h2');if(h)h.textContent='Spoils of the deep';const sub=box.querySelector('.psub');if(sub)sub.textContent='Down here every boon is a Boss boon. Choose one; your hero keeps it for later runs.'}}catch(e){}return r}}
