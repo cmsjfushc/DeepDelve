@@ -171,8 +171,6 @@ const boonUp=()=>!!(picking||SWAP||(typeof SOULSEL!=='undefined'&&SOULSEL));
 const pickHush=()=>{const n=performance.now();if(n>pickQ||n-pickT>2000)return false;pickQ=Math.max(pickQ,n+400);return true};
 addEventListener('click',e=>{if(boonUp()&&$('pick').contains(e.target)&&pickHush()){e.preventDefault();e.stopImmediatePropagation()}},true);
 addEventListener('focusin',()=>{if(boonUp()&&inputMode==='pad')pickHush()}); // a controller's first press only marks a card, and counts as an early one
-// arrow keys move between the cards, Enter chooses
-addEventListener('keydown',e=>{if(!boonUp()||setOpen)return;const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!d)return;e.preventDefault();e.stopImmediatePropagation();const m=$('pick');if(!m.contains(document.activeElement))padFocus(m,0,1);else padFocus(m,...d)},true);
 {const _t=tick;tick=function(){
   if(SWAP){if(!pl||!pl.cards||pl.cards.length<=BOONCAP||mode!=='play'){SWAP=false;$('pick').hidden=true}else{if(typeof pollPad==='function')pollPad();pressed.clear();return}}
   try{if(pl&&pl.cards&&(PLAYERS.length||pl.cards.length>BOONCAP)&&mode==='play'&&!picking&&!(typeof shopOpen!=='undefined'&&shopOpen)&&!CHESTPICK&&$('pick').hidden){
@@ -186,7 +184,7 @@ addEventListener('keydown',e=>{if(!boonUp()||setOpen)return;const d={ArrowLeft:[
   if(MP.kind||(typeof NET!=='undefined'&&NET.role)||(typeof duelOn==='function'&&duelOn()))return out;
   const chips=[...w.querySelectorAll('.pchip')],ids=[...pl.cards];
   chips.forEach((s,i)=>{const id=ids[i];if(!id)return;s.style.cursor='pointer';s.setAttribute('role','button');s.tabIndex=0;let armed=false;
-    const go=()=>{if(armed&&performance.now()-armed<400)return;if(!armed){armed=performance.now();s.classList.add('arm');s.title='Click again to drop this boon';const b=s.querySelector('i');if(b)b.textContent='Click again to drop this boon for good.';return}
+    const go=()=>{if(armed&&performance.now()-armed<400)return;if(!armed){armed=performance.now();s.classList.add('arm');s.title='Choose it again to drop this boon';const b=s.querySelector('i');if(b)b.textContent='Choose it again to drop this boon for good.';return}
       dropBoon(id);toast('Dropped',CARD[id].n);buildPause()};
     s.onclick=go;s.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
-  w.append(cEl('p','psub','Click a boon twice to drop it.'))}catch(e){}return out}}
+  w.append(live(cEl('p','psub'),()=>onPad()?`Press ${padName(0)} on a boon twice to drop it.`:(onTouch()?'Tap':'Click')+' a boon twice to drop it.'))}catch(e){}return out}}

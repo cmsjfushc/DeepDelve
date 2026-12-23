@@ -1,7 +1,7 @@
 /* Deepdelve: Settings (volume, screen shake, fullscreen, key rebinding) and the pause menu. */
 /* ---------- key bindings: rebindable actions; a few keys are fixed so you can never lock yourself out ---------- */
 const ACTIONS=[['L','Move left'],['R','Move right'],['J','Jump'],['D','Down / drop'],['A','Attack'],['O','Dodge roll'],['B','Parry (Knight)'],['S','Special'],['F','Flask'],['W','Swap weapon'],['T','Skill tree'],['P','Pause'],['M','Sound on/off']];
-const DEFBIND={L:['arrowleft','a'],R:['arrowright','d'],J:[' ','arrowup','z'],D:['arrowdown','s'],A:['j','x'],O:['k','shift','c','l'],B:['f','i'],S:['e','u'],F:['q'],W:['g','v'],T:['t'],P:['p'],M:['m']};
+const DEFBIND={L:['arrowleft','a'],R:['arrowright','d'],J:[' ','arrowup','w','z'],D:['arrowdown','s'],A:['j','x'],O:['k','shift','c','l'],B:['f','i'],S:['e','u'],F:['q'],W:['g','v'],T:['t'],P:['p'],M:['m']};
 const FIXED={escape:'P',enter:'En','1':'c1','2':'c2','3':'c3','4':'c4','5':'c5','6':'c6','7':'c7','8':'c8','9':'c9',r:'Rs'};
 const SET_DEF={master:100,music:100,sfx:100,voice:100,ui:100,heart:true,shake:true,binds:null,hitstop:'full',flash:true,slowmo:true,nums:true,hpbars:true,aim:'full',padIcons:'auto',rumble:'full',padBinds:null,minis:'off',attackDir:'mouse'};
 let SET={...SET_DEF};
@@ -15,6 +15,10 @@ function applyBinds(){
   Object.assign(KM,FIXED);
 }
 applyBinds();
+/* a French keyboard is noticed by its first Q or A press (core.js); keys the player chose are left alone */
+function setAzerty(on){if(!!SET.azerty===on)return;SET.azerty=on;azertyBinds();applyBinds();saveSettings();refreshPrompts()}
+function azertyBinds(){DEFBIND.L[1]=SET.azerty?'q':'a';DEFBIND.F[0]=SET.azerty?'a':'q'}
+azertyBinds();applyBinds();
 function saveSettings(){try{localStorage.setItem('deepdelve-settings',JSON.stringify(SET))}catch(e){}}
 function applyAudio(){
   if(typeof MG!=='undefined'&&MG)MG.gain.value=muted?0:.55*SET.master/100;
@@ -106,7 +110,7 @@ function setBind(a,list){if(!SET.binds)SET.binds=bindsNow();SET.binds[a]=list;ap
 function startRebind(a,i){rebind={a,i};buildSettings();$('settings').querySelector('.chip.wait')?.focus()}
 addEventListener('keydown',e=>{
   if(!rebind)return;e.preventDefault();e.stopImmediatePropagation();
-  const k=e.key.toLowerCase(),{a,i}=rebind;rebind=null;
+  for(const x in kbHeld)kbHeld[x]=false;const k=e.key.toLowerCase(),{a,i}=rebind;rebind=null;
   if(k==='escape'){buildSettings();return}
   if(k in FIXED){buildSettings();toast(keyName(k)+' is reserved','Pick another key');return}
   const b=bindsNow();let moved='';
