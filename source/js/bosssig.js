@@ -39,7 +39,7 @@ const SIG_MV={};
 
   /* 18 · burning apples fall, lie there with a fuse, then burst: put them out or get away */
   def('orchard','Falling Harvest','Strike the apples to put them out before they burst.',{w:34,len:40,p:'raise'});
-  SIG_MV.orchard.on=(e,x)=>{doShake(6);sfx('rumble');const n=e.ph2?7:5;for(let i=0;i<n;i++)put('orchard',{x:clamp(x.px+(i-(n-1)/2)*54+rf(-12,12),x.L+10,x.R-10),y:cy0()-i*22,vy:0,f:0,d:x.d(.6)})};
+  SIG_MV.orchard.on=(e,x)=>{doShake(6);sfx('rumble');const n=e.ph2?6:5;for(let i=0;i<n;i++)put('orchard',{x:clamp(x.px+(i-(n-1)/2)*54+rf(-12,12),x.L+10,x.R-10),y:cy0()-i*22,vy:0,f:0,d:x.d(.6)})};
   SIG_MV.orchard.up=o=>{if(!o.f){o.vy=Math.min(o.vy+.16,5);o.y+=o.vy;if(o.y>=fy()-7){o.y=fy()-7;o.f=1;sfx('thunk',o.x)}return}o.f++;
     if(struck(o.x,o.y,6)){o.dead=1;sfx('drink',o.x);burst(o.x,o.y,'#9a9088',12,{sp:1.2,up:1,life:26});return}
     if(o.f>160){o.dead=1;sfx('boomBig',o.x);doShake(6);sparks(o.x,o.y,o.c,26,3);box(o,o.x-38,o.y-34,76,42)}};
@@ -111,11 +111,13 @@ const SIG_MV={};
     for(let y=8;y<h;y+=11){const x=o.x+S(y*.11)*7,s=y%22<11?1:-1;dPoly(g,[x,f-y-2,x+s*10,f-y-4,x,f-y+2],'#e8d8c0');if(y%33<11)el2(g,x-s*3,f-y,3.6,3.4,'#d02a50')}if(o.hp<4){for(let i=0;i<4-o.hp;i++)ln(g,o.x-9,f-18-i*12,o.x+9,f-24-i*12,'#fff6d0',1.6)}};
 
   /* 26 · each toll sends rings both ways: low ones to jump, high ones to stay under */
-  def('bellringer','Toll of the Dead','Jump the low rings. Stay on the ground for the high ones.',{w:34,len:150,p:'over'});
+  def('bellringer','Toll of the Dead','Jump the low rings and stay down for the high ones. The marks by the bell show the next.',{w:34,len:150,p:'over'});
   SIG_MV.bellringer.on=(e,x)=>{put('bellringer',{x:x.cx,y:x.fy,r:0,mx:e.ph2?6:4,a:Math.random()<.5?1:0,e:x.d(.55),d:x.d(.55)})};
   SIG_MV.bellringer.up=o=>{if(o.r===0){const u=o.t%46;if(u===22){const n=Math.floor(o.t/46);sfx('bell',o.x);doShake(5);const hi=(n+o.a)%2;for(const s of[-1,1])put('bellringer',{x:o.x,y:o.y,r:1,s,hi,d:o.d})}if(o.t>=o.mx*46)o.dead=1;return}
     o.x+=o.s*3.5;if(o.x<ARN.l||o.x>ARN.r){o.dead=1;return}if(o.hi)box(o,o.x-5,cy0(),10,o.y-33-cy0(),o.x-o.s*20);else box(o,o.x-5,o.y-17,10,17,o.x-o.s*20)};
-  SIG_MV.bellringer.draw=(g,o)=>{if(o.r===0){const u=o.t%46,a=S(o.t*.137)*.5;g.save();g.translate(o.x,cy0()-4);g.rotate(a);ln(g,0,-10,0,8,'#6a5a3a',3);g.fillStyle='#8a7a4a';g.beginPath();g.moveTo(-7,8);g.quadraticCurveTo(-11,30,-20,38);g.lineTo(20,38);g.quadraticCurveTo(11,30,7,8);g.fill();g.fillStyle='#d8c888';g.fillRect(-18,34,36,3);el2(g,C(o.t*.137)*7,41,4,4,'#4a3a20');g.restore();if(u>=22&&u<34)dGlow(g,o.x,cy0()+30,50,o.c,1-(u-22)/12);return}
+  SIG_MV.bellringer.draw=(g,o)=>{if(o.r===0){const u=o.t%46,a=S(o.t*.137)*.5;g.save();g.translate(o.x,cy0()-4);g.rotate(a);ln(g,0,-10,0,8,'#6a5a3a',3);g.fillStyle='#8a7a4a';g.beginPath();g.moveTo(-7,8);g.quadraticCurveTo(-11,30,-20,38);g.lineTo(20,38);g.quadraticCurveTo(11,30,7,8);g.fill();g.fillStyle='#d8c888';g.fillRect(-18,34,36,3);el2(g,C(o.t*.137)*7,41,4,4,'#4a3a20');g.restore();if(u>=22&&u<34)dGlow(g,o.x,cy0()+30,50,o.c,1-(u-22)/12);
+      /* what the next toll will send, shown beside the bell a beat ahead, so someone standing close can be ready */
+      const m=Math.floor(o.t/46)+(u>=22?1:0),q=(u>=22?u-22:u+24)/46;if(m<o.mx){const hi=(m+o.a)%2,t=hi?o.y-92:o.y-17,H=hi?59:17;for(const s of[-1,1]){const x=o.x+s*30-15;g.fillStyle=`rgba(24,20,60,${.3+.3*q})`;g.fillRect(x,t,30,H);g.strokeStyle=`rgba(255,240,190,${.35+.65*q*((tk>>2)%2?1:.6)})`;g.lineWidth=1.4;g.setLineDash([5,3]);g.strokeRect(x,t,30,H);g.setLineDash([])}}return}
     const t0=o.hi?cy0():o.y-17,b=o.hi?o.y-33:o.y;g.fillStyle='rgba(24,20,60,.62)';g.fillRect(o.x-(o.s>0?13:7),t0,20,b-t0);/* the hall is full of pale fog: a dark core keeps the ring readable */add(g,()=>{const gr=g.createLinearGradient(o.x-o.s*18,0,o.x+o.s*6,0);gr.addColorStop(0,rgba(o,0));gr.addColorStop(.85,rgba(o,.75));gr.addColorStop(1,'#fff');g.fillStyle=gr;g.fillRect(o.s>0?o.x-18:o.x-6,t0,24,b-t0);el2(g,o.x+o.s*4,o.hi?b:t0,6,2,'#fff')})};
 
   /* 27 · it breathes in: run from the mouth */
