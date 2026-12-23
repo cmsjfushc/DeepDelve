@@ -4,7 +4,7 @@
    - On phones the Use button shows by the trader, a weapon rack and an event, not only when reviving in co-op. */
 function chestBad(c){const fy=c.y+c.h,T=(x,y)=>tl[Math.floor(y/TS)*LW+Math.floor(x/TS)];
   for(const x of[c.x+2,c.x+c.w/2,c.x+c.w-2])if(T(x,fy+2)===3||T(x,fy-3)===3)return true;
-  for(const h of hazards){const z=typeof trapZone==='function'&&trapZone(h,c.h);if(z&&c.x+c.w>z[0]-6&&c.x<z[1]+6&&Math.abs(z[2]-fy)<24)return true}
+  for(const h of hazards){const z=typeof trapZone==='function'&&trapZone(h.k==='icicle'?{...h,st:1}:h,c.h);if(z&&c.x+c.w>z[0]-6&&c.x<z[1]+6&&Math.abs(z[2]-fy)<24)return true}
   return false}
 function chestFits(c){const fy=c.y+c.h,T=(x,y)=>tl[Math.floor(y/TS)*LW+Math.floor(x/TS)];if(c.x<2*TS||c.x+c.w>(LW-2)*TS)return false;
   for(const x of[c.x+2,c.x+c.w/2,c.x+c.w-2]){const u=T(x,fy+2);if(u!==1&&u!==2)return false;const b=T(x,fy-3),t=T(x,c.y+1);if(b===1||b===2||b===3||t===1)return false}
