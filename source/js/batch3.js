@@ -30,7 +30,7 @@
 {const _er=endRun;endRun=function(won){const d=depth,fin=FINAL,r=_er.apply(this,arguments);if(won&&d===RUNLEN&&fin===RUNLEN)setTimeout(()=>{const p=$('ovp');if(p&&!p.querySelector('.abynote'))p.append(cEl('span','abynote',' There is more: thirty floors of the Abyss lie below the Black Sun. Next time, choose to descend.'))},80);return r}}
 
 /* ---------- save a run, and continue it ---------- */
-const RUNKEEP=['hp','gold','pot','potMax','kills','cards','rel','relics','wpns','wi','alt','shards','thunN','bHp','bArmor','rdmg','rx','reroll','wep'];
+const RUNKEEP=['hp','gold','pot','potMax','kills','cards','rel','relics','wpns','wi','alt','shards','thunN','bHp','bArmor','rdmg','rx','reroll','wep','phxUsed','phx'];
 function runSaveOk(){return pl&&mode==='play'&&pl.state!=='dead'&&!daily&&!(typeof training!=='undefined'&&training)&&!(typeof RUSH!=='undefined'&&RUSH)&&!(typeof duelOn==='function'&&duelOn())&&!(typeof NET!=='undefined'&&NET.role)&&!(typeof XM!=='undefined'&&XM&&XM.active)}
 function runSave(){if(!runSaveOk())return false;const P={};for(const k of RUNKEEP)if(pl[k]!==undefined)P[k]=JSON.parse(JSON.stringify(pl[k]));
   save.run={cls:pl.cls,depth,FINAL,at:Date.now(),pl:P,RS:RS?JSON.parse(JSON.stringify(RS)):null,heat:typeof RUNHEAT!=='undefined'?RUNHEAT.slice():[],snow:!!(typeof XM!=='undefined'&&XM&&XM.snow),
@@ -38,9 +38,11 @@ function runSave(){if(!runSaveOk())return false;const P={};for(const k of RUNKEE
 {const _cf=cardOnFloor;cardOnFloor=function(){const r=_cf.apply(this,arguments);try{runSave()}catch(e){}return r}}
 addEventListener('pagehide',()=>{try{runSave()}catch(e){}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)try{runSave()}catch(e){}});
-{const _er=endRun;endRun=function(){if(save&&save.run&&!RUNCONT){delete save.run;saveGame()}return _er.apply(this,arguments)}}
+/* daily, weekly, training, Boss Rush, duels and online games can't be saved, so they must not throw away a saved run either */
+const runOther=d=>!!(d||(typeof trainGo!=='undefined'&&trainGo)||(typeof training!=='undefined'&&training)||(typeof RUSH!=='undefined'&&RUSH)||(typeof NET!=='undefined'&&NET.role)||(typeof MP!=='undefined'&&MP.kind));
+{const _er=endRun;endRun=function(){if(save&&save.run&&!RUNCONT&&!runOther(daily)){delete save.run;saveGame()}return _er.apply(this,arguments)}}
 let RUNCONT=false;
-{const _sr=startRun;startRun=function(){if(!RUNCONT&&save&&save.run&&!arguments[2]){delete save.run}return _sr.apply(this,arguments)}}
+{const _sr=startRun;startRun=function(){if(!RUNCONT&&save&&save.run&&!arguments[2]&&!runOther(false)){delete save.run}return _sr.apply(this,arguments)}}
 function runContinue(){const R=save.run;if(!R)return;RUNCONT=true;try{startRun(R.cls,R.depth)}finally{RUNCONT=false}
   if(R.FINAL)FINAL=R.FINAL;for(const k in R.pl)pl[k]=R.pl[k];if(typeof applyAlt==='function')applyAlt(pl);restat();pl.hp=Math.min(pl.max,Math.max(1,R.pl.hp||pl.max));
   if(R.RS&&RS)Object.assign(RS,R.RS);if(R.heat&&typeof RUNHEAT!=='undefined')RUNHEAT=R.heat.slice();

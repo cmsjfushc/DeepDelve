@@ -55,7 +55,9 @@ function randRelic(cursedOk=true){const own=new Set(pl.rel||[]);const L=RELICS.f
   if(Math.random()<(c.rich?.4:.07)){const id=randRelic();if(id)pickups.push({x:c.x+3,y:c.y-10,w:10,h:10,vy:-3.8,k:'relic',rid:id,t:0})}}}
 // the Peddler keeps one relic under the counter
 if(typeof merStock==='function'){const _ms=merStock;merStock=function(){const L=_ms();const id=randRelic(false);if(id)L.splice(3,0,{k:'relic',n:RELIC[id].n,d:RELIC[id].d,p:merPrice(110),rid:id});return L}
-  const _bw=buyWare;buyWare=function(i){const it=MER.stock[i];if(it&&it.k==='relic'&&!it.sold&&pl.gold>=it.p){pl.gold-=it.p;it.sold=1;sfx('coin');giveRelic(it.rid,pl.x+5,pl.y+5);merLine('buy');buildShop();return}return _bw(i)}
+  const _bw=buyWare;buyWare=function(i){const it=MER.stock[i];if(it&&it.k==='relic'&&!it.sold&&pl.gold>=it.p){
+    if((pl.rel||[]).includes(it.rid)){/* picked up elsewhere since the stock was made: sell another, or nothing, never charge for a relic you hold */const id=randRelic(false);if(!id){it.sold=1;sfx('deny');buildShop();return}it.rid=id;it.n=RELIC[id].n;it.d=RELIC[id].d}
+    pl.gold-=it.p;it.sold=1;sfx('coin');giveRelic(it.rid,pl.x+5,pl.y+5);merLine('buy');buildShop();return}return _bw(i)}
   const _dw=drawWare;drawWare=function(g,it){if(it.k==='relic'){g.setTransform(6,0,0,6,0,0);drawRelicIcon(g,RELIC[it.rid],16);return}return _dw(g,it)}}
 /* Pilgrim's Bell regen and Phoenix Feather */
 {const _t=tick;tick=function(){const r=_t();if(!pl||mode!=='play'||paused||titleOn)return r;

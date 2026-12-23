@@ -9,6 +9,16 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-23 v5.0: six bug-hunt agents, eleven fixes (live once pushed)
+- Menus: title buttons 44px on phones, screen headings no longer squeezed, touch-controls Settings row wraps on narrow phones.
+- Progress: four web keystones' flask effects work (the stat started undefined), boon offers use the designed rarity (about 6% legendary, never two), the Peddler no longer sells a boon or relic you own, the Whispering Well checks you have 25 gold.
+- Saves: a saved run survives Daily, Weekly, Training, duels and co-op; the Phoenix Heart and Phoenix Feather flags are saved with the run.
+- Necromancer: kills from the last run no longer rise in the next one.
+- Bosses: a boss with a repeated move can't pick "undefined" and stand still (Thunder Prince, Great Worm); flying Abyss bosses now chase you (11 of them barely moved).
+- Weekly board: the database and game now accept floors up to 50, up to 20000 kills and the wider score room (they were capped at floor 16, so deep runs were silently refused). Migration `submit_weekly_allow_deep_runs`; `tools/weekly-scores.sql` updated.
+- Floors 1-50 scanned (walls, reachability, live play): nothing found.
+- Left open: Treasure Map pays far more than 1.8x with stacked gold bonuses; some Peddler buys don't count toward spending; base boss health dips at floor 11; hired allies once strayed 400 px on floor 1 (not reproduced); cloud Reset while offline is undone at next sync.
+
 ## 2026-12-23 v4.9: risen servants move, risen bosses fight with their own moves (live once pushed)
 - Necromancer servants now animate: they lean back in a wind-up and swing forward, the archers draw and loose, they bob when walking, breathe when idle, squash on landing, flinch when hurt and topple when they fall. The risen boss uses the boss's own wind-up poses.
 - A risen boss (H after a boss dies) now uses up to three of that boss's moves (slam, cleave, charge, leap, bolt fan, soul nova, rain of fire), taken from the Abyss boss's own move list, or from its body type for the first fifteen bosses. Each has a visible wind-up and its name floats above it. `js/necro2.js`.

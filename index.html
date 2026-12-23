@@ -209,7 +209,7 @@ button.rrow b{font-weight:500;font-size:17px}button.rrow span{color:var(--mute);
 .tbox{width:100%;height:100%;max-height:100%;overflow:auto;text-align:left;padding:16px 18px;box-sizing:border-box;border-radius:0}
 #tree{padding:0!important;place-content:stretch!important}
 .thead{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-bottom:12px}
-.thead h2{font:400 34px/1 var(--disp);margin:0;color:var(--ink);flex:1}
+.thead h2{font:400 34px/1 var(--disp);margin:0;color:var(--ink);flex:1 0 auto}
 .thead span{color:var(--mute)}.thead span b{color:var(--gold);font-size:20px}
 .tcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .tcols section{display:flex;flex-direction:column;align-items:stretch}
@@ -247,6 +247,7 @@ button.chip.wait{border-color:var(--acc2);color:var(--acc2);animation:pulse .8s 
 button.chip i{font-style:normal;margin-left:6px;color:var(--dim)}button.chip i:hover{color:#e0605a}
 .snote{margin:2px 0;font-size:13px;color:var(--dim)}
 .tmodes .go{padding:4px 10px;margin-left:4px;min-height:32px}.tmodes .sel{border-color:var(--acc)}
+.srow.tmodes{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px 0}.srow.tmodes>span:first-child{flex:1 1 120px;text-align:left}.srow.tmodes .go{white-space:nowrap}
 .hbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 /* save slots */
 .slots{display:grid;gap:8px;margin-top:6px}
@@ -357,6 +358,7 @@ canvas.wicon{width:56px;height:56px}
 #title{background:none;place-content:end center;padding:0 0 4%;z-index:2;animation:fade 1.2s}
 .tmenu{display:grid;gap:0;justify-items:center;width:max-content;min-width:min(320px,80vw);max-width:100%;margin-top:12%}
 button.tbtn{background:none;border:0;cursor:pointer;font:400 clamp(17px,2.5vw,26px)/1.3 var(--disp);letter-spacing:.04em;color:#cfc5b2;text-shadow:0 2px 0 #000,0 0 12px #000;padding:0 18px;transition:color .12s}
+@media (pointer:coarse){button.tbtn{min-height:44px}}
 button.tbtn:hover:not(:disabled),button.tbtn:focus{color:#fff;outline:none;text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:2px;text-underline-offset:5px}
 button.tbtn:disabled{color:#5e584f;cursor:default}
 .tcred{place-self:center;width:min(520px,90%);gap:8px;background:var(--p1);border:1px solid var(--ln);border-radius:3px;padding:18px 22px;margin:0 0 8%}
@@ -5324,7 +5326,7 @@ function renderIntro(){
   const fo=it.i===STORY.length-1?0:0;X.fillStyle=`rgba(0,0,0,${1-fi+fo})`;X.fillRect(0,0,cv.width,cv.height);
 }
 /* ---------- title menu ---------- */
-const DD_VERSION='4.9';
+const DD_VERSION='5.0';
 {const d=document.createElement('div');d.id='title';d.className='over';$('stage').append(d)}
 function buildTitle(){
   const box=document.createElement('div');box.className='tmenu';const fresh=typeof choosing!=='undefined'&&choosing;
@@ -5789,6 +5791,10 @@ function buildShop(){
 function buyWare(i){
   const it=MER.stock[i];if(!it||it.sold)return;
   if(pl.gold<it.p){merLine('poor');sfx('deny');buildShop();return}
+  /* the stock was made before kept boons or a later pick: never sell a boon you already carry twice */
+  if((it.k==='boon'||it.k==='curse')&&it.card&&pl.cards.includes(it.card.id)){
+    const own=new Set(pl.cards),L=CARDS.filter(c=>!own.has(c.id)&&(!c.c||c.c===pl.cls)&&(it.k==='curse'?c.t==='pact':c.t!=='pact'&&c.r!=='l'));
+    if(!L.length){it.sold=1;sfx('deny');buildShop();return}it.card=pick(L);if(it.k==='curse'){it.n=it.card.n;it.d=it.card.d+' (Cursed, half price.)'}}
   pl.gold-=it.p;it.sold=1;sfx('coin');sfx('level');
   if(it.k==='heal'){pl.hp=Math.min(pl.max,pl.hp+Math.ceil(pl.max*.5));burst(pl.x+5,pl.y+8,'#e05a5a',16,{sp:1.6,glow:1,g:-.04,life:30})}
   if(it.k==='boon'||it.k==='curse'){const c=it.card;pl.cards.push(c.id);c.once?.(pl);restat();toast(c.n,c.d)}
@@ -5915,7 +5921,9 @@ function randRelic(cursedOk=true){const own=new Set(pl.rel||[]);const L=RELICS.f
   if(Math.random()<(c.rich?.4:.07)){const id=randRelic();if(id)pickups.push({x:c.x+3,y:c.y-10,w:10,h:10,vy:-3.8,k:'relic',rid:id,t:0})}}}
 // the Peddler keeps one relic under the counter
 if(typeof merStock==='function'){const _ms=merStock;merStock=function(){const L=_ms();const id=randRelic(false);if(id)L.splice(3,0,{k:'relic',n:RELIC[id].n,d:RELIC[id].d,p:merPrice(110),rid:id});return L}
-  const _bw=buyWare;buyWare=function(i){const it=MER.stock[i];if(it&&it.k==='relic'&&!it.sold&&pl.gold>=it.p){pl.gold-=it.p;it.sold=1;sfx('coin');giveRelic(it.rid,pl.x+5,pl.y+5);merLine('buy');buildShop();return}return _bw(i)}
+  const _bw=buyWare;buyWare=function(i){const it=MER.stock[i];if(it&&it.k==='relic'&&!it.sold&&pl.gold>=it.p){
+    if((pl.rel||[]).includes(it.rid)){/* picked up elsewhere since the stock was made: sell another, or nothing, never charge for a relic you hold */const id=randRelic(false);if(!id){it.sold=1;sfx('deny');buildShop();return}it.rid=id;it.n=RELIC[id].n;it.d=RELIC[id].d}
+    pl.gold-=it.p;it.sold=1;sfx('coin');giveRelic(it.rid,pl.x+5,pl.y+5);merLine('buy');buildShop();return}return _bw(i)}
   const _dw=drawWare;drawWare=function(g,it){if(it.k==='relic'){g.setTransform(6,0,0,6,0,0);drawRelicIcon(g,RELIC[it.rid],16);return}return _dw(g,it)}}
 /* Pilgrim's Bell regen and Phoenix Feather */
 {const _t=tick;tick=function(){const r=_t();if(!pl||mode!=='play'||paused||titleOn)return r;
@@ -6568,7 +6576,7 @@ const EVT={
       {n:'Smash the glass',d:'Take it, and take 30% of your health in cuts.',go:()=>{const id=randRelic(false);if(id)giveRelic(id,EV.x,EV.y-12);pl.hp=Math.max(1,pl.hp-Math.round(pl.max*.3));pAddStatus('bleed',2);sfx('crack');doShake(6);return 'Glass everywhere. You bleed, but it\'s yours.'}},
       {n:'Leave',d:'',go:()=>null}]},
  well:{n:'The Whispering Well',d:'Voices rise out of a dry well, too faint to understand. A copper glints at the bottom.',col:'140,190,160',
-  ch:[{n:'Throw in 25 gold',d:'Make a wish: a random boon.',need:25,go:()=>{pl.gold-=25;giveCard(Math.random()<.2?'l':'r');return 'The voices hush. Something answers.'}},
+  ch:[{n:'Throw in 25 gold',d:'Make a wish: a random boon.',need:25,go:()=>{if(pl.gold<25)return '__poor';pl.gold-=25;giveCard(Math.random()<.2?'l':'r');return 'The voices hush. Something answers.'}},
       {n:'Listen',d:'Learn something. Heal a little.',go:()=>{pl.hp=Math.min(pl.max,pl.hp+15);const L=LORE.filter(l=>!save.lore[l.id]),l=L.length?pick(L):pick(LORE);save.lore[l.id]=1;saveGame();setTimeout(()=>showLore(l),200);return 'You lean in and listen.'}},
       {n:'Leave',d:'',go:()=>null}]},
  pilgrim:{n:'The Starving Pilgrim',d:'An old pilgrim sits against the wall, too weak to stand. "Water... anything..."',col:'210,180,140',
@@ -8119,13 +8127,13 @@ function deepAI(e,dx,dy,adx,b){
   if(b.third&&!e.ph3b&&e.hp<=e.max*.25&&e.aggro){e.ph3b=1;clean();e.st='phase';e.t=0;e.vx=0;sfx('phase2',e.x);doShake(12);rings.push({x:c.cx,y:c.cy,r:110,t:0,c:b.col});toast(...b.third);return}
   const win=e.st.endsWith('W'),nm=win?e.st.slice(0,-1):e.st,M=b.moves[nm];
   if(e.nmCd>0)e.nmCd--;
-  if(e.st==='walk'){if(e.t<2)clean();if(b.idle)b.idle(e,c);else walk(e,Math.sign(dx)||e.face,(b.spd||.7)*(rage?1.3:1));touch(e,c.d(.5),50);
-    if(e.t>=(b.gap||44)*sp){let L=e.ph2&&!(e.nmCd>0)?b.p2:(adx<(b.nr||80)?b.near:b.far);if(e.ph2&&L!==b.p2&&Math.random()<.18)L=b.p2;if(L.length>1)L=L.filter(m=>m!==e.last);const m=pick(L);if(b.p2.includes(m))e.nmCd=Math.round(FEEL.newMoveCd*(e.ph3b?.55:.8));e.last=m;e.n=0;e.st=m+'W';e.t=0;e.hit=false}}
+  if(e.st==='walk'){if(e.t<2)clean();if(b.idle)b.idle(e,c);else if(fly){hover(e,c.px+(Math.sign(c.cx-c.px)||1)*70,fy-e.h/2-(b.low?1:6),.09,1.5);e.face=Math.sign(dx)||e.face}else walk(e,Math.sign(dx)||e.face,(b.spd||.7)*(rage?1.3:1));touch(e,c.d(.5),50);
+    if(e.t>=(b.gap||44)*sp){let L=e.ph2&&!(e.nmCd>0)?b.p2:(adx<(b.nr||80)?b.near:b.far);if(e.ph2&&L!==b.p2&&Math.random()<.18)L=b.p2;if(L.length>1){const L2=L.filter(m=>m!==e.last);if(L2.length)L=L2}const m=pick(L);if(b.p2.includes(m))e.nmCd=Math.round(FEEL.newMoveCd*(e.ph3b?.55:.8));e.last=m;e.n=0;e.st=m+'W';e.t=0;e.hit=false}}
   else if(win&&M){if(M.drift)M.drift(e,c);else brake();if(!M.lock||e.t<10)e.face=Math.sign(dx)||e.face;if(tk%3===0)burst(c.cx+rf(-e.w,e.w)*.7,c.cy+rf(-e.h,e.h)*.5,'rgb('+b.col+')',1,{sp:.4,g:-.04,glow:1,life:18});
     if(e.t>=Math.max(FEEL.bossWindMin,M.w*sp)){e.st=nm;e.t=0;e.hit=false;M.on?.(e,c)}}
   else if(M){M.act?.(e,c);if(!M.move)brake();if(e.t>=M.len&&e.st===nm){if(M.next&&(e.ph2||M.nx1)&&e.n<(M.nMax||1)){e.n++;e.st=M.next+'W';e.t=0}else{clean();e.st='rest';e.t=0;e.restMin=Math.round(FEEL.punish*(M.rest||1)*(1-.018*deepN()))}}}
   else{if(fly&&!b.low)hover(e,c.cx,fy-e.h/2-6,.16,2.4);else brake();if(e.t<2){clean();e.n=0}if(tk%9===0)burst(c.cx+rf(-6,6),e.y+4,'#b8b0a4',1,{sp:.3,g:-.03,up:.5,life:26});if(e.t>=Math.max(e.restMin||0,30*sp)){e.restMin=0;e.st='walk';e.t=0}}
-  e.x=clamp(e.x,ARN.l,ARN.r-e.w);if(fly&&!b.low)e.y=clamp(e.y,3*TS+4,fy-e.h)}
+  e.x=clamp(e.x,ARN.l,ARN.r-e.w);if(fly)e.y=clamp(e.y,3*TS+4,fy-e.h)}
 const hover=(e,gx,gy,acc,mx)=>{const cx=e.x+e.w/2,cy=e.y+e.h/2;e.vx=clamp(e.vx+clamp((gx-cx)*.01,-acc,acc),-mx,mx);e.vy=clamp(e.vy+clamp((gy-cy)*.014,-acc,acc),-mx,mx)};
 /* poses by move type: over, sweep, thrust, cast, raise, dash */
 function deepPose(P,s,t,b){const w=s.endsWith('W'),M=b.moves[w?s.slice(0,-1):s],r=b.wp??1.1;P.wpn=r;P.aim=1.3;if(b.robe){P.au1=.7;P.al1=.6}
@@ -8590,7 +8598,7 @@ const MPF={
   timeoutMs:8000,     // ms without any message before a peer counts as gone
   correctSnap:48,     // px: own-hero error above this snaps instead of blending
   correctBlend:.25,   // share of a small own-hero error corrected per frame
-  version:'4.9',      // must match between host and client
+  version:'5.0',      // must match between host and client
   /* ---------- couch co-op ---------- */
   maxPlayers:4,
   leash:VW*.78,       // px: heroes further apart than this get pulled back towards the group
@@ -11561,7 +11569,7 @@ function startWeekly(){const W=weekSave();W.tries=(W.tries||0)+1;saveGame();WK={
 {const _h=hud;hud=function(){const r=_h.apply(this,arguments);if(weekly){const f=$('floorT');if(f&&f.textContent.startsWith('Daily run'))f.textContent=f.textContent.replace('Daily run','Weekly')}return r}}
 let weekBusy=false;
 async function weekSend(){const W=save.week,d=W&&W.due;if(!d||weekBusy||typeof glShare!=='function'||!glShare()||!LB.id||!LB.sec)return;weekBusy=true;
-  try{const a=await glCall('submit_weekly',{p_id:LB.id,p_secret:LB.sec,p_name:mpName(),p_week:d.week,p_score:d.score,p_hero:d.cls,p_floor:Math.min(16,d.floor),p_won:d.won,p_kills:d.kills});
+  try{const a=await glCall('submit_weekly',{p_id:LB.id,p_secret:LB.sec,p_name:mpName(),p_week:d.week,p_score:d.score,p_hero:d.cls,p_floor:Math.min(50,d.floor),p_won:d.won,p_kills:d.kills});
     if(a==='ok'||a==='invalid'||a==='denied'){if(W.due===d){delete W.due;saveGame()}WKB.key='';weekLoad()}}catch(e){}finally{weekBusy=false}}
 async function weekLoad(){const k=weekKey();if(typeof glOn!=='function'||!glOn()){WKB.st='off';return}if(WKB.key===k&&WKB.st==='ok')return;WKB.key=k;WKB.st='load';
   try{const a=await glCall('top_weekly',{p_week:k,p_id:LB.id||null});if(a&&Array.isArray(a.top)){WKB.rows=a.top;WKB.rank=a.rank;WKB.total=a.total;WKB.st='ok'}else WKB.st='err'}catch(e){WKB.st='err'}
@@ -12056,7 +12064,7 @@ function xmasDecor(g,al){const fy=15*TS,blink=i=>((tk>>4)+i)%3!==0;
 {const _er=endRun;endRun=function(won){const d=depth,fin=FINAL,r=_er.apply(this,arguments);if(won&&d===RUNLEN&&fin===RUNLEN)setTimeout(()=>{const p=$('ovp');if(p&&!p.querySelector('.abynote'))p.append(cEl('span','abynote',' There is more: thirty floors of the Abyss lie below the Black Sun. Next time, choose to descend.'))},80);return r}}
 
 /* ---------- save a run, and continue it ---------- */
-const RUNKEEP=['hp','gold','pot','potMax','kills','cards','rel','relics','wpns','wi','alt','shards','thunN','bHp','bArmor','rdmg','rx','reroll','wep'];
+const RUNKEEP=['hp','gold','pot','potMax','kills','cards','rel','relics','wpns','wi','alt','shards','thunN','bHp','bArmor','rdmg','rx','reroll','wep','phxUsed','phx'];
 function runSaveOk(){return pl&&mode==='play'&&pl.state!=='dead'&&!daily&&!(typeof training!=='undefined'&&training)&&!(typeof RUSH!=='undefined'&&RUSH)&&!(typeof duelOn==='function'&&duelOn())&&!(typeof NET!=='undefined'&&NET.role)&&!(typeof XM!=='undefined'&&XM&&XM.active)}
 function runSave(){if(!runSaveOk())return false;const P={};for(const k of RUNKEEP)if(pl[k]!==undefined)P[k]=JSON.parse(JSON.stringify(pl[k]));
   save.run={cls:pl.cls,depth,FINAL,at:Date.now(),pl:P,RS:RS?JSON.parse(JSON.stringify(RS)):null,heat:typeof RUNHEAT!=='undefined'?RUNHEAT.slice():[],snow:!!(typeof XM!=='undefined'&&XM&&XM.snow),
@@ -12064,9 +12072,11 @@ function runSave(){if(!runSaveOk())return false;const P={};for(const k of RUNKEE
 {const _cf=cardOnFloor;cardOnFloor=function(){const r=_cf.apply(this,arguments);try{runSave()}catch(e){}return r}}
 addEventListener('pagehide',()=>{try{runSave()}catch(e){}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)try{runSave()}catch(e){}});
-{const _er=endRun;endRun=function(){if(save&&save.run&&!RUNCONT){delete save.run;saveGame()}return _er.apply(this,arguments)}}
+/* daily, weekly, training, Boss Rush, duels and online games can't be saved, so they must not throw away a saved run either */
+const runOther=d=>!!(d||(typeof trainGo!=='undefined'&&trainGo)||(typeof training!=='undefined'&&training)||(typeof RUSH!=='undefined'&&RUSH)||(typeof NET!=='undefined'&&NET.role)||(typeof MP!=='undefined'&&MP.kind));
+{const _er=endRun;endRun=function(){if(save&&save.run&&!RUNCONT&&!runOther(daily)){delete save.run;saveGame()}return _er.apply(this,arguments)}}
 let RUNCONT=false;
-{const _sr=startRun;startRun=function(){if(!RUNCONT&&save&&save.run&&!arguments[2]){delete save.run}return _sr.apply(this,arguments)}}
+{const _sr=startRun;startRun=function(){if(!RUNCONT&&save&&save.run&&!arguments[2]&&!runOther(false)){delete save.run}return _sr.apply(this,arguments)}}
 function runContinue(){const R=save.run;if(!R)return;RUNCONT=true;try{startRun(R.cls,R.depth)}finally{RUNCONT=false}
   if(R.FINAL)FINAL=R.FINAL;for(const k in R.pl)pl[k]=R.pl[k];if(typeof applyAlt==='function')applyAlt(pl);restat();pl.hp=Math.min(pl.max,Math.max(1,R.pl.hp||pl.max));
   if(R.RS&&RS)Object.assign(RS,R.RS);if(R.heat&&typeof RUNHEAT!=='undefined')RUNHEAT=R.heat.slice();
@@ -12897,8 +12907,10 @@ function g4fire(tr){const p=pl;if(G4.busy||!p||!p.cards||p.state==='dead'||mode!
 {const _dco=drawCardOffer;drawCardOffer=function(){const base=_dco.apply(this,arguments);
   if((typeof CHESTPICK!=='undefined'&&CHESTPICK)||base.some(c=>c.r==='b'))return base;
   const own=new Set(pl.cards),pool=CARDS.filter(c=>!own.has(c.id)&&(!c.c||c.c===pl.cls)),nu=pool.filter(c=>c.g),old=pool.filter(c=>!c.g&&!c.c),cls=pool.filter(c=>!c.g&&c.c),out=[];
-  if(cls.length&&Math.random()<.6)out.push(pick(cls));
-  let guard=0;while(out.length<3&&guard++<80){const c=nu.length&&(Math.random()<.55||!old.length)?pick(nu):old.length?pick(old):null;if(c&&!out.includes(c))out.push(c)}
+  /* rarity weights and at most one legendary, as in cards2.js (a flat pick made a third of all slots legendary) */
+  const wp=L=>{L=L.filter(c=>!(c.r==='l'&&out.some(o=>o.r==='l')));if(!L.length)return null;let x=Math.random()*L.reduce((a,c)=>a+RAR[c.r].w,0);for(const c of L){x-=RAR[c.r].w;if(x<=0)return c}return L[L.length-1]};
+  if(cls.length&&Math.random()<.6)out.push(wp(cls)||pick(cls));
+  let guard=0;while(out.length<3&&guard++<80){const c=nu.length&&(Math.random()<.55||!old.length)?wp(nu):old.length?wp(old):null;if(c&&!out.includes(c))out.push(c)}
   return out.length?out.sort(()=>Math.random()-.5):base}}
 
 </script>
@@ -13018,7 +13030,7 @@ function webMig(R,h){if(!R||R.wbm)return;let n=0;for(const k of Object.keys(R)){
 function webMigAll(){try{for(const k in save.cls)webMig(save.cls[k].ranks,save.cls[k])}catch(e){}}
 webMigAll();
 if(typeof goCamp==='function'){const _g=goCamp;goCamp=function(){webMigAll();return _g.apply(this,arguments)}}
-{const _st=stats;stats=function(p){const s=_st(p);const R=p&&p.ranks;if(!R)return s;if(!R.wbm&&p===pl){webMig(R,pl);syncPl();return stats(p)}
+{const _st=stats;stats=function(p){const s=_st(p);const R=p&&p.ranks;if(!R)return s;if(s.flaskX==null)s.flaskX=1;/* keystones multiply it: undefined gave NaN, which the flask read as 1 */if(!R.wbm&&p===pl){webMig(R,pl);syncPl();return stats(p)}
   if(!R.wb1)return s;const W=webState(p.cls,R),H=WEBC[p.cls]||WEBC.knight,K=webKeys(p.cls);
   const acc={};for(const n of W.picks){if(n.kind==='key')K[n.key][2](s);else if(n.kind==='unlock')UNL[n.u][2](s);else WEBAP(n.spec,s,1,acc)}
   for(const T of H.t){const k=Math.floor((W.th[T[0]]||0)/4);if(k)WEBAP(T[3],s,k,acc)}
@@ -13330,6 +13342,7 @@ setInterval(hudFit,400);addEventListener('resize',hudFit);
    strength; a bow-foe shoots), and a slain boss leaves a soul you can call back (H) as a risen mini-boss, with a long wait. */
 const SOUL_CD=60*90,SOUL_TTL=60*28;
 let SOULSRC=null;const RECENT=[];
+{const _sr=startRun;startRun=function(){RECENT.length=0;return _sr.apply(this,arguments)}}
 const bossName=k=>(typeof BOSSES!=='undefined'&&(BOSSES.find(b=>b.k===k)||{}).name)||(typeof DB!=='undefined'&&DB[k]&&DB[k].name)||(typeof ABOSS!=='undefined'&&(ABOSS.find(b=>b.k===k)||{}).name)||k;
 const soulCase=s=>String(s).toLowerCase().replace(/(^|[\s'-])(\w)/g,(m,a,b)=>a+b.toUpperCase()).replace(/\bOf\b/g,'of').replace(/\bThe\b/g,'the');
 /* what an ally does is decided by its kind: 'sell' swings a sword, 'bow' shoots arrows, anything else throws fire (the old servants all threw fire) */

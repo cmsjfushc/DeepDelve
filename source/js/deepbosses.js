@@ -95,13 +95,13 @@ function deepAI(e,dx,dy,adx,b){
   if(b.third&&!e.ph3b&&e.hp<=e.max*.25&&e.aggro){e.ph3b=1;clean();e.st='phase';e.t=0;e.vx=0;sfx('phase2',e.x);doShake(12);rings.push({x:c.cx,y:c.cy,r:110,t:0,c:b.col});toast(...b.third);return}
   const win=e.st.endsWith('W'),nm=win?e.st.slice(0,-1):e.st,M=b.moves[nm];
   if(e.nmCd>0)e.nmCd--;
-  if(e.st==='walk'){if(e.t<2)clean();if(b.idle)b.idle(e,c);else walk(e,Math.sign(dx)||e.face,(b.spd||.7)*(rage?1.3:1));touch(e,c.d(.5),50);
-    if(e.t>=(b.gap||44)*sp){let L=e.ph2&&!(e.nmCd>0)?b.p2:(adx<(b.nr||80)?b.near:b.far);if(e.ph2&&L!==b.p2&&Math.random()<.18)L=b.p2;if(L.length>1)L=L.filter(m=>m!==e.last);const m=pick(L);if(b.p2.includes(m))e.nmCd=Math.round(FEEL.newMoveCd*(e.ph3b?.55:.8));e.last=m;e.n=0;e.st=m+'W';e.t=0;e.hit=false}}
+  if(e.st==='walk'){if(e.t<2)clean();if(b.idle)b.idle(e,c);else if(fly){hover(e,c.px+(Math.sign(c.cx-c.px)||1)*70,fy-e.h/2-(b.low?1:6),.09,1.5);e.face=Math.sign(dx)||e.face}else walk(e,Math.sign(dx)||e.face,(b.spd||.7)*(rage?1.3:1));touch(e,c.d(.5),50);
+    if(e.t>=(b.gap||44)*sp){let L=e.ph2&&!(e.nmCd>0)?b.p2:(adx<(b.nr||80)?b.near:b.far);if(e.ph2&&L!==b.p2&&Math.random()<.18)L=b.p2;if(L.length>1){const L2=L.filter(m=>m!==e.last);if(L2.length)L=L2}const m=pick(L);if(b.p2.includes(m))e.nmCd=Math.round(FEEL.newMoveCd*(e.ph3b?.55:.8));e.last=m;e.n=0;e.st=m+'W';e.t=0;e.hit=false}}
   else if(win&&M){if(M.drift)M.drift(e,c);else brake();if(!M.lock||e.t<10)e.face=Math.sign(dx)||e.face;if(tk%3===0)burst(c.cx+rf(-e.w,e.w)*.7,c.cy+rf(-e.h,e.h)*.5,'rgb('+b.col+')',1,{sp:.4,g:-.04,glow:1,life:18});
     if(e.t>=Math.max(FEEL.bossWindMin,M.w*sp)){e.st=nm;e.t=0;e.hit=false;M.on?.(e,c)}}
   else if(M){M.act?.(e,c);if(!M.move)brake();if(e.t>=M.len&&e.st===nm){if(M.next&&(e.ph2||M.nx1)&&e.n<(M.nMax||1)){e.n++;e.st=M.next+'W';e.t=0}else{clean();e.st='rest';e.t=0;e.restMin=Math.round(FEEL.punish*(M.rest||1)*(1-.018*deepN()))}}}
   else{if(fly&&!b.low)hover(e,c.cx,fy-e.h/2-6,.16,2.4);else brake();if(e.t<2){clean();e.n=0}if(tk%9===0)burst(c.cx+rf(-6,6),e.y+4,'#b8b0a4',1,{sp:.3,g:-.03,up:.5,life:26});if(e.t>=Math.max(e.restMin||0,30*sp)){e.restMin=0;e.st='walk';e.t=0}}
-  e.x=clamp(e.x,ARN.l,ARN.r-e.w);if(fly&&!b.low)e.y=clamp(e.y,3*TS+4,fy-e.h)}
+  e.x=clamp(e.x,ARN.l,ARN.r-e.w);if(fly)e.y=clamp(e.y,3*TS+4,fy-e.h)}
 const hover=(e,gx,gy,acc,mx)=>{const cx=e.x+e.w/2,cy=e.y+e.h/2;e.vx=clamp(e.vx+clamp((gx-cx)*.01,-acc,acc),-mx,mx);e.vy=clamp(e.vy+clamp((gy-cy)*.014,-acc,acc),-mx,mx)};
 /* poses by move type: over, sweep, thrust, cast, raise, dash */
 function deepPose(P,s,t,b){const w=s.endsWith('W'),M=b.moves[w?s.slice(0,-1):s],r=b.wp??1.1;P.wpn=r;P.aim=1.3;if(b.robe){P.au1=.7;P.al1=.6}

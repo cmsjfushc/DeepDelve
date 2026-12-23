@@ -2,6 +2,7 @@
    strength; a bow-foe shoots), and a slain boss leaves a soul you can call back (H) as a risen mini-boss, with a long wait. */
 const SOUL_CD=60*90,SOUL_TTL=60*28;
 let SOULSRC=null;const RECENT=[];
+{const _sr=startRun;startRun=function(){RECENT.length=0;return _sr.apply(this,arguments)}}
 const bossName=k=>(typeof BOSSES!=='undefined'&&(BOSSES.find(b=>b.k===k)||{}).name)||(typeof DB!=='undefined'&&DB[k]&&DB[k].name)||(typeof ABOSS!=='undefined'&&(ABOSS.find(b=>b.k===k)||{}).name)||k;
 const soulCase=s=>String(s).toLowerCase().replace(/(^|[\s'-])(\w)/g,(m,a,b)=>a+b.toUpperCase()).replace(/\bOf\b/g,'of').replace(/\bThe\b/g,'the');
 /* what an ally does is decided by its kind: 'sell' swings a sword, 'bow' shoots arrows, anything else throws fire (the old servants all threw fire) */

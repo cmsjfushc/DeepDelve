@@ -30,7 +30,7 @@ const EVT={
       {n:'Smash the glass',d:'Take it, and take 30% of your health in cuts.',go:()=>{const id=randRelic(false);if(id)giveRelic(id,EV.x,EV.y-12);pl.hp=Math.max(1,pl.hp-Math.round(pl.max*.3));pAddStatus('bleed',2);sfx('crack');doShake(6);return 'Glass everywhere. You bleed, but it\'s yours.'}},
       {n:'Leave',d:'',go:()=>null}]},
  well:{n:'The Whispering Well',d:'Voices rise out of a dry well, too faint to understand. A copper glints at the bottom.',col:'140,190,160',
-  ch:[{n:'Throw in 25 gold',d:'Make a wish: a random boon.',need:25,go:()=>{pl.gold-=25;giveCard(Math.random()<.2?'l':'r');return 'The voices hush. Something answers.'}},
+  ch:[{n:'Throw in 25 gold',d:'Make a wish: a random boon.',need:25,go:()=>{if(pl.gold<25)return '__poor';pl.gold-=25;giveCard(Math.random()<.2?'l':'r');return 'The voices hush. Something answers.'}},
       {n:'Listen',d:'Learn something. Heal a little.',go:()=>{pl.hp=Math.min(pl.max,pl.hp+15);const L=LORE.filter(l=>!save.lore[l.id]),l=L.length?pick(L):pick(LORE);save.lore[l.id]=1;saveGame();setTimeout(()=>showLore(l),200);return 'You lean in and listen.'}},
       {n:'Leave',d:'',go:()=>null}]},
  pilgrim:{n:'The Starving Pilgrim',d:'An old pilgrim sits against the wall, too weak to stand. "Water... anything..."',col:'210,180,140',

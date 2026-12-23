@@ -29,7 +29,7 @@ function startWeekly(){const W=weekSave();W.tries=(W.tries||0)+1;saveGame();WK={
 {const _h=hud;hud=function(){const r=_h.apply(this,arguments);if(weekly){const f=$('floorT');if(f&&f.textContent.startsWith('Daily run'))f.textContent=f.textContent.replace('Daily run','Weekly')}return r}}
 let weekBusy=false;
 async function weekSend(){const W=save.week,d=W&&W.due;if(!d||weekBusy||typeof glShare!=='function'||!glShare()||!LB.id||!LB.sec)return;weekBusy=true;
-  try{const a=await glCall('submit_weekly',{p_id:LB.id,p_secret:LB.sec,p_name:mpName(),p_week:d.week,p_score:d.score,p_hero:d.cls,p_floor:Math.min(16,d.floor),p_won:d.won,p_kills:d.kills});
+  try{const a=await glCall('submit_weekly',{p_id:LB.id,p_secret:LB.sec,p_name:mpName(),p_week:d.week,p_score:d.score,p_hero:d.cls,p_floor:Math.min(50,d.floor),p_won:d.won,p_kills:d.kills});
     if(a==='ok'||a==='invalid'||a==='denied'){if(W.due===d){delete W.due;saveGame()}WKB.key='';weekLoad()}}catch(e){}finally{weekBusy=false}}
 async function weekLoad(){const k=weekKey();if(typeof glOn!=='function'||!glOn()){WKB.st='off';return}if(WKB.key===k&&WKB.st==='ok')return;WKB.key=k;WKB.st='load';
   try{const a=await glCall('top_weekly',{p_week:k,p_id:LB.id||null});if(a&&Array.isArray(a.top)){WKB.rows=a.top;WKB.rank=a.rank;WKB.total=a.total;WKB.st='ok'}else WKB.st='err'}catch(e){WKB.st='err'}

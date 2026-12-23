@@ -113,7 +113,7 @@ function webMig(R,h){if(!R||R.wbm)return;let n=0;for(const k of Object.keys(R)){
 function webMigAll(){try{for(const k in save.cls)webMig(save.cls[k].ranks,save.cls[k])}catch(e){}}
 webMigAll();
 if(typeof goCamp==='function'){const _g=goCamp;goCamp=function(){webMigAll();return _g.apply(this,arguments)}}
-{const _st=stats;stats=function(p){const s=_st(p);const R=p&&p.ranks;if(!R)return s;if(!R.wbm&&p===pl){webMig(R,pl);syncPl();return stats(p)}
+{const _st=stats;stats=function(p){const s=_st(p);const R=p&&p.ranks;if(!R)return s;if(s.flaskX==null)s.flaskX=1;/* keystones multiply it: undefined gave NaN, which the flask read as 1 */if(!R.wbm&&p===pl){webMig(R,pl);syncPl();return stats(p)}
   if(!R.wb1)return s;const W=webState(p.cls,R),H=WEBC[p.cls]||WEBC.knight,K=webKeys(p.cls);
   const acc={};for(const n of W.picks){if(n.kind==='key')K[n.key][2](s);else if(n.kind==='unlock')UNL[n.u][2](s);else WEBAP(n.spec,s,1,acc)}
   for(const T of H.t){const k=Math.floor((W.th[T[0]]||0)/4);if(k)WEBAP(T[3],s,k,acc)}

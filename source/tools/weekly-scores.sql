@@ -35,11 +35,11 @@ begin
      or p_week is null or p_week not in (wk_now, wk_last)
      or p_score is null or p_score < 1 or p_won is null
      or p_hero is null or p_hero not in ('knight', 'ranger', 'pyro', 'rogue', 'cave', 'paladin', 'huntress', 'necro')
-     or p_floor is null or p_floor not between 1 and 16 or (p_won and p_floor < 4)
-     or p_kills is null or p_kills not between 0 and 3000 then
+     or p_floor is null or p_floor not between 1 and 50 or (p_won and p_floor < 4)
+     or p_kills is null or p_kills not between 0 and 20000 then
     return 'invalid';
   end if;
-  if p_score > (p_floor * 1000 + p_kills * 15 + 20000 + (case when p_won then 8000 else 0 end)) then return 'invalid'; end if;
+  if p_score > (p_floor * 1000 + p_kills * 15 + 200000 + (case when p_won then 8000 else 0 end)) then return 'invalid'; end if;
   select secret_hash into main_hash from public.scores where id = p_id;
   if main_hash is not null and main_hash <> h then return 'denied'; end if;
 

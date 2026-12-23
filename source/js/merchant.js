@@ -57,6 +57,10 @@ function buildShop(){
 function buyWare(i){
   const it=MER.stock[i];if(!it||it.sold)return;
   if(pl.gold<it.p){merLine('poor');sfx('deny');buildShop();return}
+  /* the stock was made before kept boons or a later pick: never sell a boon you already carry twice */
+  if((it.k==='boon'||it.k==='curse')&&it.card&&pl.cards.includes(it.card.id)){
+    const own=new Set(pl.cards),L=CARDS.filter(c=>!own.has(c.id)&&(!c.c||c.c===pl.cls)&&(it.k==='curse'?c.t==='pact':c.t!=='pact'&&c.r!=='l'));
+    if(!L.length){it.sold=1;sfx('deny');buildShop();return}it.card=pick(L);if(it.k==='curse'){it.n=it.card.n;it.d=it.card.d+' (Cursed, half price.)'}}
   pl.gold-=it.p;it.sold=1;sfx('coin');sfx('level');
   if(it.k==='heal'){pl.hp=Math.min(pl.max,pl.hp+Math.ceil(pl.max*.5));burst(pl.x+5,pl.y+8,'#e05a5a',16,{sp:1.6,glow:1,g:-.04,life:30})}
   if(it.k==='boon'||it.k==='curse'){const c=it.card;pl.cards.push(c.id);c.once?.(pl);restat();toast(c.n,c.d)}
