@@ -49,12 +49,12 @@ function layRooms(x0,arena,g0){
   const M=RM_MARK={e:[],c:[],C:[],coin:[],h:[],rooms:[]};let x=x0,g=g0,sideDone=false;
   const pool=ROOMLIB.filter(T=>!T.f||T.f.includes(Math.min(depth,4)));
   const fits=(T,oy)=>{if(oy<2||oy+T.h-1>LH-1)return false;const eo=T.eout+oy;if(eo<8||eo>17)return false;for(let c=0;c<T.w;c++)if(!T.pit[c]&&(T.floor[c]+oy<5||T.floor[c]+oy>LH-3))return false;return true};
-  let last='';
+  const plain=n=>n.replace(' (mirrored)',''),near=[],used={};// a room (or its mirror image) comes back only after four others, and rarely a third time
   while(x<arena-3){
     const wantSide=!sideDone&&x>x0+(arena-x0)*.2;let T=null,oy=0;
-    for(let tries=0;tries<40&&!T;tries++){const c=wantSide&&tries<30?pick(SIDELIB):pick(pool);if(c.n===last&&tries<20)continue;if(x+c.w>arena)continue;const o=g-c.ein;if(fits(c,o)){T=c;oy=o}}
+    for(let tries=0;tries<40&&!T;tries++){const c=wantSide&&tries<30?pick(SIDELIB):pick(pool);const n=plain(c.n);if(tries<26&&near.includes(n)||tries<18&&used[n]>1)continue;if(x+c.w>arena)continue;const o=g-c.ein;if(fits(c,o)){T=c;oy=o}}
     if(!T){const n=Math.min(3,arena-x);for(let i=0;i<n;i++,x++){gnd[x]=g;for(let y=g;y<LH;y++)set(x,y,1)}continue}
-    last=T.n;M.rooms.push(T.n);if(T.side)sideDone=true;
+    {const n=plain(T.n);near.push(n);if(near.length>4)near.shift();used[n]=(used[n]||0)+1}M.rooms.push(T.n);if(T.side)sideDone=true;
     for(let c=0;c<T.w;c++){const wx=x+c;
       for(let y=Math.max(ceil[wx]+1,0);y<oy;y++)set(wx,y,0);
       if(T.pit[c]){for(let y=oy;y<LH;y++)set(wx,y,0);set(wx,LH-2,3);set(wx,LH-1,1)}
