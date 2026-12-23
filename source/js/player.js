@@ -55,7 +55,7 @@ function updatePlayer(){
   if(p.state==='hurt'&&p.t>=FEEL.hurtStun)p.state='normal';
   if(p.state==='parry'){p.vx*=.8;if(p.t>=(p.parried?FEEL.parryHoldHit:FEEL.parryHold)){p.state='normal';if(!p.parried)p.pcd=FEEL.parryCd}}
   if(p.pb&&fam(p)==='knight'&&!p.pcd&&(p.state==='normal'||p.state==='atk'&&p.t>4||p.state==='spin'&&p.t>20))startParry();
-  else if(p.pb===5&&fam(p)!=='knight'&&parryHint++<2)toast('Only the Knight can parry');
+  else if(p.pb===5&&fam(p)!=='knight'&&parryHint++<2)toast('Only the Knight and the Paladin can parry');
   if(p.state==='roll'&&p.ab&&p.t>=FEEL.rollLen-FEEL.rollAtkCancel){p.state='normal';p.vx=p.face*FEEL.rollExit}
   if(p.state==='roll'){p.vx=p.face*FEEL.rollSpd*(p.t<FEEL.rollFast?1:FEEL.rollSlow);if(p.t%3===0)ghosts.push({x:p.x,y:p.y,face:p.face,P:heroPose(p,0),life:rollIF(p)?14:7,c:rollIF(p)?'rgba(170,225,255,1)':'rgba(70,70,86,1)'});if(p.t>=FEEL.rollLen){p.state='normal';p.vx=p.face*FEEL.rollExit}}
   if(p.state==='drink'){p.vx*=.8;if(p.t===14){sfx('drink');const h=Math.round(p.max*.45*(p.st.flaskX||1));p.hp=Math.min(p.max,p.hp+h);num(p.x+5,p.y-4,'+'+h,'#7dff8a',1.1);burst(p.x+5,p.y+8,'#7dff8a',22,{sp:1.2,g:-.06,up:.5,glow:1,life:40})}if(p.t>=26)p.state='normal'}

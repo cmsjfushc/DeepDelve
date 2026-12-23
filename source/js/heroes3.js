@@ -95,7 +95,12 @@ function raiseSkel(x,y){if(!pl||pl.cls!=='necro'||(typeof training!=='undefined'
   for(const s of H3.snares){const a=s.arm>0?.5:1;g.save();g.globalAlpha=a;g.translate(s.x,s.y-1.5);g.strokeStyle='#8a92a4';g.fillStyle='#3a3f4a';g.lineWidth=1;g.beginPath();g.ellipse(0,0,6,2,0,0,6.283);g.fill();g.stroke();
     g.fillStyle='#c8ccd6';for(let i=-2;i<=2;i++){g.beginPath();g.moveTo(i*2.2-1,0);g.lineTo(i*2.2,-3.4);g.lineTo(i*2.2+1,0);g.fill()}g.restore()}
   const p=pl;if(p&&mode==='play'&&p.state!=='dead'){
-    if(p.cls==='paladin'){const n=faithNeed(),f=Math.min(n,p.faith||0);if(f>0){const w=n*4.2,x0=p.x+5-w/2+1,y=p.y-9;g.save();for(let i=0;i<n;i++){const on=i<f,full=f>=n;g.fillStyle=on?(full?`rgba(255,${230+Math.sin(tk*.3)*20},150,1)`:'#ffe08a'):'rgba(20,16,10,.6)';g.fillRect(x0+i*4.2,y,3,2.2)}g.restore()}}
+    if(p.cls==='paladin'){const n=faithNeed(),f=Math.min(n,p.faith||0);if(f>0){const w=n*4.2,x0=p.x+5-w/2+1,y=p.y-9,full=f>=n,pu=.5+.5*Math.sin(tk*.2);g.save();
+      // ready: one solid bright bar and a light on the mace; still filling: separate marks, the empty ones hollow
+      if(full){g.fillStyle='rgba(255,226,140,.95)';g.fillRect(x0-1.4,y-1.2,w+1.6,4.6);g.fillStyle='#fffbe6';g.fillRect(x0-.4,y-.2,w-.4,2.6);
+        g.globalCompositeOperation='lighter';for(const[x,yy,r]of[[p.x+5,y+1,w*.62],[p.x+5+p.face*13,p.y+9,11]]){const gr=g.createRadialGradient(x,yy,0,x,yy,r);gr.addColorStop(0,`rgba(255,232,150,${.4+.3*pu})`);gr.addColorStop(1,'rgba(255,220,120,0)');g.fillStyle=gr;g.fillRect(x-r,yy-r,r*2,r*2)}}
+      else for(let i=0;i<n;i++){if(i<f){g.fillStyle='#ffe08a';g.fillRect(x0+i*4.2,y,3,2.2)}else{g.strokeStyle='rgba(200,184,140,.75)';g.lineWidth=.5;g.strokeRect(x0+i*4.2+.25,y+.25,2.5,1.7)}}
+      g.restore()}}
     if(p.cls==='huntress'&&markOf(p)){const e=markOf(p),x=e.x+e.w/2,y=e.y-8-Math.sin(tk*.12)*1.5;g.save();g.strokeStyle='#ff6a5a';g.fillStyle='#ff6a5a';g.lineWidth=1.1;g.beginPath();g.arc(x,y,3.6,0,6.283);g.stroke();
       g.beginPath();g.moveTo(x-6,y);g.lineTo(x-2.4,y);g.moveTo(x+2.4,y);g.lineTo(x+6,y);g.moveTo(x,y-6);g.lineTo(x,y-2.4);g.moveTo(x,y+2.4);g.lineTo(x,y+6);g.stroke();g.restore()}}
   return r}}
