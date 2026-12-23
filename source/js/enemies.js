@@ -16,7 +16,7 @@ function updEnemy(e){
   AI[e.k](e,dx,dy,adx);teleTick(e);
   phys(e);
 }
-function phys(e){if(ET[e.k].fly){e.x+=e.vx;e.y+=e.vy;e.vx*=.97;e.vy*=.97}else{e.vy=Math.min(e.vy+.36,6.5);moveEnt(e);if(e.y>LH*TS+40){e.dead=true;e.dt=99}}}
+function phys(e){if(ET[e.k].fly){e.x+=e.vx;e.y+=e.vy;e.vx*=.97;e.vy*=.97}else{e.vy=Math.min(e.vy+.36,6.5);moveEnt(e);if(e.y>LH*TS+40){/* a foe you hurt and knocked into a pit is your kill: its gold flies up to you */if(e.hp<e.max&&!e.dead&&!ET[e.k].isBoss&&pl.state!=='dead'){const n=coins.length;killEnemy(e);for(let i=n;i<coins.length;i++)coins[i].free=1}e.dead=true;e.dt=99}}}
 function walk(e,dir,spd){e.face=dir;if(blocked(e,dir)){e.vx=appr(e.vx,0,.3);return false}e.vx=appr(e.vx,dir*spd,.15);return true}
 function patrol(e,spd){if((e.t+e.ph)%200<130){if(!walk(e,e.pdir,spd*.5))e.pdir*=-1}else e.vx=appr(e.vx,0,.2)}
 /* step up to you and stop at arm's length: a foe between blows used to run back and forth through you */
