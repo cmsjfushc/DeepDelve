@@ -179,7 +179,7 @@ deepBoss({k:'cardinal',chase:'tide',name:'THE CRIMSON CARDINAL',title:'Who Drink
     choir:{w:40,len:108,c:'r',p:'raise',rest:1.3,on(e){sfx('bell');doShake(8)},act(e,c){if(e.t===4||e.t===100){sfx('bell');dShot({k:'nova',x:c.cx,y:c.cy,r:8,v:2.5,max:280,d:c.d(.7),c:'255,70,90',red:1})}if(e.t%14===8&&e.t<80)dShot({k:'orb',s:'blood',x:c.cx,y:e.y,vx:rf(-2,2),vy:-2,hm:.05,r:4.6,life:230,d:c.d(.5),c:'255,70,90',br:1})}}}});
 
 /* ---------- 11 · THE PRISM WYRM ---------- */
-deepBoss({k:'wyrm',chase:'swoop',name:'THE PRISM WYRM',title:'It Sings the Walls Awake',col:'170,200,255',w:34,h:26,hp:5000,dmg:51,poise:260,fly:1,blood:'#c8b0ff',nr:60,gap:44,rise:'fade',
+deepBoss({k:'wyrm',chase:'swoop',name:'THE PRISM WYRM',title:'It Sings the Walls Awake',col:'170,200,255',w:34,h:26,hp:6300,dmg:51,poise:260,fly:1,blood:'#c8b0ff',nr:60,gap:44,rise:'fade',
   relic:{n:'Prism Scale',d:'+10% critical chance, and your shots pierce one more foe.',ic:'shard',c:'#b8a0ff',st:s=>{s.crit+=.1;s.pierce+=1}},
   page:'Lord of the Crystal Deep. Light goes in. Something else comes out.',tip:'Roll under the swoop. The beam starts as a thin line: get behind the wyrm before it fires.',say:['The walls answer','The Prism Wyrm sings in colours'],
   idle(e,c){hover(e,(c.L+c.R)/2+Math.sin(tk*.013+e.ph)*(c.R-c.L)*.36,c.fy-66+Math.sin(tk*.04)*20,.1,2);e.face=Math.abs(e.vx)>.25?Math.sign(e.vx):e.face},

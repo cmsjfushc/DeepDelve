@@ -36,7 +36,7 @@ DEEPLOW[16]=(g,x,y,a,b)=>{if(a<.35){g.fillStyle='rgba(190,150,255,.55)';g.fillRe
 
 /* ---------- 16 · THE BLACK SUN ---------- */
 const VC='190,150,255';
-deepBoss({k:'blacksun',chase:'lash',name:'THE BLACK SUN',title:'What the First King Was Feeding',col:VC,w:36,h:36,hp:13800,dmg:72,poise:360,fly:1,blood:'#c8a8ff',nr:90,gap:32,rise:'fade',sts:['chill',.4],
+deepBoss({k:'blacksun',chase:'lash',name:'THE BLACK SUN',title:'What the First King Was Feeding',col:VC,w:36,h:36,hp:14500,dmg:79,poise:360,fly:1,blood:'#c8a8ff',nr:90,gap:32,rise:'fade',sts:['chill',.4],
   relic:{n:'Ember of the Black Sun',d:'+15% damage and +25 maximum health.',ic:'shard',c:'#c8a8ff',st:s=>{s.dmg+=.15;s.hp+=25}},
   page:'Lord of the Sunless Deep. It built the Deeps to be fed, one floor at a time. The First King only kept the door.',
   tip:'Its flare is red: roll away. Its lash is white: parry it. When the corona spins, stay between the beams.',
