@@ -64,7 +64,7 @@ if(typeof merStock==='function'){const _ms=merStock;merStock=function(){const L=
   const _bw=buyWare;buyWare=function(i){const it=MER.stock[i];if(it&&it.k==='relic'&&!it.sold&&pl.gold>=it.p){
     if((pl.rel||[]).includes(it.rid)&&!freshWare(it)){it.sold=1;sfx('deny');buildShop();return}
     pl.gold-=it.p;it.sold=1;if(RS)RS.spent=(RS.spent||0)+it.p;sfx('coin');giveRelic(it.rid,pl.x+5,pl.y+5);merLine('buy');buildShop();return}return _bw(i)}
-  const _dw=drawWare;drawWare=function(g,it){if(it.k==='relic'){g.setTransform(6,0,0,6,0,0);drawRelicIcon(g,RELIC[it.rid],16);return}return _dw(g,it)}}
+  const _dw=drawWare;drawWare=function(g,it){if(it.k==='relic'){g.setTransform(6,0,0,6,0,0);drawRelicIcon(g,RELIC[it.rid]||{c:'#e0c070',ic:'coin'},16);return}return _dw(g,it)}}
 /* Pilgrim's Bell regen and Phoenix Feather */
 {const _t=tick;tick=function(){const r=_t();if(!pl||mode!=='play'||paused||titleOn)return r;
   if(hasRelic('bell')&&tk%45===0&&pl.hp>0&&pl.hp<pl.max&&!enemies.some(e=>!e.dead&&!e.hide&&Math.abs(e.x-pl.x)<170)){pl.hp=Math.min(pl.max,pl.hp+1);hudKey=''}
