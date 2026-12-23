@@ -54,7 +54,7 @@ function closeSettings(){setOpen=false;rebind=null;$('settings').hidden=true;if(
 function buildSettings(){
   const st=$('settings'),box=document.createElement('div');box.className='sbox';
   const head=document.createElement('div');head.className='thead';const h=document.createElement('h2');h.textContent='Settings';
-  head.append(h,mkBtn('Done'+kx(onPad()?backKey():kp('P')),'go',closeSettings));
+  head.append(h,mkBtn('Done'+kx(backKey()),'go',closeSettings));
   const sec=(t)=>{const s=document.createElement('h3');s.textContent=t;return s};
   const slider=(key,label)=>{const row=document.createElement('label');row.className='srow';const n=document.createElement('span');n.textContent=label;
     const r=document.createElement('input');r.type='range';r.min=0;r.max=100;r.step=5;r.value=SET[key];const v=document.createElement('b');v.textContent=SET[key]+'%';

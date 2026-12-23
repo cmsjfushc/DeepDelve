@@ -13,7 +13,7 @@ function histKind(){return typeof weekly!=='undefined'&&weekly?'Weekly':daily?'D
   return r}}
 const histTime=t=>{const s=Math.floor(t/60);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function openHist(){achOpen=true;const L=Array.isArray(save.hist)?save.hist:[];const box=cEl('div','abox hbox');
-  const h=cEl('div','thead'),cl=cEl('button','go');live(cl,()=>'Close'+kx(onPad()?backKey():kp('P')));cl.onclick=closeAch;
+  const h=cEl('div','thead'),cl=cEl('button','go');live(cl,()=>'Close'+kx(backKey()));cl.onclick=closeAch;
   const wins=L.filter(e=>e.won).length,deep=L.reduce((m,e)=>Math.max(m,e.fl),0);
   h.append(cEl('h2','','Past runs'),cEl('span','',L.length?`${L.length} ${L.length===1?'run':'runs'}, ${wins} won, deepest floor ${deep}`:'No runs yet'),cl);box.append(h);
   if(!L.length)box.append(cEl('p','thint','Your runs will be listed here: how far you got, what ended it and the boons you took.'));

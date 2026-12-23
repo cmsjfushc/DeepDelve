@@ -59,7 +59,7 @@ body.pad .over button:focus,body.pad #tree button:focus,body.pad #pause button:f
 .over[hidden],#ov[hidden]{display:none!important}
 @keyframes fade{from{opacity:0}}
 @keyframes pulse{to{opacity:.55}}
-.tbox,.sbox,.abox,.pbox.folkbox,.pbox.evbox,.pbox.bestbox,.pbox.wardbox,#runstats{background:var(--p1);border:1px solid var(--ln);border-radius:3px;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.tbox,.sbox,.abox,#runstats{background:var(--p1);border:1px solid var(--ln);border-radius:3px;box-shadow:0 20px 50px rgba(0,0,0,.6)}
 h2,h3,h4{font-weight:500}
 /* ---------- HUD ---------- */
 #hud[hidden]{display:none}
@@ -353,7 +353,7 @@ canvas.wicon{width:56px;height:56px}
 .folkbox{max-width:min(640px,94vw);padding:16px 18px}.folktop{display:flex;gap:14px;align-items:center;text-align:left}
 .folkpic{width:104px;height:104px;border-radius:2px;border:1px solid var(--ln2)}
 .folkrole{color:rgb(var(--fc));font-size:14px}
-.folktabs{display:flex;gap:6px;justify-content:center;margin-bottom:10px;flex-wrap:wrap}.folktabs .sel{border-color:var(--acc)}
+.folktabs{display:flex;gap:6px;justify-content:center;margin-bottom:10px;flex-wrap:wrap}.folktabs button.go.sel,.sgbox .sgkinds button.go.sel{color:#fff;background:linear-gradient(180deg,#7a6230,#54421d);border-color:var(--acc2)}
 .folkups{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px;margin:8px 0;max-height:46vh;overflow:auto}
 .fup{display:flex;flex-direction:column;gap:2px;text-align:left;padding:8px 10px;border-radius:2px;border:1px solid var(--ln);background:var(--p2);color:var(--ink);cursor:pointer}
 .fup span{font-size:13px;color:var(--mute)}.fup em{font-style:normal;font-size:13px;color:#e8875a}.fup.dim{opacity:.55}.fup.own{opacity:.8;border-color:#4a6a4a}.fup.own em{color:#8ac88a}
@@ -534,7 +534,7 @@ input.jcode{font:700 32px/1.2 ui-monospace,Menlo,Consolas,'Courier New',monospac
 .lblist li.me{background:rgba(196,83,45,.14)}.lblist i,.lblist em{font-style:normal;color:var(--dim);font-size:13px}.lblist b{font-weight:600;color:var(--ink);overflow-wrap:anywhere}.lblist strong{font-weight:600;color:var(--ink);text-align:right}
 @media(max-width:640px){.lblist li{grid-template-columns:22px minmax(0,1fr) 70px}.lblist span{grid-column:2;grid-row:2}.lblist em{display:none}}
 .lb-res{text-align:center;font-size:15px;color:var(--mute);margin:0 0 8px!important}.lb-res b{font-size:20px;color:#e0b464}
-.mphelp{width:min(600px,92%)}.mphelp h2{font-size:34px}.mptabs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:4px 0}.mptabs .chip.sel{border-color:var(--em,#c4532d);color:var(--ink)}.mphelp ul{margin:0;padding:0 0 0 18px;text-align:left;color:var(--ink);font-size:15px;line-height:1.35;min-height:150px}.mphelp li{margin:0 0 7px}
+.mphelp{width:min(600px,92%)}.mphelp h2{font-size:34px}.mptabs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:4px 0}.mptabs .chip.sel{border-color:var(--acc);color:var(--ink);background:rgba(191,154,74,.16)}.mphelp ul{margin:0;padding:0 0 0 18px;text-align:left;color:var(--ink);font-size:15px;line-height:1.35;min-height:150px}.mphelp li{margin:0 0 7px}
 
 /* ---------- menus, v2.9: stone, brass and parchment (frontend-design pass) ----------
    Brass is for what you can do, ember only for danger, and the Descend plate is the one bold thing. */
@@ -545,7 +545,7 @@ button.go.alt{color:var(--ink);font-weight:500}
 button.go.danger{color:#f2a48e;border-color:#6e2a1e}
 button.go.danger.arm{background:var(--ember);color:#fff4ec;border-color:#f08a64}
 :focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
-.tbox,.sbox,.abox,.pbox.folkbox,.pbox.evbox,.pbox.bestbox,.pbox.wardbox,#runstats{border-color:var(--ln2);box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 18px 40px rgba(4,6,10,.55)}
+.tbox,.sbox,.abox,#runstats{border-color:var(--ln2);box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 18px 40px rgba(4,6,10,.55)}
 .pbox h2,.tbox h2,.sbox h2,.abox h2{letter-spacing:.01em}
 /* the Descend plate: engraved blackletter on brass, with four rivets */
 button.go.descend{position:relative;font:400 23px/1 var(--disp);letter-spacing:.02em;color:var(--brassInk);padding:0 34px;min-height:50px;border-radius:3px;
@@ -696,7 +696,37 @@ button.go.descend{font:400 23px/1 var(--disp);border:1px solid #2a1e08;border-ra
   box-shadow:inset 0 1px 0 rgba(255,250,220,.8),inset 0 -3px 0 rgba(60,40,8,.45),0 0 0 2px var(--iron),0 0 0 3px var(--brassD),0 4px 0 #2a1e08,0 10px 18px rgba(0,0,0,.55)}
 /* the HUD: a portrait, a thick framed health bar, bottles and a coin */
 body:not(.mplay) #hud{padding:9px 12px 10px 84px;min-height:84px;gap:6px;width:min(46%,380px)}
-.pbox{padding-top:22px}
+.pbox{padding:22px 22px 18px}.abox .thead h2{text-align:left}
+/* on a computer every window fits the picture: its title or its way out stays in view and only the list inside scrolls */
+@media(min-width:821px) and (min-height:501px){
+#achs,#settings,#pick,#pause{grid-template:minmax(0,1fr)/minmax(0,1fr);place-content:stretch;place-items:center}
+#achs>*,#settings>*,#pick>*,#pause>*{max-height:100%;max-width:100%;overflow:auto}
+.mshop>button.go:last-child{position:sticky;bottom:0;z-index:2}
+.abox>.thead,.sbox>.thead{position:sticky;top:-14px;z-index:2;margin:-14px -18px 4px;padding:14px 18px 10px;border-bottom:1px solid var(--iron);align-items:center;flex-wrap:nowrap;
+  background:radial-gradient(circle,var(--brassL) 0 1.6px,#8a6424 2.2px 2.9px,transparent 3.3px) left 3px top 3px/12px 12px no-repeat,radial-gradient(circle,var(--brassL) 0 1.6px,#8a6424 2.2px 2.9px,transparent 3.3px) right 3px top 3px/12px 12px no-repeat,var(--plate)}
+.sbox>.thead{top:-16px;margin-top:-16px}.sbox h3{scroll-margin-top:74px}
+.thead>button{flex:none}
+.pbox.folkbox,.pbox.bestbox,.pbox.wardbox{display:flex;flex-direction:column;align-items:center;overflow:hidden}
+.pbox.folkbox>*,.pbox.bestbox>*,.pbox.wardbox>*{flex:none}
+.pbox .folkups,.pbox .bestwrap,.pbox .lorelist,.pbox .wardwrap{flex:0 1 auto;min-height:0;align-self:stretch;max-height:none;margin:0}
+.pbox .bestwrap,.pbox .wardwrap{grid-template-rows:minmax(0,1fr)}.pbox .bestgrid{max-height:none}.pbox .bestdet,.pbox .wardside{overflow:auto;min-height:0;max-height:100%}
+.evscene{width:min(480px,62vh)}
+#pick .mcard.curse{min-height:0;width:440px;max-width:100%;padding:14px 16px 26px}.sgrid .srow{grid-template-columns:150px 1fr 44px}
+/* paused: the menu on the left, what you carry on the right */
+#pause .pbox:has(.pcards){grid-template-columns:230px minmax(0,1fr);gap:8px 22px;width:min(860px,96%);align-content:start}
+#pause .pbox:has(.pcards)>h2,#pause .pbox:has(.pcards)>.psub{grid-column:1/-1}
+#pause .pbox:has(.pcards)>.pcol{grid-column:1;grid-row:3/span 6;align-self:start}
+#pause .pcards{grid-column:2;width:100%;margin:0;text-align:left}#pause .pcards h3{text-align:left;margin:4px 0 8px}
+#pause .pchips{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}#pause .pchips>*{max-width:none}}
+/* a low window (a small Chromebook, the frame on itch.io): tighter, so the choices and the way out fit */
+@media(min-width:821px) and (min-height:501px) and (max-height:680px){
+.pbox{padding:12px 18px 12px;gap:6px}#pick .pbox h2,#pause .pbox h2{font-size:30px}
+#pause .pcol{gap:6px}#pause .pcol .go{min-height:36px;padding:6px 14px}
+.folkpic{width:64px;height:64px}.folkbox .folktabs{margin-bottom:0}.folktabs .go{min-height:34px;padding:6px 14px}
+.cpick button.mcard{min-height:120px;width:210px;gap:5px;padding-top:14px}.cpick .crow{gap:12px}.cpick .gnote{margin:0}
+.curseoff{margin-top:0}
+#pick .mshop .ware{min-height:0;padding-top:10px}.mshop .ware .wicon{width:38px;height:38px}
+.evscene{width:min(480px,50vh)}.evrow{margin-top:0}.evch{padding:5px 12px}}
 #hpor{position:absolute;left:10px;top:10px;width:62px;height:62px}
 #hpor canvas{width:62px;height:62px;border-radius:50%;display:block;box-shadow:0 0 0 2px var(--iron),0 0 0 4px #b48a3a,0 0 0 5px var(--iron),0 4px 10px rgba(0,0,0,.6)}
 #hlv{position:absolute;right:-8px;bottom:-6px;min-width:24px;height:24px;padding:0 4px;border-radius:12px;background:radial-gradient(circle at 40% 35%,#fbe7a8,#c99a44 55%,#7e5a1c);color:#1d170a;font:700 13px/24px var(--ui);text-align:center;box-shadow:0 0 0 2px var(--iron),0 2px 4px rgba(0,0,0,.5)}

@@ -8,7 +8,7 @@ function wipeSlot(n){try{localStorage.removeItem(slotKey(n));localStorage.remove
   if(n===SLOT)location.reload();else openSaves()}
 function openSaves(){achOpen=true;const box=document.createElement('div');box.className='abox';
   const h=document.createElement('div');h.className='thead';const t=document.createElement('h2');t.textContent='Your save';
-  const cl=document.createElement('button');cl.className='go';live(cl,()=>'Close'+kx(onPad()?backKey():kp('P')));cl.onclick=closeAch;h.append(t,cl);
+  const cl=document.createElement('button');cl.className='go';live(cl,()=>'Close'+kx(backKey()));cl.onclick=closeAch;h.append(t,cl);
   const g=document.createElement('div');g.className='slots';
   {const n=SLOT,inf=slotInfo(n),r=document.createElement('div');r.className='slot cur';
     const d=document.createElement('small');d.textContent=inf?`${inf.hero} level ${inf.lvl} · ${inf.gold} gold · ${inf.runs} runs · deepest floor ${inf.best||1} · ${inf.ach}/${ACH.length} achievements`:'A fresh game';

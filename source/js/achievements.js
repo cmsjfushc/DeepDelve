@@ -50,7 +50,7 @@ let achOpen=false;
 function openAch(){achOpen=true;const box=document.createElement('div');box.className='abox';
   const got=ACH.filter(a=>save.ach[a.id]).length;
   const h=document.createElement('div');h.className='thead';const t=document.createElement('h2');t.textContent='Achievements';const s=document.createElement('span');s.textContent=got+' of '+ACH.length+' unlocked';
-  const cl=document.createElement('button');cl.className='go';live(cl,()=>'Close'+kx(onPad()?backKey():kp('P')));cl.onclick=closeAch;h.append(t,s,cl);
+  const cl=document.createElement('button');cl.className='go';live(cl,()=>'Close'+kx(backKey()));cl.onclick=closeAch;h.append(t,s,cl);
   const g=document.createElement('div');g.className='agrid';
   for(const a of ACH){const on=!!save.ach[a.id],r=document.createElement('div');r.className='arow'+(on?' on':'');
     const ic=document.createElement('span');ic.className='ai';ic.textContent=on?a.i:'?';const tx=document.createElement('div');const b=document.createElement('b');b.textContent=a.n;const d=document.createElement('small');d.textContent=a.d;tx.append(b,d);
