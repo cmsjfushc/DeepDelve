@@ -4,7 +4,7 @@ function slotInfo(n){let s=null;try{s=JSON.parse(localStorage.getItem(slotKey(n)
   const lv=Object.values(s.cls).map(c=>c&&c.lvl||1),top=Object.entries(s.cls).sort((a,b)=>(b[1].lvl||1)-(a[1].lvl||1))[0];
   let bst=0;try{bst=+localStorage.getItem(bestKey(n))||0}catch(e){}
   return{gold:s.gold||0,runs:s.runs||0,lvl:Math.max(...lv,1),hero:top&&CLS[top[0]]?CLS[top[0]].name:'',ach:s.ach?Object.keys(s.ach).length:0,best:bst}}
-function wipeSlot(n){try{localStorage.removeItem(slotKey(n));localStorage.removeItem(bestKey(n))}catch(e){}
+function wipeSlot(n){try{localStorage.removeItem(slotKey(n));localStorage.removeItem(slotKey(n)+'-bak');localStorage.removeItem(bestKey(n))}catch(e){}
   if(n===SLOT)location.reload();else openSaves()}
 function openSaves(){achOpen=true;const box=document.createElement('div');box.className='abox';
   const h=document.createElement('div');h.className='thead';const t=document.createElement('h2');t.textContent='Your save';
@@ -36,7 +36,7 @@ function readSaveFile(txt){let f;try{f=JSON.parse(txt)}catch(e){return'That isn\
   if(!(+f.format<=1))return'That save is from a newer version of Deepdelve. Update the game first.';
   const b=Math.max(0,Math.min(99,Math.floor(+f.best||0)));return{save:s,best:b}}
 function loadSaveInto(n,txt){const r=readSaveFile(txt);if(typeof r==='string'){toast('Couldn\'t load the save',r);return false}
-  r.save.t=Date.now();// a loaded file counts as the newest copy of this slot (cloud saves)
+  r.save.t=Math.max(Date.now(),(save.t||0)+1);// a loaded file counts as the newest copy of this slot (cloud saves)
   try{localStorage.setItem(slotKey(n),JSON.stringify(r.save));localStorage.setItem(bestKey(n),r.best)}catch(e){toast('Couldn\'t load the save','There is no room to store it in this browser.');return false}
   if(typeof csDirty==='function')csDirty(n);
   if(n===SLOT){location.reload();return true}

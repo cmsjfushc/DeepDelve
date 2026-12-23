@@ -22,9 +22,9 @@ function startWeekly(){const W=weekSave();W.tries=(W.tries||0)+1;saveGame();WK={
 {const _s=seeded;seeded=function(tag,fn){if(!weekly)return _s(tag,fn);const real=Math.random;Math.random=mulberry(strSeed('deepdelve-week|'+WK.key+'|'+tag));
   try{return fn()}finally{Math.random=real}}}
 /* the score: kept as this week's best here, sent to the world board */
-{const _rd=recordDaily;recordDaily=function(won){if(!weekly)return _rd.apply(this,arguments);
+{const _rd=recordDaily;recordDaily=function(won,quiet){if(!weekly)return _rd.apply(this,arguments);
   const sc=dailyScore(won),W=weekSave();if(W.key===WK.key&&(!W.best||sc>W.best.score))W.best={score:sc,floor:depth,cls:pl.cls,won:!!won,kills:pl.kills};
-  W.due={week:WK.key,score:sc,floor:depth,cls:pl.cls,won:!!won,kills:pl.kills};saveGame();weekSend();return sc}}
+  if(!W.due||W.due.week!==WK.key||sc>=W.due.score)W.due={week:WK.key,score:sc,floor:depth,cls:pl.cls,won:!!won,kills:pl.kills};saveGame();if(!quiet)weekSend();return sc}}// a better score still waiting to be sent is never replaced by a lower one
 {const _er=endRun;endRun=function(won){const wk=weekly,r=_er.apply(this,arguments);if(wk){const p=$('ovp');if(p)p.textContent=p.textContent.replace('Daily score','Weekly score')}return r}}
 {const _h=hud;hud=function(){const r=_h.apply(this,arguments);if(weekly){const f=$('floorT');if(f&&f.textContent.startsWith('Daily run'))f.textContent=f.textContent.replace('Daily run','Weekly')}return r}}
 let weekBusy=false;
@@ -42,7 +42,7 @@ function fillWeekBoard(box){
   const ol=cEl('ol','wklist');WKB.rows.slice(0,10).forEach(r=>{const li=cEl('li',r.id===LB.id?'me':'');li.append(cEl('span','wkn',r.n),cEl('span','',(CLS[r.c]?.name||r.c)+', '+(r.w?'won':'floor '+r.f)),cEl('b','',String(r.s)));ol.append(li)});
   const foot=cEl('p','wkmsg',WKB.total+(WKB.total===1?' player':' players')+' this week'+(WKB.rank?'. You are number '+WKB.rank+'.':'.'));box.replaceChildren(ol,foot)}
 function weekPanel(){const W=weekSave(),rule=weekTwist(W.key),box=cEl('div','wk');
-  const head=cEl('div','dly-h'),tx=cEl('div');tx.append(cEl('b','',WNAME[rule]),cEl('small','',(RULEDESC[rule]||'')+' The same floors for everyone this week, Sellsword difficulty. Try as often as you like; your best counts. '+weekLeft()+'.'));
+  const head=cEl('div','dly-h'),tx=cEl('div');tx.append(cEl('b','',WNAME[rule]),cEl('small','',(RULEDESC[rule]||'')+' The same five floors for everyone this week, Sellsword difficulty. Try as often as you like; your best counts. '+weekLeft()+'.'));
   const b=mkBtn('Start the weekly as '+CLS[selCls].name,'go',startWeekly);head.append(tx,b);box.append(head);
   if(W.best)box.append(cEl('p','wkmine','Your best this week: '+W.best.score+' ('+(W.best.won?'won':'floor '+W.best.floor)+'), in '+W.tries+(W.tries===1?' try.':' tries.')));
   const wb=cEl('div','wkboard');box.append(wb);fillWeekBoard(wb);weekLoad();return box}

@@ -2,9 +2,9 @@
    - Lightning on floor 12 (and the Abyss's light columns) is easier to see: a bright mark on the ground all the time,
      and a pulsing column from the sky while it charges.
    - After the Black Sun, going down into the Abyss is the bold choice, and a win at floor 16 says there is more below.
-   - Save a run and come back to it: the run is saved at the start of each floor, when the page is hidden or closed,
-     and from the pause menu (Save and leave). Camp shows Continue, which starts you at the beginning of that floor
-     with everything you carried. Not for daily or weekly runs, Boss Rush, the yard, duels or online.
+   - Save a run and come back to it: the run is saved at the start of each floor, every 20 seconds, when the page is
+     hidden or closed, and from the pause menu (Save and leave). Camp shows Continue, which puts you back on that floor
+     as you left it, with everything you carried. Not for daily or weekly runs, Boss Rush, the yard, duels or online.
    - A new find for the Knight and the Paladin: Sword and Shield. Blows from the front do half damage while you
      aren't attacking; a little less damage with the sword.
    - 12 more boons and 8 more relics.
@@ -30,12 +30,50 @@
 {const _er=endRun;endRun=function(won){const d=depth,fin=FINAL,r=_er.apply(this,arguments);if(won&&d===RUNLEN&&fin===RUNLEN)setTimeout(()=>{const p=$('ovp');if(p&&!p.querySelector('.abynote'))p.append(cEl('span','abynote',' There is more: thirty floors of the Abyss lie below the Black Sun. Next time, choose to descend.'))},80);return r}}
 
 /* ---------- save a run, and continue it ---------- */
-const RUNKEEP=['hp','gold','pot','potMax','kills','cards','rel','relics','wpns','wi','alt','shards','thunN','bHp','bArmor','rdmg','rx','reroll','wep','phxUsed','phx'];
+const RUNKEEP=['hp','gold','pot','potMax','kills','cards','rel','relics','wpns','wi','alt','shards','thunN','bHp','bArmor','rdmg','rspc','rx','reroll','wep','phxUsed','phx','curses','soul','soulNew','swUsed','scd','bond','amulet'];
+/* a floor is built from its own seed, so a saved run (or a trip to Santa) can come back to the same floor, with the
+   same chests opened, foes dead, walls broken and boss beaten. Daily and weekly floors use the day's or week's seed for
+   the whole floor, later additions included, so everyone gets the same. SEC is cleared first: the old floor's secret
+   rooms used to push new foes about. Wraps genLevel last of all, once every script has loaded. */
+let FLS=0,FLH=0,FLNEXT=0,FL0=null,FLT=0;
+document.addEventListener('DOMContentLoaded',()=>{const _gl=genLevel;genLevel=function(){
+  if(runOther(false)||(typeof duelOn==='function'&&duelOn())||(typeof XM!=='undefined'&&XM&&XM.active)){FLS=0;return _gl.apply(this,arguments)}
+  SEC=[];SHRINES=[];if(daily){FLS=0;return seeded('floorAll'+depth,()=>_gl.apply(this,arguments))}
+  FLS=FLNEXT||1+Math.floor(Math.random()*2e9);const real=Math.random;Math.random=mulberry(strSeed('deepdelve|floor|'+FLS+'|'+depth));let r;try{r=_gl.apply(this,arguments)}finally{Math.random=real}
+  FL0=tl.slice();FLT=0;enemies.forEach((e,i)=>e.fi=i);chests.forEach((c,i)=>c.fi=i);FLH=strSeed(tl.join('')+'|'+enemies.length+'|'+chests.length+'|'+SEC.length+'|'+EVS.length);return r}});
+const flPlain=L=>L.filter(o=>!o.got&&!o.dead).map(o=>{const q={};for(const k in o)if(/^(number|string|boolean)$/.test(typeof o[k])&&k!=='nid')q[k]=typeof o[k]==='number'?Math.round(o[k]*100)/100:o[k];return q});
+/* what has happened on this floor so far */
+function flSnap(){if(!FLS||!FL0||!pl||!boss)return null;const busy=boss.aggro&&!boss.dead||(HOL&&(HOL.on||HOL.intro))||(MINI&&MINI.on),won=boss.dead?(vq&&vq.t<70?1:2):0,df=[];
+  if(!(HOL&&HOL.on)&&!(MINI&&MINI.on))for(let i=0;i<tl.length&&df.length<1200;i++)if(tl[i]!==FL0[i]&&FL0[i]!==5&&(won||!ARN||i%LW!==ARN.gx))df.push(i,tl[i]);
+  return{s:FLS,h:FLH,w:won,b:boss.max,x:busy||!pl.safe?0:Math.round(pl.safe.x),y:busy||!pl.safe?0:Math.floor(pl.safe.y),t:df,
+    e:enemies.filter(e=>!e.dead&&e!==boss&&e.fi!=null).map(e=>e.fi),c:chests.filter(c=>c.fi!=null&&!c.open).map(c=>c.fi),o:chests.filter(c=>c.fi!=null&&c.open).map(c=>c.fi),cx:flPlain(chests.filter(c=>c.fi==null&&!c.wall)),
+    r:SEC.map(S=>S.open?1:0),v:EVS.map(E=>E.done?1:0),sh:flPlain(SHRINES),m:MER?MER.stock.map(i=>i.sold?1:0):0,k:RACK?RACK.w||0:0,hl:HOL&&HOL.done?(HOL.reward>0?1:2):0,mn:MINI&&MINI.done?1:0,
+    p:flPlain(pickups),n:flPlain(coins),g:typeof GR!=='undefined'?GR.map(g=>({k:g.k,name:g.name,id:g.cr?g.cr.id:0,x:g.x,y:g.y})):[]}}
+/* put the floor back as it was. If the floor came out different (a newer version of the game), only what matters is kept:
+   the boss stays beaten and as many chests stay open */
+function flApply(F){if(!F||!pl)return;const same=F.h===FLH;
+  if(same){for(let i=0;i<(F.t||[]).length;i+=2)tl[F.t[i]]=F.t[i+1];const al=new Set(F.e),ch=new Set(F.c),op=new Set(F.o);enemies=enemies.filter(e=>e===boss||al.has(e.fi));
+    chests=chests.filter(c=>ch.has(c.fi)||op.has(c.fi));for(const c of chests)if(op.has(c.fi))c.open=10;for(const c of F.cx||[])chests.push({...c});
+    SEC.forEach((S,i)=>{if(F.r[i])S.open=true});EVS.forEach((E,i)=>{if(F.v[i])E.done=true});SHRINES=(F.sh||[]).map(s=>({...s}));if(MER&&F.m)MER.stock.forEach((it,i)=>{if(F.m[i])it.sold=1});
+    if(RACK){RACK.w=F.k||null;if(!F.k)RACK.empty=1}if(HOL&&F.hl){HOL.done=HOL.woke=true;HOL.on=false;HOL.unsealed=1;if(F.hl===1)HOL.reward=2}if(MINI&&F.mn){MINI.done=true;MINI.on=false}
+    pickups=(F.p||[]).map(p=>({...p}));coins=(F.n||[]).map(c=>({...c,px:c.x,py:c.y}));
+    if(F.b>0&&!F.w)boss.hp=boss.max=F.b;if(F.x)placeHero(F.x,F.y)}
+  else{let n=(F.o||[]).length;for(const c of chests)if(!c.wall&&n-->0)c.open=10}
+  if(F.w){const c={x:boss.x+boss.w/2,y:boss.y+boss.h/2},D=BOSSES[depth-1];boss.dead=true;boss.sleep=false;enemies=[];for(let y=3;y<ARN.fy;y++)tl[y*LW+ARN.gx]=0;ARN.opening=1;
+    if(F.w===1)vq={t:69,name:D.name,col:D.col,...c};else if(depth<FINAL)door={x:(LW-8)*TS,y:ARN.fy*TS-46,w:32,h:46,t0:tk};if(!same)placeHero((ARN.gx+4)*TS,ARN.fy*TS-pl.h)}
+  if(typeof GR!=='undefined')GR=same?(F.g||[]).map(g=>({k:g.k,name:g.name,cr:g.id?(save.crew||[]).find(m=>m.id===g.id):undefined,x:g.x,y:g.y,d:depth,t:0})):[];
+  for(const c of chunks.values())c.width=c.height=0;chunks=new Map();if(typeof REACH!=='undefined')REACH=null}
+function placeHero(x,y){const p=pl;p.x=p.px=x;p.y=p.py=y;p.vx=p.vy=0;p.safe={x,y};p.inv=90;p.cape=mkChain(7,x,y+6,3.1);p.plume=mkChain(4,x,y-2,2.3);
+  cam.x=cam.px=clamp(x-VW/2,0,LW*TS-VW);cam.y=cam.py=clamp(y-VH*.55,0,LH*TS-VH);for(const a of allies){a.x=a.px=x-12;a.y=a.py=y;a.vx=a.vy=0}}
 function runSaveOk(){return pl&&mode==='play'&&pl.state!=='dead'&&!daily&&!(typeof training!=='undefined'&&training)&&!(typeof RUSH!=='undefined'&&RUSH)&&!(typeof duelOn==='function'&&duelOn())&&!(typeof NET!=='undefined'&&NET.role)&&!(typeof XM!=='undefined'&&XM&&XM.active)}
 function runSave(){if(!runSaveOk())return false;const P={};for(const k of RUNKEEP)if(pl[k]!==undefined)P[k]=JSON.parse(JSON.stringify(pl[k]));
-  save.run={cls:pl.cls,depth,FINAL,at:Date.now(),pl:P,RS:RS?JSON.parse(JSON.stringify(RS)):null,heat:typeof RUNHEAT!=='undefined'?RUNHEAT.slice():[],snow:!!(typeof XM!=='undefined'&&XM&&XM.snow),
-    hire:(typeof allies!=='undefined'?allies.filter(a=>a.state!=='dead'&&!a.snow&&!a.skel).map(a=>a.k):[])};saveGame();return true}
-{const _cf=cardOnFloor;cardOnFloor=function(){const r=_cf.apply(this,arguments);try{runSave()}catch(e){}return r}}
+  const L=allies.filter(a=>a.state!=='dead'&&!a.snow&&!a.skel&&!a.beast);
+  save.run={cls:pl.cls,depth,FINAL,at:Date.now(),pl:P,RS:RS?JSON.parse(JSON.stringify(RS)):null,heat:typeof RUNHEAT!=='undefined'?RUNHEAT.slice():[],diff:save.diff??1,goldX:DIF.gold,snow:!!(typeof XM!=='undefined'&&XM&&XM.snow),
+    xm:typeof XM!=='undefined'&&XM?{at:XM.at,roll:XM.roll,done:XM.done}:null,soulCd:Math.max(0,(pl.soulCd||0)-tk),ord:typeof comOrder!=='undefined'?comOrder:'follow',fl:flSnap(),
+    hire:L.map(a=>a.k),crew:typeof crewDone!=='undefined'&&!crewDone?undefined:L.map(a=>({k:a.k,id:a.cr?a.cr.id:0,name:a.name,hp:Math.round(a.hp)}))};saveGame();return true}
+/* saved at the start of every floor, every 20 seconds, when you walk through the exit, and when the page is hidden or closed */
+{const _t=tick;tick=function(){const r=_t.apply(this,arguments);if(FLS&&mode==='play'&&!paused&&++FLT%1200===5)try{runSave()}catch(e){}return r}}
+{const _nf=nextFloor;nextFloor=function(){try{runSave()}catch(e){}return _nf.apply(this,arguments)}}
 addEventListener('pagehide',()=>{try{runSave()}catch(e){}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)try{runSave()}catch(e){}});
 /* daily, weekly, training, Boss Rush, duels and online games can't be saved, so they must not throw away a saved run either */
@@ -43,20 +81,32 @@ const runOther=d=>!!(d||(typeof trainGo!=='undefined'&&trainGo)||(typeof trainin
 {const _er=endRun;endRun=function(){if(save&&save.run&&!RUNCONT&&!runOther(daily)){delete save.run;saveGame()}return _er.apply(this,arguments)}}
 let RUNCONT=false;
 {const _sr=startRun;startRun=function(){if(!RUNCONT&&save&&save.run&&!arguments[2]&&!runOther(false)){delete save.run}return _sr.apply(this,arguments)}}
-function runContinue(){const R=save.run;if(!R)return;RUNCONT=true;try{startRun(R.cls,R.depth)}finally{RUNCONT=false}
-  if(R.FINAL)FINAL=R.FINAL;for(const k in R.pl)pl[k]=R.pl[k];if(typeof applyAlt==='function')applyAlt(pl);restat();pl.hp=Math.min(pl.max,Math.max(1,R.pl.hp||pl.max));
+/* a new descent over a saved run asks first (press twice), and then its gold and boons come home, as if it was abandoned */
+let NEWARM=0;
+function newRun(cls,fl){const R=save.run;if(R&&R.pl&&!(typeof choosing!=='undefined'&&choosing)){const g=Math.round((+R.pl.gold||0)*(+R.goldX||1)),dt=Date.now()-NEWARM;
+    if(dt>8000||dt<350){if(dt>8000)NEWARM=Date.now();sfx('deny');toast('End your saved run on floor '+R.depth+'?','Press again to end it and start a new one'+(g?'. You keep its '+g+' gold':'')+'. Choose Continue run to go on with it.');return}
+    NEWARM=0;save.gold+=g;const k=save.keep||(save.keep={});k[R.cls]=[...new Set([...(k[R.cls]||[]),...(R.pl.cards||[]).filter(keepable)])]}
+  startRun(cls,fl)}
+function runContinue(){const R=save.run;if(!R)return;const h=save.heat,d=save.diff;RUNCONT=true;try{if(R.heat)save.heat=R.heat.slice();if(R.diff!=null)save.diff=R.diff;startRun(R.cls,R.depth)}finally{RUNCONT=false;save.heat=h;save.diff=d;if(h===undefined)delete save.heat;if(d===undefined)delete save.diff}
+  const p0={wep:pl.wep,bHp:pl.bHp,bArmor:pl.bArmor};if(R.FINAL)FINAL=R.FINAL;for(const k in R.pl)pl[k]=JSON.parse(JSON.stringify(R.pl[k]));for(const k in p0)pl[k]=Math.max(pl[k]||0,p0[k]);// gear bought at camp since then counts
+  pl.cards=(pl.cards||[]).filter(id=>CARD[id]);if(pl.rel)pl.rel=pl.rel.filter(id=>RELIC[id]);if(pl.wpns){pl.wpns=pl.wpns.filter(w=>w==='base'||AW[w]);if(!pl.wpns.length)pl.wpns=['base'];if(!pl.wpns[pl.wi]){pl.wi=0;pl.alt=null}}
+  if(R.soulCd)pl.soulCd=tk+R.soulCd;if(typeof applyAlt==='function')applyAlt(pl);restat();
   if(R.RS&&RS)Object.assign(RS,R.RS);if(R.heat&&typeof RUNHEAT!=='undefined')RUNHEAT=R.heat.slice();
-  if(R.snow&&typeof XM!=='undefined'&&XM){XM.snow=true;XM.done=true;try{xmasSnowSpawn()}catch(e){}}
-  for(const k of R.hire||[])try{newAlly(k,pl.x-14,pl.y-20)}catch(e){}
-  hudKey='';toast('Run continued','Floor '+depth+', '+FLOORS[depth-1]+'. You start at the beginning of the floor.')}
+  if(R.xm&&typeof XM!=='undefined'&&XM)Object.assign(XM,R.xm);if(R.snow&&typeof XM!=='undefined'&&XM){XM.snow=true;XM.done=true}
+  /* the floor again, now that the hero has their own boons (foes' health depends on them) */
+  FLNEXT=R.fl&&R.fl.s||0;mode='trans';try{genLevel();cardOnFloor()}finally{FLNEXT=0;mode='play'}try{flApply(R.fl)}catch(e){}pl.swUsed=!!R.pl.swUsed;
+  if(R.crew){crewDone=true;comOrder=ORDERS[R.ord]?R.ord:'follow';for(const c of R.crew)try{const m=c.id&&(save.crew||[]).find(m=>m.id===c.id);if(c.id&&!m)continue;const a=m?spawnCrew(m,allySpot(),pl.y-20):newAlly(c.k,allySpot(),pl.y-20);if(!m&&c.name)a.name=c.name;a.hp=clamp(c.hp||a.max,1,a.max)}catch(e){}}
+  else if(!(save.crewSel||[]).length)for(const k of R.hire||[])try{newAlly(k,pl.x-14,pl.y-20)}catch(e){}
+  restat();pl.hp=Math.min(pl.max,Math.max(1,R.pl.hp||pl.max));save.run=R;// kept until the next save, in case the game closes now
+  hudKey='';toast('Run continued','Floor '+depth+', '+FLOORS[depth-1]+'. '+(R.fl&&R.fl.h===FLH?'Just as you left it.':'You start at the beginning of the floor.'))}
 function runSaveQuit(){if(!runSave()){toast('Can\'t save this run','Daily and weekly runs, Boss Rush and online games can\'t be saved.');return}
-  setPaused(false);mode='dead';$('hud').hidden=true;$('bossbar').hidden=true;$('runstats').hidden=true;
+  setPaused(false);mode='dead';enemies=[];allies=[];proj=[];dsh=[];/* nothing goes on fighting (and earning xp) behind the camp */$('hud').hidden=true;$('bossbar').hidden=true;$('runstats').hidden=true;
   $('ovt').textContent='Camp';$('ovt').style.color='#c9a24a';$('ovp').textContent='Your run is saved. Continue it from camp whenever you like.';buildHub();$('ov').hidden=false}
 {const _bp=buildPause;buildPause=function(){const r=_bp.apply(this,arguments);try{if(runSaveOk()){const pm=$('pause'),ab=pm.querySelector('.danger');
   if(ab&&!pm.querySelector('.savequit')){const b=mkBtn('Save and leave','go alt savequit',runSaveQuit);b.title='Back to camp. Continue this run later from camp.';ab.before(b)}}}catch(e){}return r}}
 {const _bh=buildHub;buildHub=function(){const r=_bh.apply(this,arguments);try{const R=save.run,ov=$('ov');if(!R||!ov.classList.contains('camp')||ov.querySelector('.runcont'))return r;
   const foot=ov.querySelector('.cfoot');if(!foot)return r;const d=cEl('div','runcont'),when=new Date(R.at).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
-  d.append(cEl('span','',`Saved run: ${CLS[R.cls]?.name||R.cls}, floor ${R.depth}, ${R.pl.gold||0} gold, ${(R.pl.cards||[]).length} ${(R.pl.cards||[]).length===1?'boon':'boons'}. Saved ${when}. A new descent replaces it.`));
+  d.append(cEl('span','',`Saved run: ${CLS[R.cls]?.name||R.cls}, floor ${R.depth}, ${R.pl.gold||0} gold, ${(R.pl.cards||[]).length} ${(R.pl.cards||[]).length===1?'boon':'boons'}. Saved ${when}.`));
   const b=mkBtn('Continue run','go',runContinue);d.append(b);foot.querySelector('.chint')?.remove();foot.prepend(d)}catch(e){}return r}}
 /* the page warning on close isn't needed once the run is saved: closing saves it */
 addEventListener('beforeunload',e=>{try{if(runSave()){e.stopImmediatePropagation()}}catch(err){}},true);
