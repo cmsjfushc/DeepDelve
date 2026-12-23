@@ -107,7 +107,7 @@ DRAW.revenant=(g,e,al)=>{
   g.restore();
 };
 DRAW.bloat=(g,e,al)=>{
-  const sw=e.st==='swell'?eOut(clamp((e.t+al)/42,0,1)):0,jit=sw?Math.sin((tk+al)*2.3)*sw*1.2:0,ph=(tk+al+e.ph)*.4*Math.min(1.5,Math.abs(e.vx)+.3);
+  const sw=e.st==='swell'?eOut(clamp((e.t+al)/42,0,1)):0,jit=sw?Math.sin((tk+al)*2.3)*sw*1.2:0,ph=e.ph+stride(e,al,.4,1.5,1,.3);
   if(e.dead)g.scale(1+e.dt*.04,1-e.dt*.03);g.scale(e.face,1);g.translate(jit,0);
   for(const[lx,p]of[[-5,0],[-2,Math.PI],[2,0],[5,Math.PI]]){const s=Math.sin(ph+p)*1.4;limb(g,[[lx,-4],[lx+s,-1.6],[lx+s*1.5,0]],1.1,'#3a3228')}
   const R=1+sw*.45,by=-8-sw*2;
@@ -158,7 +158,7 @@ DRAW.imp=(g,e,al)=>{
     const gr=g.createRadialGradient(3,-8.4,0,3,-8.4,r*2.2);gr.addColorStop(0,'rgba(255,240,180,1)');gr.addColorStop(.4,'rgba(255,140,40,.8)');gr.addColorStop(1,'rgba(255,60,20,0)');g.fillStyle=gr;g.fillRect(3-r*2.2,-8.4-r*2.2,r*4.4,r*4.4);g.globalCompositeOperation='source-over'}
 };
 DRAW.golem=(g,e,al)=>{
-  g.scale(e.face,1);const s=e.st,t=e.t+al,ph=(tk+al+e.ph)*.16*Math.min(1.5,Math.abs(e.vx)*3+.15);
+  g.scale(e.face,1);const s=e.st,t=e.t+al,ph=e.ph+stride(e,al,.16,1.5,3,.15);
   let arm=.25,lean=0,open=0;
   if(s==='slamW'){const q=eOut(clamp(t/40,0,1));arm=.25+q*2.7;lean=-.15*q}
   if(s==='slam'){const q=eOut(clamp(t/4,0,1));arm=2.95-q*2.6;lean=.3*q}

@@ -241,8 +241,11 @@ function heroPose(p,al){
   if(st==='dead'){P.dead=Math.min(1,t/20)}
   return P;
 }
+/* how far through its stride a walking foe is. It adds up over time: the old clock-times-speed jumped to a random leg position
+   every time the speed changed. A foe that backs away steps backwards. Kept on the drawn foe, so guests online work it out too. */
+function stride(e,al,k,cap,m,rest){const n=tk+al,d=clamp(n-(e._wt??n),0,3);e._wt=n;const s=e.vx*e.face<-.1?-1:1,v=k*s*Math.min(cap,Math.abs(e.vx)*m+rest);return e._wp=(e._wp??n*v)+d*v}
 function enemyPose(e,al){
-  const t=e.t+al,ph=(tk+al+e.ph)*.32*Math.min(1.8,Math.abs(e.vx)+.4);
+  const t=e.t+al,ph=e.ph+stride(e,al,.32,1.8,1,.4);
   const P=basePose(e.onGround,e.vx,e.vy,ph,tk+al+e.ph,1.4);P.wpn=1;
   const k=e.k,s=e.st;
   if(k==='goblin'){P.wpn=1.3;if(s==='wind'){const q=clamp(t/26,0,1);P.au1=lerp(.4,2.7,eOut(q));P.al1=lerp(.9,2.3,eOut(q));P.wpn=lerp(1.3,2.9,q);P.lean=-.2;P.bob=1.2;P.lt1=.6;P.ls1=-.4;P.lt2=-.5;P.ls2=-.8}
