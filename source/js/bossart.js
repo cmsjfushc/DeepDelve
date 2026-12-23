@@ -1,0 +1,88 @@
+/* Deepdelve: a creature of its own for each of the 34 bosses on floors 17 to 50 (art only: stats, moves and rules are
+   untouched). deepart.js gave them shared body plans; here every one is drawn from scratch with its own silhouette,
+   idle motion and wind-up / strike poses. Drawn with the origin at the boss's feet, facing right (the wrapper below
+   turns it, squashes it when it dies and adds a pulse in phase 2). Hit flashes come through TINT like every other body.
+   K(e,al) reads the boss's state: q is the wind-up (0 to 1, a state ending in W), x the strike (1 at the blow, fading),
+   L leans back while winding and forward while striking, rest is the moment after a big move. Keep each one cheap:
+   no canvas filters, a few glows each. */
+const BA={};
+{const F=c=>TINT||c;
+  const ell=(g,x,y,rx,ry,c,r=0,o=1)=>{g.beginPath();g.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),r,0,6.283);g.fillStyle=F(c);g.fill();if(o){g.lineWidth=.7;g.strokeStyle=OUT;g.stroke()}};
+  const poly=(g,p,c,o=1)=>{g.beginPath();g.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.closePath();g.fillStyle=F(c);g.fill();if(o){g.lineWidth=.7;g.lineJoin='round';g.strokeStyle=OUT;g.stroke()}};
+  const crv=(g,p,c,o=1)=>{const n=p.length/2,m=(i,k)=>p[((i%n)+n)%n*2+k];g.beginPath();g.moveTo((m(0,0)+m(n-1,0))/2,(m(0,1)+m(n-1,1))/2);for(let i=0;i<n;i++)g.quadraticCurveTo(m(i,0),m(i,1),(m(i,0)+m(i+1,0))/2,(m(i,1)+m(i+1,1))/2);g.closePath();g.fillStyle=F(c);g.fill();if(o){g.lineWidth=.7;g.strokeStyle=OUT;g.stroke()}};
+  const line=(g,x1,y1,x2,y2,c,w,o=1)=>{g.lineCap='round';if(o&&w>=1.5){g.strokeStyle=OUT;g.lineWidth=w+1.3;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()}g.strokeStyle=F(c);g.lineWidth=w;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()};
+  const qc=(g,x1,y1,cx,cy,x2,y2,c,w)=>{g.lineCap='round';g.strokeStyle=F(c);g.lineWidth=w;g.beginPath();g.moveTo(x1,y1);g.quadraticCurveTo(cx,cy,x2,y2);g.stroke()};
+  const glow=(g,x,y,r,rgb,a)=>{if(TINT)return;g.save();g.globalCompositeOperation='lighter';const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(${rgb},${a})`);gr.addColorStop(1,`rgba(${rgb},0)`);g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2);g.restore()};
+  const eye=(g,x,y,r,rgb)=>{ell(g,x,y,r,r*.75,`rgb(${rgb})`,0,0);glow(g,x,y,r*5,rgb,.4)};
+  const S=Math.sin,C=Math.cos,PI=Math.PI;
+  const K=(e,al)=>{const t=tk+(al||0),st=e.st||'',w=/W$/.test(st),nm=w?st.slice(0,-1):st,M=DB[e.k]&&DB[e.k].moves[nm],et=e.t||0;
+    const q=w?Math.min(1,et/24):0,x=(M&&!w)?Math.max(0,1-et/Math.max(12,M.len*.8)):0;
+    return{t,q,x,w,ty:M?M.p:'',L:x-q,ph:e.ph2?1:0,mv:Math.abs(e.vx||0)>.4?1:0,rest:st==='rest'?1:0,st}};
+  /* wrapper: facing, death collapse, phase 2 aura */
+  const reg=(k,fn)=>{BA[k]=fn;DRAW[k]=function(g,e,al){const kk=K(e,al);g.save();g.scale(e.face||1,1);
+    if(e.dead){g.rotate(Math.min(.5,e.dt*.02));g.scale(1+e.dt*.02,Math.max(.4,1-e.dt*.025))}
+    try{fn(g,e.w,e.h,kk,e)}finally{g.restore()}
+    if(kk.ph&&!e.dead&&!TINT&&DB[k]){g.save();g.scale(e.face||1,1);glow(g,0,-e.h*.5,e.h*.8,DB[k].col,.1+.05*S(kk.t*.12));g.restore()}}};
+
+  /* 17 THE MOURNER: a drifting widow of mist, a long shroud trailing behind her, tears falling */
+  reg('mourner',(g,w,h,k)=>{const t=k.t,fl=-5+S(t*.05)*2.5-k.rest*3,lx=k.L*5,hx=2+lx,hy=-h*.8+fl;g.save();g.translate(0,fl);
+    for(let i=0;i<4;i++){const y0=-h*.6+i*h*.15,a=.55-i*.1,len=w*(1.2+i*.5);g.globalAlpha*=a;qc(g,-w*.1,y0,-w*.7-len*.4,y0+S(t*.08+i)*5-k.mv*3,-w*.5-len,y0+h*.12+S(t*.1+i*2)*7,'#6a80b0',w*(.35-i*.05));g.globalAlpha/=a}
+    crv(g,[hx,-h*.95, hx+w*.28,-h*.84, w*.3+lx*.5,-h*.62, w*.42,-h*.3, w*.5,0, w*.2,-h*.06+S(t*.12)*2, 0,h*.02, -w*.25,-h*.06+S(t*.1+2)*2, -w*.5,0, -w*.38,-h*.34, -w*.25,-h*.64, hx-w*.28,-h*.84],'#7f98c4');
+    crv(g,[hx,-h*.88,hx+w*.16,-h*.78,w*.18+lx*.4,-h*.55,w*.1,-h*.25,-w*.1,-h*.25,-w*.2,-h*.55,hx-w*.14,-h*.78],'#bcd0ec',0);
+    ell(g,hx+w*.06,-h*.8,w*.17,h*.075,'#e4ecf8');line(g,hx+w*.02,-h*.8,hx+w*.14,-h*.8,'#2a3550',.9,0);
+    for(let s=-1;s<=1;s+=2)for(let i=0;i<3;i++){const p=(t*1.1+i*9+(s>0?4:0))%26;g.globalAlpha*=1-p/30;ell(g,hx+w*.06+s*w*.08,-h*.77+p*.8,.9,1.5,'#cfe4ff',0,0);g.globalAlpha/=1-p/30}
+    const sh=[hx*.6,-h*.7],ra=k.q*1.0+k.x*.0;for(let s=-1;s<=1;s+=2){let hx2,hy2;if(k.q>0){hx2=sh[0]+s*w*(.4+k.q*.35);hy2=-h*(.78+k.q*.2)}else if(k.x>0){hx2=w*(.5+k.x*.5);hy2=-h*(.6+s*.04*k.x)}else{hx2=w*.3+S(t*.04+s)*1.5;hy2=-h*.52+S(t*.06)*1.5+s*2}
+      line(g,sh[0],sh[1],hx2,hy2,'#7f98c4',w*.26,1);ell(g,hx2,hy2,w*.1,w*.1,'#e4ecf8')}
+    if(k.q>0||k.x>0)glow(g,hx,hy,w*1.4,'170,200,255',.35*(k.q+k.x));g.restore()});
+
+  /* 18 THE ORCHARD KEEPER: a crooked, burning apple tree that walks on its roots */
+  reg('orchard',(g,w,h,k)=>{const t=k.t,sw=S(t*.04)*.04+k.L*.18;
+    for(let i=0;i<5;i++){const a=PI*(.1+i*.2);qc(g,(i-2)*w*.08,-h*.12,(i-2)*w*.3,0,(i-2)*w*.45+S(t*.05+i)*0,0,'#2a1a12',w*.09-i%2*1.5)}
+    g.save();g.rotate(sw);crv(g,[-w*.2,0,-w*.12,-h*.35,-w*.28,-h*.6,-w*.1,-h*.68,w*.12,-h*.62,w*.2,-h*.35,w*.24,0],'#3a2418');
+    ell(g,w*.02,-h*.38,w*.09,h*.1,'#0a0604');eye(g,w*.03,-h*.4,w*.035,'255,170,60');eye(g,-w*.0,-h*.34,w*.025,'255,170,60');
+    const arms=[[-1.9,.5],[-1.25,.55],[-.7,.5],[-.2,.45]];
+    arms.forEach(([a,l],i)=>{const aa=a-(i===3?(k.q*1.1-k.x*.9):0)+S(t*.05+i)*.06,L=h*(l+(i===3?k.x*.1:0)),x2=C(aa)*L+(i===3?w*.1:0),y2=-h*.66+S(aa)*L;qc(g,0,-h*.6,x2*.4,-h*.66+S(aa)*L*.35-6,x2,y2,'#3a2418',w*.07);
+      for(let f=0;f<2;f++){const fx=x2*(.5+f*.4),fy=y2*(.6+f*.4)+(1-.6)*(-h*.66)*(.0);const px=x2+(f?w*.1:-w*.1),py=y2+(f?-3:6)+S(t*.2+i+f)*2;ell(g,px,py,3.4+k.q*2,3.4+k.q*2,'#e0661a');
+        if(!TINT){glow(g,px,py,w*.3+k.q*5,'255,140,40',.5);const fh=4+S(t*.4+i*2+f)*1.5+k.q*3;poly(g,[px-2,py-2,px,py-2-fh,px+2,py-2],'#ffc050',0)}}
+      ell(g,x2,y2,w*.14,h*.045,i%2?'#4a2a1a':'#5a3220',aa)});
+    ell(g,-w*.1,-h*.82,w*.4,h*.1,'#4a2418');for(let i=0;i<4;i++)ell(g,-w*.35+i*w*.24,-h*.88+S(i)*3,w*.12,h*.05,'#5a2a14');g.restore()});
+
+  /* 19 THE HOUNDMASTER: a huntsman in a long coat, three hounds on chains straining ahead of him */
+  reg('houndmaster',(g,w,h,k)=>{const t=k.t,wk=k.mv?S(t*.3):0,lx=k.L*4;
+    poly(g,[-w*.22,0,-w*.05,0,-w*.08+wk*2,-h*.4,-w*.28,-h*.4],'#2a1a10');poly(g,[w*.04,0,w*.2,0,w*.22,-h*.4,w*.02-wk*2,-h*.4],'#2a1a10');
+    poly(g,[-w*.34,-h*.12,w*.3,-h*.12,w*.26,-h*.72,-w*.2+lx,-h*.78],'#6a3a26');poly(g,[-w*.34,-h*.12+S(t*.1)*1.5,-w*.5,-h*.02,-w*.3,-h*.02],'#5a2e1e');
+    line(g,-w*.1,-h*.7,w*.18,-h*.2,'#a06a3a',1.5,0);ell(g,0,-h*.45,w*.1,h*.02,'#a06a3a',0,0);
+    poly(g,[-w*.32+lx,-h*.9,w*.05+lx,-h*.98,w*.2+lx,-h*.82,-w*.06+lx,-h*.72],'#3a2014');ell(g,w*.08+lx,-h*.83,w*.1,h*.05,'#d8b890');eye(g,w*.12+lx,-h*.84,1.2,'255,140,60');
+    poly(g,[-w*.4+lx,-h*.9,w*.3+lx,-h*.9,w*.2+lx,-h*.96,-w*.2+lx,-h*.96],'#2a1810');poly(g,[-w*.1+lx,-h*.96,w*.1+lx,-h*.96,w*.04+lx,-h*1.12],'#2a1810');
+    ell(g,-w*.28,-h*.35,w*.08,h*.12,'#8a6a3a',.4);line(g,-w*.28,-h*.45,-w*.1,-h*.6,'#d8c890',1.3,0);
+    const reach=k.q>0?-.35*k.q:k.x>0?k.x:0.1*S(t*.1);
+    for(let i=0;i<3;i++){const bx=w*(.5+i*.1+reach*.75+(i===1?.0:0)),by=-h*(.62-i*.17)+S(t*.2+i*2)*2*(k.mv+1)-(k.q>0?i*0:0),aim=reach>.5?1:0;
+      line(g,w*.15,-h*(.6-i*.1),bx-w*.1,by+2,'#8a8a90',.9,0);g.save();g.translate(bx,by);g.rotate((i-1)*.15-aim*.2);ell(g,-w*.05,0,w*.2,h*.07,'#3a2418');
+      const jw=.3+Math.max(0,reach)*.5+S(t*.5+i)*.12;poly(g,[w*.08,-1.5,w*.28,-jw*4-1,w*.28,-1],'#4a3020');poly(g,[w*.08,1,w*.28,jw*5+1,w*.26,1],'#4a3020');
+      poly(g,[w*.0,-3,w*.07,-7,w*.1,-3],'#4a3020');eye(g,w*.1,-2,.9,'255,90,40');ell(g,-w*.22,0,w*.07,h*.025,'#4a3020',S(t*.4+i)*.5,0);g.restore()}});
+
+  /* 20 THE TIDEGLASS: a wave of green glass frozen mid-break, its crest curling over, shards hanging in it */
+  reg('tideglass',(g,w,h,k)=>{const t=k.t,cy=-h*.42+S(t*.07)*2,rise=k.q*h*.35-k.x*h*.1,cu=1+k.q*.35-k.x*.4;g.save();g.translate(0,cy);
+    const fo=[-w*.55,h*.4,-w*.35,h*.05,-w*.1,-h*.3-rise*.5,w*.15,-h*.55-rise,w*.45*cu,-h*.7-rise*.7,w*.7*cu,-h*.55-rise*.3,w*.62*cu,-h*.3,w*.4,-h*.28,w*.3,-h*.12,w*.5,h*.1,w*.25,h*.4];
+    g.globalAlpha*=.88;crv(g,fo,'#2a9a9a');g.globalAlpha/=.88;
+    crv(g,[-w*.2,h*.3,-w*.05,0,w*.12,-h*.3-rise*.5,w*.4*cu,-h*.5-rise*.7,w*.2,-h*.1,w*.1,h*.28],'#5ad8c8',0);
+    for(let i=0;i<5;i++){const a=i*.9,x=-w*.3+i*w*.17;line(g,x,h*.3,x+w*.1,-h*.05+S(t*.05+i)*3,'rgba(220,255,250,.5)',.7,0)}
+    for(let i=0;i<7;i++){const px=w*.15*cu+C(i*2.1)*w*.3*cu+i*w*.05,py=-h*.62-rise*.8+S(i*1.7)*h*.1;poly(g,[px,py-3,px+2,py,px,py+3,px-2,py],'#d8fff8')}
+    poly(g,[w*.5*cu,-h*.66-rise*.6,w*.72*cu,-h*.6-rise*.3,w*.6*cu,-h*.5],'#e8fffb');eye(g,w*.2,-h*.15,w*.07,'255,255,250');ell(g,w*.2,-h*.15,w*.025,w*.045,'#0a2a2a',0,0);
+    for(let i=0;i<5;i++){const p=(t*.6+i*7)%20;g.globalAlpha*=1-p/22;ell(g,w*.55*cu+i*3-p*.1,-h*.32+p+rise*.3,1.4,2,'#cffaf2',0,0);g.globalAlpha/=1-p/22}g.restore()});
+
+  /* 21 THE BROKER: a stooped bone-buyer under a huge sack of bones, a hooked cane, a purse of coins swinging */
+  reg('broker',(g,w,h,k)=>{const t=k.t,stoop=.12+k.L*.1,wk=k.mv?S(t*.3):0;
+    poly(g,[-w*.22,0,-w*.02,0,-w*.04+wk*2,-h*.34,-w*.2,-h*.34],'#1a1218');poly(g,[w*.04,0,w*.26,0,w*.22,-h*.34,w*.04-wk*2,-h*.34],'#1a1218');
+    g.save();g.translate(-w*.1,-h*.4);g.rotate(stoop);
+    crv(g,[-w*.9,-h*.1,-w*1.1,-h*.5,-w*.7,-h*.78,-w*.2,-h*.62,-w*.1,-h*.2],'#6a5a40');line(g,-w*.8,-h*.74,-w*.62,-h*.84,'#3a2a1a',1.2);
+    for(let i=0;i<5;i++){const bx=-w*(.9-i*.17),by=-h*(.8+S(i*2)*.03);line(g,bx,by,bx+(i%2?3:-3),by-h*.1-i%2*3,'#e8e0cc',1.8,0);ell(g,bx+(i%2?3:-3),by-h*.1-i%2*3,1.6,1.6,'#e8e0cc',0,0)}
+    crv(g,[-w*.25,0,-w*.3,-h*.4,-w*.1,-h*.6,w*.2,-h*.58,w*.34,-h*.3,w*.3,0],'#3a2a40');poly(g,[-w*.04,0,w*.04,0,w*.03,-h*.58,-w*.03,-h*.58],'#d8b050',0);
+    for(let i=0;i<3;i++)ell(g,-w*.15+i*w*.15,-h*.18,2,2,'#e0c060',0,0);
+    ell(g,w*.1,-h*.74,w*.13,h*.09,'#c8b090');poly(g,[w*.2,-h*.76,w*.34,-h*.7,w*.2,-h*.68],'#c8b090');eye(g,w*.15,-h*.76,1.1,'255,220,120');
+    ell(g,w*.02,-h*.82,w*.36,h*.03,'#1e1420');ell(g,w*.02,-h*.88,w*.17,h*.07,'#1e1420');
+    const ar=k.q>0?-1.2*k.q-.2:k.x>0?.4+k.x*.3:.4+S(t*.05)*.05;g.save();g.translate(w*.15,-h*.5);g.rotate(ar);line(g,0,0,0,h*.3,'#3a2a40',w*.22);g.translate(0,h*.3);
+    g.rotate(-ar*.6+(k.x>0?1.4*k.x-.9:-.2));line(g,0,0,0,h*.42,'#4a3a2a',1.4);g.strokeStyle=F('#4a3a2a');g.lineWidth=1.4;g.beginPath();g.arc(-w*.12,h*.42,w*.12,0,PI);g.stroke();
+    ell(g,0,h*.02,w*.07,w*.07,'#c8b090');g.restore();
+    g.save();g.translate(w*.3,-h*.2);g.rotate(S(t*.07)*.3+k.mv*.2);line(g,0,0,0,h*.12,'#8a6a2a',.7,0);ell(g,0,h*.14,w*.1,w*.1,'#e0c060');g.restore();g.restore()});
+}
