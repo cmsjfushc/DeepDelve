@@ -151,6 +151,9 @@ const fsLabel=()=>document.fullscreenElement?'Exit full screen':'Full screen';
   window.visualViewport&&visualViewport.addEventListener('resize',()=>{if(document.body.classList.contains('mplay'))unzoom()});
   const _s=tovSync;tovSync=function(force){_s(force);if(!TOV.hidden)unzoom()}}
 
+// camp opens at the top (hero, difficulty), not scrolled down to the button that keyboard and controller players start on
+{const _g=goCamp;goCamp=function(){const r=_g.apply(this,arguments);if(onTouch()){const o=$('ov');if(o.contains(document.activeElement))document.activeElement.blur();o.scrollTop=0;const h=o.querySelector('.chero');if(h)h.scrollTop=0;scrollTo(0,0)}return r}}
+
 /* ---------- the controls hide while a menu is open (events, cards, shop, pause, skills, settings...) ---------- */
 const menuOpen=()=>!!document.querySelector('#frame .over:not([hidden]):not(#title):not(#ov)')||(typeof evOpen!=='undefined'&&evOpen)||(typeof paused!=='undefined'&&paused)||(typeof treeOpen!=='undefined'&&treeOpen);
 {const _s=tovSync;tovSync=function(force){_s(force);const mo=menuOpen();document.body.classList.toggle('menuup',mo);if(!TOV.hidden&&mo){TOV.hidden=true;tovShown=false;for(const k of['L','R','D','A','J','O','S'])held[k]=false}}}
