@@ -3,7 +3,7 @@
    (pl is swapped for an object built on the real hero, with the hireling's place and state), and any blow that
    would land on the stand-in hurts the hireling instead. Hirelings are a little tougher to make up for it.
    Solo only: in online co-op foes already pick between heroes. */
-let ALLYD=null,ALLYA=null;
+let ALLYR=null,ALLYD=null,ALLYA=null;
 for(const k in HIRE)HIRE[k].hp=Math.round(HIRE[k].hp*1.3);
 const allyOk=a=>a&&a.state!=='dead'&&a.hp>0;
 function foeAllyTarget(e){if(!allies.length||(typeof PLAYERS!=='undefined'&&PLAYERS.length)||training)return null;
@@ -21,7 +21,7 @@ function allyStandIn(a){const d=Object.create(pl);Object.assign(d,{x:a.x,y:a.y,v
   if(!e||e.dead||e.sleep||!pl)return _ue(e);
   const a=foeAllyTarget(e);
   if(!a){if(!e.aggro&&!ET[e.k].isBoss&&allies.length&&!training){for(const q of allies)if(allyOk(q)&&Math.abs(q.x+5-(e.x+e.w/2))<(ET[e.k].range||120)&&Math.abs(q.y-e.y)<80){e.aggro=true;e.alert=36;break}}return _ue(e)}
-  const real=pl,d=allyStandIn(a);ALLYD=d;ALLYA=a;pl=d;
+  const real=pl,d=allyStandIn(a);ALLYR=real;ALLYD=d;ALLYA=a;pl=d;
   try{return _ue(e)}finally{pl=real;ALLYD=null;ALLYA=null}}}
 /* a blow meant for the stand-in lands on the hireling */
 {const _hp=hurtPlayer;hurtPlayer=function(d,fromX,trap){if(ALLYD&&pl===ALLYD){const a=ALLYA;return typeof d==='number'&&a?hurtAlly(a,d*.8,fromX):false}return _hp.apply(this,arguments)}}

@@ -77,8 +77,9 @@ function mpAfterTick(){
 function targetOf(e){
   let t=e.tgtP!=null?PLAYERS[e.tgtP]:null;
   const ok=p=>p&&!p.gone&&p.state!=='dead'&&!p.down;
-  if(!ok(t)||!(e.tgtT>tk)){let b=null,bd=1e9;const cx=e.x+e.w/2,cy=e.y+e.h/2;
-    for(const p of PLAYERS){if(!ok(p))continue;let d=Math.abs(p.x+5-cx)+Math.abs(p.y+p.h/2-cy)*.7;if(p===t)d*=.8;// a little loyal to the current target
+  const lost=p=>p&&p.invis>0&&!ET[e.k].isBoss;/* a hidden Rogue is the last one a foe goes for */
+  if(!ok(t)||!(e.tgtT>tk)||lost(t)){let b=null,bd=1e9;const cx=e.x+e.w/2,cy=e.y+e.h/2;
+    for(const p of PLAYERS){if(!ok(p))continue;let d=Math.abs(p.x+5-cx)+Math.abs(p.y+p.h/2-cy)*.7;if(lost(p))d+=9e3;if(p===t)d*=.8;// a little loyal to the current target
       if(ET[e.k].isBoss&&e.splitN>0&&p===t)d*=3;if(d<bd){bd=d;b=p}}
     if(b){e.tgtP=b.pid;e.tgtT=tk+MPF.targetSwitch}t=b||PLAYERS.find(ok)||PLAYERS.find(p=>!p.gone)}
   return t}
