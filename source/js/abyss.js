@@ -133,9 +133,11 @@ function windPush(e,dx){const ox=e.x;e.x+=dx;const t0=Math.floor(e.y/TS),t1=Math
 {const _st=stats;stats=function(p){const s=_st(p);if(ruleNow()==='gold')s.goldX=(s.goldX||1)*2;return s}}
 {const _de=damageEnemy;damageEnemy=function(e,d,dir,kb,o){if(ruleNow()==='glass'&&typeof d==='number')d=Math.round(d*1.35);return _de(e,d,dir,kb,o)}}
 {const _hp=hurtPlayer;hurtPlayer=function(d,fromX,trap){if(ruleNow()==='glass'&&typeof d==='number')d=Math.round(d*1.35);return _hp(d,fromX,trap)}}
-// fog: a veil over everything but the space around you
-{const _r=render;render=function(al){_r(al);if(ruleNow()!=='fog'||!pl||mode!=='play'||typeof X==='undefined')return;X.save();X.setTransform(1,0,0,1,0,0);
-  const px=(pl.x+5-cam.x)*K,py=(pl.y+10-cam.y)*K,gr=X.createRadialGradient(px,py,60*K,px,py,220*K);gr.addColorStop(0,'rgba(200,205,215,0)');gr.addColorStop(1,'rgba(190,196,210,.62)');X.fillStyle=gr;X.fillRect(0,0,VW*K,VH*K);X.restore()}}
+// fog: a veil in the floor's own colour over everything but the space around you, with banks of mist drifting through it.
+// It thins once the boss is awake: what he throws has to be seen
+{let FT=0;const _r=render;render=function(al){_r(al);if(ruleNow()!=='fog'||!pl||mode!=='play'||typeof X==='undefined')return;const F=boss&&boss.aggro&&!boss.dead;FT+=((F?.42:.74)-FT)*.02;if(FT<.4)FT=F?.42:.74;
+  const px=(pl.x+5-cam.x)*K,py=(pl.y+10-cam.y)*K,c=(bio().col||'200,205,215').split(',').map(v=>Math.round(v*.3+34)).join(','),gr=X.createRadialGradient(px,py,(F?90:62)*K,px,py,(F?300:225)*K);gr.addColorStop(0,'rgba('+c+',0)');gr.addColorStop(1,'rgba('+c+','+FT.toFixed(3)+')');
+  X.save();const t=RM?0:tk;X.globalAlpha=F?.6:1;drawPar(fog,cam.x*1.2+t*.5,24);drawPar(fog,cam.x*1.35-t*.35+200,104);X.globalAlpha=1;X.setTransform(1,0,0,1,0,0);X.fillStyle=gr;X.fillRect(0,0,VW*K,VH*K);X.restore()}}
 
 /* ---------- the way down: after the Black Sun, choose to rise or descend ---------- */
 let ABYASK=false;
