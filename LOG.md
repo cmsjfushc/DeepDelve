@@ -9,6 +9,11 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-23 v5.1: every boss on floors 17-50 has its own body (live once pushed)
+- The 34 re-skinned Abyss bosses are redrawn from scratch in `js/bossart.js` (after `deepart.js`): a widow of mist, a walking apple tree, a huntsman with three hounds, a glass wave, a brass organ, a bell, a star-eating leviathan, a pocket watch, a sand-worm, a jellyfish, a cracked white mask and more. Each has idle motion, a wind-up and strike pose from its move state, and a phase-2 glow. Stats, moves and hitboxes are unchanged.
+- Checked: all 34 ran ~900 ticks with no errors, contact sheet shows no two alike. Not played by hand.
+- Left open: Gardener, Glass Monk and Last Step look small; Ember Heart's shell plates look heavy; the Scribe's quill looks a bit like a fern; some bodies draw wider than their hitbox. The old `DA` plans in `deepart.js` are unused for these 34.
+
 ## 2026-12-23 v5.0: six bug-hunt agents, eleven fixes (live once pushed)
 - Menus: title buttons 44px on phones, screen headings no longer squeezed, touch-controls Settings row wraps on narrow phones.
 - Progress: four web keystones' flask effects work (the stat started undefined), boon offers use the designed rarity (about 6% legendary, never two), the Peddler no longer sells a boon or relic you own, the Whispering Well checks you have 25 gold.
