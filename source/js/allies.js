@@ -34,7 +34,7 @@ function allyWarp(a){const puff=(n,s)=>burst(a.x+5,a.y+13,'#9ab8ff',n,{sp:s,glow
   a.cape=mkChain(7,a.x,a.y+6,3.1);a.px=a.x;a.py=a.y;puff(18,2);rings.push({x:a.x+5,y:a.y+13,r:20,t:0,c:'150,180,255'});sfx('blink',a.x)}
 function hire(){const p=pl;
   if(!p||mode!=='play'||p.state==='dead'||bi||(typeof HOL!=='undefined'&&HOL&&HOL.intro))return;
-  if(typeof training!=='undefined'&&training){toast('No recruits in the yard','Practice on your own');return}
+  if(typeof training!=='undefined'&&training){toast('No recruits in the yard','Practise on your own');return}
   if(allies.filter(a=>a.state!=='dead'&&!a.snow&&!a.skel).length>=HIRE_MAX){toast('Your company is full','Two recruits at a time');sfx('deny');return}
   const cost=hireCost();if(p.gold<cost){toast('Not enough gold','A recruit costs '+cost+' gold right now');sfx('deny');return}
   p.gold-=cost;hireRun++;const have=new Set(allies.filter(a=>a.state!=='dead'&&!a.snow&&!a.skel).map(a=>a.k));
