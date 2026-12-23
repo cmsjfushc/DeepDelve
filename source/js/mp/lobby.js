@@ -153,7 +153,7 @@ function drawLobby(){
   // footer
   const ft=cEl('div','crow2');const lv=mkBtn('Leave','go alt',leaveLobby);lv.dataset.k='leave';ft.append(lv);
   if(H){const others=LOBBY.players.filter(p=>p.pid!==LOBBY.me),ok=LOBBY.code&&others.length>0&&others.every(p=>p.ready)&&(LOBBY.kind!=='duel'||LOBBY.players.length>=2);
-    const go=mkBtn(LOBBY.inRun?'Game in progress':others.length?(ok?'Start':'Waiting for everyone to be ready'):'Waiting for players','go descend',()=>{if(typeof mpStart==='function')mpStart()});go.dataset.k='start';go.disabled=!ok||!!LOBBY.inRun;ft.append(go)}
+    const go=!NET.role?mkBtn('Try again','go descend',()=>openHost(LOBBY.kind)):mkBtn(LOBBY.inRun?'Game in progress':others.length?(ok?'Start':'Waiting for everyone to be ready'):'Waiting for players','go descend',()=>{if(typeof mpStart==='function')mpStart()});go.dataset.k='start';go.disabled=!!NET.role&&(!ok||!!LOBBY.inRun);ft.append(go)}
   else if(me){const rd=mkBtn(me.ready?'Not ready':'Ready','go descend',()=>sendUp({ready:!me.ready}));rd.dataset.k='ready';ft.append(rd)}
   box.append(ft);
   el.replaceChildren(box);log.scrollTop=log.scrollHeight;

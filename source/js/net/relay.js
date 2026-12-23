@@ -6,7 +6,7 @@
    - Messages are batched (RLY_BATCH ms) to keep within the free plan's message limits.
    Add ?relay=1 to the address to go straight to the backup route (testing). Same message shapes as the
    local backend in transport.js: {to, from, k: who|hey|hi|ok|d|bye}. */
-const RLY_WAIT=12000,RLY_BATCH=100,RLY_FORCE=/[?&]relay=1\b/.test(location.search);
+const RLY_WAIT=12000,RLY_BATCH=100,RLY_JOIN=10000,RLY_FORCE=/[?&]relay=1\b/.test(location.search);
 let RLY=null;
 function rlyClose(){const R=RLY;RLY=null;if(!R)return;clearInterval(R.hb);clearInterval(R.fl);try{rlyFlush(R)}catch(e){}setTimeout(()=>{try{R.ws.close()}catch(e){}},60)}
 function rlyOpen(code,onMsg,onReady,onFail,keepMe,keepOut){rlyClose();if(typeof WebSocket==='undefined'||typeof GLB==='undefined'){onFail&&onFail();return null}
@@ -18,7 +18,9 @@ function rlyOpen(code,onMsg,onReady,onFail,keepMe,keepOut){rlyClose();if(typeof 
     if(m.event==='phx_reply'&&m.ref===R.joinRef){if(m.payload&&m.payload.status==='ok'){R.ready=true;onReady&&onReady(R)}else{onFail&&onFail();if(RLY===R)rlyClose()}return}
     if(m.event==='broadcast'&&m.payload&&m.payload.payload){const p=m.payload.payload;if(p.to===R.me||p.to==='*')try{R.onMsg(p)}catch(e){console.error(e)}}};
   ws.onerror=()=>{};
-  ws.onclose=()=>{const was=RLY===R;clearInterval(R.hb);clearInterval(R.fl);if(!R.ready&&!R.retry){onFail&&onFail()}if(was){RLY=null;rlyRetry(R,R.ready?0:(R.tries||0))}};
+  // some networks swallow the connection and never answer: give up after RLY_JOIN ms, as if it had been refused
+  R.jt=setTimeout(()=>{if(!R.ready&&RLY===R){ws.onclose=null;try{ws.close()}catch(e){}gone()}},RLY_JOIN);
+  const gone=ws.onclose=()=>{const was=RLY===R;clearTimeout(R.jt);clearInterval(R.hb);clearInterval(R.fl);if(!R.ready&&!R.retry){onFail&&onFail()}if(was){RLY=null;rlyRetry(R,R.ready?0:(R.tries||0))}};
   R.hb=setInterval(()=>{if(ws.readyState===1)ws.send(JSON.stringify({topic:'phoenix',event:'heartbeat',payload:{},ref:String(++R.ref)}))},25000);
   R.fl=setInterval(()=>rlyFlush(R),RLY_BATCH);
   return R}
@@ -33,7 +35,7 @@ async function rlyUnzip(z){const bin=atob(z),u=new Uint8Array(bin.length);for(le
 const RLY_TRIES=6;let RLY_ZIP=true;
 function rlyRetry(R,n){if(!NET.role||NET.code!==R.code){return}const any=[...NET.peers.values()].some(L=>L.relay);if(!any&&NET.role!=='host'){rlyLost(R);return}
   if(n>=RLY_TRIES){rlyLost(R);return}
-  setTimeout(()=>{if(RLY||!NET.role||NET.code!==R.code)return;const R2=rlyOpen(R.code,R.onMsg,()=>{},()=>{},R.me,R.out);if(R2){R2.retry=1;R2.tries=n+1}else rlyRetry(R,n+1)},Math.min(4000,400*(n+1)))}
+  setTimeout(()=>{if(RLY||!NET.role||NET.code!==R.code)return;const R2=rlyOpen(R.code,R.onMsg,()=>{},()=>{},R.me,R.out);if(R2){R2.retry=1;R2.tries=n+1;R2.waitOpen=R.waitOpen}else rlyRetry(R,n+1)},Math.min(4000,400*(n+1)))}
 function rlyLink(R,id){const code=R.code,out=R.out;const L=mkLink(id,(s,f)=>{if(NET.code!==code)return;let q=out.get(id);if(!q)out.set(id,q=[]);if(q.length<400)q.push(f?[1,s]:[0,s])},()=>{const C=RLY;if(C&&C.code===code){rlyFlush(C);C.tx=C.tx.then(()=>rlyPost(C,{to:id,k:'bye'}))}});
   L.relay=true;return L}
 function rlyDeliver(from,b){const L=NET.peers.get(from);if(!L||!L.relay||!Array.isArray(b))return;for(const x of b)if(Array.isArray(x))L.recv(x[1],!!x[0])}
@@ -78,7 +80,10 @@ let _rlyFail=t=>netFail(t);
 function rlyStartClient(){if(NET.role!=='client'||NET.peers.size||NET.rtry)return;NET.rtry=1;try{NET.peer&&NET.peer.destroy()}catch(e){}NET.peer=null;rlyJoin()}
 {const _e=netEmit;netEmit=function(ev,...a){if(ev==='open'&&NET.role==='host'){NET.opened=true;if(RLY&&RLY.code!==a[0])rlyHost()}return _e(ev,...a)}}
 {const _h=netHost;netHost=function(backend){NET.opened=false;NET.rtry=0;const r=_h.apply(this,arguments);
-  if(NET.backend!=='local'&&NET.role==='host'){rlyHost(()=>{const R=RLY;if(R&&R.waitOpen){const f=R.waitOpen;R.waitOpen=null;f()}
+  if(NET.backend!=='local'&&NET.role==='host'){
+    const slow=setTimeout(()=>{if(NET.role==='host'&&!NET.opened)netFail(NETERR.server)},RLY_WAIT),// the matchmaker never answered: open the room on the backup route alone
+      end=setTimeout(()=>{if(NET.role==='host'&&!NET.opened)_rlyFail(NETERR.server)},RLY_WAIT+4000);NET.timers.push(slow,end);// neither answered: say so
+    rlyHost(()=>{const R=RLY;if(R&&R.waitOpen){const f=R.waitOpen;R.waitOpen=null;f()}
     if(RLY_FORCE&&NET.role==='host'&&!NET.opened){try{NET.peer&&NET.peer.destroy()}catch(e){}NET.peer=null;netTimers();netEmit('open',NET.code)}})}
   return r}}
 {const _j=netJoin;netJoin=function(code,backend){NET.rtry=0;const r=_j.apply(this,arguments);
