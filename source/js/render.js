@@ -188,7 +188,7 @@ function drawPl(g,al){
   const P=heroPose(pl,al);
   if(!(pl.inv>0&&pl.state!=='dead'&&pl.state!=='roll'&&(tk>>2)%2)){
     if(pl.state==='hurt'&&pl.t<4)TINT='#ffffff';
-    g.save();g.translate(px,py);if(pl.invis>0)g.globalAlpha=.28+Math.sin(tk*.25)*.05;const J=drawHero(g,pl,P,-(pl.x+5),-(pl.y+pl.h));
+    g.save();g.translate(px,py);if(pl.invis>0)g.globalAlpha=.4+Math.sin(tk*.25)*.05;const J=drawHero(g,pl,P,-(pl.x+5),-(pl.y+pl.h));
     // sword trail for the knight
     if((fam(pl)==='knight'||fam(pl)==='cave')&&pl.state==='atk'){const s=(fam(pl)==='cave'?CSW:KSW)[pl.ci],t=pl.t+al;if(t>=s.w&&t<s.w+s.a+5){const q=clamp((t-s.w)/s.a,0,1),fadeQ=t>s.w+s.a?1-(t-s.w-s.a)/5:1;
       g.scale(pl.face,1);const cur=lerp(s.A[2],s.B[2],eOut(q));const th=pl.aimA||0;crescent(g,J.sF[0],J.sF[1],15+(s.big?3:0)+pl.wep*.5,lerp(s.A[2],cur,.15)-th,cur-th,s.big?7:5,.85*fadeQ)}}

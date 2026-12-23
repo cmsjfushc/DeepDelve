@@ -1,5 +1,6 @@
 /* Deepdelve: Enemy AI, projectiles, coins and particles. */
 /* =========================== enemies =========================== */
+const LOSES=/^(wind|lunge|draw|smash|swoop|pounceW?|diveW?|bashW?|aimW|hexW|slash|screamW|throwW|slamW?|castW|eelW|eelS)$/;// attacks that need to see you
 function updEnemy(e){
   if(e.dead){e.dt++;return}
   if(e.sleep)return;
@@ -9,7 +10,8 @@ function updEnemy(e){
   if(e.dot){e.dot.t++;if(e.dot.t%10===0)burst(e.x+rf(0,e.w),e.y+rf(0,e.h),e.dot.c,1,{sp:.4,g:-.05,up:.3,glow:1,life:24});if(e.dot.t%30===0){damageEnemy(e,e.dot.d,0,0,{dot:1,c:e.dot.c});if(--e.dot.n<=0)e.dot=null;if(e.dead)return}}
   const T=ET[e.k],dx=(pl.x+5)-(e.x+e.w/2),dy=(pl.y+pl.h)-(e.y+e.h),adx=Math.abs(dx),alive=pl.state!=='dead'&&!(pl.invis>0&&!T.isBoss);
   if(!e.aggro&&alive&&!T.isBoss&&adx<T.range&&Math.abs(dy)<80){e.aggro=true;e.alert=36}
-  if(!alive)e.aggro=false;
+  if(!alive){e.aggro=false;/* a foe that loses you lets its attack go: it used to hold the blow back and land it, without a new warning, the moment you were seen */
+    if(pl.invis>0&&LOSES.test(e.st)){e.st='walk';e.t=0;e.tok=false;e.cd=Math.max(e.cd||0,30)}}
   if(e.stun>0){e.stun--;e.vx*=FEEL.kbFric;phys(e);return}
   AI[e.k](e,dx,dy,adx);teleTick(e);
   phys(e);

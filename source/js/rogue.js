@@ -80,7 +80,7 @@ function roguePose(P,p,st,t){
 }
 function rogueSpecial(p){
   if(p.t===7){const x=p.x+5+p.face*6,y=p.y+p.h-4;sfx('smokeB');doShake(3);
-    fx2.push({k:'smoke',x,y:y-10,r:44,life:150+60*(p.st.cloud||0),max:150+60*(p.st.cloud||0),own:1});
+    fx2.push({k:'smoke',x,y:y-10,r:44,life:150+60*(p.st.cloud||0),max:150+60*(p.st.cloud||0),own:1,pid:p.pid??null});
     for(let i=0;i<30;i++)parts.push({x:x+rf(-10,10),y:y-rf(0,12),vx:rf(-2.2,2.2),vy:rf(-1.6,.2),g:-.01,life:rf(40,70),max:70,c:pick(['rgba(110,104,120,.55)','rgba(80,76,90,.6)','rgba(140,134,150,.45)']),s:rf(3,6),fric:.92});
     p.invis=Math.max(p.invis||0,180+60*(p.st.cloud||0));p.amb=1;
     for(const e of enemies)if(!e.dead&&!e.sleep&&!ET[e.k].isBoss&&Math.hypot(e.x+e.w/2-x,e.y+e.h/2-y)<56){e.stun=Math.max(e.stun,50);e.aggro=false;num(e.x+e.w/2,e.y-6,'?','#c9c2b2',1)}}
