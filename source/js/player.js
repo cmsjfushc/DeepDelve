@@ -111,6 +111,7 @@ function updatePlayer(){
   if(!(p.pogoT>0)&&(tAt(Math.floor((p.x+1)/TS),sy)===3||tAt(Math.floor((p.x+p.w-1)/TS),sy)===3)||p.y>LH*TS){
     // a pit costs a share of your health (no armor or roll helps) and puts you back on the last firm ground; it only kills if that was all you had
     const fell=p.y>LH*TS,cost=Math.max(1,Math.round(p.max*FEEL.pitDmg));if(p.state!=='dead'&&p.hp<=cost&&p.st.sw&&!p.swUsed){p.swUsed=true;p.hp=cost+1;toast('Second Wind')}
+    if(p.state!=='dead'&&p.hp<=cost&&p.safe&&hasRelic('feather')&&!p.phx){featherRise();p.hp+=cost}
     if(p.state!=='dead'&&p.hp>cost&&p.safe){p.hp-=cost;rsTaken(cost);num(p.x+5,Math.min(p.y,(LH-3)*TS)-4,cost,'#c23040',1.2);sfx(fell?'fall':'impale');if(fxOn.flash())flashR=12;doShake(8);hitstop(6);padRumble(.5,160);
       if(!fell)burst(p.x+5,p.y+p.h-4,'#6a0e16',26,{sp:3,life:40});
       p.x=p.px=p.safe.x;p.y=p.py=p.safe.y-1;p.vx=p.vy=0;p.state='hurt';p.t=0;p.inv=Math.max(p.inv,FEEL.pitSafe);p.cape=mkChain(7,p.x,p.y+6,3.1);p.plume=mkChain(4,p.x,p.y-2,2.3);burst(p.x+5,p.y+14,'#9ad8ff',16,{sp:1.8,glow:1,g:0,life:22});capeTick();return}
@@ -169,22 +170,22 @@ function attackTick(p,dir){
        const lk=aimMul()?lockOn(p,p.aimA,380*aimMul(),(ma!==null?.38:.9)*aimMul()):null;p.lock=lk?lk.e.id:0;if(lk)p.aimA=lerp(p.aimA,lk.ea,(ma!==null?.75:1)*aimMul())}
       if(p.t===3)sfx('draw');
       if(p.t===CHG){sfx('ready');burst(p.x+5+p.face*9,p.y+9,'#ffe6a8',10,{sp:1.4,glow:1,life:14,g:0})}
-      const AWp=p.alt,mt=AWp==='xbow'?20:AWp==='short'?3:7;
+      const AWp=altAs(p),mt=AWp==='xbow'?20:AWp==='short'?3:7;
       if(p.t>=mt&&(AWp==='xbow'||!held.A||p.t>=120)){
         const q=AWp==='xbow'?1:AWp==='short'?0:clamp((p.t-7)/(CHG-7),0,1),full=q>=1,a=p.aimA,sp=AWp==='short'?8.5:7+3.5*q,cr=!!p.pdCrit||Math.random()<s.crit+(full?.15:0);p.pdCrit=0;
         proj.push({k:'parrow',own:1,x:p.x+5+p.face*8-5,y:p.y+9-3+Math.sin(a)*6,w:10,h:6,vx:Math.cos(a)*sp*p.face,vy:Math.sin(a)*sp,g:0,
-          d:Math.round(baseDmg()*(1+1.3*q)*(AWp==='short'?.8:AWp==='xbow'?.8:1)*(cr?1.7:1)*rf(.9,1.1)),crit:cr,pierce:s.pierce+(full?FEEL.fullPierce:0)+(AWp==='xbow'?2:0),hit:new Set(),life:120,pow:q,tgt:p.lock});
+          d:Math.round(baseDmg()*(1+1.3*q)*(AWp==='short'?.8:1)*(cr?1.7:1)*rf(.9,1.1)),crit:cr,pierce:s.pierce+(full?FEEL.fullPierce:0)+(AWp==='xbow'?2:0),hit:new Set(),life:120,pow:q,tgt:p.lock,wp:p.alt==='hjav'?1:p.alt==='hsling'?2:0});
         sfx(full?'bowFull':'bow');burst(p.x+5+p.face*10,p.y+9,full?'#ffd890':'#fff3c0',full?12:4,{sp:full?2:1,glow:1,life:10,g:0,streak:full?1:0});muzzle(p.x+5+p.face*11,p.y+9+Math.sin(a)*6,p.face>0?a:Math.PI-a,full?'255,210,130':'255,240,200',full);
         p.vx-=p.face*(.6+1.6*q);if(full)doShake(2.5);if(!p.onGround&&(p.airHops||0)<2){p.vy=Math.min(p.vy,-FEEL.airShotHop);p.airHops=(p.airHops||0)+1}
         if(p.t>14)p.ab=0;/* that press was the draw, not another shot */p.shot=true;p.relT=p.t;
       }
-    }else if(p.t-p.relT>=(p.alt==='xbow'?22:p.alt==='short'?4:9))p.state='normal';
+    }else if(p.t-p.relT>=(altAs(p)==='xbow'?22:altAs(p)==='short'?4:9))p.state='normal';
   }
   if(fam(p)==='pyro'){
     p.vx*=p.onGround?.8:.97;
     if(p.t<=FEEL.pyroCast){const ma=aimFor(p);p.aimA=ma!==null?ma:p.onGround?lerp(p.aimA||0,autoAim(p,260),.35):FEEL.pyroAirAim}
     if(p.t===FEEL.pyroCast&&!p.onGround&&(p.airHops||0)<2){p.vy=Math.min(p.vy,-FEEL.pyroAirHop);p.airHops=(p.airHops||0)+1}
-    if(p.t===FEEL.pyroCast&&(p.alt==='frost'||p.alt==='storm')){const cr=Math.random()<s.crit;altCast(p,p.aimA,cr);burst(p.x+5+p.face*12,p.y+8,p.alt==='frost'?'#bfe8ff':'#c8b8ff',8,{sp:1.4,glow:1,life:12,g:0})}
+    if(p.t===FEEL.pyroCast&&/^(frost|storm)$/.test(altAs(p))){const cr=Math.random()<s.crit;altCast(p,p.aimA,cr);burst(p.x+5+p.face*12,p.y+8,p.alt==='frost'?'#bfe8ff':p.alt==='storm'?'#c8b8ff':'#e8f0d8',8,{sp:1.4,glow:1,life:12,g:0})}
     else if(p.t===FEEL.pyroCast){sfx('cast');const cr=Math.random()<s.crit,a=p.aimA;proj.push({k:'bolt',own:1,x:p.x+5+p.face*10,y:p.y+8,w:7,h:7,vx:Math.cos(a)*4.6*p.face,vy:Math.sin(a)*4.6,g:0,d:Math.round(baseDmg()*(cr?1.7:1)*rf(.9,1.1)),crit:cr,life:80,soul:p.cls==='necro'?1:0});burst(p.x+5+p.face*12,p.y+8,p.cls==='necro'?'#7dff9a':'#ffb04a',8,{sp:1.4,glow:1,life:12,g:0});muzzle(p.x+5+p.face*12,p.y+8,p.face>0?a:Math.PI-a,'255,150,50',cr)}
     if(p.t>=FEEL.pyroEnd)p.state='normal';
   }

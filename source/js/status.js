@@ -58,7 +58,7 @@ function stsTick(e){
   const r=_de(e,d,dir,kb,o);if(r==='blocked'||o.dot||o.env||!pl||e.dead)return r;
   if(frozen){shatter(e);return r}
   const c=fam(pl),s=pl.st;
-  if(c==='pyro')addStatus(e,'burn',1);
+  if(c==='pyro'&&!o.cold)addStatus(e,'burn',1);/* ice and bone shards don't burn: burning melted every chill, so the Frost Staff never froze anything */
   if(c==='rogue'&&!o.ranged)addStatus(e,'bleed',o.back?2:1);
   if(c==='knight'&&o.fin)addStatus(e,'bleed',2);
   if(c==='ranger'&&o.ranged)addStatus(e,'poison',o.heavy?2:1);

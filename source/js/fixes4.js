@@ -99,6 +99,7 @@
 
 /* v4.3: Sword and Shield has a picture of its own (ground, rack and menus), and a big flask belt shows as one flask and a count */
 {const _art=altArt;altArt=function(g,id,P){if(id!=='shield')return _art.apply(this,arguments);
+  if(ALTD==='shield')return sword(g,16,1.8,false,SWT[Math.min(WT,SWT.length-1)]);/* in the hand it is only the sword: drawPl hangs the shield on his arm, and drawing both gave him two shields */
   g.save();g.rotate(.5);g.translate(-3,0);sword(g,16,1.8);g.restore();
   g.save();g.translate(6,3);g.beginPath();g.moveTo(-6,-7);g.lineTo(6,-7);g.lineTo(6,1);g.quadraticCurveTo(6,8,0,12);g.quadraticCurveTo(-6,8,-6,1);g.closePath();shape(g,lg(g,-6,-7,6,12,'#8a6a40','#4a3018'),1.2);
   g.beginPath();g.moveTo(-4.2,-5.2);g.lineTo(4.2,-5.2);g.lineTo(4.2,.8);g.quadraticCurveTo(4.2,6,0,9);g.quadraticCurveTo(-4.2,6,-4.2,.8);g.closePath();g.fillStyle=(typeof CAPE!=='undefined'&&pl&&CAPE[pl.cls]?CAPE[pl.cls][0]:'#a02c2c');g.fill();
