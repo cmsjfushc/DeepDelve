@@ -266,7 +266,7 @@ Object.assign(AI,{
 
 /* ---------- special rules for blows ---------- */
 BLOCK.burrower=e=>e.hide?-1:undefined;
-BLOCK.banshee=(e,d)=>{if((e.alpha??.32)<.7){if(!(e.phT>tk)){e.phT=tk+20;num(e.x+e.w/2,e.y-4,'Phased','#a8c0c8',.8)}return -1}};
+BLOCK.banshee=(e,d)=>{if((e.alpha??.32)<.7){if(!(e.phT>tk)){e.phT=tk+20;num(e.x+e.w/2,e.y-4,'Not solid','#a8c0c8',.8)}return -1}};
 BLOCK.golem=(e,d,dir,o)=>{if(o.dot)return;if(e.open){burst(e.x+e.w/2,e.y+10,'#ffd890',8,{sp:2,glow:1,life:14});return Math.round(d*2.2)}
   if(!(e.armT>tk)){e.armT=tk+20;sfx('clang',e.x);num(e.x+e.w/2,e.y-4,'Armoured','#b8c0cc',.8)}return Math.max(1,Math.round(d*.25))};
 ONKILL.revenant=e=>{if(e.pile)return true;e.pile=1;e.st='pile';e.t=0;e.hp=Math.round(e.max*.4);e.nostun=1;e.vx=0;e.stun=0;sfx('collapse',e.x);

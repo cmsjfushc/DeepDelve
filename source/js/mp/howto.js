@@ -13,7 +13,7 @@ const MPHELP=[
     'Five quick hits in a row knock you clear, with a moment of safety.',
     'The host sets the arena, the hazards and how many rounds win.']],
   ['Can\'t connect?',[
-    'Online play is blocked on claude.ai. Use the itch.io version or a downloaded copy.',
+    'Online play is blocked on claude.ai. Play on the Deepdelve website or itch.io instead.',
     'Check the code, and that your friend is still in their lobby.',
     'Both of you should reload the page, so you have the same version.',
     'School and work networks often block this. Try home Wi-Fi or a phone hotspot.',

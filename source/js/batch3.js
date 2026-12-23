@@ -171,7 +171,7 @@ const WARES3=[
  {k:'x_lens',n:'Hunter\'s Lens',d:'+10% critical chance for the rest of this run.',b:80,go:()=>{(pl.rx=pl.rx||{}).crit=(pl.rx.crit||0)+.1}},
  {k:'x_boots',n:'Oiled Boots',d:'+6% run speed for the rest of this run.',b:70,go:()=>{(pl.rx=pl.rx||{}).spd=(pl.rx.spd||0)+.06}},
  {k:'x_leech',n:'Leech Jar',d:'Every kill heals 2 for the rest of this run.',b:90,go:()=>{(pl.rx=pl.rx||{}).life=(pl.rx.life||0)+2}},
- {k:'x_merc',n:'Sellsword\'s Contract',d:'Pay once and a hireling fights beside you.',b:60,go:()=>{if(typeof newAlly==='function')newAlly(save.hirePick&&HIRE[save.hirePick]?save.hirePick:pick(['sell','bow','witch']),pl.x-14,pl.y-20)}},
+ {k:'x_merc',n:'Sellsword\'s Contract',d:'A recruit fights beside you for the rest of this run.',b:60,go:()=>{if(typeof newAlly==='function')newAlly(save.hirePick&&HIRE[save.hirePick]?save.hirePick:pick(['sell','bow','witch']),pl.x-14,pl.y-20)}},
  {k:'x_map',n:'Treasure Map',d:'Leads to buried gold: you get back nearly twice what you paid.',b:40,go:it=>{const n=Math.round((it&&it.p?it.p:40)*1.8);const gx=pl.st&&pl.st.goldX;pl.gold+=Math.max(0,n-6);num(pl.x+5,pl.y-22,'+'+n+' gold','#ffd24a',1.1);if(pl.st)pl.st.goldX=1;try{dropCoins(pl.x+5,pl.y-6,6)}finally{if(pl.st)pl.st.goldX=gx}}}];
 {const _ms=merStock;merStock=function(){const L=_ms.apply(this,arguments);try{const W=WARES3.slice(),out=[];while(out.length<2&&W.length){const w=W.splice(ri(0,W.length-1),1)[0];out.push({k:w.k,n:w.n,d:w.d,p:merPrice(w.b)})}L.push(...out)}catch(e){}return L}}
 {const _bw=buyWare;buyWare=function(i){const it=MER&&MER.stock[i];const W=it&&!it.sold&&WARES3.find(w=>w.k===it.k);if(!W)return _bw.apply(this,arguments);

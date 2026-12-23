@@ -28,7 +28,7 @@ const RELICS=[
  {id:'bell',n:"Pilgrim's Bell",d:'Slowly regain health while no foe is near.',ic:'bell',c:'#c9a24a'},
  {id:'keg',n:"Warden's Ember",d:'Slain foes leave a keg that bursts a moment later.',ic:'ember',c:'#e0502a',st:s=>{s.bombs=1}},
  {id:'dirt',n:'Grave Dirt',d:'Foes have 12% less health.',ic:'pouch',c:'#5a4a3a',st:s=>{s.foeHp*=.88},once:()=>foeCut(.88)},
- {id:'dice',n:'Bone Dice',d:'+5% damage, +5% crit, +5% run speed.',ic:'dice',c:'#e8dcc0',st:s=>{s.dmg+=.05;s.crit+=.05;s.spd*=1.05}},
+ {id:'dice',n:'Bone Dice',d:'+5% damage, +5% critical chance, +5% run speed.',ic:'dice',c:'#e8dcc0',st:s=>{s.dmg+=.05;s.crit+=.05;s.spd*=1.05}},
  {id:'scrown',n:'Shattered Crown',d:'+30% special damage, special recharges 15% faster.',ic:'crown',c:'#c9a24a',st:s=>{s.spDmg+=.3;s.spCd*=.85}},
  {id:'purse',n:"Miser's Purse",d:'Chests burst with twice the coins.',ic:'pouch',c:'#c9a24a'},
  {id:'feather',n:'Phoenix Feather',d:'Once this run, rise from death with half your health.',ic:'feather',c:'#ff9a3a'},

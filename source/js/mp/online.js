@@ -126,7 +126,7 @@ MPH.go=(L,m)=>{if(NET.role!=='client'||!LOBBY)return;
   DIF=DIFFS[m.set.diff??1];closeLobbyEl();titleOn=false;$('title').hidden=true;
   if(m.kind==='duel'&&typeof duelClientStart==='function'){duelClientStart(m);return}
   startRun(myCls(),m.set.floor||1);
-  {const h=m.set.heat|0,D=DIFFS[m.set.diff??1];RUNHEAT=[];DIF=h?{...D,n:D.n+' · Heat '+h,gold:D.gold*(1+.2*h)}:D}};// the host's difficulty decides this run's gold and score, not the guest's own setting
+  {const h=m.set.heat|0,D=DIFFS[m.set.diff??1];RUNHEAT=[];DIF=h?{...D,n:D.n+', Heat '+h,gold:D.gold*(1+.2*h)}:D}};// the host's difficulty decides this run's gold and score, not the guest's own setting
 function clientClear(){for(const n of SYNC_ARR)if(Array.isArray(gv(n)))gsv(n,[]);for(const n of SYNC_ONE)if(n!=='EVS')gsv(n,null);boss=null;ONL.objs.clear();ONL.buf=[];ONL.applied=null}
 MPH.lvl=(L,m)=>{if(!isClient())return;
   RUNSEED=m.rs;if(depth!==m.d||!tl||LW!==m.LW){depth=m.d;try{genLevel()}catch(e){console.error(e)}}

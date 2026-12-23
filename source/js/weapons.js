@@ -52,7 +52,7 @@ const altSolo=()=>!(typeof PLAYERS!=='undefined'&&PLAYERS.length);
   const d=takeW(it.wid,it.x+5,it.y+5);if(d)pickups.push({x:it.x,y:it.y-4,w:10,h:10,vy:-3,k:'altw',wid:d,t:-40});return}return _g(it)}}
 const altNear=()=>altSolo()&&pl&&pickups.find(i=>i.k==='altw'&&!i.got&&i.t>20&&ov(i,pl)&&!pl.wpns.includes(i.wid));
 function drawAltPrompt(g){const it=altNear();if(!it||mode!=='play')return;useHint=tk;
-  const nm=AW[it.wid].n,t=(onTouch()?'Use':onPad()?'↓':'S / ↓')+'  Take '+nm,x=it.x+5,y=it.y-8;
+  const nm=AW[it.wid].n,t=(onTouch()?'Use':kp('D'))+'  Take '+nm,x=it.x+5,y=it.y-8;
   g.save();g.font='bold 6px Rubik,sans-serif';g.textAlign='center';g.fillStyle='rgba(0,0,0,.7)';g.fillText(t,x+.5,y+.5);g.fillStyle=`rgba(232,208,150,${.6+Math.sin(tk*.12)*.3})`;g.fillText(t,x,y);g.restore()}
 {const _oc=openChest;openChest=function(c){const was=c.open;_oc(c);if(was||c.wall||!c.open||!pl)return;const L=altFor(pl);if(L.length&&Math.random()<(c.rich?.22:.07))pickups.push({x:c.x+3,y:c.y-10,w:10,h:10,vy:-3.6,k:'altw',wid:pick(L),t:0})}}
 /* weapon racks */
@@ -136,7 +136,7 @@ function drawAltIcon(g,id,x,y){g.save();g.translate(x,y);g.rotate(-.75);g.scale(
 function drawRack(g){if(!RACK||RACK.x<cam.x-150||RACK.x>cam.x+VW+150)return;const x=RACK.x,y=RACK.y;
   g.fillStyle='#2a1c12';g.fillRect(x-9,y-20,2,20);g.fillRect(x+7,y-20,2,20);g.fillStyle='#3e2a1a';g.fillRect(x-10,y-18,20,2);g.fillRect(x-10,y-8,20,2);g.strokeStyle='#120c08';g.lineWidth=.5;g.strokeRect(x-10,y-18,20,2);g.strokeRect(x-10,y-8,20,2);
   if(RACK.w){if(RACK.w==='base')drawItem(g,'altw',x-5,y-18,{wid:'base'});else{g.save();g.translate(x,y-20);g.rotate(.25);g.scale(.8,.8);const keep=WT;WT=2;altArt(g,RACK.w,{pull:0});WT=keep;g.restore()}
-    if(rackNear()){const nm=wName(pl,RACK.w);g.font='bold 6px Rubik,sans-serif';g.textAlign='center';g.fillStyle='rgba(0,0,0,.7)';const tk_=(onTouch()?'Use':onPad()?'↓':'S / ↓')+'  Take '+nm;g.fillText(tk_,x+.5,y-27.5);g.fillStyle=`rgba(232,208,150,${.6+Math.sin(tk*.12)*.3})`;g.fillText(tk_,x,y-28)}}}
+    if(rackNear()){const nm=wName(pl,RACK.w);g.font='bold 6px Rubik,sans-serif';g.textAlign='center';g.fillStyle='rgba(0,0,0,.7)';const tk_=(onTouch()?'Use':kp('D'))+'  Take '+nm;g.fillText(tk_,x+.5,y-27.5);g.fillStyle=`rgba(232,208,150,${.6+Math.sin(tk*.12)*.3})`;g.fillText(tk_,x,y-28)}}}
 function drawWproj(g){
   for(const a of wproj){g.save();g.translate(a.x,a.y);g.rotate(Math.atan2(a.vy,a.vx)+(a.k==='knife'?a.rot:0));
     if(a.k==='rock'){g.rotate(-Math.atan2(a.vy,a.vx)+a.rot);rockArt(g,5.4,a.hot);g.restore();continue}

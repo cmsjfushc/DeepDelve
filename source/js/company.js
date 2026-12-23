@@ -7,14 +7,14 @@
 const CKIND={sell:{n:'Sellsword',d:'Wades in with a sword. Tough.'},bow:{n:'Bowman',d:'Shoots from behind you.'},witch:{n:'Hedge-witch',d:'Throws fire and mends your wounds.'}};
 const CCLS={
  guardian:{k:'sell',n:'Guardian',d:'A wall of steel: 60% more health and 25% less damage taken, but softer blows.',hp:1.6,dmg:.8,taken:.75},
- berserker:{k:'sell',n:'Berserker',d:'Hits 50% harder and swings 30% faster, but is easier to kill.',dmg:1.5,cd:.7,hp:.85},
+ berserker:{k:'sell',n:'Berserker',d:'Hits 50% harder and waits 30% less between swings, but is easier to kill.',dmg:1.5,cd:.7,hp:.85},
  captain:{k:'sell',n:'Captain',d:'Fights well and inspires you: +10% damage to you while they stand.',dmg:1.1,buff:.1},
  sharpshooter:{k:'bow',n:'Sharpshooter',d:'Slow, deadly shots: 70% harder, and arrows pierce a foe.',dmg:1.7,cd:1.35,pierce:1},
- skirmisher:{k:'bow',n:'Skirmisher',d:'Fires 50% faster, light on their feet.',dmg:.9,cd:.65},
+ skirmisher:{k:'bow',n:'Skirmisher',d:'Waits 35% less between shots, but each arrow hits a little softer.',dmg:.9,cd:.65},
  warden:{k:'bow',n:'Warden',d:'A hardy archer: 40% more health, 15% less damage taken, +5% damage to you.',hp:1.4,taken:.85,buff:.05},
  pyromancer:{k:'witch',n:'Pyromancer',d:'Hotter flames: 60% harder bolts, but weaker mending.',dmg:1.6,heal:.7},
  cleric:{k:'witch',n:'Cleric',d:'Mends you more than twice as often and much more, but burns less.',dmg:.6,heal:2.3},
- arcanist:{k:'witch',n:'Arcanist',d:'Casts 40% faster.',dmg:1.1,cd:.6}};
+ arcanist:{k:'witch',n:'Arcanist',d:'Waits 40% less between spells, and hits a little harder.',dmg:1.1,cd:.6}};
 const PROMO=5,CREWMAX=6,CPRICE=[120,260,480,800,1250,1800];
 const ORDERS={follow:{n:'Follow',d:'Stay close and fight what comes.',next:'hold'},hold:{n:'Hold',d:'Stay here and guard this spot.',next:'charge'},charge:{n:'Charge',d:'Go and get them. Wider reach.',next:'follow'}};
 const CNAMES={sell:['Garrick','Bran','Hild','Osric','Maud','Tomas','Wulf','Edda','Rurik','Sunniva'],bow:['Wren','Alder','Fenn','Isolde','Kit','Rook','Sable','Tamsin','Perrin','Lark'],

@@ -339,7 +339,7 @@ function bossReward(){
   dropCoins(vq.x,vq.y-6,30);
   if(depth<FINAL){if(!daily){save.cp=save.cp||{};save.cp[p.cls]=Math.max(save.cp[p.cls]||1,depth+1);saveGame()}
     door={x:(LW-8)*TS,y:ARN.fy*TS-46,w:32,h:46,t0:tk};burst(door.x+16,door.y+30,'#7fd3ff',30,{sp:2,glow:1,life:40,g:-.02});
-    toast('Checkpoint reached',`Health restored · +1 skill point · next run can start on floor ${depth+1}`)}
+    toast('Checkpoint reached',`Health restored and 1 skill point gained. Your next run can start on floor ${depth+1}.`)}
   else toast('Health restored','You gain 1 skill point. The Amulet is close.');
 }
 

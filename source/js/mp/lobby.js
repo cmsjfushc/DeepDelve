@@ -11,7 +11,7 @@ const netBackend=()=>/[?&]net=local/.test(location.search)?'local':'peer';
 const myCls=()=>save.lock?save.lock.cls:(LOBBY&&LOBBY.players.find(p=>p.pid===LOBBY.me)?.cls)||selCls;
 function myHeroInfo(cls){const c=save.cls[cls]||{lvl:1};const cs=typeof cosSel==='function'?cosSel(cls):null;
   return{name:mpName(),cls,lv:c.lvl||1,cos:cs,locked:!!save.lock}}
-const cosText=c=>{if(!c)return'';const cap=typeof CAPES!=='undefined'&&CAPES.find?.(x=>x.id===c.cape);const gl=typeof GLOWS!=='undefined'&&GLOWS.find?.(x=>x.id===c.glow);return[cap&&cap.id!=='base'?cap.n:'',gl&&gl.id!=='none'?gl.n:''].filter(Boolean).join(' · ')};
+const cosText=c=>{if(!c)return'';const cap=typeof CAPES!=='undefined'&&CAPES.find?.(x=>x.id===c.cape);const gl=typeof GLOWS!=='undefined'&&GLOWS.find?.(x=>x.id===c.glow);return[cap&&cap.id!=='base'?cap.n:'',gl&&gl.id!=='none'?gl.n:''].filter(Boolean).join(', ')};
 
 /* ---------- message routing ---------- */
 NET.on.msg=(L,m)=>{const f=MPH[m.t];if(f)f(L,m)};
@@ -126,7 +126,7 @@ function drawLobby(){
     if(mine&&!p.locked&&!(LOBBY.kind==='duel'&&S.loadout==='draft')){const ks=Object.keys(CLS),sw=d=>{const c=ks[(ks.indexOf(p.cls)+d+ks.length)%ks.length];const info=myHeroInfo(c);sendUp({cls:c,lv:info.lv,cos:info.cos,ready:false})};
       const a=cEl('button','lnk','◀');a.dataset.k='cl';a.onclick=()=>sw(-1);const b=cEl('button','lnk','▶');b.dataset.k='cr';b.onclick=()=>sw(1);cl.append(a,cEl('b','',CLS[p.cls].name),b)}
     else cl.append(cEl('b','',CLS[p.cls].name));
-    cl.append(cEl('small','',' Lv '+(p.lv||1)+(p.locked?' · locked to this save':'')));
+    cl.append(cEl('small','',' Lv '+(p.lv||1)+(p.locked?', locked to this save':'')));
     const cs=cEl('span','lpx',cosText(p.cos));
     const pg=cEl('span','lpp',p.lid==='host'?(typeof relayOn==='function'&&relayOn()&&LOBBY&&!LOBBY.host?'host, backup route':'host'):(p.ping?p.ping+' ms'+(typeof relayOn==='function'&&relayOn()?', backup route':''):'…'));if(p.ping>150)pg.classList.add('bad');
     const rd=cEl('span','lpr'+(p.ready?' on':''),p.ready?'Ready':'Not ready');
@@ -139,7 +139,7 @@ function drawLobby(){
   if(LOBBY.kind==='coop'){
     const dl=!!save.lock&&H;opt('Difficulty',DIFFS[S.diff].n+(dl?' (locked to your save)':''),dl?null:d=>{S.diff=clamp(S.diff+d,0,DIFFS.length-1)});
     opt('Heat',S.heat?('Heat '+S.heat+' (set at camp)'):'Off (set at camp)',null);
-    const cps=H?mpFloors():[1];opt('Starting floor',S.floor===1?'Floor 1':'Floor '+S.floor+' · checkpoint',H&&cps.length>1?d=>{const i=cps.indexOf(S.floor);S.floor=cps[clamp(i+d,0,cps.length-1)]}:null);
+    const cps=H?mpFloors():[1];opt('Starting floor',S.floor===1?'Floor 1':'Floor '+S.floor+' (checkpoint)',H&&cps.length>1?d=>{const i=cps.indexOf(S.floor);S.floor=cps[clamp(i+d,0,cps.length-1)]}:null);
     opt('Friendly fire',S.ff?'On':'Off',d=>{S.ff=!S.ff})}
   else if(typeof duelSettings==='function')duelSettings(opt,S,H);
   box.append(st);

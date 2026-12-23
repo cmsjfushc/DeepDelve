@@ -9,7 +9,7 @@ function startPhase(e){const def=BOSSES[depth-1]||{name:'',col:'255,200,150'},cx
   e.ph2=1;e.st='phase';e.t=0;e.vx=0;e.restMin=0;e.nmCd=60;sfx('phase2',cx);hitstop(18);doShake(10);if(fxOn.flash())flashW=Math.max(flashW,12);
   rings.push({x:cx,y:cy,r:70,t:0,c:def.col});rings.push({x:cx,y:cy,r:110,t:4,c:def.col});
   const d=Math.sign(pl.x+5-cx)||1;if(Math.abs(pl.x+5-cx)<70&&pl.state!=='dead'){pl.vx=d*4.5;pl.vy=-2.6;pl.onGround=false}
-  toast(def.name,'is enraged — new attacks');$('bossbar').classList.add('p2')}
+  toast(def.name,'is enraged and has new attacks');$('bossbar').classList.add('p2')}
 function phaseTick(e){const cx=e.x+e.w/2;e.vx=appr(e.vx,0,.3);if(ET[e.k].fly)e.vy*=.85;
   e.sq=Math.max(e.sq||0,.12+.1*Math.sin(e.t*.5));e.sqd=0;
   if(e.t%3===0)burst(e.x+rf(0,e.w),e.y+rf(0,e.h),'rgb('+(BOSSES[depth-1]||{col:'255,200,150'}).col+')',1,{sp:1.2,g:-.05,up:.6,glow:1,life:26});

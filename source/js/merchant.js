@@ -120,7 +120,7 @@ function drawMerchant(g){
   g.strokeStyle='#3a2c1c';g.lineWidth=1;g.beginPath();g.moveTo(-6,1);g.lineTo(-8,-12);g.stroke();
   g.restore();
   // prompt and speech
-  if(merNear()&&!shopOpen){const a=.6+Math.sin(tk*.12)*.3;g.font='bold 6px Rubik,sans-serif';g.textAlign='center';g.fillStyle=`rgba(0,0,0,.7)`;g.fillText((onTouch()?'Use':inputMode==='pad'?'↓':'S / ↓')+'  Trade',x+.5,y-40.5);g.fillStyle=`rgba(232,208,150,${a})`;g.fillText((onTouch()?'Use':inputMode==='pad'?'↓':'S / ↓')+'  Trade',x,y-41)}
+  if(merNear()&&!shopOpen){const a=.6+Math.sin(tk*.12)*.3;g.font='bold 6px Rubik,sans-serif';g.textAlign='center';g.fillStyle=`rgba(0,0,0,.7)`;g.fillText((onTouch()?'Use':kp('D'))+'  Trade',x+.5,y-40.5);g.fillStyle=`rgba(232,208,150,${a})`;g.fillText((onTouch()?'Use':kp('D'))+'  Trade',x,y-41)}
   if(merSay&&!shopOpen){const s=merSay.t,a=Math.min(1,merSay.life/30);g.font='italic 6px Georgia,serif';g.textAlign='center';const w=Math.min(150,g.measureText(s).width+10);
     const lines=wrapTxt(g,s,140);const hgt=lines.length*7+5,bx=x-w/2,by=y-52-hgt;g.globalAlpha=a;g.fillStyle='rgba(16,13,10,.88)';g.fillRect(bx,by,w,hgt);g.strokeStyle='#5a4a2c';g.lineWidth=.5;g.strokeRect(bx,by,w,hgt);
     g.fillStyle='#e4d8bc';lines.forEach((l,i)=>g.fillText(l,x,by+7+i*7));g.globalAlpha=1}

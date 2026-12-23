@@ -81,14 +81,14 @@ function giveCard(rar){
   return _di(g,k,x,y)}}
 /* a lore page opens as a small parchment you can close */
 function showLore(l){let el=$('lorep');if(!el){el=document.createElement('div');el.id='lorep';$('stage').append(el)}
-  el.innerHTML='';const b=document.createElement('b');b.textContent=l.t;const p=document.createElement('p');p.textContent=l.x;const s=document.createElement('small');s.textContent='Lore page '+Object.keys(save.lore).length+' of '+LORE.length+' · kept in your Bestiary';el.append(b,p,s);
+  el.innerHTML='';const b=document.createElement('b');b.textContent=l.t;const p=document.createElement('p');p.textContent=l.x;const s=document.createElement('small');s.textContent='Lore page '+Object.keys(save.lore).length+' of '+LORE.length+', kept in your Bestiary';el.append(b,p,s);
   el.classList.remove('on');void el.offsetWidth;el.classList.add('on');clearTimeout(showLore.t);showLore.t=setTimeout(()=>el.classList.remove('on'),9000)}
 /* shrines, draughts and the gilded glow */
 function secTick(){
   for(const S of SEC){if(S.open)continue;const cx=S.wx*TS+(S.dir<0?0:TS),cy=(S.g-1)*TS;if(Math.abs(cx-pl.x)>260)continue;
     if(tk%34===(S.a%34))parts.push({x:cx+rf(-1,1),y:cy+rf(-10,6),vx:S.dir*rf(.15,.45),vy:-rf(.02,.12),g:0,life:60,max:60,c:S.sup?'#e8d090':'#b8b0a0',s:.8,fric:.995})}
   for(const s of SHRINES)eachP(()=>{if(s.used||!ov(pl,s))return;s.used=true;const B=pick(BLESS);B.ap(pl);restat();pl.hp=pl.max;hudKey='';sfx('bell');sfx('level');flashW=6;
-    burst(s.x+6,s.y+4,'#ffe2a0',30,{sp:2.4,glow:1,g:-.05,life:40});rings.push({x:s.x+6,y:s.y+6,r:46,t:0,c:'255,220,150'});toast(B.n,B.d+' · health restored')})
+    burst(s.x+6,s.y+4,'#ffe2a0',30,{sp:2.4,glow:1,g:-.05,life:40});rings.push({x:s.x+6,y:s.y+6,r:46,t:0,c:'255,220,150'});toast(B.n,B.d+'. Health restored')})
 }
 function drawShrines(g){for(const s of SHRINES){const x=s.x,y=s.y;
   g.fillStyle='#2a2620';g.fillRect(x,y+12,12,6);g.fillStyle='#3a342c';g.fillRect(x-1,y+11,14,2);g.fillStyle='#4a4438';g.fillRect(x+3,y+4,6,8);g.fillStyle='#5a5244';g.fillRect(x+2,y+3,8,1.6);

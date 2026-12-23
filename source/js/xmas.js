@@ -83,7 +83,7 @@ function xmasBuild(){XM.active=true;XM.depth=depth;XM.old=BOSSES[depth-1];BOSSES
 {const _br=bossReward;bossReward=function(){if(!(XM&&XM.active))return _br.apply(this,arguments);xmasWin()}}
 function xmasWin(){const p=pl;if(!p||p.state==='dead')return;p.hp=p.max;hudKey='';const x=vq?vq.x:boss.x,y=vq?vq.y:boss.y;
   dropCoins(x,y-6,60);p.gold+=150+depth*25;p.shards=(p.shards||0)+2;burst(x,y-20,'#ff4040',40,{sp:3,glow:1,life:40});burst(x,y-20,'#40c060',40,{sp:3,glow:1,life:40});sfx('bell');
-  toast('Santa is beaten!','Full health, a sack of gold, 2 ember shards, and a gift from the sack.');
+  toast('Santa is beaten!','Full health, a sack of gold, 2 Ember Shards, and a gift from the sack.');
   setTimeout(()=>{if(!(XM&&XM.active)||mode==='dead')return;const own=new Set(p.cards);
     const done=()=>{CHESTPICK=null;hudKey='';xmasSnowJoin();setTimeout(xmasBack,2600)};
     if(CARDS.some(c=>c.r==='l'&&c.t!=='pact'&&!own.has(c.id)&&(!c.c||c.c===p.cls))){CHESTPICK={r:'l'};showCards(done);if(!picking){CHESTPICK=null;done()}else{const h=$('pick').querySelector('h2');if(h)h.textContent='Santa\'s sack'}}else done()},2200)}

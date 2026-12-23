@@ -143,12 +143,12 @@ MPH.cardauto=(L,m)=>{if(MP.kind!=='client')return;if(picking){const i=picking.of
 /* ---------- co-op-only cards ---------- */
 const COCARDS=[
  {id:'co_shield',n:'Shared Shield',t:'boon',co:1,d:'Co-op: reviving a teammate shields you both for 3 seconds and heals you both 15.',st:s=>{s.coShield=1}},
- {id:'co_warm',n:'Warm Embers',t:'boon',co:1,d:'Co-op: your kills heal teammates within 120 px for 4.',st:s=>{s.coWarm=1}},
+ {id:'co_warm',n:'Warm Embers',t:'boon',co:1,d:'Co-op: your kills heal teammates near you for 4.',st:s=>{s.coWarm=1}},
  {id:'co_mark',n:'Mark for Death',t:'boon',co:1,d:'Co-op: your combo finishers mark foes; teammates deal +30% damage to them for 4 seconds.',st:s=>{s.coMark=1}},
  {id:'co_guard',n:'Guardian Step',t:'boon',co:1,d:'Co-op: a perfect dodge near a teammate makes their next hit a critical.',st:s=>{s.coGuard=1}},
  {id:'co_rally',n:'Rally',t:'boon',co:1,d:'Co-op: when a teammate goes down, you deal +25% damage for 8 seconds.',st:s=>{s.coRally=1}},
- {id:'co_pact',n:'Blood Pact',t:'boon',co:1,d:'Co-op: drinking a flask also heals teammates within 120 px for half as much.',st:s=>{s.coPact=1}},
- {id:'co_back',n:'Back to Back',t:'boon',co:1,d:'Co-op: take 25% less damage while a teammate stands within 60 px.',st:s=>{s.coBack=1}}];
+ {id:'co_pact',n:'Blood Pact',t:'boon',co:1,d:'Co-op: drinking a flask also heals teammates near you for half as much.',st:s=>{s.coPact=1}},
+ {id:'co_back',n:'Back to Back',t:'boon',co:1,d:'Co-op: take 25% less damage while a teammate stands right beside you.',st:s=>{s.coBack=1}}];
 for(const c of COCARDS){c.r='r';CARD[c.id]=c}// kept out of the normal pool: they're only offered in co-op
 const has=(p,k)=>p&&p.st&&p.st[k];
 function coopHook(ev,a,b){
