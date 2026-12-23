@@ -65,6 +65,8 @@ const AI={
   else{e.vx=appr(e.vx,0,.25);if(e.t>=(rage?28:44)){e.st='walk';e.t=0}}}
 };
 
+/* an arrow that goes through its foe bends on to the next one in the line, instead of running into the floor behind the first */
+function nextInLine(a){const s=Math.sign(a.vx),x=a.x+a.w/2,y=a.y+a.h/2;let b=0,bd=220;for(const e of enemies){if(e.dead||e.hide||a.hit.has(e.id))continue;const dx=(e.x+e.w/2-x)*s,dy=e.y+e.h/2-y;if(dx>4&&dx<bd&&Math.abs(dy)<12+dx*.4&&clearShot(x,y,e.x+e.w/2,e.y+e.h/2)){bd=dx;b=e.id}}return b}
 function updProj(){
   for(const a of proj){
     if(a.dead)continue;a.life--;
@@ -76,7 +78,7 @@ function updProj(){
       if(a.nx!=null){const x0=Math.min(a.nx-2,a.x),y0=Math.min(a.y,a.ny-28);near={x:x0,y:y0,w:Math.max(a.nx+2,a.x+a.w)-x0,h:Math.max(a.ny,a.y+a.h)-y0};delete a.nx;delete a.ny}
       const wall=solid(Math.floor((a.x+(a.vx>0?a.w:0))/TS),Math.floor((a.y+a.h/2)/TS));
       if(wall&&!near){a.stuck=1;a.life=50;sfx('thunk',a.x);burst(a.x,a.y,'#9a7040',3,{sp:1,life:10});continue}
-      if(a.own){const _o=pl,_w=ownerOf(a);if(_w)pl=_w;for(const e of enemies)if(!e.dead&&!a.hit.has(e.id)&&ov(near||a,e)){a.hit.add(e.id);if(damageEnemy(e,a.d,Math.sign(a.vx),1.2+2.4*(a.pow||0),{crit:a.crit,small:!(a.pow>=1),big:a.pow>=1,heavy:a.pow>=1,ranged:1})==='blocked'){a.dead=1;break}if(pl.st.poison&&!e.dead)addStatus(e,'poison',1);if(--a.pierce<0){a.dead=1;break}}
+      if(a.own){const _o=pl,_w=ownerOf(a);if(_w)pl=_w;for(const e of enemies)if(!e.dead&&!a.hit.has(e.id)&&ov(near||a,e)){a.hit.add(e.id);if(damageEnemy(e,a.d,Math.sign(a.vx),1.2+2.4*(a.pow||0),{crit:a.crit,small:!(a.pow>=1),big:a.pow>=1,heavy:a.pow>=1,ranged:1})==='blocked'){a.dead=1;break}if(pl.st.poison&&!e.dead)addStatus(e,'poison',1);if(--a.pierce<0){a.dead=1;break}if(a.tgt===e.id)a.tgt=nextInLine(a)}
         for(const c of chests)if(!c.open&&ov(a,c)){openChest(c);a.dead=1}pl=_o;if(wall&&!a.dead){a.stuck=1;a.life=50}}
       else eachP(q=>{if(!a.dead&&ov(a,q)&&hurtPlayer(a.d,a.x))a.dead=1});
     }else if(a.k==='bolt'){
