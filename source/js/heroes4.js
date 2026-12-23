@@ -232,16 +232,24 @@ function lashTrail(g,cx,cy,R,a0,a1,q,al){const gl=pl.wep>5?WHIPG[Math.min(3,pl.w
   if(q>.55){const[x,y]=P(a1,R-1),k=(1-al*.4)*5.5;g.globalCompositeOperation='lighter';g.strokeStyle=`rgba(255,240,200,${.9*al})`;g.lineWidth=.9;g.beginPath();for(let i=0;i<5;i++){const a=i*1.257+.4;g.moveTo(x+Math.cos(a)*1.4,y+Math.sin(a)*1.4);g.lineTo(x+Math.cos(a)*k,y+Math.sin(a)*k)}g.stroke()}
   g.restore()}
 function lashRing(g,t){g.lineCap='round';for(const[c,w]of[['60,36,18',2.6],['226,184,122',1.5]])for(let i=0;i<2;i++)for(let j=0;j<8;j++){const a=t*.5+i*3.14+j*.3;g.strokeStyle=`rgba(${c},${.12+.1*j})`;g.lineWidth=w*(.4+.075*j);g.beginPath();g.ellipse(0,Math.sin(a+t*.2)*1.5,33,11,0,a,a+.32);g.stroke()}}
-function hawkArt(g,P){const fl=P.dive?.9:Math.sin(P.ph*.9),wa=P.dive?-.2:.2+fl*.9,c='#8a5e38',dk='#4a301c',lt='#e8d8b0';
-  const wing=(far)=>{g.save();g.translate(-1.5,-1);g.rotate(far?wa*.6-.2:wa);g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(-4,-8,-1,-13);g.lineTo(2,-12);g.lineTo(3.4,-9);g.lineTo(5,-10.4);g.lineTo(4.6,-5);g.quadraticCurveTo(3.2,-1.4,1.6,0);g.closePath();shape(g,lg(g,0,0,0,-13,far?dk:c,far?'#2e1c0e':dk),.8);
-    g.strokeStyle=C(lt);g.lineWidth=.3;g.beginPath();g.moveTo(0,-2);g.lineTo(-1.6,-10);g.moveTo(1.4,-2);g.lineTo(2.6,-9);g.stroke();g.restore()};
-  wing(1);
-  g.beginPath();g.moveTo(-3,-1.4);g.lineTo(-9,.2+(P.dive?-1.6:0));g.lineTo(-8,2.6+(P.dive?-1.6:0));g.lineTo(-3,1.6);g.closePath();shape(g,lg(g,-9,0,-3,0,dk,c),.7);
-  bE(g,0,0,5,2.8,P.dive?.5:0);shape(g,lg(g,0,-3,0,3,c,lt),.9);
-  g.save();g.translate(4.2,-1.6+(P.dive?1.4:0));bE(g,0,0,2.1,2);shape(g,lg(g,0,-2,0,2,lt,c),.7);g.beginPath();g.moveTo(1.6,-.4);g.lineTo(4.4,.5);g.lineTo(1.6,1.2);g.closePath();shape(g,'#e8b040',.5);
-  g.fillStyle=P.fr&&!TINT?'#ff4a2a':'#120d0a';g.fillRect(.7,-1,.9,.9);g.restore();
-  g.strokeStyle=C('#e8b040');g.lineWidth=.6;g.beginPath();g.moveTo(-.5,2.4);g.lineTo(-1,4);g.moveTo(1,2.4);g.lineTo(1.4,4);g.stroke();
-  wing(0)}
+/* the hawk: a fan of long feathers at the tip of each wing, a row of covers over them, a barred tail and a hooked beak */
+function hawkArt(g,P){const fl=P.dive?0:Math.sin(P.ph*.9),up=P.dive?.35:fl*.95,c='#9a6a42',md='#74492a',dk='#452b18',lt='#efe0bc',gold='#e8b040';
+  // a wing: long feathers fan from the wrist, short ones run back along the arm. `up` 1 is raised, -1 pressed down (the same wing, squashed and turned over)
+  const wing=far=>{const v=P.dive?.8:up<0?up*.6-.22:.22+up*.78;g.save();g.translate(far?1.2:-.4,-1.4);g.scale(1,v*(far?.86:1));const wx=P.dive?-2:1,wy=-5;
+    const fe=(x,y,a,l,w,col)=>{g.save();g.translate(x,y);g.rotate(a);g.beginPath();g.moveTo(0,-w*.5);g.quadraticCurveTo(l*.7,-w*.75,l,0);g.quadraticCurveTo(l*.6,w*.8,0,w*.5);g.closePath();shape(g,col,.45);g.restore()};
+    const a0=P.dive?-2.95:-2.6,a1=P.dive?-2.6:far?-1.6:-1.42;
+    for(let i=0;i<4;i++){const f=i/4;fe(wx*f-.6,wy*f,lerp(a0,a1,f*.5),5.4+f*1.4,2.3,far?dk:md)}
+    for(let i=0;i<6;i++){const f=i/5;fe(wx,wy,lerp(a0,a1,f),7.2+f*2.6,1.9,far?'#33200f':i%2?dk:'#573721')}
+    g.beginPath();g.moveTo(1.8,.4);g.quadraticCurveTo(wx+1.4,wy*.5,wx+1.2,wy-.6);g.quadraticCurveTo(wx-1.6,wy+.4,-2.6,.8);g.closePath();shape(g,far?md:lg(g,0,wy,0,1,c,md),.6);
+    if(!far){g.strokeStyle=C(lt);g.lineWidth=.35;g.globalAlpha*=.7;g.beginPath();g.moveTo(-1.6,.1);g.lineTo(wx-.6,wy+.6);g.stroke()}
+    g.restore()};
+  const tilt=P.dive?.55:.1;g.save();g.rotate(tilt*.4);wing(1);g.save();g.rotate(tilt*.6);
+  for(const r of[-.22,.2,0]){g.save();g.translate(-3.6,.2);g.rotate(r+(P.dive?0:fl*.08));g.beginPath();g.moveTo(0,-1);g.lineTo(-7,-1.3);g.lineTo(-7.6,0);g.lineTo(-7,1.3);g.lineTo(0,1);g.closePath();shape(g,r?dk:md,.5);g.fillStyle=C(lt);g.globalAlpha*=.55;g.fillRect(-6.2,-1.1,.7,2.2);g.fillRect(-4.4,-1,.6,2);g.restore()}
+  bE(g,.3,.1,5,2.7);shape(g,lg(g,0,-2.8,0,2.8,c,lt),.8);g.strokeStyle=C(md);g.lineWidth=.45;g.beginPath();for(const[x,y]of[[0,1],[1.7,1.3],[3,.7],[1,1.9],[-1.4,1.4]]){g.moveTo(x-.5,y);g.lineTo(x,y+.6);g.lineTo(x+.5,y)}g.stroke();
+  g.strokeStyle=C(gold);g.lineWidth=.8;g.beginPath();for(const x of[-.8,.8]){if(P.dive){g.moveTo(x+1,2.2);g.lineTo(x+3,4);g.lineTo(x+4.3,3.6);g.moveTo(x+3,4);g.lineTo(x+3.6,5)}else{g.moveTo(x,2.4);g.lineTo(x-.8,3.8);g.lineTo(x-2,3.7)}}g.stroke();
+  g.save();g.translate(4.6,-1.7);g.rotate(-tilt*.6);bE(g,0,0,2.3,2.1);shape(g,lg(g,0,-2,0,2,c,lt),.7);g.beginPath();g.moveTo(1.7,-1);g.quadraticCurveTo(4.3,-.9,4,1.7);g.quadraticCurveTo(3,.7,1.8,.8);g.closePath();shape(g,gold,.5);
+  g.strokeStyle=C(dk);g.lineWidth=.6;g.beginPath();g.moveTo(-.2,-1.2);g.lineTo(2,-.7);g.stroke();g.fillStyle=P.fr&&!TINT?'#ff4a2a':C('#ffd860');g.fillRect(.5,-.8,1.1,1);g.fillStyle=C('#120d0a');g.fillRect(.95,-.7,.55,.8);g.restore();
+  g.restore();wing(0);g.restore()}
 /* one beast at (x,y) (feet, or the centre for the hawk): used in the world, at camp and in the hero card */
 function drawBeastAt(g,kind,x,y,s,face,o={}){const K=TB_K[kind];if(!K)return;const t=o.t||0;
   g.save();g.translate(x,y);g.scale(s*face,s);
