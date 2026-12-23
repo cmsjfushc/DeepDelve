@@ -155,4 +155,76 @@ const BA={};
     for(const s of[-1,1]){const ex=s*w*(.62+(s>0?k.x*.25:0)),ey=-h*(.5-(s>0?k.q*.35:0));line(g,s*w*.55,-h*.36,ex+s*3,ey+8,'#2a2630',1.6)}
     g.restore();
     if(k.x>0&&!TINT){g.strokeStyle='rgba(255,230,160,'+(.8*k.x)+')';g.lineWidth=1.3;for(let i=0;i<3;i++){const r=(1-k.x)*40+i*9;g.beginPath();g.arc(w*.2,-h*.3,r,-.8,.8);g.stroke()}}});
+
+  /* 27 THE STAR EATER: a night-sky leviathan with a jaw that hinges wide open on a mouth full of stars */
+  reg('stareater',(g,w,h,k)=>{const t=k.t,cy=-h*.5+S(t*.05)*1.5,op=.22+S(t*.06)*.05+k.q*.75-k.x*.15,wag=S(t*.09);g.save();g.translate(0,cy);
+    for(const s of[-1,1])crv(g,[-w*.42,0,-w*.62,s*h*.35+wag*4,-w*.8,s*h*.55+wag*7,-w*.72,s*h*.15+wag*4,-w*.62,0],'#2a1a54');
+    const hx=w*.06,hy=h*.1,lx=hx+C(op)*w*.46,ly=hy+S(op)*w*.46;
+    poly(g,[hx,hy-h*.02,w*.5,hy-h*.04,lx,ly,hx,hy+h*.02],'#07040f',0);
+    for(let i=0;i<9;i++){const u=(i*.37+.1)%1,v=(i*.61+.2)%1,sx=hx+(w*.5-hx)*u+(lx-w*.5)*u*v,sy=hy-h*.04*u+(ly-hy)*v*u;if(!TINT){g.fillStyle='rgba(255,255,255,'+(.5+.5*S(t*.2+i*2))+')';g.fillRect(sx,sy,1.2,1.2)}}
+    glow(g,w*.3,hy+S(op)*h*.5*.5,w*.35,'190,170,255',.35+k.q*.3);
+    crv(g,[-w*.5,0,-w*.3,-h*.34,0,-h*.42,w*.3,-h*.3,w*.52,-h*.06,w*.5,hy-h*.04,hx,hy-h*.02,-w*.3,h*.2],'#3a2a6a');
+    for(let i=0;i<5;i++)ell(g,-w*.25+i*w*.12,-h*.22+S(i*2)*3,.9,.9,'#fff',0,0);
+    poly(g,[-w*.1,-h*.36,w*.05,-h*.34,-w*.1-w*.1,-h*.7-S(t*.1)*2],'#5a3a9a');
+    g.save();g.translate(hx,hy);g.rotate(op);crv(g,[0,-h*.02,w*.44,-h*.01,w*.5,h*.06,w*.3,h*.22,0,h*.2],'#5a3a9a');
+    for(let i=0;i<5;i++)poly(g,[w*.1+i*w*.08,-h*.01,w*.14+i*w*.08,-h*.01,w*.12+i*w*.08,-h*.09],'#f0ecff',0);g.restore();
+    for(let i=0;i<5;i++)poly(g,[w*.12+i*w*.08,hy-h*.03,w*.16+i*w*.08,hy-h*.03,w*.14+i*w*.08,hy+h*.05],'#f0ecff',0);
+    eye(g,w*.3,-h*.15,h*.07,'230,215,255');ell(g,w*.31,-h*.15,h*.025,h*.045,'#1a0a3a',0,0);
+    if(k.ph)glow(g,0,0,w*.6,'160,120,255',.18);g.restore()});
+
+  /* 28 THE SALT WIDOW: a spider-woman of white salt crystal, veiled in black, a red hourglass on her chest */
+  reg('saltwidow',(g,w,h,k)=>{const t=k.t,wk=k.mv?S(t*.3)*3:0,lean=k.L*4;
+    for(let i=0;i<9;i++){const x=-w*.6+i*w*.15;poly(g,[x,0,x+w*.07,-h*.08-(i%3)*h*.04,x+w*.14,0],i%2?'#e8e4d8':'#cfc8b8')}
+    const legs=[[-1.05,-.35,-1.25],[-.6,-.8,-.8],[.65,-.8,.8],[1.05,-.4,1.2]];
+    legs.forEach(([fx,ky,lx],i)=>{const fr=i>=2,bx=fr?w*.1:-w*.1;let kx=lx*w*.55,kyy=ky*h*1.05+(i%2?3:-2)*S(t*.08+i)*.6,fxx=fx*w*.9+(i%2?wk:-wk),fyy=-1;
+      if(k.q>0){kyy-=h*.2*k.q;fxx+=(fr?-1:0)*w*.2*k.q;fyy-=h*.25*k.q*(fr?1:.3)}
+      if(k.x>0&&fr){fxx=lerp(fxx,w*(1.45),k.x);fyy=lerp(fyy,-h*.32,k.x);kx=lerp(kx,w*.8,k.x);kyy=lerp(kyy,-h*.62,k.x)}
+      g.strokeStyle=OUT;g.lineWidth=3.6;g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(bx,-h*.5);g.lineTo(kx,kyy);g.lineTo(fxx,fyy);g.stroke();g.strokeStyle=F(i%2?'#f4f0e8':'#e0dccc');g.lineWidth=2.2;g.stroke();
+      poly(g,[fxx-1.2,fyy-4,fxx+1.2,fyy-4,fxx,fyy+2],'#fff',0)});
+    crv(g,[-w*.3,-h*.15,-w*.2,-h*.4,-w*.02+lean,-h*.62,w*.22+lean,-h*.62,w*.3,-h*.4,w*.34,-h*.1],'#e8e4d8');
+    crv(g,[-w*.12,-h*.15,-w*.1,-h*.4,w*.05+lean*.5,-h*.55,w*.2,-h*.4,w*.2,-h*.15],'#f8f4ec',0);
+    poly(g,[w*.06+lean*.4,-h*.5,w*.15+lean*.4,-h*.5,w*.1+lean*.4,-h*.43,w*.15+lean*.4,-h*.36,w*.06+lean*.4,-h*.36,w*.11+lean*.4,-h*.43],'#b02020',0);
+    const hx=w*.1+lean,hy=-h*.76;ell(g,hx,hy,w*.15,h*.085,'#efe9dc');crv(g,[hx-w*.2,hy-h*.1,hx+w*.2,hy-h*.1,hx+w*.26,hy+h*.12,hx+w*.1,hy+h*.3,hx-w*.12,hy+h*.28,hx-w*.28,hy+h*.12],'rgba(20,18,28,.88)',0);
+    ell(g,hx+w*.04,hy,w*.12,h*.06,'#efe9dc',0,0);for(const e2 of[0,.09])line(g,hx+w*.03+e2*w,hy-1,hx+w*.09+e2*w,hy-1,'#1a1a22',.9,0);
+    for(let i=0;i<3;i++){const p=(t*.8+i*8)%22;g.globalAlpha*=1-p/24;ell(g,hx+w*.06,hy+3+p,.9,1.5,'#fff',0,0);g.globalAlpha/=1-p/24}
+    for(const s2 of[0,1]){const ax=w*.2+lean+(k.x>0?k.x*w*.3:0)+(k.q>0?-w*.2*k.q:0),ay=-h*(.28-S(t*.05+s2)*.02)-(k.q>0?h*.25*k.q:0);line(g,w*.12+lean,-h*.56,ax+s2*3,ay+s2*3,'#e8e4d8',1.6)}});
+
+  /* 29 THE WILL-O-KING: a teardrop of cold fire in a ragged cloak, a crown of little flames, wisps in attendance */
+  reg('willking',(g,w,h,k)=>{const t=k.t,cy=-h*.5+S(t*.07)*3,sc=1+k.q*.35+k.x*.1,fk=S(t*.4)*1.5;g.save();g.translate(0,cy);
+    for(let i=0;i<3;i++){const x0=(i-1)*w*.25;qc(g,x0,h*.1,x0+S(t*.09+i*2)*6-k.L*-4,h*.35,x0*1.6+S(t*.11+i)*8,h*.62+i%2*4,i%2?'#5a8ad8':'#9ac0ff',w*.2-i*.8)}
+    g.globalAlpha*=.8;crv(g,[-w*.7,h*.3,-w*.5,-h*.1,-w*.2,-h*.35,w*.2,-h*.35,w*.5,-h*.1,w*.7,h*.3,w*.4,h*.22,0,h*.36,-w*.4,h*.22],'#2a3a7a');g.globalAlpha/=.8;
+    g.save();g.scale(sc,sc);g.translate(k.L*3,0);crv(g,[0,-h*.55-fk,w*.2,-h*.32,w*.4,-h*.05,w*.3,h*.2,0,h*.28,-w*.3,h*.2,-w*.4,-h*.05,-w*.2,-h*.32],'#a8d0ff');
+    crv(g,[0,-h*.38,w*.15,-h*.15,w*.22,h*.05,0,h*.2,-w*.22,h*.05,-w*.15,-h*.15],'#f0f8ff',0);
+    ell(g,w*.06,-h*.02,w*.14,h*.09,'#16204a');eye(g,w*.12,-h*.03,w*.04,'255,255,255');eye(g,-w*.02,-h*.02,w*.035,'255,255,255');
+    for(let i=0;i<5;i++){const a=(i-2)*.5,L=h*(.18+(i%2)*.06)+k.q*5,bx=S(a)*w*.3,by=-h*.42-C(a)*h*.04;poly(g,[bx-w*.06,by,bx+w*.06,by,bx+S(a)*3,by-L-S(t*.3+i)*2],i%2?'#ffe070':'#fff0a0')}
+    g.fillStyle=F('#e8c04a');g.fillRect(-w*.3,-h*.44,w*.6,h*.05);g.restore();
+    glow(g,0,0,w*1.5*sc,'150,190,255',.4+k.q*.3);
+    for(let i=0;i<3;i++){const a=t*.05+i*2.09,ox=C(a)*w*(1+k.x*.4),oy=S(a)*h*.35;for(let j=1;j<4;j++){ell(g,C(a-j*.18)*w,S(a-j*.18)*h*.35,2.4-j*.5,2.4-j*.5,'rgba(160,200,255,.5)',0,0)}ell(g,ox,oy,3.2,3.2,'#e8f4ff',0,0);glow(g,ox,oy,9,'150,200,255',.5)}g.restore()});
+
+  /* 30 THE FORGEMOTHER: a squat iron furnace-woman, chimney on her back, hammer in one fist and an anvil for the other */
+  reg('forgemother',(g,w,h,k)=>{const t=k.t,wk=k.mv?S(t*.25)*2:0,br=1+S(t*.1)*.02;
+    for(const s of[-1,1])poly(g,[s*w*.14-w*.1,0,s*w*.14+w*.1,0,s*w*.14+w*.12,-h*.28,s*w*.14-w*.12,-h*.28],'#2a1a14');
+    for(let i=0;i<4;i++)ell(g,-w*.28+(t*.01+i*.4)%1*0+i*w*.04-w*.1,-h*.98-i*h*.07,3+i*1.2+S(t*.05+i),2.5+i,'rgba(120,110,110,'+(.55-i*.1)+')',0,0);
+    poly(g,[-w*.4,-h*.72,-w*.26,-h*.72,-w*.24,-h*.95,-w*.38,-h*.95],'#3a2a26');ell(g,-w*.32,-h*.95,w*.07,h*.02,'#1a1010');
+    g.save();g.scale(1,br);poly(g,[-w*.38,-h*.22,w*.38,-h*.22,w*.5,-h*.72,-w*.5,-h*.72],'#5a2a1a');g.restore();
+    for(let i=0;i<4;i++){ell(g,-w*.36+i*w*.1,-h*.28,1.2,1.2,'#8a8a90',0,0);ell(g,w*.1+i*w*.1,-h*.28,1.2,1.2,'#8a8a90',0,0)}
+    poly(g,[-w*.14,-h*.26,w*.14,-h*.26,w*.14,-h*.5,0,-h*.58,-w*.14,-h*.5],'#12080a');const fl=.7+S(t*.3)*.2+k.q*.5+k.x*.3;
+    poly(g,[-w*.1,-h*.27,w*.1,-h*.27,w*.08,-h*.27-h*.17*fl,0,-h*.27-h*.26*fl,-w*.08,-h*.27-h*.17*fl],'#ff9a3a',0);poly(g,[-w*.05,-h*.27,w*.05,-h*.27,0,-h*.27-h*.14*fl],'#ffe090',0);glow(g,0,-h*.38,w*.5+k.q*10,'255,140,40',.5+k.q*.3);
+    ell(g,w*.08,-h*.84,w*.14,h*.1,'#3a2a26');ell(g,w*.14,-h*.84,w*.09,h*.06,'#1a1010',0,0);eye(g,w*.17,-h*.84,w*.035,'255,150,70');poly(g,[w*.0,-h*.93,w*.2,-h*.92,w*.18,-h*.97,w*.02,-h*.97],'#6a4a3a');
+    ell(g,-w*.46,-h*.5,w*.1,h*.2*br,'#6a3a2a');
+    g.save();g.translate(-w*.42,-h*.68);g.rotate(.15+S(t*.05)*.03);line(g,0,0,0,h*.35,'#4a3a38',w*.15);poly(g,[-w*.1,h*.33,w*.1,h*.33,w*.12,h*.5,-w*.12,h*.5],'#6a6a72');g.restore();
+    const ra=k.q>0?-2.5*k.q+.3:k.x>0?1.0-(1-k.x)*.6:.5+S(t*.05)*.04;g.save();g.translate(w*.42,-h*.7);g.rotate(ra);line(g,0,0,0,h*.4,'#5a2a1a',w*.16);g.translate(0,h*.4);
+    line(g,0,0,0,h*.4,'#3a2a1a',w*.05);poly(g,[-w*.14,h*.36,w*.14,h*.36,w*.14,h*.54,-w*.14,h*.54],'#8a8a90');poly(g,[-w*.14,h*.36,w*.14,h*.36,w*.1,h*.4,-w*.1,h*.4],'#b0b0b8',0);g.restore();
+    if(k.x>.4)for(let i=0;i<6;i++){const a=i*1.1;ell(g,w*.85+C(a)*(1-k.x)*40*(i%3+1)*.4,-h*.05-S(a)*(1-k.x)*30,1.2,1.2,'#ffd070',0,0)}});
+
+  /* 31 THE PALE GARDENER: a tall, bone-pale pruner with a clipped hedge for a head and shears longer than himself */
+  reg('gardener',(g,w,h,k)=>{const t=k.t,wk=k.mv?S(t*.3)*2:0,lean=k.L*3+2;
+    for(let i=0;i<3;i++){const bx=-w*.1,by=-h*.62,ex=-w*(.5+i*.25)-S(t*.04+i)*2,ey=-h*(.8+i*.14);qc(g,bx,by,bx-w*.2,by-h*.3,ex,ey,'#3a5a3a',1.5);ell(g,ex,ey,3.5-i*.4,3.5-i*.4,i%2?'#4a7a4a':'#3a6a3a')}
+    line(g,-w*.1,-h*.02,-w*.08+wk,-h*.42,'#2a2a2e',w*.18);line(g,w*.1,-h*.02,w*.1-wk,-h*.42,'#2a2a2e',w*.18);
+    crv(g,[-w*.3,-h*.15,-w*.18,-h*.52,-w*.05+lean*.4,-h*.72,w*.14+lean*.4,-h*.72,w*.26,-h*.5,w*.34,-h*.15],'#c8d4c8');poly(g,[-w*.04,-h*.2,w*.1,-h*.2,w*.1,-h*.5,-w*.04,-h*.5],'#7a8a6a');
+    const hx=w*.04+lean,hy=-h*.86;for(let i=0;i<7;i++){const a=i*.9;ell(g,hx+C(a)*w*.18,hy+S(a)*h*.06,w*.14,h*.045,i%2?'#3a6a3a':'#2e5a2e')}ell(g,hx,hy,w*.2,h*.08,'#4a7a4a');
+    ell(g,hx+w*.06,hy+1,w*.11,h*.06,'#e8ece4');eye(g,hx+w*.09,hy,.9,'30,40,30');eye(g,hx+w*.03,hy,.9,'30,40,30');line(g,hx+w*.04,hy+h*.035,hx+w*.12,hy+h*.03,'#2a3a2a',.7,0);
+    const sa=k.q>0?-2.1*k.q+.3:k.x>0?.5+k.x*.2:-.15+S(t*.04)*.06,open=k.q>0?.75*k.q+.2:k.x>0?.05+(1-k.x)*.3:.3+S(t*.1)*.08;
+    g.save();g.translate(w*.2+lean*.5,-h*.52);g.rotate(sa);line(g,0,0,0,h*.2,'#c8d4c8',w*.16);g.translate(0,h*.22);g.rotate(PI/2-.3);
+    for(const sg of[-1,1]){g.save();g.rotate(sg*open*.5);poly(g,[-2.6,0,2.2,0,.6,h*.78,0,h*.86],'#c0c8cc');ell(g,0,-h*.1,w*.1,h*.05,'#7a8a8a',0,1);g.restore()}ell(g,0,0,1.8,1.8,'#4a4a50');g.restore()});
 }
