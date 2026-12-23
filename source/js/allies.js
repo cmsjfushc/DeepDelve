@@ -21,7 +21,7 @@ ACTIONS.splice(ACTIONS.findIndex(a=>a[0]==='W')+1,0,['H','Rally a fallen recruit
 function newAlly(k,x,y,free){const H=HIRE[k];
   const a={k,cls:H.cls,x,y,px:x,py:y,w:10,h:26,vx:0,vy:0,face:pl?pl.face:1,onGround:false,state:'normal',t:0,ci:0,run:0,runP:0,land:0,jsq:0,aimA:0,shot:false,relT:0,
     wep:Math.min(3,Math.max(1,pl?pl.wep:1)),inv:50,cd:30,heal:200,lost:0,wait:0,stuck:0,ign:0,near:1e9,busy:0,leap:0,id:++uid,free:!!free,drop:1,combo:0,_cape:'base',_glow:'none',
-    cape:mkChain(7,x,y+6,3.1),plume:null};
+    cape:mkChain(7,x,y+6,3.1),plume:null};if(PLAYERS.length&&pl)a.pid=pl.pid;// co-op: it follows and fights for the hero who called it
   a.max=a.hp=Math.round(H.hp+22*(depth-1));allies.push(a);
   burst(x+5,y+13,'#9ab8ff',26,{sp:2.4,glow:1,g:-.03,life:30});rings.push({x:x+5,y:y+13,r:34,t:0,c:'150,180,255'});return a}
 /* is there floor to land on at column c, close to row r? (never spikes) */
@@ -44,6 +44,7 @@ function hire(){const p=pl;
   sfx('coin');sfx('bell');for(let i=0;i<10;i++)parts.push({x:p.x+5,y:p.y+6,vx:rf(-1.4,1.4),vy:-rf(1,2.6),g:.14,life:30,max:30,c:'#e8c060',s:1.1,glow:1,fric:.98});
   toast(HIRE[k].n+' hired',HIRE[k].d+' '+cost+' gold.');hudKey='';
   save.hired=(save.hired||0)+1;grant('hire1');if(save.hired>=10)grant('hire10');saveGame()}
+function asOwner(a,fn){const p=ownerOf(a),o=pl;if(p&&!p.gone)pl=p;try{return fn(a)}finally{pl=o}}
 /* ---------- thinking ---------- */
 function allyTarget(a){let best=null,bd=1e9;const ax=a.x+5,ay=a.y+13;
   for(const e of enemies){if(e.dead||e.sleep||e.hide||(e.alpha??1)<.4||e.k==='dummy'||e.k==='spar')continue;const dx=e.x+e.w/2-ax,dy=e.y+e.h/2-ay;const ch=comOrder==='charge',hd=comOrder==='hold';if(Math.abs(dx)>(ch?360:hd?150:230)||Math.abs(dy)>(ch?130:90))continue;
@@ -124,13 +125,13 @@ function allyCape(a){const J=rig(RIG[a.cls],heroPose(a,0)),f=a.face,bx=a.x+5,by=
 {const _t=tick;tick=function(){const hp=pressed.has('H')&&!(typeof DUEL!=='undefined'&&DUEL&&DUEL.on);const r=_t();
   if(!pl||titleOn||paused||(typeof shopOpen!=='undefined'&&shopOpen))return r;
   if(hp&&mode==='play')hire();
-  if(stop<=0&&(mode==='play'||mode==='dead'||mode==='win')){for(const a of allies)updAlly(a);allies=allies.filter(a=>a.state!=='dead'||a.t<40)}
+  if(stop<=0&&(mode==='play'||mode==='dead'||mode==='win')){for(const a of allies)asOwner(a,updAlly);allies=allies.filter(a=>a.state!=='dead'||a.t<40)}
   return r}}
 /* a new run starts alone; a new floor brings your company down the stairs with you, a little rested */
 {const _sr=startRun;startRun=function(...a){allies=[];hireRun=0;hireRot=0;const r=_sr(...a);
   return r}}
 {const _gl=genLevel;genLevel=function(){const r=_gl.apply(this,arguments);allies=allies.filter(a=>a.state!=='dead'&&!a.snow&&!a.skel);
-  for(const a of allies){a.x=allySpot();a.y=pl.y-4;a.px=a.x;a.py=a.y;a.vx=a.vy=0;a.state='normal';a.t=0;a.lost=a.wait=a.stuck=a.ign=0;a.near=1e9;a.hp=Math.min(a.max,a.hp+Math.round(a.max*.4));a.cape=mkChain(7,a.x,a.y+6,3.1)}return r}}
+  for(const a of allies){asOwner(a,()=>{a.x=allySpot();a.y=pl.y-4});a.px=a.x;a.py=a.y;a.vx=a.vy=0;a.state='normal';a.t=0;a.lost=a.wait=a.stuck=a.ign=0;a.near=1e9;a.hp=Math.min(a.max,a.hp+Math.round(a.max*.4));a.cape=mkChain(7,a.x,a.y+6,3.1)}return r}}
 /* ---------- drawing: the heroes' own rigs in company colours ---------- */
 function drawAlly(g,a,al){const x=lerp(a.px,a.x,al)+5,y=lerp(a.py,a.y,al)+a.h;if(x<cam.x-40||x>cam.x+VW+40)return;
   const dead=a.state==='dead';g.globalAlpha=dead?Math.max(0,1-a.t/40):1;

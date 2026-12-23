@@ -21,9 +21,13 @@ const TB_K={
  bear:{n:'Bear',hp:140,hpf:34,pow:.8,spd:1.6,w:19,h:17,reach:26,cd:[56,76],buy:700,
   d:'Slow and tough. Takes 12% of the damage meant for you, and stops arrows.',L:20,H:15,hr:5.2,sn:3.6,c:'#7a5636',dk:'#3e2a1a',lt:'#a8825a',ear:'round',tail:'stub',hump:1,eye:'#ffe0a0'}};
 const TB_ORDER=['wolf','hawk','boar','bear'];
-const TMB={a:null,down:0,frenzy:0,fmax:0,last:0,warp:0,swapT:0};
+/* the beast's state. In co-op every Tamer has their own (kept on the hero), so TMB is always the one of the hero being run;
+   `beasts` is the list the host sends, so everyone sees everyone's beast */
+const mkTMB=()=>({a:null,down:0,frenzy:0,fmax:0,last:0,warp:0,swapT:0}),TMB1=mkTMB();let beasts=[];
+Object.defineProperty(window,'TMB',{get:()=>PLAYERS.length&&pl?pl.tmb||(pl.tmb=mkTMB()):TMB1});
+if(typeof SYNC_ARR!=='undefined')SYNC_ARR.push('beasts');
 const tsave=()=>{const s=save.tamer||(save.tamer={beast:'wolf',own:['wolf']});if(!Array.isArray(s.own)||!s.own.includes('wolf'))s.own=['wolf'].concat((s.own||[]).filter(k=>k!=='wolf'&&TB_K[k]));if(!TB_K[s.beast]||!s.own.includes(s.beast))s.beast='wolf';return s};
-const isTamer=()=>pl&&pl.cls==='tamer'&&!(typeof NET!=='undefined'&&NET&&NET.role)&&!(typeof duelOn==='function'&&duelOn());
+const isTamer=()=>pl&&pl.cls==='tamer'&&!isClient()&&!(typeof duelOn==='function'&&duelOn());// a guest's beast is run by the host
 const tst=k=>(pl&&pl.st&&pl.st[k])||0;
 
 /* ---------- the hero: stats, look, weapons ---------- */
@@ -242,7 +246,7 @@ function drawBeastAt(g,kind,x,y,s,face,o={}){const K=TB_K[kind];if(!K)return;con
   try{if(K.fly){g.translate(0,0);hawkArt(g,P)}else quad(g,K,P)}finally{if(o.fl)TINT=null}
   g.restore()}
 function drawBeast(g,a,al){const K=TB_K[a.kind],x=lerp(a.px,a.x,al)+a.w/2,y=lerp(a.py,a.y,al)+a.h;if(x<cam.x-50||x>cam.x+VW+50)return;
-  const dead=a.state==='dead',fr=TMB.frenzy>0&&!dead,o={t:tk+a.id*7,fr,fl:a.fl>0};
+  const dead=a.state==='dead',fr=a.fz>0&&!dead,o={t:tk+a.id*7,fr,fl:a.fl>0};
   if(a.inv>0&&!dead&&(tk>>2)%2&&a.fl<=0&&a.t>6)g.globalAlpha=.6;
   g.save();if(dead){g.globalAlpha=Math.max(0,1-a.t/70);}
   if(K.fly){const cy=y-a.h/2,dive=a.state==='dive'&&a.t>=12;o.ph=a.run;o.dive=dive;
@@ -278,38 +282,40 @@ function switchBeast(){const s=tsave(),own=TB_ORDER.filter(k=>s.own.includes(k))
 {const i=ACTIONS.findIndex(a=>a[0]==='H');if(i>=0&&!/Tamer/.test(ACTIONS[i][1]))ACTIONS[i][1]=ACTIONS[i][1].replace(/\)$/,'; Tamer: change beast)')}
 function tameFind(){const s=tsave(),k=TB_ORDER.find(q=>!s.own.includes(q));if(!k)return false;s.own.push(k);s.beast=k;pl.bk=k;saveGame();TMB.a=null;TMB.frenzy=0;TMB.down=tk+40;
   toast('A wild '+TB_K[k].n.toLowerCase()+' takes to you',TB_K[k].d+' '+kpress('H')+' changes beast.');sfx('legend');flashW=5;return true}
-{const _k=killEnemy;killEnemy=function(e){const was=e.dead;_k.apply(this,arguments);if(!was&&e.dead&&isTamer()&&ET[e.k]&&ET[e.k].isBoss&&e.k!=='dummy'&&!(typeof training!=='undefined'&&training))setTimeout(()=>{try{if(pl&&isTamer()&&mode==='play')tameFind()}catch(_){}},900)}}
+{const _k=killEnemy;killEnemy=function(e){const was=e.dead;_k.apply(this,arguments);if(!was&&e.dead&&isTamer()&&ET[e.k]&&ET[e.k].isBoss&&e.k!=='dummy'&&!(typeof training!=='undefined'&&training)){const p=pl;setTimeout(()=>{const o=pl;try{if(PLAYERS.length)pl=p;if(!pl||!isTamer()||mode!=='play')return;const L=pl.inp&&pl.inp.src==='net'&&NET.peers.get(pl.lid);if(L)netSend(L,{t:'tame'});else tameFind()}catch(_){}finally{pl=o}},900)}}}
+MPH.tame=()=>{if(isClient()&&pl&&pl.cls==='tamer')tameFind()};// found by an online guest: it belongs in the guest's own save
 /* ---------- the tick ---------- */
 {const _np=newPlayer;newPlayer=function(cls){const p=_np(cls);if(cls==='tamer'){p.bk=tsave().beast;p.bond=0}return p}}
 RUNKEEP.push('bk','bond');
 {const _sr=startRun;startRun=function(){TMB.a=null;TMB.down=0;TMB.frenzy=0;TMB.last=0;TMB.swapT=0;return _sr.apply(this,arguments)}}
 {const _er=endRun;endRun=function(){TMB.a=null;TMB.frenzy=0;return _er.apply(this,arguments)}}
-{const _gl=genLevel;genLevel=function(){const r=_gl.apply(this,arguments);if(TMB.a&&TMB.a.state!=='dead'){TMB.warp=1;TMB.a.hp=Math.min(TMB.a.max,TMB.a.hp+Math.round(TMB.a.max*.4))}return r}}
+{const _gl=genLevel;genLevel=function(){const r=_gl.apply(this,arguments);eachP(()=>{if(TMB.a&&TMB.a.state!=='dead'){TMB.warp=1;TMB.a.hp=Math.min(TMB.a.max,TMB.a.hp+Math.round(TMB.a.max*.4))}});return r}}
 {const _hp=hurtPlayer;hurtPlayer=function(d,fromX,trap){if(isTamer()&&TMB.a&&TMB.a.kind==='bear'&&TMB.a.state!=='dead'&&Math.abs(TMB.a.x-pl.x)<170&&d>0)d=Math.max(1,Math.round(d*.88));return _hp.call(this,d,fromX,trap)}}
 {const _de=damageEnemy;damageEnemy=function(e,d,dir,kb,o={}){const T=isTamer()&&!o.beast&&!o.dot&&!o.env&&!o.zone;
   if(T){if(TMB.frenzy>0)d=Math.round(d*1.1);if(e.hawk>tk)d=Math.round(d*1.15)}
   const r=_de.call(this,e,d,dir,kb,o);
   if(r!=='blocked'&&isTamer()&&!beastDead(TMB.a)){if(o.beast)e.bt=tk;else if(T)bondAdd(e.bt&&tk-e.bt<90?4.5:1.5)}
   return r}}
-{const _t=tick;tick=function(){const r=_t.apply(this,arguments);
-  if(!pl||mode!=='play'||paused||titleOn||stop>0||!isTamer())return r;
+function tamerTick(){
+  if(!pl||mode!=='play'||paused||titleOn||stop>0||!isTamer())return;
   const a=TMB.a;
   if(!a){if(tk>=TMB.down&&pl.state!=='dead'&&pl.onGround){if(!TB_K[pl.bk])pl.bk=tsave().beast;spawnBeast(1)}}
   else{if(a.kind!==pl.bk){TMB.a=null;TMB.down=tk}else{if(TMB.warp){TMB.warp=0;beastWarp(a)}updBeast(a)}}
   // bond runs down in a frenzy and fades when nothing is fought
   if(TMB.frenzy>0){TMB.frenzy--;pl.bond=Math.max(0,100*TMB.frenzy/(TMB.fmax||1));if(TMB.frenzy===0){pl.bond=0;toast('Frenzy over')}}
   else if(pl.bond>0&&tk-TMB.last>360)pl.bond=Math.max(0,pl.bond-.06);
-  return r}}
-{const _f=drawIntroFx;drawIntroFx=function(g){const r=_f(g);if(!isTamer()||mode==='camp')return r;
-  const a=TMB.a;if(a)drawBeast(g,a,0);
+  pl.fz=TMB.frenzy>0?1:0;if(TMB.a){TMB.a.fz=pl.fz;beasts.push(TMB.a)}}
+{const _t=tick;tick=function(){const r=_t.apply(this,arguments);if(!isClient()&&!paused&&stop<=0){beasts=[];eachP(tamerTick)}return r}}
+{const _f=drawIntroFx;drawIntroFx=function(g){const r=_f(g);if(mode==='camp')return r;if(PLAYERS.length)for(const a of beasts)drawBeast(g,a,0);
+  if(!pl||pl.cls!=='tamer'||duelOn())return r;const a=PLAYERS.length?null:TMB.a;if(a)drawBeast(g,a,0);
   // the Bond bar over the hero's head, and the hawk's marks over foes
   const p=pl;if(p.state!=='dead'&&mode==='play'){const b=p.bond||0,w=26,x=p.x+5-w/2,y=p.y-11;
-    if(b>0.5||TMB.frenzy>0){g.save();g.fillStyle='rgba(7,5,10,.75)';g.fillRect(x-.8,y-.8,w+1.6,3.6);g.fillStyle=TMB.frenzy>0?`rgb(255,${110+Math.sin(tk*.4)*40|0},60)`:'#e8b060';g.fillRect(x,y,w*Math.min(1,b/100),2);
-      if(TMB.frenzy>0){g.globalCompositeOperation='lighter';g.fillStyle='rgba(255,120,60,.25)';g.fillRect(x-2,y-2,w+4,6)}g.restore()}}
+    const fz=p.fz>0;if(b>0.5||fz){g.save();g.fillStyle='rgba(7,5,10,.75)';g.fillRect(x-.8,y-.8,w+1.6,3.6);g.fillStyle=fz?`rgb(255,${110+Math.sin(tk*.4)*40|0},60)`:'#e8b060';g.fillRect(x,y,w*Math.min(1,b/100),2);
+      if(fz){g.globalCompositeOperation='lighter';g.fillStyle='rgba(255,120,60,.25)';g.fillRect(x-2,y-2,w+4,6)}g.restore()}}
   for(const e of enemies){if(e.dead||!(e.hawk>tk)||e.hide||e.sleep)continue;const x=e.x+e.w/2,y=e.y-9+Math.sin(tk*.12)*1.2;g.save();g.fillStyle='#ff6a5a';g.beginPath();g.moveTo(x,y+2.6);g.lineTo(x-2.4,y);g.lineTo(x,y-2.6);g.lineTo(x+2.4,y);g.closePath();g.fill();g.restore()}
   return r}}
 /* the hand-off: a touch Use button and the hotbar slot show for H when there is more than one beast */
-const tamerH=()=>isTamer()&&tsave().own.length>1;
+const tamerH=()=>pl&&pl.cls==='tamer'&&!duelOn()&&tsave().own.length>1;
 
 /* ---------- camp: pick the companion ---------- */
 function tamerCamp(){const hero=document.querySelector('#hub .chero');if(!hero||selCls!=='tamer'||hero.querySelector('.tcomp'))return;

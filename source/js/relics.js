@@ -61,7 +61,7 @@ if(typeof merStock==='function'){const _ms=merStock;merStock=function(){const L=
   const _dw=drawWare;drawWare=function(g,it){if(it.k==='relic'){g.setTransform(6,0,0,6,0,0);drawRelicIcon(g,RELIC[it.rid],16);return}return _dw(g,it)}}
 /* Pilgrim's Bell regen and Phoenix Feather */
 {const _t=tick;tick=function(){const r=_t();if(!pl||mode!=='play'||paused||titleOn)return r;
-  if(hasRelic('bell')&&tk%45===0&&pl.hp>0&&pl.hp<pl.max&&!enemies.some(e=>!e.dead&&!e.hide&&Math.abs(e.x-pl.x)<170)){pl.hp=Math.min(pl.max,pl.hp+1);hudKey=''}
+  if(tk%45===0)eachP(()=>{if(hasRelic('bell')&&pl.hp>0&&pl.hp<pl.max&&!enemies.some(e=>!e.dead&&!e.hide&&Math.abs(e.x-pl.x)<170)){pl.hp=Math.min(pl.max,pl.hp+1);hudKey=''}});
   return r}}
 {const _h=hurtPlayer;hurtPlayer=function(d,fromX,trap){const r=_h(d,fromX,trap);
   if(pl.hp<=0&&hasRelic('feather')&&!pl.phx){pl.phx=1;pl.hp=Math.ceil(pl.max/2);pl.state=pl.state==='dead'?'normal':pl.state;if(mode==='dead')mode='play';pl.inv=90;

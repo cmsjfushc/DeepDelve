@@ -6,7 +6,7 @@
 const ONL={seq:0,hist:[],C:null,H:null,buf:[],objs:new Map(),applied:null,ack:0,replay:false,snapN:0,tlSent:null,lvlDepth:0,ended:false,sim:0,sfxQ:[],cox:0,coy:0,fxq:0};
 const SYNC_ARR=['enemies','proj','coins','pickups','chests','hazards','allies','texts','EVS','plats','kproj','hproj','wproj','bolts','mbp','mbz','globs','bwarn','booms','fx2','cinders','wispOrbs','rings','DEB','SHRINES','H3.smites','H3.zones','H3.snares'];
 const SYNC_ONE=['door','ARN','MER','RACK','MINI','vq','bi','HOL','WATER'];
-const SYNC_VAL=['mode','depth','fade','fadeTo','lb','flashW','slowT'];
+const SYNC_VAL=['mode','depth','fade','fadeTo','lb','flashW','slowT','windT','windDir','comOrder'];
 const _gg={},_gs={};
 function gv(n){try{return(_gg[n]||(_gg[n]=new Function('return typeof '+n+'!=="undefined"?'+n+':undefined')))()}catch(e){return undefined}}
 function gsv(n,v){try{(_gs[n]||(_gs[n]=new Function('v',n+'=v')))(v)}catch(e){}}
@@ -127,8 +127,10 @@ MPH.lvl=(L,m)=>{if(!isClient())return;
   RUNSEED=m.rs;if(depth!==m.d||!tl||LW!==m.LW){depth=m.d;try{genLevel()}catch(e){console.error(e)}}
   LW=m.LW;tl=Uint8Array.from(m.tl);gnd=Int16Array.from(m.gnd);ceil=Int16Array.from(m.ceil);seedL=m.sl;chunks=new Map();
   if(m.tr&&torches&&torches.length!==m.tr.length)torches=m.tr.map(([x,y])=>({x,y,ph:Math.random()*6.28}));
-  ONL.lvlDepth=m.d;clientClear();ONL.hist=[]};
-MPH.tc=(L,m)=>{if(!isClient()||!tl)return;for(let i=0;i<m.d.length;i+=2){tl[m.d[i]]=m.d[i+1];chunks.delete(Math.floor((m.d[i]%LW)/CH))}};
+  ONL.lvlDepth=m.d;clientClear();ONL.hist=[];secSeen()};
+// a cracked wall broken on the host opens here too (its room is drawn as solid stone until then)
+function secSeen(){for(const S of SEC)if(!S.open&&tl[(S.g-1)*LW+S.wx]===0){S.open=true;for(const k of[...chunks.keys()])if(Math.abs(k*CH-S.a)<CH*2)chunks.delete(k)}}
+MPH.tc=(L,m)=>{if(!isClient()||!tl)return;for(let i=0;i<m.d.length;i+=2){tl[m.d[i]]=m.d[i+1];chunks.delete(Math.floor((m.d[i]%LW)/CH))}secSeen()};
 MPH.s=(L,m)=>{if(!isClient()||!ONL.C)return;const st=snapRecv(ONL.C,m);if(!st)return;
   if(typeof NETSTAT!=='undefined'){NETSTAT.snapIn++;NETSTAT.lastSnap=performance.now()}
   if(m.n!=null&&Math.abs(m.n-tk)>45)tk=m.n;// one clock for both: cooldowns, marks and speech bubbles are kept in ticks
