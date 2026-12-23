@@ -9,6 +9,9 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-23 v5.8: slower run and sprint
+- The user found both too fast. Run 10% slower, sprint 1.3 times the run (was 1.9) and later to start, top run speed capped at 2.4 so boots and boons can't stack past it. Duels unchanged. Numbers: `runX`, `runMax`, `sprint` in feel.js.
+
 ## 2026-12-23 v5.7: announcement banners really close
 - Third report of this. Real cause: the banner's own `display:flex` beat the `hidden` attribute, so Close marked it hidden while it stayed on screen until a reload. Earlier tests read `el.hidden` and passed. Closing now removes it from the page.
 - Only the newest announcement shows, and closing it closes older ones. The closing tap can't press a button underneath.

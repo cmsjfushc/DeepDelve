@@ -170,7 +170,7 @@ function clientTick(){
   if(mode==='play'&&pl.state!=='cine'&&pl.state!=='dead'&&!pl.down&&ONL.lvlDepth===depth)predict(f,false);
   updParts();
   {const cb=relayOn()?.12:MPF.correctBlend;ONL.cox*=1-cb;ONL.coy*=1-cb}if(Math.abs(ONL.cox)<.05)ONL.cox=0;if(Math.abs(ONL.coy)<.05)ONL.coy=0;
-  cam.look=appr(cam.look,pl.face*(pl.spr>30?80:34),pl.spr>30?2.4:1.2);
+  cam.look=appr(cam.look,pl.face*(pl.spr>50?48:34),1.2);
   const fo=pl.spec?PLAYERS.filter(p=>!p.spec)[0]||pl:pl;// spectators watch the fight
   let tx=clamp(fo.x+5+cam.look-VW/2,0,LW*TS-VW),ty=clamp(fo.y+10-VH*.56,0,LH*TS-VH);
   if(bi&&bi.t>36&&bi.t<215&&boss){tx=clamp(boss.x+boss.w/2-VW/2,0,LW*TS-VW);ty=clamp(boss.y+boss.h/2-VH*.55,0,LH*TS-VH)}

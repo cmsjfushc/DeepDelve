@@ -1,3 +1,8 @@
+# Deepdelve v5.8 patch notes: slower on your feet
+
+- Heroes run a little slower, and sprinting is much gentler: about a third faster than running, not twice.
+- Run speed now has a limit, so boots and boons can't make you uncontrollable.
+
 # Deepdelve v5.7 patch notes: the news banner closes
 
 - Closing a news banner now really takes it off the screen, on computers and phones.

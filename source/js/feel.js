@@ -20,6 +20,9 @@ const FEEL={
   /* ---------- dodge roll ---------- */
   rollLen:18,          // total roll frames
   rollFast:12,         // frames at full roll speed before it slows
+  runX:.9,             // run speed outside duels, times each hero's own (players found 1 too fast)
+  runMax:2.4,          // the fastest a run gets, whatever boots and boons add
+  sprint:1.3,          // sprint, times the run
   rollSpd:3.3,         // roll speed
   rollSlow:.7,         // speed multiplier for the end of the roll
   rollExit:1.8,        // speed you keep when the roll ends

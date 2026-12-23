@@ -34,7 +34,7 @@ function tick(){
     if(mode==='play'&&RS)RS.t++;
   }
   updParts();
-  cam.look=appr(cam.look,pl.face*(pl.spr>30?80:34),pl.spr>30?2.4:1.2);
+  cam.look=appr(cam.look,pl.face*(pl.spr>50?48:34),1.2);
   let tx=clamp(pl.x+5+cam.look-VW/2,0,LW*TS-VW),ty=clamp(pl.y+10-VH*.56,0,LH*TS-VH);
   if(bi&&bi.t>36&&bi.t<215){tx=clamp(boss.x+boss.w/2-VW/2,0,LW*TS-VW);ty=clamp(boss.y+boss.h/2-VH*.55,0,LH*TS-VH)}
   else if(ARN&&boss&&!boss.dead&&boss.aggro){tx=clamp((pl.x+boss.x+boss.w/2)/2-VW/2,ARN.l-TS*3,LW*TS-VW)}
