@@ -59,3 +59,10 @@ const PITDMG=FEEL.pitDmg;
     const n=cEl('p','gnote camp',`Gold you bring back buys upgrades at the Forge. Levels give skill points. ${kpress('T')} to spend them.`);
     /* inside the Forge tab: put at the top of #hub it pushed the menu links under the tabs, so Save couldn't be clicked */
     const pg=$('ov').querySelector('.cpage[data-p=forge]');if(pg)pg.prepend(n)}}catch(e){}return r}}
+/* the first deaths: say what is kept, and point at the first thing the gold can buy */
+{const _bh=buildHub;buildHub=function(){const r=_bh.apply(this,arguments);try{const ov=$('ov'),row=ov.querySelector('.resbtns'),R=save.cls[selCls];
+  ov.querySelector('.gnote.fell')?.remove();
+  if(SET.tips!==false&&row&&mode==='dead'&&guideFree()&&(save.runs||0)<=3){
+    const w=R.wep+1,buy=[w<CLS[selCls].weps.length&&[WPRICE[w],CLS[selCls].weps[w]],ARM[save.armor+1]&&[ARM[save.armor+1].c,ARM[save.armor+1].n]].find(x=>x&&x[0]<=save.gold);
+    const n=cEl('p','gnote fell','You keep your gold, your level and your boons. '+(buy?`You can afford a better ${w<CLS[selCls].weps.length&&buy[1]===CLS[selCls].weps[w]?'weapon':'armor'} now: ${buy[1]}, ${buy[0]} gold at the Forge.`:'Gold buys better gear at the Forge in camp.')+(R.pts>0?' You also have a skill point to spend.':''));
+    $('runstats').before(n);if(buy||R.pts>0){const[c,d]=row.children;c.classList.remove('alt');c.textContent='Spend it in camp';c.addEventListener('click',()=>{const p=ov.querySelector('.cpanel');if(p)ov.scrollTop+=p.getBoundingClientRect().top-ov.getBoundingClientRect().top});d?.classList.remove('descend');d?.classList.add('alt')}}}catch(e){}return r}}
