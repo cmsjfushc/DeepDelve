@@ -9,6 +9,11 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-23 v5.7: announcement banners really close
+- Third report of this. Real cause: the banner's own `display:flex` beat the `hidden` attribute, so Close marked it hidden while it stayed on screen until a reload. Earlier tests read `el.hidden` and passed. Closing now removes it from the page.
+- Only the newest announcement shows, and closing it closes older ones. The closing tap can't press a button underneath.
+- Lesson: test what can be seen (computed display, element at that point), not the flag.
+
 ## 2026-12-23 v5.6: fewer, harder foes; sprint; boons you choose
 - `js/heavies.js`: floors keep about half their foes, at most about 40 (floor 50 had 136). Each has about twice the health, hits 40-50% harder and attacks sooner, and pays the gold and experience of the ones removed. Floors 1-2 change little.
 - Sprint (`p.spr` in player.js): keep running and speed nearly doubles. A swing, a blow or a boss fight ends it; a step only slows it. Off in duels.

@@ -1,3 +1,7 @@
+# Deepdelve v5.7 patch notes: the news banner closes
+
+- Closing a news banner now really takes it off the screen, on computers and phones.
+
 # Deepdelve v5.6 patch notes: fewer foes, harder fights
 
 - Floors have far fewer foes, but each one is much tougher, hits harder and attacks sooner. They pay more gold and experience to match.
