@@ -60,7 +60,8 @@ function flApply(F){if(!F||!pl)return;const same=F.h===FLH;
     if(F.b>0&&!F.w)boss.hp=boss.max=F.b;if(F.x)placeHero(F.x,F.y)}
   else{let n=(F.o||[]).length;for(const c of chests)if(!c.wall&&n-->0)c.open=10}
   if(F.w){const c={x:boss.x+boss.w/2,y:boss.y+boss.h/2},D=BOSSES[depth-1];boss.dead=true;boss.sleep=false;enemies=[];for(let y=3;y<ARN.fy;y++)tl[y*LW+ARN.gx]=0;ARN.opening=1;
-    if(F.w===1)vq={t:69,name:D.name,col:D.col,...c};else if(depth<FINAL)door={x:(LW-8)*TS,y:ARN.fy*TS-46,w:32,h:46,t0:tk};if(!same)placeHero((ARN.gx+4)*TS,ARN.fy*TS-pl.h)}
+    if(F.w===1)vq={t:69,name:D.name,col:D.col,...c};else if(depth<FINAL)door={x:(LW-8)*TS,y:ARN.fy*TS-46,w:32,h:46,t0:tk};
+    else if(!pickups.some(p=>p.k==='amulet'))pickups.push({x:clamp(c.x,ARN.l+20,ARN.r-20)-5,y:ARN.fy*TS-40,w:10,h:10,vy:-3,k:'amulet',t:0});/* left between the reward and the Amulet */if(!same)placeHero((ARN.gx+4)*TS,ARN.fy*TS-pl.h)}
   if(typeof GR!=='undefined')GR=same?(F.g||[]).map(g=>({k:g.k,name:g.name,cr:g.id?(save.crew||[]).find(m=>m.id===g.id):undefined,x:g.x,y:g.y,d:depth,t:0})):[];
   for(const c of chunks.values())c.width=c.height=0;chunks=new Map();if(typeof REACH!=='undefined')REACH=null}
 function placeHero(x,y){const p=pl;p.x=p.px=x;p.y=p.py=y;p.vx=p.vy=0;p.safe={x,y};p.inv=90;p.cape=mkChain(7,x,y+6,3.1);p.plume=mkChain(4,x,y-2,2.3);

@@ -100,7 +100,7 @@ SFX.zap=()=>{nz(.22,'highpass',5200,1400,1,.4);nz(.5,'lowpass',900,60,1,.45);tn(
 function deepMilestone(d){const c=pl.cls,H=typeof RUNHEAT!=='undefined'?RUNHEAT.length:0;
   if(d===4){grant('win');if(c==='rogue')grant('rogue');unlockCos(c,'cape','victor');if(!save.crypt)save.crypt=1}
   if(d===5){save.kingSlain=(save.kingSlain||0)+1;save.trueEnd=1;unlockCos(c,'cape','drowned');grant('deep');if(H){save.heatWins=save.heatWins||{};for(let i=1;i<=H;i++)save.heatWins[i]=1}}
-  if(d===10)grant('deep10');saveGame()}
+  if(d===10)grant('deep10');if(d===16)unlockCos(c,'cape','firstk');saveGame()}
 {const _gl=genLevel;genLevel=function(){const r=_gl.apply(this,arguments);
   if(RS&&pl&&!daily&&!RUSH&&!(typeof training!=='undefined'&&training)&&RS.start<depth&&(RS.ms||0)<depth){RS.ms=depth;deepMilestone(depth-1)}return r}}
 ACH.push({id:'deep',n:'Deeper Still',d:'Slay the Drowned King and walk into the Deeps.',i:'▼'},{id:'deep10',n:'No Way Back',d:'Slay the Crimson Cardinal on floor 10.',i:'✠'},{id:'throne',n:'Kingslayer',d:'Take the Last Throne on floor 15.',i:'♚'});
