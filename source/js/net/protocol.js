@@ -28,6 +28,19 @@ function flat(o,keep){const r={};for(const k in o){if(NSKIP.has(k)&&!(keep&&keep
     else if(Array.isArray(v)&&v.length<=24){if(v.every(x=>typeof x==='number'))r[k]=v.map(x=>Math.round(x*100)/100);else if(v.every(smallObj))r[k]=v.map(x=>flat(x))}
     else if(t==='object'&&smallObj(v)&&!(v instanceof Set)&&!(v instanceof Map))r[k]=flat(v)}
   return r}
+/* what the world sends: counters that only tick along (t, life, a coin's spin) go out as the clock they started at, which never
+   changes, and the guest works them out again from the tick each snapshot was taken at. Positions need one decimal, not two. */
+const lastT=new WeakMap();// a sleeping foe's counter stands still: it goes out as it is
+const CLOCKED=new Set(['coins','hazards','EVS','fx2','pickups','enemies','chests']),EDROP=['pT','tok','pst','cd','hbT','bite','idle'];
+function flatObj(ty,o,n){const r=flat(o);for(const k of['x','y','vx','vy'])if(r[k]!==undefined&&typeof r[k]==='number')r[k]=Math.round(r[k]*10)/10;
+  if(ty==='enemies')for(const k of EDROP)delete r[k];
+  if(ty==='wispOrbs')delete r.life;
+  if(ty==='hazards'&&r.k==='blade'){delete r.a;delete r.pa;delete r.bx;delete r.by}// a swinging blade only needs the clock
+  if(CLOCKED.has(ty)){if(ty==='coins'&&r.t!=null&&r.sp!=null){r.sp$=Math.round((o.sp-.25*o.t)*10)/10;delete r.sp}
+    if(typeof r.t==='number'){let q=lastT.get(o);if(!q)lastT.set(o,q={t:o.t-1,n:n-1});if(n!==q.n){q.still=q.t===o.t;q.t=o.t;q.n=n}if(!q.still){r.t$=Math.round((o.t-n)*10)/10;delete r.t}}if(ty==='fx2'&&typeof r.life==='number'){r.life$=Math.round((o.life+n)*10)/10;delete r.life}}
+  return r}
+function unclock(o,n,t){if(o.k==='blade'&&o.amp&&o.a===undefined){const a=q=>o.amp*Math.sin((q+o.ph)/o.per*6.283);o.pa=a(t-1);o.a=a(t);o.bx=o.x+Math.sin(o.a)*o.len;o.by=o.y+Math.cos(o.a)*o.len;o._sk&&o._sk.push('a','pa','bx','by')}
+  if(o.t$!=null)o.t=o.t$+n;if(o.life$!=null)o.life=o.life$-n;if(o.sp$!=null)o.sp=o.sp$+.25*o.t}
 /* ---------- deltas ---------- */
 // state: {id: {field: value}}; returns {u:{id:{changed fields}}, r:[removed ids]} or null if nothing changed
 function diffState(base,cur){const u={},r=[];let n=0;
@@ -45,7 +58,7 @@ function applyDiff(base,d){const out={};if(base)for(const id in base)out[id]={..
 const SNAPRING=64;
 function mkSnapHost(){return{seq:0,ring:new Map()}}
 function snapFor(H,L,state,extra){
-  const acked=L.ackSnap,base=acked!=null&&H.seq-acked<SNAPRING&&H.ring.get(acked),key=!base||(H.seq-(L.lastKey||0))>=MPF.keyframeEvery*3;
+  const acked=L.ackSnap,base=acked!=null&&H.seq-acked<SNAPRING&&H.ring.get(acked),key=!base||(H.seq-(L.lastKey||0))>=MPF.keyframeEvery*12;// a change is always sent against a state the guest has confirmed, so full ones are only a safety net
   const m={t:'s',q:H.seq,ai:L.lastInp||0};
   if(key){m.k=1;m.u=state;L.lastKey=H.seq}else{m.b=acked;const d=diffState(base,state);if(d){if(Object.keys(d.u).length)m.u=d.u;if(d.r.length)m.r=d.r}}
   if(extra)Object.assign(m,extra);return m}

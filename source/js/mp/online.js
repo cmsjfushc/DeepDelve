@@ -104,7 +104,10 @@ function hostAfterTick(){
   for(const L of NET.peers.values()){if(L.pid==null)continue;netSend(L,snapFor(ONL.H,L,st,fx.length?{fx,n:tk,c:ONL.sim}:{n:tk,c:ONL.sim}),true)}}
 function worldState(){const S={},last=ONL.H&&ONL.H.ring.get(ONL.H.seq),far=PLAYERS.filter(p=>!p.gone&&p.inp&&p.inp.src==='net');let i=0;
   for(const p of PLAYERS)if(!p.gone)S['P|'+p.pid]=flat(p);
-  for(const n of SYNC_ARR){const a=gv(n);if(!Array.isArray(a))continue;for(const o of a)if(o&&typeof o==='object')S[n+'|'+nidOf(o)]=flat(o)}
+  for(const n of SYNC_ARR){const a=gv(n);if(!Array.isArray(a))continue;for(const o of a)if(o&&typeof o==='object'){const id=n+'|'+nidOf(o);
+    // a foe more than a screen away from every guest is sent twice a second, not twenty times
+    if(n==='enemies'&&o!==boss&&last&&last[id]&&(++i+ONL.H.seq)%10&&!duelOn()&&!far.some(p=>Math.abs(p.x-o.x)<VW)){S[id]=last[id];continue}
+    S[id]=duelOn()?flat(o):flatObj(n,o,ONL.sim)}}
   for(const n of SYNC_ONE){const o=gv(n);if(o&&typeof o==='object'&&!Array.isArray(o))S['1|'+n]=flat(o)}
   const G={};for(const n of SYNC_VAL){const v=gv(n);G[n]=typeof v==='number'?Math.round(v*1000)/1000:v}G.boss=boss?'enemies|'+nidOf(boss):null;S['G|']=G;
   return S}
@@ -136,7 +139,7 @@ MPH.s=(L,m)=>{if(!isClient()||!ONL.C)return;const st=snapRecv(ONL.C,m);if(!st)re
   if(m.n!=null&&Math.abs(m.n-tk)>45)tk=m.n;// one clock for both: cooldowns, marks and speech bubbles are kept in ticks
   if(m.q>ONL.ack)ONL.ack=m.q;const G=st['G|']||{};
   if(G.depth!==ONL.lvlDepth)return;// a snapshot from the floor before (or after) the level we have
-  ONL.buf.push({q:m.q,at:performance.now(),st});ONL.buf.sort((a,b)=>a.q-b.q);while(ONL.buf.length>10)ONL.buf.shift();
+  ONL.buf.push({q:m.q,at:performance.now(),st,n:m.c||0,tk:m.n||0});ONL.buf.sort((a,b)=>a.q-b.q);while(ONL.buf.length>10)ONL.buf.shift();
   if(m.fx&&m.q===ONL.C.newest)for(const[n,x]of m.fx)if(n!=='step'||x==null||Math.abs(x-pl.x)<200)sfx(n,x);
   if(m.q===ONL.C.newest)reconcile(st['P|'+myPid()],m.ai)};
 MPH.end=(L,m)=>{if(!isClient())return;ONL.ended=true;const me=pl;PLAYERS=[];try{endRun(!!m.won)}finally{PLAYERS=me?[me]:[]}};
@@ -204,11 +207,11 @@ function reconcile(f,ai){
 function clientFrame(){
   if(!ONL.buf.length)return;const rt=performance.now()-(duelOn()?MPF.duelInterp:MPF.interpDelay)-(relayOn()?140:0);
   let bi2=ONL.buf.findIndex(b=>b.at>=rt);if(bi2<0)bi2=ONL.buf.length-1;const B=ONL.buf[bi2],A=bi2>0?ONL.buf[bi2-1]:null;
-  if(ONL.applied!==B){applyState(B.st);ONL.applied=B}
+  if(ONL.applied!==B){applyState(B.st,B.n,B.tk);ONL.applied=B}
   const k=A?clamp((rt-A.at)/Math.max(1,B.at-A.at),0,1):1;ONL.view=A?A.q+k*(B.q-A.q):B.q;// the snapshot moment this screen is showing (for lag compensation)
   for(const[key,o]of ONL.objs){const b=B.st[key];if(!b)continue;const a=A&&A.st[key];
     if(a&&a.x!=null&&b.x!=null&&Math.abs(b.x-a.x)<64){o.x=lerp(a.x,b.x,k);o.y=lerp(a.y,b.y,k)}o.px=o.x;o.py=o.y}}
-function applyState(st){
+function applyState(st,n,t){
   const G=st['G|']||{},arrs={},seen=new Set();for(const n of SYNC_ARR)arrs[n]=[];
   const others=[];
   for(const key in st){const i=key.indexOf('|'),ty=key.slice(0,i),f=st[key];
@@ -218,7 +221,7 @@ function applyState(st){
     if(ty==='1'){let o=ONL.objs.get(key);if(!o){o={};ONL.objs.set(key,o)}setFlat(o,f);gsv(key.slice(2),o);seen.add(key);continue}
     const arr=arrs[ty];if(!arr)continue;let o=ONL.objs.get(key);
     if(!o){o={};if(ty==='enemies'){o.hitSet=new Set()}if(ty==='proj')o.hit=new Set();if(ty==='allies'){o.cape=mkChain(7,f.x||0,(f.y||0)+6,3.1)}ONL.objs.set(key,o)}
-    setFlat(o,f);arr.push(o);seen.add(key)}
+    setFlat(o,f);unclock(o,n,t);arr.push(o);seen.add(key)}
   for(const n of SYNC_ARR)if(Array.isArray(gv(n)))gsv(n,arrs[n]);
   for(const n of SYNC_ONE)if(!seen.has('1|'+n)&&gv(n)!==undefined&&!Array.isArray(gv(n)))gsv(n,null);
   for(const key of [...ONL.objs.keys()])if(!seen.has(key))ONL.objs.delete(key);
