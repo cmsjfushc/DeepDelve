@@ -130,12 +130,24 @@ RUNKEEP.push('g4d','bar');// a continued run doesn't greet the same floor twice
 /* the barrier: a pale shell round the hero, brighter the more it can still take */
 {const _f=drawFxq;drawFxq=function(g){const r=_f(g);if(mode==='play')eachP(p=>{if(!(p.bar>0)||p.state==='dead')return;const q=Math.min(1,p.bar/(p.max*.3)),x=p.x+5,y=p.y+13;
   g.save();g.strokeStyle=`rgba(160,205,255,${.35+.4*q+Math.sin(tk*.1)*.08})`;g.lineWidth=.8+q;g.beginPath();g.ellipse(x,y,12,18,0,0,6.283);g.stroke();g.fillStyle=`rgba(160,205,255,${.05+.08*q})`;g.fill();g.restore()});return r}}
-/* the pick screen: more than half the slots come from the new boons (they are seven times as many as the old ones) */
+/* the pick screen: about half the slots come from the new boons (they are seven times as many as the old ones).
+   - What you were just offered and left is not offered again for the next three picks.
+   - The choices differ: no two with the same moment or the same effect.
+   - One choice often leans to what you carry (g4tag: burning, crits, rolls, gold...), so a build can come together.
+     The lean only picks another boon of the same rarity, so how often each rarity comes does not change. */
+const TAG4=[/burn|fire|alight/i,/chill|freez/i,/poison/i,/bleed/i,/gold|coin/i,/critical/i,/special/i,/armor|barrier|less damage|hurt you/i,/heal|drain/i,/\broll/i,/speed/i,/when you slay|each kill|slain/i,/(in|from) the air/i,/stand still/i,/run(ning)?\b/i,/flask/i];
+const g4tag=c=>c.tg||(c.tg=TAG4.map((x,i)=>x.test(c.d)?i:-1).filter(i=>i>=0));
+const G4SEEN=new WeakMap();
 {const _dco=drawCardOffer;drawCardOffer=function(){const base=_dco.apply(this,arguments);
   if((typeof CHESTPICK!=='undefined'&&CHESTPICK)||base.some(c=>c.r==='b'))return base;
-  const own=new Set(pl.cards),pool=CARDS.filter(c=>!own.has(c.id)&&(!c.c||c.c===pl.cls)),nu=pool.filter(c=>c.g),old=pool.filter(c=>!c.g&&!c.c),cls=pool.filter(c=>!c.g&&c.c),out=[];
+  const fits=typeof cardFits==='function'?cardFits:c=>!c.c||c.c===pl.cls,own=new Set(pl.cards),seen=G4SEEN.get(pl)||[],out=[];
+  const pool=CARDS.filter(c=>!own.has(c.id)&&fits(c)&&!seen.includes(c.id)),nu=pool.filter(c=>c.g),old=pool.filter(c=>!c.g&&!c.c),cls=pool.filter(c=>!c.g&&c.c);
+  const free=c=>!out.includes(c)&&!(c.r==='l'&&out.some(o=>o.r==='l'))&&!(c.g&&out.some(o=>o.g&&(c.tr?o.tr===c.tr||o.ef===c.ef:o.cond===c.cond)));
   /* rarity weights and at most one legendary, as in cards2.js (a flat pick made a third of all slots legendary) */
-  const wp=L=>{L=L.filter(c=>!(c.r==='l'&&out.some(o=>o.r==='l')));if(!L.length)return null;let x=Math.random()*L.reduce((a,c)=>a+RAR[c.r].w,0);for(const c of L){x-=RAR[c.r].w;if(x<=0)return c}return L[L.length-1]};
-  if(cls.length&&Math.random()<.6)out.push(wp(cls)||pick(cls));
-  let guard=0;while(out.length<3&&guard++<80){const c=nu.length&&(Math.random()<.55||!old.length)?wp(nu):old.length?wp(old):null;if(c&&!out.includes(c))out.push(c)}
+  const wp=L=>{L=L.filter(free);if(!L.length)return null;let x=Math.random()*L.reduce((a,c)=>a+RAR[c.r].w,0);for(const c of L){x-=RAR[c.r].w;if(x<=0)return c}return L[L.length-1]};
+  if(cls.length&&Math.random()<Math.min(.6,.12*cls.length)){const c=wp(cls);if(c)out.push(c)}
+  let guard=0,lean=Math.random()<.6?1:0;while(out.length<3&&guard++<80){const L=nu.length&&(Math.random()<.55||!old.length)?nu:old;let c=wp(L);if(!c)continue;
+    if(lean){lean=0;const H=pl.cards.map(id=>CARD[id]).filter(q=>q&&g4tag(q).length);if(H.length){const t=pick(g4tag(pick(H))),M=L.filter(q=>q.r===c.r&&free(q)&&g4tag(q).includes(t));if(M.length)c=pick(M)}}
+    out.push(c)}
+  G4SEEN.set(pl,[...seen,...out.map(c=>c.id)].slice(-9));
   return out.length?out.sort(()=>Math.random()-.5):base}}
