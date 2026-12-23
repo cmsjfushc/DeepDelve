@@ -31,7 +31,7 @@ function caveAttack(p){
       if(sw.big&&p.onGround){doShake(5);burst(x,y,'#8a8278',18,{sp:2.8,up:1.1,life:24});rings.push({x,y:y-2,r:22,t:2,c:'220,200,170'});
         if(p.st.quake)caveQuake(p)}}
     const reach=sw.reach+p.wep,aa=p.aimA||0,rw=reach*(1-.3*Math.abs(Math.sin(aa)));
-    const hb={x:p.face>0?p.x+p.w-4:p.x-rw+4,y:p.y-10+Math.sin(aa)*reach*.7-(sw.air?6:0),w:rw,h:p.h+14+(sw.air?14:0)};
+    const hb={x:p.face>0?p.x+p.w-4:p.x-rw+4,y:p.y-10+Math.sin(aa)*reach*.7-(sw.air?6:0),w:rw,h:p.h+14+(sw.air?14:0)+Math.max(0,-Math.sin(aa)*reach*.7)};
     for(const e of enemies)if(!e.dead&&!p.hitSet.has(e.id)&&ov(hb,e)){const first=!p.hitSet.size;p.hitSet.add(e.id);const cr=Math.random()<p.st.crit;
       const r=damageEnemy(e,Math.round(baseDmg()*sw.d*(cr?1.7:1)*rf(.9,1.1)),p.face,sw.kb,{big:sw.big,fin:sw.big,crit:cr,ang:p.face>0?aa:Math.PI-aa});
       if(r!=='blocked'){if(first)rageUp(p,1);if(p.st.axe&&!e.dead)addStatus(e,'bleed',1);

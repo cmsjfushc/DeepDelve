@@ -153,7 +153,7 @@ function attackTick(p,dir){
     else if(p.t<sw.w+sw.a){
       if(p.t===sw.w){sfx(sw.big?'swingBig':'swing');burst(p.x+5+p.face*6,p.y+p.h,'#6b6478',3,{sp:.8,up:.2,g:.02,life:14});p.vx=p.onGround?p.face*sw.lunge:p.vx*.5}
       const reach=sw.reach+(sw.big&&s.cleave?10:0)+p.wep,aa=p.aimA||0,rw=reach*(1-.3*Math.abs(Math.sin(aa)));
-      const hb={x:p.face>0?p.x+p.w-4:p.x-rw+4,y:p.y-8-(sw.air?8:0)+Math.sin(aa)*reach*.7,w:rw,h:p.h+12+(sw.air?16:0)};
+      const hb={x:p.face>0?p.x+p.w-4:p.x-rw+4,y:p.y-8-(sw.air?8:0)+Math.sin(aa)*reach*.7,w:rw,h:p.h+12+(sw.air?16:0)+Math.max(0,-Math.sin(aa)*reach*.7)};/* aimed up, a swing still catches a rat at your feet */
       for(const e of enemies)if(!e.dead&&!p.hitSet.has(e.id)&&ov(hb,e)){p.hitSet.add(e.id);const cr=Math.random()<s.crit||p.rip>0;if(p.rip>0){p.rip=0;num(e.x+e.w/2,e.y-12,'Riposte','#ffd890',1)}
         damageEnemy(e,Math.round(baseDmg()*sw.d*(sw.big&&s.cleave?1.4:1)*(cr?1.7:1)*rf(.9,1.1)),p.face,sw.kb*(sw.big?FEEL.finKb:1),{big:sw.big,fin:sw.big,crit:cr,ang:p.face>0?(aa||0):Math.PI-(aa||0)})}
       for(const c of chests)if(!c.open&&ov(hb,c))openChest(c);
