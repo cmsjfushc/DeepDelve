@@ -89,9 +89,7 @@ function drawEvProp(g,k,t,done){g.save();
   if(k==='blood'){stone(-7,-6,14,6);stone(-4,-20,8,14);g.beginPath();g.ellipse(0,-20,6,5,0,0,6.283);shape(g,C('#4a4450'),.9);g.fillStyle=C('#0a0608');g.fillRect(-3,-22,2,1.2);g.fillRect(1,-22,2,1.2);
     g.beginPath();g.ellipse(0,-6,6,1.6,0,0,6.283);g.fillStyle=done?'#2a0c0c':`rgb(${120+Math.sin(t*.1)*20},20,24)`;g.fill();
     if(!TINT&&!done){g.fillStyle='rgba(180,30,30,.7)';g.fillRect(-1.5,-18,.6,10);g.fillRect(1.2,-18,.6,8)}}
-  else if(k==='trapped'){g.beginPath();g.rect(-12,-9,26,3);g.save();g.rotate(-.18);shape(g,lg(g,0,-9,0,-6,'#5a3a22','#2a1a0e'),.9);g.restore();
-    el(g,-6,-3,3,2.6);shape(g,C('#7a6650'),.8);if(!done){g.strokeStyle=C('#7a6650');g.lineWidth=1.2;g.beginPath();g.moveTo(-8,-3);g.lineTo(-12,-6+Math.sin(t*.2)*1.5);g.stroke()}
-    for(let i=0;i<5;i++){g.beginPath();g.rect(2+i*2.4,-4-(i%2)*1.5,2.4,2.2);shape(g,C('#4a4450'),.5)}}
+  else if(k==='trapped'){evTrapDraw(g,t,done)}
   else if(k==='cchest'){g.beginPath();g.rect(-8,-10,16,10);shape(g,lg(g,0,-10,0,0,'#3a2a3a','#1a101a'),1);g.strokeStyle=C('#2a2a2e');g.lineWidth=1.4;g.beginPath();g.moveTo(-8,-6);g.lineTo(8,-3);g.moveTo(-8,-3);g.lineTo(8,-7);g.stroke();
     if(!TINT&&!done){g.globalCompositeOperation='lighter';g.fillStyle=`rgba(190,110,240,${.35+Math.sin(t*.12)*.2})`;g.fillRect(-6,-10.5,12,1);g.fillStyle='rgba(255,210,90,.8)';g.fillRect(-1,-6.5,2,2);g.globalCompositeOperation='source-over'}}
   else if(k==='skull'){g.strokeStyle=C('#4a3a2a');g.lineWidth=1.4;g.beginPath();g.moveTo(0,0);g.lineTo(0,-16);g.stroke();el(g,0,-19,4.6,4.4);shape(g,lg(g,0,-24,0,-15,'#e0d6be','#9a8e74'),1);g.fillStyle=C('#0a0606');el(g,-1.8,-19.5,1.2,1.4);g.fill();el(g,1.8,-19.5,1.2,1.4);g.fill();

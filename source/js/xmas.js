@@ -134,8 +134,18 @@ function xmasPine(g,x,base,h,lit){const w=h*.42;for(let k=0;k<3;k++){const y0=ba
   const c=document.createElement('canvas');c.width=CH*TS*K;c.height=LH*TS*K;const g=c.getContext('2d');g.scale(K,K);const x0=ci*CH*TS;g.translate(-x0,0);
   const t0=Math.max(0,ci*CH-1),t1=Math.min(LW-1,ci*CH+CH);
   for(let ty=0;ty<LH;ty++)for(let tx=t0;tx<=t1;tx++){if(tl[ty*LW+tx]!==1)continue;const x=tx*TS,y=ty*TS;const top=!solid(tx,ty-1),bot=!solid(tx,ty+1);
-    g.fillStyle=ty>15?((tx+ty)%2?'#cfdcec':'#d6e2f0'):((tx+ty)%2?'#3c4c66':'#43546f');g.fillRect(x,y,TS,TS);g.fillStyle='rgba(180,210,240,.12)';g.fillRect(x+1,y+1,TS-2,1);g.fillStyle='rgba(0,0,0,.18)';g.fillRect(x,y+TS-1,TS,1);g.fillRect(x+TS-1,y,1,TS);
-    if(top){g.fillStyle='#f2f7fc';g.fillRect(x-.5,y-2.5,TS+1,5);g.beginPath();for(let i=0;i<3;i++){g.arc(x+3+i*5,y-2.4,2.4+((tx*7+i)%3)*.5,Math.PI,0)}g.fill();g.fillStyle='#c8daf0';g.fillRect(x,y+2,TS,1.2)}
+    const wall=tx===0||tx===LW-1,h=((tx*73856093)^(ty*19349663))>>>0;
+    if(wall){g.fillStyle=(tx+ty)%2?'#3c4c66':'#43546f';g.fillRect(x,y,TS,TS);g.fillStyle='rgba(0,0,0,.2)';g.fillRect(x,y+TS-1,TS,1)}
+    else{/* packed snow, no stone grid: lighter on top, bluer and darker as it goes down */
+      const d=Math.min(1,(ty-15)/(LH-15)),r=Math.round(232-d*70),gg=Math.round(240-d*66),bb=Math.round(250-d*42);g.fillStyle='rgb('+r+','+gg+','+bb+')';g.fillRect(x,y,TS,TS);
+      if(h%3===0){g.fillStyle='rgba(255,255,255,.35)';g.fillRect(x+(h%7),y+3+(h%5),4+(h%4),1.2)}
+      if(h%5===1){g.fillStyle='rgba(120,150,190,.28)';g.fillRect(x+(h%9),y+6+(h%4),3+(h%5),1)}
+      if(h%11===2){g.fillStyle='rgba(255,255,255,.6)';g.fillRect(x+(h%12)+1,y+(h%10)+1,1,1)}}
+    if(top&&!wall){/* a deep drift on top with a soft blue shadow under its lip and a sparkle */
+      g.fillStyle='#fafdff';g.fillRect(x-.5,y-3,TS+1,6.5);g.beginPath();for(let i=0;i<3;i++){g.arc(x+3+i*5,y-3,2.8+((tx*7+i)%3)*.6,Math.PI,0)}g.fill();
+      g.fillStyle='#b8cee8';g.fillRect(x,y+3.5,TS,1.6);g.fillStyle='rgba(150,180,220,.35)';g.fillRect(x,y+5,TS,2.4);
+      if(h%6===0){g.fillStyle='#ffffff';g.fillRect(x+(h%12)+1,y-2,1.2,1.2)}}
+    else if(top){g.fillStyle='#f2f7fc';g.fillRect(x-.5,y-2.5,TS+1,5);g.fillStyle='#c8daf0';g.fillRect(x,y+2,TS,1.2)}
     if(bot&&ty<LH-1){g.fillStyle='#cfe8fa';for(let i=0;i<3;i++){const ix=x+2+i*5+((tx*3+i)%2),il=3+((tx*5+i*3)%5);g.beginPath();g.moveTo(ix,y+TS);g.lineTo(ix+2,y+TS);g.lineTo(ix+1,y+TS+il);g.fill()}}}
   return c}}
 /* the tree, presents, candy canes, wreaths and strings of lights (behind everyone) */
