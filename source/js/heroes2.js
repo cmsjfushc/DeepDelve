@@ -23,8 +23,8 @@ const NEWHEROES={
   pal:palRule('hun',(h,s,l)=>(h>=60&&h<=180)?[205,Math.min(.6,s+.1),Math.min(.62,l*1.25+.05)]:(h>=15&&h<60)?[h,s*.45,Math.min(.85,l*1.35+.08)]:[h,s,l]),
   cape:['#5a8ab0','#2a4a6a',5.5,2.6],tough:d=>.76-.015*d,
   moves:['Tap attack: quick frost arrow (chills)','Hold attack: full draw, pierces everything','Attack with a foe in your face: backstep kick','{S}: Arrow Storm (more arrows than a Volley)'],
-  alts:[{id:'hjav',as:'xbow',n:'Javelins',d:'Every throw is a heavy javelin that pierces 2 foes. Slow to ready.'},
-        {id:'hsling',as:'short',n:'Sling',d:'Rapid stones. No charging, no waiting.'}]},
+  alts:[{id:'hjav',as:'xbow',n:'Javelins',d:'Every throw is a heavy javelin that goes through every foe in its way. Slow to ready. Hold attack to keep throwing.'},
+        {id:'hsling',as:'short',n:'Sling',d:'Rapid stones with no charging. Tap fast, or hold attack to keep slinging.'}]},
  necro:{base:'pyro',name:'Necromancer',hp:85,armor:0,dmg:14,spd:1.85,rollCd:64,spCd:420,special:'Soul Nova',
   desc:'A pale mage of the grave. Soul bolts that drain life from every kill, and a Soul Nova that heals him for each foe it touches.',
   weps:['Bone wand','Grave rod','Skull staff','Wraithwood staff','Soulfire staff','Staff of the Last Night'],
@@ -44,7 +44,15 @@ for(const[k,h]of Object.entries(NEWHEROES)){
 const ALTAS={};for(const h of Object.values(NEWHEROES))for(const a of h.alts)ALTAS[a.id]=a.as;
 {const _aa=applyAlt;applyAlt=function(p){if(p&&ALTAS[p.alt]){const q=Object.create(p);q.alt=ALTAS[p.alt];return _aa(q)}return _aa(p)}}
 {const _s=stats;stats=function(p){if(p&&ALTAS[p.alt]){const q=Object.create(p);q.alt=ALTAS[p.alt];const s=_s(q);return s}return _s(p)}}
-{const _art=altArt;altArt=function(g,id,P){return _art(g,ALTAS[id]||id,P)}}
+{const _art=altArt;altArt=function(g,id,P){if(id==='hjav')return javArt(g,P);if(id==='hsling')return slingArt(g,P);return _art(g,ALTAS[id]||id,P)}}
+/* the Huntress's finds in the hand, on the rack and on the ground. A thrown javelin leaves the hand empty until the next one is ready */
+const thrown=P=>P.aim!=null&&pl&&pl.state==='atk'&&pl.shot;
+function javArt(g,P){if(thrown(P)&&pl.t-pl.relT<14)return;g.save();g.translate(0,-(P.pull||0)*2.2);limb(g,[[0,-13],[0,16]],1.2,'#7a5630');
+  g.beginPath();g.moveTo(-1.9,15.4);g.lineTo(0,23);g.lineTo(1.9,15.4);g.lineTo(0,14);g.closePath();shape(g,lg(g,-1.9,0,1.9,0,'#8a94a4','#eef4fa','#7a8494'),.8);
+  g.fillStyle=C('#e8e0c8');g.fillRect(-1.1,-1.6,2.2,3.4);g.fillStyle=C('#4a7a9a');g.fillRect(-1,12.4,2,1.4);g.restore()}
+function slingArt(g,P){const go=thrown(P),w=P.aim!=null&&pl&&pl.state==='atk'&&!go;g.save();if(w)g.rotate(tk*1.3);const L=go?11:8.5;
+  g.strokeStyle=OUT;g.lineWidth=1.7;g.beginPath();g.moveTo(0,0);g.lineTo(-1.9,L);g.moveTo(0,0);if(go)g.quadraticCurveTo(3,5,5,8);else g.lineTo(1.9,L);g.stroke();g.strokeStyle=C('#c9b48a');g.lineWidth=.8;g.stroke();
+  g.beginPath();g.moveTo(-2.6,L-.6);g.quadraticCurveTo(0,L+3.6,2.6,L-.6);g.quadraticCurveTo(0,L+1,-2.6,L-.6);g.closePath();shape(g,C('#7a5630'),.8);if(!go){el(g,0,L-.2,1.8,1.7);shape(g,C('#a8a29a'),.7)}g.restore()}
 // families: the first-five weapon art for the new rigs (the old wrapper only knew the first five)
 for(const[k,h]of Object.entries(NEWHEROES)){const R=RIG[k],_w=R.wpn;if(!_w)continue;
   R.wpn=function(g,J,P){if(!ALTD||!AW[ALTD]||AW[ALTD].hero!==k)return _w.call(this,g,J,P);const ang=h.base==='ranger'?(P.aim??1.2):(P.wpn??1.9);inW(g,J.hF,ang,()=>altArt(g,ALTD,P))}}
