@@ -10,7 +10,7 @@ function tokenTick(e){
   if(idleSt(e.st))e.tok=false;
   if(teleOf(e)&&!e.tok){
     const busy=enemies.filter(q=>q!==e&&q.tok&&!q.dead&&!ET[q.k].isBoss).length;
-    if(busy>=tokenCap()||!onScreen(e,-4)){e.st='walk';e.t=0;e.pst='walk';e.cd=Math.max(e.cd||0,ri(18,36));e.wait=ri(40,80);return}
+    if(busy>=tokenCap()||!onScreen(e,-4)){e.st=e.k==='burrower'?'under':'walk';e.t=0;e.pst=e.st;e.cd=Math.max(e.cd||0,ri(18,36));e.wait=ri(40,80);return}
     e.tok=true;e.wait=0}
 }
 function waitTick(e){
@@ -31,7 +31,7 @@ function separate(){
       sepPush(a,-s*f);sepPush(b,s*f);
       if(ET[a.k].fly){a.vy-=.05;b.vy+=.05}}}
 }
-{const _ue=updEnemy;updEnemy=function(e){_ue(e);if(!e.dead&&!e.sleep&&!(e.stun>0)&&e.aggro)waitTick(e);if(!e.dead&&!ET[e.k].isBoss&&!(e.stun>0)&&Math.abs(e.vx)>12)e.vx=Math.sign(e.vx)*12}}
+{const _ue=updEnemy;updEnemy=function(e){const v0=e.vx,w=e.wait>0&&e.st==='walk'&&!ET[e.k].fly;_ue(e);if(!e.dead&&!e.sleep&&!(e.stun>0)&&e.aggro){if(w&&e.wait>0&&e.st==='walk'&&!e.hw)e.vx=v0;/* undo the step toward you, or the two cancel out and it marches on the spot */waitTick(e)}if(!e.dead&&!ET[e.k].isBoss&&!(e.stun>0)&&Math.abs(e.vx)>12)e.vx=Math.sign(e.vx)*12}}
 {const _up=updProj;updProj=function(){_up();if(mode==='play')separate()}}
 /* edge warnings for enemy shots and wind-ups just off-screen */
 function drawEdgeWarn(){
