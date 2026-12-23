@@ -136,18 +136,56 @@ if(typeof goCamp==='function'){const _g=goCamp;goCamp=function(){webMigAll();ret
   for(const T of H.t){const k=Math.floor((W.th[T[0]]||0)/4);if(k)WEBAP(T[3],s,k,acc)}
   WEBEND(s,acc);
   const c=CLS[p.cls];if(c){s.taken=Math.max(.4,s.taken==null?1:s.taken);s.spCd=Math.max(c.spCd*.3,s.spCd);s.rollCd=Math.max(c.rollCd*.35,s.rollCd);s.spd=Math.min(s.spd,c.spd*1.6)}s.hp=Math.max(20,s.hp);return s}}
+/* ---------- the screen: what you can pick (with your real numbers now and after), then what the web has given you ---------- */
+const wbSec=f=>+(f/60).toFixed(1)+' s',wbHide=s=>3+(s.cloud||0)+' s';
+/* a stat of the hero as a player reads it: [label, text]; the same text before and after means nothing changed */
+const WBROW={dmg:['Damage',s=>wpc(s.dmg)],crit:['Critical chance',s=>wpc(Math.min(1,s.crit))],spDmg:[c=>fam({cls:c})==='rogue'?'Strikes from hiding':wsp(c)+' damage',s=>wpc(s.spDmg)],armor:['Armor',s=>s.armor],hp:['Health',s=>s.hp],
+ taken:['Damage you take',s=>wpc(s.taken==null?1:s.taken)],life:['Health per kill',s=>s.life||0],spd:['Run speed',(s,c)=>wpc(s.spd/c.spd)],rollCd:['Roll recharge',s=>(s.rollCd/60).toFixed(2)+' s'],spCd:[c=>wsp(c)+' recharge',s=>wbSec(s.spCd)],
+ goldX:['Gold from foes',s=>wpc(s.goldX||1)],flaskX:['Health from a flask',s=>wpc(Math.min(1,.45*(s.flaskX||1)))],parryX:['Parry window',s=>wpc(Math.min(2,s.parryX||1))],pierce:['Extra foes an arrow hits',s=>s.pierce||0],arrows:['Extra arrows',s=>s.arrows||0],
+ radius:['Blast size',s=>wpc(s.radius||1)],back:['Backstab damage',s=>wpc(s.back||1.75)],cloud:['Time hidden',wbHide],rage:['Extra damage per Rage',s=>'+'+(100*(s.rage||0)).toFixed(1)+'%'],
+ faithNeed:['Hits for a Smite',s=>Math.max(3,s.faithNeed||8)],smiteX:['Smite damage',s=>wpc(s.smiteX||1)],groundX:['Consecrated Ground',s=>wpc(s.groundX||1)],markX:["Hunter's Mark bonus",s=>'+'+wpc(s.markX||.35)],snares:['Snares',s=>s.snares||2],barbs:['Snare damage',s=>wpc(s.barbs||1)],
+ thrill:['Recharge from a marked kill',s=>wpc(Math.min(.9,s.thrill||.3))],legion:['Servants at a time',s=>s.legion||3],boneHp:['Servant health',s=>wpc(s.boneHp||1)],boneT:['Servant time',s=>(s.boneT||14)+' s'],
+ fangX:['Beast damage',s=>wpc(s.fangX||1)],bondX:['Bond gain',s=>wpc(s.bondX||1)],frenzyT:['Frenzy time',s=>(s.frenzyT||8)+' s'],beastHp:['Beast health',s=>wpc(s.beastHp||1)],recallX:['Fallen beast returns in',s=>+(18/(s.recallX||1)).toFixed(1)+' s']};
+/* this hero's stats with these ranks: in a run with its boons and finds, in camp as it would start one */
+function webStats(R){if(tt!==pl||mode!=='play'){const q=newPlayer(tt.cls);q.ranks=R;return stats(q)}const q=Object.create(pl);q.ranks=R;return stats(q)}
+const WBLOW=new Set(['taken','rollCd','spCd','faithNeed','recallX']);// less is better
+function webDiff(cls,A,B){const c=CLS[cls],L=[];for(const k in WBROW){const[l,f]=WBROW[k],a=String(f(A,c)),b=String(f(B,c));if(a!==b)L.push([typeof l==='function'?l(cls):l,a,b,WBLOW.has(k)?parseFloat(b)>parseFloat(a):parseFloat(b)<parseFloat(a)])}return L}
+/* "Damage 100% to 103%", with the word worse when it is */
+function webLines(el,D){for(const[l,a,z,bad]of D){const r=document.createElement('span'),i=document.createElement('i'),b=document.createElement('b');i.textContent=a;b.textContent=z+(bad?' (worse)':'');if(bad)b.className='bad';r.append(l+' ',i,' to ',b);el.append(r)}return el}
+let webAt=0,webOpen='';// the theme whose skills are listed
+{const _ot=openTree;openTree=function(){webOpen='';return _ot.apply(this,arguments)}}
 {const _bt=buildTree;buildTree=function(){_bt();const box=$('tree').querySelector('.tbox');if(!box||!tt||!TREE[tt.cls])return;
-  webMig(tt.ranks,tt);const R=tt.ranks,W=webState(tt.cls,R),E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-  const old=box.querySelector('.tcols');if(old)old.style.display='none';const hn=box.querySelector('.thint');if(hn)hn.textContent='Each point picks one skill in your web. Kill foes to earn XP and level up.';const sec=E('section','webbox'),h=E('h3',null,'The Endless Web');h.style.color='#f0d090';
-  sec.append(h,E('p','webnote','Your skill tree never ends. Each step offers three skills from three different themes; pick one and the web grows. Every 4 skills of a theme add a bonus on top. Every tenth step offers a keystone with a price.'));
-  const th=E('div','webth');for(const T of WEBC[tt.cls].t){const n=W.th[T[0]]||0,s=E('span','webt',`${T[0]} ${n}, every 4: ${webDesc(T[3],tt.cls).replace(/\.$/,'')}`+(n>=4?` (x${Math.floor(n/4)} now)`:''));s.style.borderColor=T[1];s.style.color=T[1];th.append(s)}
+  webMig(tt.ranks,tt);const cls=tt.cls,R=tt.ranks,W=webState(cls,R),H=WEBC[cls]||WEBC.knight,E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+  box.querySelector('.tcols')?.remove();box.querySelector('.thint')?.remove();
+  const hs=box.querySelector('.thead span'),pb=E('b',null,tt.pts);if(hs)hs.replaceChildren('Level '+tt.lvl+', ',pb,tt.pts===1?' skill point':' skill points');
+  const redo=sel=>{const y=box.scrollTop;buildTree();const b=$('tree').querySelector('.tbox');$('tree').querySelector(sel)?.focus({preventScroll:true});if(b)b.scrollTop=y;return b};
+  const sec=E('section','webbox');sec.append(E('h3',null,'The Endless Web'));if(W.picks.length<8)sec.append(E('p','webnote','One skill point buys one of these three skills. Then three new ones appear, and it never ends. Each hero has a web of their own.'));
+  const cur=[0,1,2].map(o=>webNode(cls,W.step,o,W.owned,W.G)),kd=cur.some(n=>n.kind==='key')?'Keystones: a big boost with a downside. ':cur.some(n=>n.kind==='unlock')?'One of these teaches you something new. ':cur[0].kind==='notable'?'Stronger skills this time. ':'';
+  const xp=`Slay foes to level up: ${need(tt.lvl)-tt.xp} XP to go for the next point.`;
+  sec.append(E('h4',null,`Skill ${W.step}. ${kd}${tt.pts>0?'Pick one for 1 point.':''}`));if(tt.pts<1)sec.append(E('p','webnote webno',xp));
+  const row=E('div','webrow'),A=webStats(R);
+  cur.forEach((n,o)=>{const b=E('button','node webch'+(tt.pts>0?' av':' off')),ic=E('span','ic',inputMode==='kb'?o+1:n.kind==='key'?'K':n.kind==='unlock'?'S':n.kind==='notable'?'++':'+');ic.style.borderColor=ic.style.color=n.col;b.style.setProperty('--c',n.col);
+    const pp=E('span','pp',n.theme+(n.kind==='key'?'':n.kind==='unlock'?' skill':', you have '+(W.th[n.theme]||0)));pp.style.color=n.col;b.append(ic,E('b',null,n.n),pp,E('small',null,n.d));
+    const D=webDiff(cls,A,webStats({...R,['wb'+W.step]:o+1})),dl=webLines(E('span','webd'),D);
+    if(!D.length&&n.kind!=='unlock')dl.append(E('span',null,'Already full: your other gear and boons give this'));if(dl.firstChild)b.append(dl);
+    b.setAttribute('aria-disabled',tt.pts<1);
+    b.onclick=()=>{if(tt.pts<1){sfx('deny');return}const now=performance.now();if(now-webAt<250)return;webAt=now;/* a double click buys one */R['wb'+W.step]=o+1;tt.pts--;if(tt===pl){restat();syncPl();toast(n.n,'Skill learned')}else saveGame();sfx('level');redo(`.webch:nth-child(${o+1})`)};
+    row.append(b)});
+  sec.append(row);
+  // what you have: the sum, then the themes (press one to read its skills)
+  if(W.picks.length){const base={wbm:1},D=webDiff(cls,webStats(base),A);sec.append(E('h4',null,`What your ${W.picks.length} ${W.picks.length===1?'skill has':'skills have'} given you`));
+    sec.append(webLines(E('div','webd websum'),D))}
+  sec.append(E('h4',null,'Your themes: every 4 skills of one theme give its bonus again'));
+  const th=E('div','webth'),big=W.picks.filter(n=>n.kind==='key'||n.kind==='unlock');
+  const card=(id,col,nm,t)=>{const b=E('button','webt'+(webOpen===id?' on':''));b.dataset.th=id;b.style.setProperty('--c',col);b.append(E('b',null,nm),E('small',null,t));b.setAttribute('aria-expanded',webOpen===id);
+    b.onclick=()=>{webOpen=webOpen===id?'':id;redo(`.webt[data-th="${id}"]`);$('tree').querySelector('.weblist')?.scrollIntoView({block:'nearest'})};th.append(b)};
+  for(const T of H.t){const n=W.th[T[0]]||0,k=Math.floor(n/4);card(T[0],T[1],`${T[0]}: ${n} ${n===1?'skill':'skills'}`,`${4-n%4} more for: ${webDesc(T[3],cls,1)}${k?` (you have it ${k===1?'once':k===2?'twice':k+' times'})`:''}`)}
+  if(big.length)card('*','#f0d090',`Special skills: ${big.length}`,big.map(n=>n.n).join(', '));
   sec.append(th);
-  const done=E('div','webdone');const last=W.picks.slice(-6);if(W.picks.length>6)done.append(E('small',null,`${W.picks.length-6} earlier skills `));
-  last.forEach(n=>{const c=E('span','webp',n.n);c.style.color=n.col;c.title=n.d;done.append(c)});sec.append(done);
-  sec.append(E('h4',null,`Step ${W.step}${W.step%10===0?' (keystone)':W.step%10===5?' (signature skill offered)':W.step%5===0?' (notable)':''}: choose one`));
-  const row=E('div','webrow');
-  for(let o=0;o<3;o++){const n=webNode(tt.cls,W.step,o,W.owned,W.G),b=E('button','node'+(tt.pts>0?' av':' lock')),ic=E('span','ic',n.kind==='key'?'K':n.kind==='unlock'?'S':n.kind==='notable'?'N':'+');ic.style.borderColor=n.col;ic.style.color=n.col;
-    const nb=E('b',null,n.n),ds=E('small',null,n.d),pp=E('span','pp',n.theme+(n.kind==='minor'?'':' '+n.kind));pp.style.color=n.col;b.append(ic,nb,ds,pp);
-    b.onclick=()=>{if(tt.pts<1)return;R['wb'+W.step]=o+1;tt.pts--;if(tt===pl){restat();syncPl();toast(n.n,'Web grows')}else saveGame();const sy=($('tree').querySelector('.tbox')||{}).scrollTop||0;buildTree();const nb2=$('tree').querySelector('.tbox');if(nb2)nb2.scrollTop=sy};
-    row.append(b)}
-  sec.append(row);box.insertBefore(sec,box.querySelector('.thint'))}}
+  if(webOpen){const L=(webOpen==='*'?big:W.picks.filter(n=>n.theme===webOpen&&n.kind!=='key'&&n.kind!=='unlock')).slice().reverse(),ul=E('div','weblist');
+    for(const n of L.slice(0,12)){const p=E('p');p.append(E('b',null,n.n),' '+n.d);ul.append(p)}
+    if(!L.length)ul.append(E('p',null,'No skills of this theme yet.'));if(L.length>12)ul.append(E('p',null,`And ${L.length-12} older ones.`));sec.append(ul)}
+  if(tt.pts>0)sec.append(E('p','webnote webxp',xp));box.append(sec)}}
+/* on the keyboard: 1, 2 and 3 pick like the boon cards, the arrows move, Enter or Space presses */
+addEventListener('keydown',e=>{if(!treeOpen||e.ctrlKey||e.metaKey||e.altKey||setOpen)return;const T=$('tree'),i=['1','2','3'].indexOf(e.key),ar={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key],f=document.activeElement,go=(e.key==='Enter'||e.key===' ')&&T.contains(f)&&f.tagName==='BUTTON';
+  if(i<0&&!ar&&!go)return;e.preventDefault();e.stopImmediatePropagation();if(ar)return padFocus(T,...ar);if(!e.repeat)(go?f:T.querySelectorAll('.webch')[i])?.click()},true);
