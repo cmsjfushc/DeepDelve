@@ -17,7 +17,7 @@ const isMine=p=>!PLAYERS.length||p===PLAYERS[0]&&MP.kind!=='client'||(isClient()
 {const _s=syncPl;syncPl=function(){if(!isMine(pl))return;return _s()}}
 
 /* ---------- hero records: a client's hero is built from that client's save ---------- */
-function heroRec(cls){const c=save.cls[cls]||{};return{lvl:c.lvl||1,xp:c.xp||0,pts:c.pts||0,ranks:c.ranks||{},wep:c.wep||0,armor:save.armor||0,belt:save.belt||0,forge:save.forge||{},meta:save.meta||{},keep:((save.keep||{})[cls]||[]).slice(-40),bk:cls==='tamer'&&typeof tsave==='function'?tsave().beast:undefined}}
+function heroRec(cls){const c=save.cls[cls]||{};return{lvl:c.lvl||1,xp:c.xp||0,pts:c.pts||0,ranks:c.ranks||{},wep:c.wep||0,armor:save.armor||0,belt:save.belt||0,forge:save.forge||{},meta:save.meta||{},keep:keepList(cls).slice(-40),bk:cls==='tamer'&&typeof tsave==='function'?tsave().beast:undefined}}
 {const _mi=myHeroInfo;myHeroInfo=function(cls){const o=_mi(cls);o.rec=heroRec(cls);return o}}
 {const _up=MPH.up;MPH.up=(L,m)=>{_up(L,m);if(NET.role==='host'&&LOBBY&&m.rec){const p=LOBBY.players.find(q=>q.lid===L.id);if(p)p.rec=m.rec}}}
 {const _hi=MPH.hi;MPH.hi=(L,m)=>{_hi(L,m);if(LOBBY){const p=LOBBY.players.find(q=>q.lid===L.id);if(p)p.rec=m.rec||null}}}
@@ -170,7 +170,7 @@ function clientTick(){
   if(mode==='play'&&pl.state!=='cine'&&pl.state!=='dead'&&!pl.down&&ONL.lvlDepth===depth)predict(f,false);
   updParts();
   {const cb=relayOn()?.12:MPF.correctBlend;ONL.cox*=1-cb;ONL.coy*=1-cb}if(Math.abs(ONL.cox)<.05)ONL.cox=0;if(Math.abs(ONL.coy)<.05)ONL.coy=0;
-  cam.look=appr(cam.look,pl.face*34,1.2);
+  cam.look=appr(cam.look,pl.face*(pl.spr>30?80:34),pl.spr>30?2.4:1.2);
   const fo=pl.spec?PLAYERS.filter(p=>!p.spec)[0]||pl:pl;// spectators watch the fight
   let tx=clamp(fo.x+5+cam.look-VW/2,0,LW*TS-VW),ty=clamp(fo.y+10-VH*.56,0,LH*TS-VH);
   if(bi&&bi.t>36&&bi.t<215&&boss){tx=clamp(boss.x+boss.w/2-VW/2,0,LW*TS-VW);ty=clamp(boss.y+boss.h/2-VH*.55,0,LH*TS-VH)}

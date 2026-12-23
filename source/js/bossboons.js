@@ -128,6 +128,8 @@ let CHESTPICK=null;
 /* ---------- boons are kept: each hero keeps the boons it found (not pacts), from run to run ----------
    Saved at the end of each floor and each run, given back when a run starts. Not in daily runs or duels. */
 const keepable=id=>{const c=CARD[id];return c&&c.t!=='pact'&&c.t!=='curse'&&!(typeof COCARDS!=='undefined'&&COCARDS.includes(c))};
+/* a hero's kept boons, the ones that come along last: those chosen in camp (save.keepSel, js/boonkit.js), then the newest */
+function keepList(cls){const L=((save.keep&&save.keep[cls])||[]).filter(id=>CARD[id]),S=((save.keepSel&&save.keepSel[cls])||[]).filter(id=>L.includes(id));return L.filter(id=>!S.includes(id)).concat(S)}
 function keepBoons(){if(!pl||!save||daily||(typeof duelOn==='function'&&duelOn())||(typeof training!=='undefined'&&training))return;
   const k=save.keep||(save.keep={}),had=k[pl.cls]||[],now=pl.cards.filter(id=>keepable(id)&&id!==pl.prep);
   k[pl.cls]=[...new Set([...had,...now])];saveGame()}
@@ -135,7 +137,7 @@ function keepBoons(){if(!pl||!save||daily||(typeof duelOn==='function'&&duelOn()
 {const _er=endRun;endRun=function(won){keepBoons();return _er.apply(this,arguments)}}
 {const _sr=startRun;startRun=function(cls,fl,dly){const r=_sr.apply(this,arguments);
   if(!pl||dly||RUNCONT||(typeof duelOn==='function'&&duelOn())||(typeof training!=='undefined'&&training))return r;
-  const L=((save.keep&&save.keep[pl.cls])||[]).filter(id=>CARD[id]&&!pl.cards.includes(id)).slice(-BOONSTART);// room is left under the cap for new finds
+  const L=keepList(pl.cls).filter(id=>!pl.cards.includes(id)).slice(-BOONSTART);// room is left under the cap for new finds
   if(L.length){for(const id of L){pl.cards.push(id);CARD[id].once?.(pl)}restat();pl.hp=pl.max;
     setTimeout(()=>toast(L.length+' boon'+(L.length>1?'s':'')+' kept','They came with you from your last runs'),900)}
   return r}}
@@ -181,10 +183,11 @@ addEventListener('focusin',()=>{if(boonUp()&&inputMode==='pad')pickHush()}); // 
 // the pause screen counts them and lets you drop one (click twice)
 {const _pe=pauseExtras;pauseExtras=function(){const out=_pe();try{const w=out[0];if(!w||!w.classList.contains('pcards')||!pl||!pl.cards)return out;
   const h=w.querySelector('h3');if(h)h.textContent='Boons this run ('+pl.cards.length+'/'+BOONCAP+')';
-  if(MP.kind||(typeof NET!=='undefined'&&NET.role)||(typeof duelOn==='function'&&duelOn()))return out;
+  if(MP.kind==='local'||(typeof duelOn==='function'&&duelOn()))return out;
   const chips=[...w.querySelectorAll('.pchip')],ids=[...pl.cards];
-  chips.forEach((s,i)=>{const id=ids[i];if(!id)return;s.style.cursor='pointer';s.setAttribute('role','button');s.tabIndex=0;let armed=false;
-    const go=()=>{if(armed&&performance.now()-armed<400)return;if(!armed){armed=performance.now();s.classList.add('arm');s.title='Choose it again to drop this boon';const b=s.querySelector('i');if(b)b.textContent='Choose it again to drop this boon for good.';return}
+  chips.forEach((s,i)=>{const id=ids[i];if(!id)return;s.style.cursor='pointer';s.setAttribute('role','button');s.tabIndex=0;const dl=cEl('em','pdrop','Drop');s.append(dl);let armed=false;
+    const go=()=>{if(armed&&performance.now()-armed<400)return;if(!armed){armed=performance.now();s.classList.add('arm');s.title='Choose it again to drop this boon';dl.textContent='Drop for good?';return}
+      if(typeof isClient==='function'&&isClient())netSend(netHostLink(),{t:'dropb',id});
       dropBoon(id);toast('Dropped',CARD[id].n);buildPause()};
     s.onclick=go;s.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
-  w.append(live(cEl('p','psub'),()=>onPad()?`Press ${padName(0)} on a boon twice to drop it.`:(onTouch()?'Tap':'Click')+' a boon twice to drop it.'))}catch(e){}return out}}
+  w.append(live(cEl('p','psub'),()=>onPad()?`Press ${padName(0)} on a boon twice to drop it for good.`:(onTouch()?'Tap':'Click')+' a boon twice to drop it for good.'))}catch(e){}return out}}

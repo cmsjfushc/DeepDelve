@@ -1,3 +1,12 @@
+# Deepdelve v5.6 patch notes: fewer foes, harder fights
+
+- Floors have far fewer foes, but each one is much tougher, hits harder and attacks sooner. They pay more gold and experience to match.
+- Sprint: keep running and your hero speeds up to almost twice as fast. Attacking, being hit or a boss fight ends it.
+- Choose which 10 of your kept boons come with you (camp, next to your boons).
+- Boon offers show when a boon fits the ones you carry, and how many of 15 you have.
+- Drop a boon at any time from the pause screen, now in online co-op too.
+- Ember Shards: from floor 11, each of the camp folk sells an upgrade you can buy up to 20 times.
+
 # Deepdelve v5.5 patch notes: a pass over everything
 
 ### Fixes

@@ -80,9 +80,13 @@ function updatePlayer(){
   if(p.sb&&p.scd===0&&(p.state==='normal'||p.state==='atk'))startSpecial();
   else if(p.sb===5&&p.scd>0)toast(CLS[p.cls].special+' recharging');
   if(p.state==='atk'&&p.fb&&p.pot>0&&p.hp<p.max&&atkPhase(p)==='rec')p.state='normal';/* a flask cuts the end of a swing short */
+  /* sprint: keep running one way for less than half a second and the hero breaks into a sprint, almost twice as fast.
+     A swing, a blow, turning round or a boss fight ends it; bumping into a step only slows it, so a jump carries straight on. Never in duels. */
+  if(p.state!=='roll')p.spr=p.state==='normal'&&dir&&(!p.spr||dir===p.face)&&!(boss&&boss.aggro&&!boss.dead)&&!duelOn()?Math.min(p.hw?24:60,(p.spr||0)+1):0;
   if(p.state==='normal'){
     if(dir)p.face=dir;
-    if(dir)p.vx=appr(p.vx,dir*s.spd*(p.rush>0?1.4:1),p.onGround?.34:.22);else p.vx=appr(p.vx,0,p.onGround?.42:.1);
+    const spr=1+.9*clamp((p.spr-24)/18,0,1);if(spr>1.5&&tk%5===0&&!ONL.replay)ghosts.push({x:p.x,y:p.y,face:p.face,P:heroPose(p,0),life:6,c:'rgba(235,205,140,1)'});
+    if(dir)p.vx=appr(p.vx,dir*Math.min(Math.max(5.5,s.spd),s.spd*(p.rush>0?1.4:1)*spr),p.onGround?.34:.22);else p.vx=appr(p.vx,0,p.onGround?.42:Math.abs(p.vx)>s.spd?.3:.1);/* letting go in the air brakes a sprint, so it doesn't carry you into a pit */
     if(p.fb&&p.pot>0&&p.hp<p.max){p.pot--;if(RS){RS.flasks++;if(boss&&boss.aggro&&!boss.dead)RS.bossFlask=1}p.state='drink';p.t=0;p.fb=0;stsCleanse()}
     else if(p.ab&&!p.onGround&&held.D)startDstab(p);
     else if(p.ab)startAttack(0);

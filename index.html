@@ -305,7 +305,7 @@ button.mcard b{font:500 18px/1.15 var(--ui);color:var(--ink)}
 .pbox.bswap{grid-template-columns:minmax(0,1fr);justify-items:center;max-width:100%}.pbox.bswap .srow{display:grid;align-items:stretch;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px;width:min(1040px,88vw);max-width:100%;box-sizing:border-box;max-height:46vh;overflow:auto;padding:3px;grid-auto-rows:max-content}
 .sboon{display:grid;grid-template-columns:1fr auto;gap:1px 8px;align-content:start;text-align:left;padding:8px 10px;min-height:44px;background:var(--p2);border:1px solid var(--ln2);border-left:3px solid rgb(var(--g));border-radius:4px;cursor:pointer}
 .sboon b{text-align:left}.sboon span{grid-column:1/-1;text-align:left;color:var(--mute);font-size:13px}.sboon:hover,.sboon:focus{outline:2px solid rgb(var(--g));outline-offset:0}.sboon.sel{outline:3px solid var(--ember);background:var(--p1)}.sboon.sel b::after{content:' (drop)';color:var(--ember)}
-.bswap .crow2 .go{min-height:44px}.bswap .go:disabled{opacity:.55;cursor:default}
+.bswap .crow2 .go{min-height:44px}.keepb.sel{outline-color:var(--acc)}.keepb.sel b::after{content:' (coming)'!important;color:var(--acc)}.kchoose{min-height:44px;flex-basis:100%}.cfit{color:#f0c85a;font:500 14px/1.3 var(--ui)}.pdrop{font-style:normal;font-weight:500;color:var(--ink);text-decoration:underline;margin-top:3px}.pchip.arm .pdrop{color:var(--ember)}.bswap .go:disabled{opacity:.55;cursor:default}
 @media(max-height:500px) and (orientation:landscape){.pbox.bswap{gap:5px}.bswap .psub,.bswap h2{display:none}.snew{padding:4px 14px}}
 .rchip{display:grid!important;grid-template-columns:28px 1fr;column-gap:6px;align-items:center}.rchip canvas{grid-row:span 2;width:28px;height:28px}
 .mshop{max-width:96%}.mshop .crow{gap:10px;flex-wrap:nowrap;max-width:100%}#pick .mshop .ware{min-width:0;flex:0 1 176px;padding-left:8px!important;padding-right:8px!important}@media(max-width:900px){.mshop .crow{flex-wrap:wrap}#pick .mshop .ware{flex:0 1 150px;min-height:0}}.mshop h2{font-size:clamp(28px,4vw,44px)}
@@ -1701,8 +1701,8 @@ const SLOT=1;try{const o=+localStorage.getItem('deepdelve-slot')||1;
 const parseSave=t=>{let s=null;try{s=JSON.parse(t)}catch(e){}return s&&typeof s==='object'&&!Array.isArray(s)&&(s.cls||s.runs>0||s.gold>0)?s:null};
 const whole=(v,d=0,hi=1e12)=>{v=Math.floor(+v);return v>=0?Math.min(v,hi):d};
 function fixSave(s){for(const k of['gold','armor','belt','runs'])s[k]=whole(s[k]);for(const k of['crewId','eliteKills','evDone','hired','hollowKills','kingSlain','miniKills','rushWins','secrets','shards','crypt','trueEnd'])if(k in s)s[k]=whole(s[k]);if('t'in s)s.t=whole(s.t,0,8e15);
-  for(const k of['ach','altU','cos','cosSel','cp','daily','duel','forge','heatWins','kc','keep','lock','lore','mast','meta','relicsSeen','run','seen','sigils','tamer','tut','week'])if(k in s&&(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k])))delete s[k];
-  for(const k of['crew','crewSel','heat','hist'])if(k in s&&!Array.isArray(s[k]))delete s[k];if(s.crew)s.crew=s.crew.filter(m=>m&&m.id);for(const k in s.keep||{})if(!Array.isArray(s.keep[k]))delete s.keep[k];
+  for(const k of['ach','altU','cos','cosSel','cp','daily','duel','forge','heatWins','kc','keep','keepSel','lock','lore','mast','meta','relicsSeen','run','seen','sigils','tamer','tut','week'])if(k in s&&(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k])))delete s[k];
+  for(const k of['crew','crewSel','heat','hist'])if(k in s&&!Array.isArray(s[k]))delete s[k];if(s.crew)s.crew=s.crew.filter(m=>m&&m.id);for(const q of['keep','keepSel'])for(const k in s[q]||{})if(!Array.isArray(s[q][k]))delete s[q][k];
   if('diff'in s&&!DIFF_OK(s.diff))delete s.diff;if(s.lock&&!DIFF_OK(s.lock.diff))s.lock.diff=s.diff??1;
   if(!s.cls||typeof s.cls!=='object'||Array.isArray(s.cls))s.cls={};
   for(const k of Object.keys(s.cls)){const c=s.cls[k];if(!c||typeof c!=='object'){delete s.cls[k];continue}c.cls=k;c.lvl=Math.max(1,whole(c.lvl,1,9999));c.xp=whole(c.xp);c.pts=whole(c.pts,0,9999);c.wep=whole(c.wep,0,99);if(!c.ranks||typeof c.ranks!=='object')c.ranks={}}return s}
@@ -2485,9 +2485,13 @@ function updatePlayer(){
   if(p.sb&&p.scd===0&&(p.state==='normal'||p.state==='atk'))startSpecial();
   else if(p.sb===5&&p.scd>0)toast(CLS[p.cls].special+' recharging');
   if(p.state==='atk'&&p.fb&&p.pot>0&&p.hp<p.max&&atkPhase(p)==='rec')p.state='normal';/* a flask cuts the end of a swing short */
+  /* sprint: keep running one way for less than half a second and the hero breaks into a sprint, almost twice as fast.
+     A swing, a blow, turning round or a boss fight ends it; bumping into a step only slows it, so a jump carries straight on. Never in duels. */
+  if(p.state!=='roll')p.spr=p.state==='normal'&&dir&&(!p.spr||dir===p.face)&&!(boss&&boss.aggro&&!boss.dead)&&!duelOn()?Math.min(p.hw?24:60,(p.spr||0)+1):0;
   if(p.state==='normal'){
     if(dir)p.face=dir;
-    if(dir)p.vx=appr(p.vx,dir*s.spd*(p.rush>0?1.4:1),p.onGround?.34:.22);else p.vx=appr(p.vx,0,p.onGround?.42:.1);
+    const spr=1+.9*clamp((p.spr-24)/18,0,1);if(spr>1.5&&tk%5===0&&!ONL.replay)ghosts.push({x:p.x,y:p.y,face:p.face,P:heroPose(p,0),life:6,c:'rgba(235,205,140,1)'});
+    if(dir)p.vx=appr(p.vx,dir*Math.min(Math.max(5.5,s.spd),s.spd*(p.rush>0?1.4:1)*spr),p.onGround?.34:.22);else p.vx=appr(p.vx,0,p.onGround?.42:Math.abs(p.vx)>s.spd?.3:.1);/* letting go in the air brakes a sprint, so it doesn't carry you into a pit */
     if(p.fb&&p.pot>0&&p.hp<p.max){p.pot--;if(RS){RS.flasks++;if(boss&&boss.aggro&&!boss.dead)RS.bossFlask=1}p.state='drink';p.t=0;p.fb=0;stsCleanse()}
     else if(p.ab&&!p.onGround&&held.D)startDstab(p);
     else if(p.ab)startAttack(0);
@@ -5531,7 +5535,7 @@ function tick(){
     if(mode==='play'&&RS)RS.t++;
   }
   updParts();
-  cam.look=appr(cam.look,pl.face*34,1.2);
+  cam.look=appr(cam.look,pl.face*(pl.spr>30?80:34),pl.spr>30?2.4:1.2);
   let tx=clamp(pl.x+5+cam.look-VW/2,0,LW*TS-VW),ty=clamp(pl.y+10-VH*.56,0,LH*TS-VH);
   if(bi&&bi.t>36&&bi.t<215){tx=clamp(boss.x+boss.w/2-VW/2,0,LW*TS-VW);ty=clamp(boss.y+boss.h/2-VH*.55,0,LH*TS-VH)}
   else if(ARN&&boss&&!boss.dead&&boss.aggro){tx=clamp((pl.x+boss.x+boss.w/2)/2-VW/2,ARN.l-TS*3,LW*TS-VW)}
@@ -5686,7 +5690,7 @@ function renderIntro(){
   const fo=it.i===STORY.length-1?0:0;X.fillStyle=`rgba(0,0,0,${1-fi+fo})`;X.fillRect(0,0,cv.width,cv.height);
 }
 /* ---------- title menu ---------- */
-const DD_VERSION='5.5';
+const DD_VERSION='5.6';
 {const d=document.createElement('div');d.id='title';d.className='over';$('stage').append(d)}
 function buildTitle(){
   const box=document.createElement('div');box.className='tmenu';const fresh=typeof choosing!=='undefined'&&choosing;
@@ -9082,7 +9086,7 @@ const MPF={
   timeoutMs:8000,     // ms without any message before a peer counts as gone
   correctSnap:48,     // px: own-hero error above this snaps instead of blending
   correctBlend:.25,   // share of a small own-hero error corrected per frame
-  version:'5.5',      // must match between host and client
+  version:'5.6',      // must match between host and client
   /* ---------- couch co-op ---------- */
   maxPlayers:4,
   leash:VW*.78,       // px: heroes further apart than this get pulled back towards the group
@@ -9822,7 +9826,7 @@ const isMine=p=>!PLAYERS.length||p===PLAYERS[0]&&MP.kind!=='client'||(isClient()
 {const _s=syncPl;syncPl=function(){if(!isMine(pl))return;return _s()}}
 
 /* ---------- hero records: a client's hero is built from that client's save ---------- */
-function heroRec(cls){const c=save.cls[cls]||{};return{lvl:c.lvl||1,xp:c.xp||0,pts:c.pts||0,ranks:c.ranks||{},wep:c.wep||0,armor:save.armor||0,belt:save.belt||0,forge:save.forge||{},meta:save.meta||{},keep:((save.keep||{})[cls]||[]).slice(-40),bk:cls==='tamer'&&typeof tsave==='function'?tsave().beast:undefined}}
+function heroRec(cls){const c=save.cls[cls]||{};return{lvl:c.lvl||1,xp:c.xp||0,pts:c.pts||0,ranks:c.ranks||{},wep:c.wep||0,armor:save.armor||0,belt:save.belt||0,forge:save.forge||{},meta:save.meta||{},keep:keepList(cls).slice(-40),bk:cls==='tamer'&&typeof tsave==='function'?tsave().beast:undefined}}
 {const _mi=myHeroInfo;myHeroInfo=function(cls){const o=_mi(cls);o.rec=heroRec(cls);return o}}
 {const _up=MPH.up;MPH.up=(L,m)=>{_up(L,m);if(NET.role==='host'&&LOBBY&&m.rec){const p=LOBBY.players.find(q=>q.lid===L.id);if(p)p.rec=m.rec}}}
 {const _hi=MPH.hi;MPH.hi=(L,m)=>{_hi(L,m);if(LOBBY){const p=LOBBY.players.find(q=>q.lid===L.id);if(p)p.rec=m.rec||null}}}
@@ -9975,7 +9979,7 @@ function clientTick(){
   if(mode==='play'&&pl.state!=='cine'&&pl.state!=='dead'&&!pl.down&&ONL.lvlDepth===depth)predict(f,false);
   updParts();
   {const cb=relayOn()?.12:MPF.correctBlend;ONL.cox*=1-cb;ONL.coy*=1-cb}if(Math.abs(ONL.cox)<.05)ONL.cox=0;if(Math.abs(ONL.coy)<.05)ONL.coy=0;
-  cam.look=appr(cam.look,pl.face*34,1.2);
+  cam.look=appr(cam.look,pl.face*(pl.spr>30?80:34),pl.spr>30?2.4:1.2);
   const fo=pl.spec?PLAYERS.filter(p=>!p.spec)[0]||pl:pl;// spectators watch the fight
   let tx=clamp(fo.x+5+cam.look-VW/2,0,LW*TS-VW),ty=clamp(fo.y+10-VH*.56,0,LH*TS-VH);
   if(bi&&bi.t>36&&bi.t<215&&boss){tx=clamp(boss.x+boss.w/2-VW/2,0,LW*TS-VW);ty=clamp(boss.y+boss.h/2-VH*.55,0,LH*TS-VH)}
@@ -11350,6 +11354,8 @@ let CHESTPICK=null;
 /* ---------- boons are kept: each hero keeps the boons it found (not pacts), from run to run ----------
    Saved at the end of each floor and each run, given back when a run starts. Not in daily runs or duels. */
 const keepable=id=>{const c=CARD[id];return c&&c.t!=='pact'&&c.t!=='curse'&&!(typeof COCARDS!=='undefined'&&COCARDS.includes(c))};
+/* a hero's kept boons, the ones that come along last: those chosen in camp (save.keepSel, js/boonkit.js), then the newest */
+function keepList(cls){const L=((save.keep&&save.keep[cls])||[]).filter(id=>CARD[id]),S=((save.keepSel&&save.keepSel[cls])||[]).filter(id=>L.includes(id));return L.filter(id=>!S.includes(id)).concat(S)}
 function keepBoons(){if(!pl||!save||daily||(typeof duelOn==='function'&&duelOn())||(typeof training!=='undefined'&&training))return;
   const k=save.keep||(save.keep={}),had=k[pl.cls]||[],now=pl.cards.filter(id=>keepable(id)&&id!==pl.prep);
   k[pl.cls]=[...new Set([...had,...now])];saveGame()}
@@ -11357,7 +11363,7 @@ function keepBoons(){if(!pl||!save||daily||(typeof duelOn==='function'&&duelOn()
 {const _er=endRun;endRun=function(won){keepBoons();return _er.apply(this,arguments)}}
 {const _sr=startRun;startRun=function(cls,fl,dly){const r=_sr.apply(this,arguments);
   if(!pl||dly||RUNCONT||(typeof duelOn==='function'&&duelOn())||(typeof training!=='undefined'&&training))return r;
-  const L=((save.keep&&save.keep[pl.cls])||[]).filter(id=>CARD[id]&&!pl.cards.includes(id)).slice(-BOONSTART);// room is left under the cap for new finds
+  const L=keepList(pl.cls).filter(id=>!pl.cards.includes(id)).slice(-BOONSTART);// room is left under the cap for new finds
   if(L.length){for(const id of L){pl.cards.push(id);CARD[id].once?.(pl)}restat();pl.hp=pl.max;
     setTimeout(()=>toast(L.length+' boon'+(L.length>1?'s':'')+' kept','They came with you from your last runs'),900)}
   return r}}
@@ -11403,13 +11409,14 @@ addEventListener('focusin',()=>{if(boonUp()&&inputMode==='pad')pickHush()}); // 
 // the pause screen counts them and lets you drop one (click twice)
 {const _pe=pauseExtras;pauseExtras=function(){const out=_pe();try{const w=out[0];if(!w||!w.classList.contains('pcards')||!pl||!pl.cards)return out;
   const h=w.querySelector('h3');if(h)h.textContent='Boons this run ('+pl.cards.length+'/'+BOONCAP+')';
-  if(MP.kind||(typeof NET!=='undefined'&&NET.role)||(typeof duelOn==='function'&&duelOn()))return out;
+  if(MP.kind==='local'||(typeof duelOn==='function'&&duelOn()))return out;
   const chips=[...w.querySelectorAll('.pchip')],ids=[...pl.cards];
-  chips.forEach((s,i)=>{const id=ids[i];if(!id)return;s.style.cursor='pointer';s.setAttribute('role','button');s.tabIndex=0;let armed=false;
-    const go=()=>{if(armed&&performance.now()-armed<400)return;if(!armed){armed=performance.now();s.classList.add('arm');s.title='Choose it again to drop this boon';const b=s.querySelector('i');if(b)b.textContent='Choose it again to drop this boon for good.';return}
+  chips.forEach((s,i)=>{const id=ids[i];if(!id)return;s.style.cursor='pointer';s.setAttribute('role','button');s.tabIndex=0;const dl=cEl('em','pdrop','Drop');s.append(dl);let armed=false;
+    const go=()=>{if(armed&&performance.now()-armed<400)return;if(!armed){armed=performance.now();s.classList.add('arm');s.title='Choose it again to drop this boon';dl.textContent='Drop for good?';return}
+      if(typeof isClient==='function'&&isClient())netSend(netHostLink(),{t:'dropb',id});
       dropBoon(id);toast('Dropped',CARD[id].n);buildPause()};
     s.onclick=go;s.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
-  w.append(live(cEl('p','psub'),()=>onPad()?`Press ${padName(0)} on a boon twice to drop it.`:(onTouch()?'Tap':'Click')+' a boon twice to drop it.'))}catch(e){}return out}}
+  w.append(live(cEl('p','psub'),()=>onPad()?`Press ${padName(0)} on a boon twice to drop it for good.`:(onTouch()?'Tap':'Click')+' a boon twice to drop it for good.'))}catch(e){}return out}}
 
 </script><script>/* js/wallfix.js */
 /* Deepdelve: foes never sit inside walls (a player report: "monsters are spawning inside walls and platforms").
@@ -16020,6 +16027,68 @@ const SIG_MV={};
 for(const nm of['damageEnemy','killEnemy'])try{const f=nm==='killEnemy'?killEnemy:damageEnemy,w=function(){
     if(!ALLYD||pl!==ALLYD)return f.apply(this,arguments);const d=pl;pl=ALLYR;try{return f.apply(this,arguments)}finally{pl=d}};
   if(nm==='killEnemy')killEnemy=w;else damageEnemy=w}catch(e){console.error(e)}
+
+</script><script>/* js/heavies.js */
+/* Deepdelve v5.6: fewer foes, each much harder (asked for by the owner). A floor keeps about half of its foes, and never more
+   than about 40 (floor 50 had 136). Those left have about twice the health, hit harder, stagger less and attack sooner.
+   Each pays for the ones that are gone (`e.pay`: gold and experience), so levels and gold come as fast as before.
+   Floors 1 and 2 change only a little: new players start there. Bosses, mini-bosses and sleepers are left alone. */
+const HVY={
+  keep:(n,d)=>d<3?Math.ceil(n*.75):Math.min(Math.ceil(n*.55),Math.round(12+.55*d)),
+  hp:d=>d<5?[1.2,1.35,1.6,1.8][d-1]:2+.4*Math.min(1,(d-5)/45),
+  dmg:d=>d<5?[1.05,1.15,1.25,1.35][d-1]:1.4+.1*Math.min(1,(d-5)/45)};
+function thinFoes(){
+  if(typeof training!=='undefined'&&training||typeof duelOn==='function'&&duelOn())return;
+  const ok=e=>e!==boss&&!ET[e.k].isBoss&&!e.mini&&!e.sleep&&!e.dead&&!e.hv,L=enemies.filter(ok).sort((a,b)=>a.x-b.x||a.id-b.id),n=L.length;if(!n)return;
+  const F=typeof inAbyss==='function'&&inAbyss()&&ABYF(depth),keep=Math.min(n,Math.round(HVY.keep(n,depth)*(F&&F.rule==='swarm'?1.3:1))),gone=new Set();
+  // take one of the closest pair each time (a plain foe before an elite), so what is left is spread over the floor. No dice: a saved floor comes back the same
+  while(L.length>keep){let b=1,g=1e9;for(let i=1;i<L.length;i++){const d=L[i].x-L[i-1].x;if(d<g){g=d;b=i}}if(L.length<2)b=0;
+    const i=b&&L[b].elN&&!L[b-1].elN?b-1:b;gone.add(L[i]);L.splice(i,1)}
+  enemies=enemies.filter(e=>!gone.has(e));const hp=HVY.hp(depth),dm=HVY.dmg(depth),pay=n/L.length;
+  for(const e of L){e.hv=1;e.pay=pay;e.max=e.hp=Math.round(e.max*hp);e.dmg=Math.round(e.dmg*dm);initPoise(e);e.pmax=Math.round(e.pmax*1.3);e.poise=e.pmax}}
+{const _gl=genLevel;genLevel=function(){const r=_gl.apply(this,arguments);thinFoes();return r}}
+{const _k=killEnemy;killEnemy=function(e){const was=e.dead;_k(e);if(was||!e.dead||!(e.pay>1)||!pl)return;const T=ET[e.k],m=e.pay-1;
+  dropCoins(e.x+e.w/2,e.y,Math.round(T.gold*m));gainXp(Math.round(T.xp*m))}}
+/* they recover a third faster between attacks (Swift elites are already quicker) */
+{const _t=tick;tick=function(){if(mode==='play'&&stop<=0&&tk%3===0&&!(typeof isClient==='function'&&isClient()))for(const e of enemies)if(e.hv&&e.aggro&&!e.dead&&e.cd>1&&!(e.stun>0)&&!(e.stag>0)&&!isEl(e,'swift'))e.cd--;return _t()}}
+/* the sprint itself is in player.js (p.spr); say so once per save */
+{const _sr=startRun;startRun=function(){const r=_sr.apply(this,arguments);if(!save.sprSeen&&!(typeof training!=='undefined'&&training)&&!(typeof duelOn==='function'&&duelOn())){save.sprSeen=1;saveGame();setTimeout(()=>{if(mode==='play')toast('Keep running to sprint','Attacking or being hit ends it')},7000)}return r}}
+
+</script><script>/* js/boonkit.js */
+/* Deepdelve v5.6: boons you choose. Which kept boons come along, a "fits your build" mark on offers, a plain Drop button on the
+   pause screen (co-op too), and Ember Shard upgrades that never run dry. */
+/* ---------- camp: which kept boons come along ---------- */
+let keepOpen=false;
+function openKeep(){keepOpen=true;const cls=selCls,el=$('pick'),box=cEl('div','pbox cpick bswap kpick'),all=keepList(cls),S=save.keepSel||(save.keepSel={});
+  const sel=new Set((S[cls]||[]).filter(id=>all.includes(id))),head=cEl('p','psub'),row=cEl('div','srow');
+  const say=()=>{const free=Math.min(all.length,BOONSTART)-sel.size;head.textContent=sel.size+' of '+BOONSTART+' chosen. '+(free>0?'Your newest boons fill the other '+(free>1?free+' places.':'place.'):'These come with you on your next run.')};
+  for(const id of [...all].reverse()){const c=CARD[id],b=cEl('button','sboon keepb rar-'+(c.r||'c'));b.append(cEl('b','',c.n),cEl('small','',(RAR[c.r]||RAR.c).n),cEl('span','',c.d));
+    const mark=()=>{b.classList.toggle('sel',sel.has(id));b.setAttribute('aria-pressed',sel.has(id))};mark();
+    b.onclick=()=>{if(sel.has(id))sel.delete(id);else if(sel.size>=BOONSTART){sfx('deny');head.textContent='You can bring '+BOONSTART+'. Take one off first.';return}else sel.add(id);S[cls]=[...sel];saveGame();sfx('pick');mark();say()};row.append(b)}
+  say();const ft=cEl('div','crow2');ft.append(mkBtn('Clear all','go alt',()=>{S[cls]=[];saveGame();openKeep()}),live(mkBtn('','go',closeKeep),()=>'Done'+kx(backKey())));
+  box.append(cEl('h2','','Boons to bring'),head,row,ft);el.replaceChildren(box);el.hidden=false;if(inputMode==='pad')row.querySelector('button')?.focus()}
+function closeKeep(){if(!keepOpen)return;keepOpen=false;$('pick').hidden=true;buildHub()}
+addEventListener('keydown',e=>{if(keepOpen&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();closeKeep()}},true);
+{const _pm=padMenu;padMenu=function(){if(keepOpen)return $('pick');return _pm()}}
+{const _sr=startRun;startRun=function(){keepOpen=false;return _sr.apply(this,arguments)}}
+{const _bh=buildHub;buildHub=function(){const r=_bh.apply(this,arguments);const dd=$('ov').querySelector('.kboons');
+  if(dd&&keepList(selCls).length>BOONSTART&&!dd.querySelector('.kchoose'))dd.prepend(mkBtn('Choose the '+BOONSTART+' you bring','go alt kchoose',openKeep));return r}}
+/* ---------- offers: does this boon go with the ones you carry? ---------- */
+const FITS=[['burning',/\bburn|flame|\bfire|ember/i],['bleeding',/bleed/i],['poison',/poison|venom/i],['frost',/chill|frost|freez|frozen/i],['lightning',/lightning|thunder/i],['roll',/\broll|dodge/i],['critical hit',/critical/i],['parry',/parr(y|ies)|block/i],
+  ['special',/\bspecial\b/i],['flask',/flask/i],['jump',/\bjump|in the air|airborne/i],['combo',/combo|finisher|(third|fourth|fifth|seventh|tenth) hit/i],['low health',/health is below|below (half|a third|a quarter)/i],['armour',/armour/i],['kill',/\bkill|\bslay|slain/i],['gold',/\bgold\b|coins/i],['run speed',/run speed/i],['companion',/servant|recruit|companion|\bbeast\b/i]];
+function boonFit(c,own){let best=null;for(const[n,re]of FITS){if(!re.test(c.d||''))continue;const k=own.filter(id=>id!==c.id&&CARD[id]&&re.test(CARD[id].d||'')).length;if(k>=2&&(!best||k>best[1]))best=[n,k]}return best}
+new MutationObserver(()=>{if(!picking||!pl)return;const row=$('pick').querySelector('.cpick .crow');if(!row||row.dataset.fit)return;row.dataset.fit=1;const own=pl.cards||[];
+  [...row.children].forEach((b,i)=>{const c=picking.offer[i],f=c&&boonFit(c,own);if(f){const s=cEl('span','cfit','Fits your '+f[1]+' '+f[0]+' boons');b.querySelector('.cdesc')?.after(s)}});
+  const sub=$('pick').querySelector('.psub');if(sub&&!(typeof duelOn==='function'&&duelOn())){const n=own.length;sub.textContent+=' You carry '+n+' of '+BOONCAP+(n>=BOONCAP?(MP.kind?': your oldest one makes room. To choose, drop one from the pause screen.':', so you will choose one to drop.'):'.')}
+}).observe($('pick'),{childList:true,attributes:true,attributeFilter:['hidden']});
+/* ---------- co-op: a guest drops a boon; the host holds the list ---------- */
+MPH.dropb=(L,m)=>{if(!isHost()||duelOn())return;const p=PLAYERS.find(q=>q.lid===L.id&&!q.gone);if(!p||!p.cards.includes(m.id))return;const o=pl;pl=p;try{dropBoon(m.id,1)}finally{pl=o}};
+/* ---------- Ember Shards: one lasting upgrade at each of the camp folk, open once floor 11 is reached ---------- */
+const EMB={smith:{id:'em_dmg',n:'Ember-forged edge',d:'+2% damage'},alch:{id:'em_hp',n:'Ember tonic',d:'+6 maximum health'},lib:{id:'em_crit',n:'Ember sight',d:'+1% critical hit chance'},cart:{id:'em_gold',n:'Ember compass',d:'+4% gold from foes'}},EMBMAX=20;
+const embL=id=>{const s=ownSave();return Math.min(EMBMAX,+((s&&s.meta&&s.meta[id])||0)||0)};
+for(const F of FOLK){const E=EMB[F.k];if(!E)continue;const o=F.ups;F.ups=()=>{const L=o();if(forgeDeep()<11&&!embL(E.id))return L;const l=embL(E.id);
+  return L.concat({id:E.id,n:E.n+(l?', level '+l:''),d:E.d+' per level, up to level '+EMBMAX+'.'+(l<EMBMAX?' Can be bought again and again.':''),cost:8+3*l,has:()=>l>=EMBMAX,buy:()=>{const m=save.meta||(save.meta={});m[E.id]=embL(E.id)+1}})}}
+{const _s=stats;stats=function(p){const s=_s(p);s.dmg+=.02*embL('em_dmg');s.hp+=6*embL('em_hp');s.crit+=.01*embL('em_crit');const g=embL('em_gold');if(g)s.goldX=(s.goldX||1)*(1+.04*g);return s}}
 
 </script><script>/* js/mobile.js */
 /* Deepdelve: the phone and tablet layer. Builds on touch.js (the on-screen controls) and makes playing on a

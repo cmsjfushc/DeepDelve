@@ -9,6 +9,13 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-23 v5.6: fewer, harder foes; sprint; boons you choose
+- `js/heavies.js`: floors keep about half their foes, at most about 40 (floor 50 had 136). Each has about twice the health, hits 40-50% harder and attacks sooner, and pays the gold and experience of the ones removed. Floors 1-2 change little.
+- Sprint (`p.spr` in player.js): keep running and speed nearly doubles. A swing, a blow or a boss fight ends it; a step only slows it. Off in duels.
+- `js/boonkit.js`: choose which 10 kept boons come along (`save.keepSel`, through `keepList`), a "Fits your ... boons" line on offers, how many of 15 you carry, a Drop button on the pause screen (now in online co-op too), and four shard upgrades up to level 20 from floor 11 on.
+- A run saved in v5.5 continues at the start of its floor, because floors now hold fewer foes.
+- Difficulty was set from numbers and scripts, not from people playing: watch for reports that it is too hard.
+
 ## 2026-12-23 v5.5: thirty agents went over the whole game (live once pushed)
 - One agent per area (heroes, foes, bosses, floors, traps, boons, Forge, Web, co-op, duels, phones, menus, HUD, controllers, sound, saves, speed, balance, wording and more). Every change was read, merged by hand and tested before release.
 - Bugs: floor 11's boss could vanish and lock the run; Continue sometimes rebuilt a different floor; the Prepared upgrade slowly pushed out kept Legendary boons; saves of the four newer heroes threw errors at start; guests missed camp upgrades when a run started below floor 1; mashing attack could pick a boon; holy ground healed the enemy in duels.
@@ -16,7 +23,7 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
 - Players may find it harder: armour is capped, and the Ranger and Pyromancer take real damage on deep floors. Balance and duels were tuned with bots.
 - During testing, one script probably reached the real online relay (7 joins to a made-up room, no player data, no database writes). The test kit now blocks outside hosts.
 - Not tested: real phones, Safari, a real controller, two homes, more than two players, and nobody has listened to the new sound mix.
-- Ideas from the agents wait for the user's OK.
+- Ideas from the agents: four were taken up in v5.6; a colour-blind option was turned down by the user. The rest wait for the user's OK.
 
 ## 2026-12-23 v5.4: a signature attack for each of the 34 deep bosses (live once pushed)
 - Every boss on floors 17-50 has one attack no other boss uses, with its own way to beat it (`js/bosssig.js`). It comes every third attack; its name shows over the boss, and the first time in a fight a line says how to beat it. The Bestiary tips list it too.

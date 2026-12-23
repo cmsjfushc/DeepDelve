@@ -65,8 +65,8 @@ const SLOT=1;try{const o=+localStorage.getItem('deepdelve-slot')||1;
 const parseSave=t=>{let s=null;try{s=JSON.parse(t)}catch(e){}return s&&typeof s==='object'&&!Array.isArray(s)&&(s.cls||s.runs>0||s.gold>0)?s:null};
 const whole=(v,d=0,hi=1e12)=>{v=Math.floor(+v);return v>=0?Math.min(v,hi):d};
 function fixSave(s){for(const k of['gold','armor','belt','runs'])s[k]=whole(s[k]);for(const k of['crewId','eliteKills','evDone','hired','hollowKills','kingSlain','miniKills','rushWins','secrets','shards','crypt','trueEnd'])if(k in s)s[k]=whole(s[k]);if('t'in s)s.t=whole(s.t,0,8e15);
-  for(const k of['ach','altU','cos','cosSel','cp','daily','duel','forge','heatWins','kc','keep','lock','lore','mast','meta','relicsSeen','run','seen','sigils','tamer','tut','week'])if(k in s&&(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k])))delete s[k];
-  for(const k of['crew','crewSel','heat','hist'])if(k in s&&!Array.isArray(s[k]))delete s[k];if(s.crew)s.crew=s.crew.filter(m=>m&&m.id);for(const k in s.keep||{})if(!Array.isArray(s.keep[k]))delete s.keep[k];
+  for(const k of['ach','altU','cos','cosSel','cp','daily','duel','forge','heatWins','kc','keep','keepSel','lock','lore','mast','meta','relicsSeen','run','seen','sigils','tamer','tut','week'])if(k in s&&(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k])))delete s[k];
+  for(const k of['crew','crewSel','heat','hist'])if(k in s&&!Array.isArray(s[k]))delete s[k];if(s.crew)s.crew=s.crew.filter(m=>m&&m.id);for(const q of['keep','keepSel'])for(const k in s[q]||{})if(!Array.isArray(s[q][k]))delete s[q][k];
   if('diff'in s&&!DIFF_OK(s.diff))delete s.diff;if(s.lock&&!DIFF_OK(s.lock.diff))s.lock.diff=s.diff??1;
   if(!s.cls||typeof s.cls!=='object'||Array.isArray(s.cls))s.cls={};
   for(const k of Object.keys(s.cls)){const c=s.cls[k];if(!c||typeof c!=='object'){delete s.cls[k];continue}c.cls=k;c.lvl=Math.max(1,whole(c.lvl,1,9999));c.xp=whole(c.xp);c.pts=whole(c.pts,0,9999);c.wep=whole(c.wep,0,99);if(!c.ranks||typeof c.ranks!=='object')c.ranks={}}return s}
