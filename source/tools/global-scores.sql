@@ -37,7 +37,7 @@ declare
 begin
   if p_id is null or p_id !~ '^u[a-z0-9]{1,14}$' or length(coalesce(p_secret, '')) not between 16 and 64
      or p_score is null or p_score < 1 or p_won is null
-     or p_hero is null or p_hero not in ('knight', 'ranger', 'pyro', 'rogue', 'cave', 'paladin', 'huntress', 'necro')
+     or p_hero is null or p_hero not in ('knight', 'ranger', 'pyro', 'rogue', 'cave', 'paladin', 'huntress', 'necro', 'tamer')
      or p_floor is null or p_floor not between 1 and 50 or (p_won and p_floor < 4)
      or p_kills is null or p_kills not between 0 and 20000
      or p_diff is null or p_diff not between 0 and 3
