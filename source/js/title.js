@@ -91,7 +91,8 @@ const STORY=[
  {t:'Its warden was sworn to keep that flame. He listened to it for too long. Now the Ember Warden wears the fire as armour, and the gates are sealed.',art:'warden'},
  {t:'The valley freezes. In the halls below, rats grow fat, the dead stand up again, and things with no names wait in the dark.',art:'halls'},
  {t:'You go down. Cut through the keep, break the Warden, take back the Amulet, and follow where it pulls you. Fall, and the keep rebuilds itself — and you begin again.',art:'hero'}];
-function playIntro(then){introOn={i:0,t:0,then};$('title').hidden=true;$('ov').hidden=true;sfx('door')}
+const introSkip=mkBtn('Skip the story','go alt introskip',()=>introDone());introSkip.hidden=true;$('frame').append(introSkip);
+function playIntro(then){introOn={i:0,t:0,then};introSkip.hidden=false;$('title').hidden=true;$('ov').hidden=true;sfx('door')}
 function introNext(){if(!introOn)return;const it=introOn,full=it.t>=STORY[it.i].t.length/.9+10;if(!full){it.t=999;return}it.i++;it.t=0;if(it.i>=STORY.length)introDone();else sfx('pick')}
 function introDone(){const f=introOn&&introOn.then;introOn=null;save.introSeen=1;saveGame();if(f)f();else showTitle()}
 function wrapText(g,s,x,y,w,lh){const words=s.split(' ');let line='',yy=y;for(const wd of words){const t2=line?line+' '+wd:wd;if(g.measureText(t2).width>w&&line){g.fillText(line,x,yy);line=wd;yy+=lh}else line=t2}if(line)g.fillText(line,x,yy)}
@@ -116,7 +117,7 @@ function renderIntro(){
   const tb=X.createLinearGradient(0,VH-86,0,VH);tb.addColorStop(0,'rgba(0,0,0,0)');tb.addColorStop(.35,'rgba(0,0,0,.78)');tb.addColorStop(1,'rgba(0,0,0,.92)');X.fillStyle=tb;X.fillRect(0,VH-86,VW,86);
   const n=Math.floor(it.t*.9),txt=P.t.slice(0,n);X.font='500 11px Rubik, sans-serif';X.textAlign='left';X.fillStyle='#e6dccb';wrapText(X,txt,40,VH-52,VW-80,14);
   X.font='400 14px "Pirata One", serif';X.fillStyle='#c9a24a';X.fillText(['I','II','III','IV'][it.i],40,VH-66);
-  X.font='500 7px Rubik, sans-serif';X.textAlign='right';X.fillStyle='rgba(200,190,170,.7)';X.fillText(onTouch()?'Tap: next   ·   Skip: top right':`${kp('En')}${onPad()?'':' / click'}: next   ·   ${kp('P')}: skip`,VW-12,VH-8);
+  X.font=`500 ${onTouch()?9:8}px Rubik, sans-serif`;X.textAlign='right';X.fillStyle='rgba(220,210,190,.85)';if(!it.mp)X.fillText(onTouch()?'Tap for the next page':`${kp('En')}${onPad()?'':' or click'}: next page`+(onPad()?`, ${kp('P')}: skip`:''),VW-12,VH-8);
   grade();X.setTransform(1,0,0,1,0,0);X.drawImage(vig,0,0);
   const fo=it.i===STORY.length-1?0:0;X.fillStyle=`rgba(0,0,0,${1-fi+fo})`;X.fillRect(0,0,cv.width,cv.height);
 }
@@ -146,6 +147,7 @@ $('ov').hidden=true;buildTitle();
 /* ---------- hooks ---------- */
 {const _r=render;render=function(al){if(introOn)return renderIntro();if(titleOn)return renderTitle();return _r(al)}}
 {const _t=tick;tick=function(){
+  if(introSkip.hidden===!!introOn)introSkip.hidden=!introOn;
   if((titleOn||introOn)&&!setOpen&&!achOpen){pollPad();tk++;titleT++;stepEmbers();
     if(introOn){introOn.t++;if(pressed.has('P'))introDone();else if(pressed.has('En')||pressed.has('J')||pressed.has('A'))introNext();pressed.clear();return}
     const list=[...$('title').querySelectorAll('button:not([disabled])')],i=list.indexOf(document.activeElement);
