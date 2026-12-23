@@ -47,7 +47,7 @@ function hire(){const p=pl;
 /* ---------- thinking ---------- */
 function allyTarget(a){{const d=Math.abs(pl.x-a.x);a.far=comOrder==='follow'&&(d>230||a.far&&d>120);if(a.far)return null}let best=null,bd=1e9;const ax=a.x+5,ay=a.y+13,off=comOrder==='follow'?Math.abs(pl.x-a.x):0;
   for(const e of enemies){if(e.dead||e.sleep||e.hide||(e.alpha??1)<.4||e.k==='dummy'||e.k==='spar')continue;const dx=e.x+e.w/2-ax,dy=e.y+e.h/2-ay;const ch=comOrder==='charge',hd=comOrder==='hold';if(Math.abs(dx)>(ch?360:hd?150:230)||Math.abs(dy)>(ch?130:90)||off>170&&Math.abs(e.x-pl.x)>off-40)continue;/* told to follow: when you have gone on, only a foe nearer to you is worth stopping for */
-    if(!ch&&!e.aggro&&Math.abs(e.x-pl.x)>180||a.k==='sell'&&Math.abs(e.y+e.h-a.y-a.h)>=40)continue;/* a sword can't reach it up there: don't stand under it */const d=Math.abs(dx)+Math.abs(dy)*1.5;if(d<bd){bd=d;best=e}}
+    if(!ch&&!e.aggro&&Math.abs(e.x-pl.x)>180||a.k==='sell'&&Math.abs(e.y+e.h-a.y-a.h)>=40&&!ET[e.k].fly)continue;/* a sword can't reach it up there: don't stand under it */const d=Math.abs(dx)+Math.abs(dy)*1.5;if(d<bd){bd=d;best=e}}
   return best}
 /* walk one way. Hops steps and blocks up to 3 high, jumps a gap only when there is floor within reach, and otherwise stops
    at the edge (a.wait counts how long). `back`: stepping away from a foe, which never jumps anything */

@@ -185,10 +185,10 @@ function updHawk(a,K,fr,idle,spdM,dxp,dyp){
   if(a.state==='normal'||a.state==='hurt'){
     a.vx=appr(a.vx,clamp((hx-cx)*.06,-sp,sp),.25);a.vy=appr(a.vy,clamp((hy-cy)*.06,-sp,sp),.25);if(Math.abs(a.vx)>.3)a.face=Math.sign(a.vx);mv(a.vx,a.vy);
     if(a.state==='hurt'&&a.t>=10){a.state='normal';a.t=0}
-    if(T&&a.state==='normal'&&a.cd<=0){a.state='dive';a.t=0;a.hit=new Set();a.tx=T.x+T.w/2;a.ty=T.y+T.h*.45;a.face=Math.sign(a.tx-cx)||a.face;sfx('swoop',a.x)}}
+    if(T&&a.state==='normal'&&a.cd<=0){a.state='dive';a.t=0;a.hit=new Set();a.tid=T.id;a.tx=T.x+T.w/2;a.ty=T.y+T.h*.45;a.face=Math.sign(a.tx-cx)||a.face;sfx('swoop',a.x)}}
   else if(a.state==='dive'){
     if(a.t<12){a.vx=appr(a.vx,-a.face*1.2,.3);a.vy=appr(a.vy,-1.6,.3);mv(a.vx,a.vy)}
-    else{const T2=enemies.find(q=>!q.dead&&q.x+q.w/2===a.tx);const tx=T2?T2.x+T2.w/2:a.tx,ty=T2?T2.y+T2.h*.45:a.ty,dx=tx-cx,dy=ty-cy,d=Math.hypot(dx,dy)||1,v=5.8*(fr?1.2:1);a.vx=dx/d*v;a.vy=dy/d*v;a.face=Math.sign(dx)||a.face;mv(a.vx,a.vy);
+    else{const T2=enemies.find(q=>!q.dead&&q.id===a.tid);const tx=T2?T2.x+T2.w/2:a.tx,ty=T2?T2.y+T2.h*.45:a.ty,dx=tx-cx,dy=ty-cy,d=Math.hypot(dx,dy)||1,v=5.8*(fr?1.2:1);a.vx=dx/d*v;a.vy=dy/d*v;a.face=Math.sign(dx)||a.face;mv(a.vx,a.vy);
       if(a.t%2===0)burst(cx,cy,'#e8d8b0',1,{sp:.6,g:0,life:10});
       const hb={x:a.x-3,y:a.y-3,w:a.w+6,h:a.h+6};let hit=0;
       for(const e of enemies)if(!e.dead&&!e.sleep&&!e.hide&&!a.hit.has(e)&&ov(hb,e)){a.hit.add(e);const r=beastStrike(a,e,1.5,1.2,{});if(r!=='blocked'){hit=1;bondAdd(2.5);burst(e.x+e.w/2,e.y+e.h/2,'#e8d8b0',8,{sp:2,glow:1,life:14});if(a.sicN>0)a.sicN--}}
