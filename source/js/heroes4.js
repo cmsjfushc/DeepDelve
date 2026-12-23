@@ -103,9 +103,11 @@ function whip(g,wt){const t=WHIPT[Math.min(5,wt)],ex=wt>5?wt-5:0,sw=Math.sin(tk*
 /* ---------- the beast ---------- */
 const beastDead=a=>!a||a.state==='dead';
 const bpow=a=>{const K=TB_K[a.kind];return(8+5*depth+WDMG[pl.wep]*.5)*K.pow*(tst('fangX')||1)*(TMB.frenzy>0?1.6:1)};
+/* its health grows with the floor and with your skills and boons, for a beast that has lived since floor 1 too */
+const beastMax=k=>Math.round((TB_K[k].hp+TB_K[k].hpf*(depth-1))*(tst('beastHp')||1));
 function mkBeast(kind,x,y){const K=TB_K[kind];
   const a={beast:1,kind,x,y,px:x,py:y,w:K.w,h:K.h,vx:0,vy:0,face:pl?pl.face:1,onGround:false,state:'normal',t:0,run:0,runP:0,land:0,jsq:0,cd:30,inv:40,id:++uid,lost:0,wait:0,stuck:0,leap:0,near:1e9,ign:0,drop:1,fl:0,sicN:0,sicT:0,busy:0,hit:null,ch:0,hv:0};
-  a.max=a.hp=Math.round((K.hp+K.hpf*(depth-1))*(tst('beastHp')||1));if(K.fly){a.vx=0;a.vy=0}
+  a.max=a.hp=beastMax(kind);if(K.fly){a.vx=0;a.vy=0}
   burst(x+a.w/2,y+a.h/2,'#ffe9a0',18,{sp:2.2,glow:1,g:-.03,life:26});rings.push({x:x+a.w/2,y:y+a.h/2,r:26,t:0,c:'255,230,160'});return a}
 function beastSpot(){const x=typeof allySpot==='function'?allySpot():pl.x;return x}
 function spawnBeast(frac=1){const a=mkBeast(pl.bk,beastSpot(),pl.y-4);a.hp=Math.max(1,Math.round(a.max*frac));TMB.a=a;a.px=a.x;a.py=a.y;sfx('bell')}
@@ -138,6 +140,7 @@ const bFree=(x,y)=>!solid(Math.floor(x/TS),Math.floor(y/TS));
 /* ground beasts and the hawk think in different ways */
 function updBeast(a){
   a.px=a.x;a.py=a.y;a.t++;a.runP=a.run;for(const k of['inv','cd','land','jsq','fl'])if(a[k]>0)a[k]--;
+  if(a.state!=='dead'){const m=beastMax(a.kind);if(m!==a.max){a.hp=Math.max(1,Math.round(a.hp*m/a.max));a.max=m}}
   const K=TB_K[a.kind],fr=TMB.frenzy>0,idle=bi||(typeof HOL!=='undefined'&&HOL&&HOL.intro)||pl.state==='dead'||mode!=='play';
   if(a.sicT<=tk&&a.sicN)a.sicN=0;
   const dxp=Math.abs(pl.x-a.x),dyp=Math.abs((pl.y+pl.h)-(a.y+a.h));
