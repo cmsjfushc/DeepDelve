@@ -11,7 +11,7 @@ const netBackend=()=>/[?&]net=local/.test(location.search)?'local':'peer';
 const myCls=()=>save.lock?save.lock.cls:(LOBBY&&LOBBY.players.find(p=>p.pid===LOBBY.me)?.cls)||selCls;
 function myHeroInfo(cls){const c=save.cls[cls]||{lvl:1};const cs=typeof cosSel==='function'?cosSel(cls):null;
   return{name:mpName(),cls,lv:c.lvl||1,cos:cs,locked:!!save.lock}}
-const cosText=c=>{if(!c)return'';const cap=typeof CAPES!=='undefined'&&CAPES.find?.(x=>x.id===c.cape);const gl=typeof GLOWS!=='undefined'&&GLOWS.find?.(x=>x.id===c.glow);return[cap&&cap.id!=='base'?cap.n:'',gl&&gl.id!=='none'?gl.n:''].filter(Boolean).join(' · ')};
+const cosText=c=>{if(!c)return'';const cap=typeof CAPES!=='undefined'&&CAPES.find?.(x=>x.id===c.cape);const gl=typeof GLOWS!=='undefined'&&GLOWS.find?.(x=>x.id===c.glow);return[cap&&cap.id!=='base'?cap.n:'',gl&&gl.id!=='none'?gl.n:''].filter(Boolean).join(', ')};
 
 /* ---------- message routing ---------- */
 NET.on.msg=(L,m)=>{const f=MPH[m.t];if(f)f(L,m)};
@@ -37,10 +37,10 @@ function lobbyEl(){let el=$('lobby');if(el)return el;el=document.createElement('
 function closeLobbyEl(){lobbyEl().hidden=true}
 function noTypeThrough(inp){inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')inp.blur()})}
 function showJoin(err){
-  const el=lobbyEl();el.hidden=false;el.className='over mpjoin';titleOn&&($('title').hidden=true);
+  const el=lobbyEl(),typed=err&&!el.hidden&&el.querySelector('.jcode')?.value||'';el.hidden=false;el.className='over mpjoin';titleOn&&($('title').hidden=true);
   const box=cEl('div','pbox lbox');box.append(cEl('h2','','Join a game'),cEl('p','psub','Ask the host for their 5-letter room code.'));
   const f=cEl('div','jform');
-  const code=document.createElement('input');code.type='text';code.maxLength=5;code.placeholder='ABCDE';code.className='jcode';code.autocomplete='off';code.spellcheck=false;code.setAttribute('aria-label','Room code');noTypeThrough(code);
+  const code=document.createElement('input');code.type='text';code.maxLength=5;code.placeholder='ABCDE';code.className='jcode';code.autocomplete='off';code.spellcheck=false;code.value=typed;code.setAttribute('aria-label','Room code');noTypeThrough(code);
   code.oninput=()=>{code.value=code.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,5)};
   const nm=document.createElement('input');nm.type='text';nm.maxLength=16;nm.value=mpName();nm.className='jname';nm.setAttribute('aria-label','Your name');noTypeThrough(nm);nm.onchange=()=>{nm.value=setMpName(nm.value)};
   const l1=cEl('label','','Room code');l1.append(code);const l2=cEl('label','','Your name');l2.append(nm);f.append(l1,l2);
@@ -116,7 +116,7 @@ function drawLobby(){
   // players
   const list=cEl('div','lplayers');
   for(let i=0;i<MPF.maxPlayers;i++){const p=LOBBY.players[i],row=cEl('div','lp'+(p?'':' empty'));
-    if(!p){if(i>LOBBY.players.length)continue;row.append(cEl('span','lpn',(H?'Waiting for friends… share the code':'Waiting for more players')+' ('+LOBBY.players.length+'/'+MPF.maxPlayers+')'));list.append(row);continue}
+    if(!p){if(i>LOBBY.players.length)continue;row.append(cEl('span','lpn',(H&&LOBBY.code?'Waiting for friends. They open Multiplayer, choose '+(LOBBY.kind==='duel'?'Duels, then Join Duel,':'Join Co-op')+' and type '+LOBBY.code:'Waiting for more players')+' ('+LOBBY.players.length+' of '+MPF.maxPlayers+' here)'));list.append(row);continue}
     row.style.setProperty('--pc',MPF.colors[p.pid]);const mine=p.pid===LOBBY.me;
     const nm=cEl('span','lpn');
     if(mine){const inp=document.createElement('input');inp.type='text';inp.maxLength=16;inp.value=p.name;inp.className='lpname';inp.dataset.k='name';inp.setAttribute('aria-label','Your name');noTypeThrough(inp);
@@ -126,7 +126,7 @@ function drawLobby(){
     if(mine&&!p.locked&&!(LOBBY.kind==='duel'&&S.loadout==='draft')){const ks=Object.keys(CLS),sw=d=>{const c=ks[(ks.indexOf(p.cls)+d+ks.length)%ks.length];const info=myHeroInfo(c);sendUp({cls:c,lv:info.lv,cos:info.cos,ready:false})};
       const a=cEl('button','lnk','◀');a.dataset.k='cl';a.onclick=()=>sw(-1);const b=cEl('button','lnk','▶');b.dataset.k='cr';b.onclick=()=>sw(1);cl.append(a,cEl('b','',CLS[p.cls].name),b)}
     else cl.append(cEl('b','',CLS[p.cls].name));
-    cl.append(cEl('small','',' Lv '+(p.lv||1)+(p.locked?' · locked to this save':'')));
+    cl.append(cEl('small','',' Lv '+(p.lv||1)+(p.locked?', this save\'s hero':'')));
     const cs=cEl('span','lpx',cosText(p.cos));
     const pg=cEl('span','lpp',p.lid==='host'?(typeof relayOn==='function'&&relayOn()&&LOBBY&&!LOBBY.host?'host, backup route':'host'):(p.ping?p.ping+' ms'+(typeof relayOn==='function'&&relayOn()?', backup route':''):'…'));if(p.ping>150)pg.classList.add('bad');
     const rd=cEl('span','lpr'+(p.ready?' on':''),p.ready?'Ready':'Not ready');
@@ -139,7 +139,7 @@ function drawLobby(){
   if(LOBBY.kind==='coop'){
     const dl=!!save.lock&&H;opt('Difficulty',DIFFS[S.diff].n+(dl?' (locked to your save)':''),dl?null:d=>{S.diff=clamp(S.diff+d,0,DIFFS.length-1)});
     opt('Heat',S.heat?('Heat '+S.heat+' (set at camp)'):'Off (set at camp)',null);
-    const cps=H?mpFloors():[1];opt('Starting floor',S.floor===1?'Floor 1':'Floor '+S.floor+' · checkpoint',H&&cps.length>1?d=>{const i=cps.indexOf(S.floor);S.floor=cps[clamp(i+d,0,cps.length-1)]}:null);
+    const cps=H?mpFloors():[1];opt('Starting floor',S.floor===1?'Floor 1':'Floor '+S.floor+' (checkpoint)',H&&cps.length>1?d=>{const i=cps.indexOf(S.floor);S.floor=cps[clamp(i+d,0,cps.length-1)]}:null);
     opt('Friendly fire',S.ff?'On':'Off',d=>{S.ff=!S.ff})}
   else if(typeof duelSettings==='function')duelSettings(opt,S,H);
   box.append(st);

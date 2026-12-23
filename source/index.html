@@ -504,7 +504,7 @@ input.jcode{font:700 32px/1.2 ui-monospace,Menlo,Consolas,'Courier New',monospac
 .lplayers{display:grid;gap:4px}
 .lp{display:grid;grid-template-columns:1.3fr 1.5fr 1fr 70px 82px;gap:10px;align-items:center;padding:7px 10px;background:var(--p2);border-left:3px solid var(--pc,var(--ln2))}
 .lp.empty{grid-template-columns:1fr;color:var(--dim);background:none;border:1px dashed var(--ln)}
-.lpn{color:var(--ink);font-weight:600;min-width:0}.lpn small,.lpc small{color:var(--dim);font-weight:400}
+.lpn{color:var(--ink);font-weight:600;min-width:0;overflow-wrap:anywhere}.lpn small,.lpc small{color:var(--dim);font-weight:400}
 .lpname{width:100%;padding:4px 6px!important;font-size:15px!important}
 @media(pointer:coarse){.lbox button.lnk{min-width:44px;min-height:44px}.lbox input.lpname,.lbox .chatin{min-height:44px}.lbox .lpname{font-size:16px!important}}
 .lpc{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.lpc b{color:var(--ink)}
@@ -516,7 +516,9 @@ input.jcode{font:700 32px/1.2 ui-monospace,Menlo,Consolas,'Courier New',monospac
 .lchat{display:grid;gap:6px}.clog{max-height:96px;overflow:auto;background:var(--p2);padding:6px 8px;font-size:14px}.clog p{margin:1px 0;color:var(--ink)}.clog p.sys{color:var(--dim);font-style:italic}
 .lquick{display:flex;gap:6px;flex-wrap:wrap}.lquick .chip{background:var(--p2);border:1px solid var(--ln2);color:var(--ink);font:500 13px var(--ui);padding:4px 10px;cursor:pointer;border-radius:2px}.lquick .chip:hover,.lquick .chip:focus{border-color:var(--acc);outline:none}
 .tnote{color:var(--mute);font-size:14px;text-shadow:0 1px 0 #000;margin:6px 0 0}
-@media (max-width:700px){.lp{grid-template-columns:1fr 1fr;}.lpx{display:none}}/* ---------- duel results ---------- */
+@media (max-width:700px){.lp{grid-template-columns:1fr 1fr;}.lpx{display:none}}
+/* Ready and Start stay in reach while the long list of settings scrolls */
+.lbox.lobby>.crow2{position:sticky;bottom:0;z-index:2;margin:0 -8px;padding:8px;background:var(--p1);border-top:1px solid var(--ln);box-shadow:0 14px 0 var(--p1);flex-wrap:nowrap}/* ---------- duel results ---------- */.lbox.lobby>.crow2 .descend{font-size:20px;line-height:1.1}
 #duelend{z-index:6;background:rgba(6,5,8,.72);place-content:center}
 .duelbox{max-width:560px;gap:10px;background:#141117;border:1px solid #2c2631;padding:18px 22px;border-radius:4px;color:#ebe3d4}
 .dstats{display:grid;gap:2px;margin:4px 0;font-size:13px}

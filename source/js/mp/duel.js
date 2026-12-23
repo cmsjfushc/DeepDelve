@@ -109,7 +109,7 @@ function duelStart(){
   DUEL.q=PLAYERS.map(p=>p.pid);
   for(const p of PLAYERS){fixedLoadout(p);p.dDealt=p.dPar=p.dPd=p.dLc=p.dTaken=0}
   genDuel(DUEL.arena);duelTeams();duelRound(true);
-  toastAll(ARENAS[DUEL.arena].n,(team==='2v2'?'2 against 2':team==='1v1'?'1 against 1':'Free for all')+' · first to '+DUEL.first)}
+  toastAll(ARENAS[DUEL.arena].n,(team==='2v2'?'2 against 2':team==='1v1'?'1 against 1':'Free for all')+', first to '+DUEL.first)}
 function duelTeams(){const D=DUEL;D.q=D.q.filter(pid=>PLAYERS[pid]&&!PLAYERS[pid].gone);const fight=D.team==='1v1'?D.q.slice(0,2):D.q.slice();
   PLAYERS.forEach(p=>{p.spec=fight.includes(p.pid)?0:1});
   fight.forEach((pid,i)=>{const p=PLAYERS[pid];p.team=D.team==='2v2'?i%2:i});
@@ -171,8 +171,8 @@ function duelHaz(){const D=DUEL;if(!D.haz)return;const a=D.arena,t=D.t;
   // score strip
   const teams=[...new Set(PLAYERS.filter(p=>!p.spec).map(teamOf))].sort((a,b)=>a-b);X.textAlign='center';X.font=`600 ${6.5*S}px Rubik,sans-serif`;
   const cx=VW*S/2,y=12*S;X.fillStyle='rgba(8,7,10,.62)';X.fillRect(cx-110*S,4*S,220*S,13*S);
-  const label=teams.map(T=>teamName(T)+' '+'●'.repeat(D.sc[T])+'○'.repeat(Math.max(0,D.first-D.sc[T]))).join('   ·   ');
-  X.fillStyle='#ebe3d4';X.fillText(label,cx,y);X.font=`500 ${5*S}px Rubik,sans-serif`;X.fillStyle='rgba(235,227,212,.6)';X.fillText('Round '+D.round+' · first to '+D.first+' · '+ARENAS[D.arena].n,cx,y+9*S);
+  const label=teams.map(T=>teamName(T)+' '+'●'.repeat(D.sc[T])+'○'.repeat(Math.max(0,D.first-D.sc[T]))).join('     ');
+  X.fillStyle='#ebe3d4';X.fillText(label,cx,y);X.font=`500 ${5*S}px Rubik,sans-serif`;X.fillStyle='rgba(235,227,212,.6)';X.fillText('Round '+D.round+', first to '+D.first+', '+ARENAS[D.arena].n,cx,y+9*S);
   // countdown and banners
   const big=(txt,c,sz,a)=>{X.globalAlpha=a;X.font=`${sz*S}px "Pirata One",serif`;X.fillStyle='rgba(0,0,0,.6)';X.fillText(txt,cx+S,VH*S*.42+S);X.fillStyle=c;X.fillText(txt,cx,VH*S*.42);X.globalAlpha=1};
   if(D.st==='count'){const n=Math.ceil((MPF.roundCountdown-D.t)/60),f=1-((MPF.roundCountdown-D.t)%60)/60;big(n>0?String(n):'',' #ebe3d4'.trim(),34+10*(1-f),clamp(1.4-f,0,1));if(D.round===1&&D.t<70)big(ARENAS[D.arena].n,'#c9a24a',18,clamp((70-D.t)/30,0,1))}
@@ -206,12 +206,12 @@ function duelEl(){let el=$('duelend');if(el)return el;el=document.createElement(
 let duelEndKey='';
 function duelEndShow(){const D=DUEL,el=duelEl(),key=D.mw+'|'+D.sc.join()+'|'+(D.votes||[]).join()+'|'+D.round+'|'+(LOBBY?LOBBY.players.length:0);if(!el.hidden&&key===duelEndKey)return;duelEndKey=key;
   el.innerHTML='';const box=cEl('div','pbox duelbox');const W=D.mw;
-  box.append(cEl('h2','',W>=0?teamName(W)+' wins the duel':'A draw'),cEl('p','psub',D.sc.filter((s,i)=>PLAYERS.some(p=>!p.spec&&teamOf(p)===i)).join(' – ')+' · '+ARENAS[D.arena].n));
+  box.append(cEl('h2','',W>=0?teamName(W)+' wins the duel':'A draw'),cEl('p','psub',D.sc.filter((s,i)=>PLAYERS.some(p=>!p.spec&&teamOf(p)===i)).join(' – ')+', '+ARENAS[D.arena].n));
   const tb=cEl('div','dstats'),hd=cEl('div','drow dhead');for(const h of['','Damage','Parries','Perfect dodges','Best combo'])hd.append(cEl('span','',h));tb.append(hd);
-  for(const p of PLAYERS.filter(q=>!q.spec)){const r=cEl('div','drow'+(teamOf(p)===W?' win':''));const n=cEl('span','dname',p.name+' · '+CLS[p.cls].name);n.style.color=p.col||'';
+  for(const p of PLAYERS.filter(q=>!q.spec)){const r=cEl('div','drow'+(teamOf(p)===W?' win':''));const n=cEl('span','dname',p.name+', '+CLS[p.cls].name);n.style.color=p.col||'';
     r.append(n,cEl('span','',String(p.dDealt||0)),cEl('span','',String(p.dPar||0)),cEl('span','',String(p.dPd||0)),cEl('span','',String(p.dLc||0)));tb.append(r)}
   box.append(tb);
-  const R=save.duel;if(R&&R.cls&&pl&&R.cls[pl.cls])box.append(cEl('p','psub','Your record as '+CLS[pl.cls].name+': '+R.cls[pl.cls].w+' won, '+R.cls[pl.cls].l+' lost'+(R.streak>1?' · streak '+R.streak:'')));
+  const R=save.duel;if(R&&R.cls&&pl&&R.cls[pl.cls])box.append(cEl('p','psub','Your record as '+CLS[pl.cls].name+': '+R.cls[pl.cls].w+' won, '+R.cls[pl.cls].l+' lost'+(R.streak>1?', streak '+R.streak:'')));
   const foot=cEl('div','crow2'),need=MP.kind==='local'?1:LOBBY.players.length,v=(D.votes||[]).length;
   const rm=cEl('button','go descend',MP.kind==='local'?'Rematch':'Rematch ('+v+'/'+need+')');rm.onclick=duelRematchVote;
   const bk=cEl('button','go alt',MP.kind==='local'?'Back to camp':'Back to the lobby');bk.onclick=duelBack;
@@ -263,7 +263,7 @@ function duelSettings(opt,S,H){
 /* ---------- the duel record at camp (Records tab) ---------- */
 {const _bh=buildHub;buildHub=function(){const r=_bh.apply(this,arguments);const R=save.duel,L=document.querySelector('#hub .rlist');
   if(L&&R&&R.cls&&!L.querySelector('.drec')){const b=cEl('div','pblock drec');b.append(cEl('h4','','Duel record'));
-    const tw=Object.values(R.cls).reduce((a,c)=>a+c.w,0),tl=Object.values(R.cls).reduce((a,c)=>a+c.l,0);b.append(cEl('p','psub',tw+' won, '+tl+' lost · best streak '+(R.best||0)));
+    const tw=Object.values(R.cls).reduce((a,c)=>a+c.w,0),tl=Object.values(R.cls).reduce((a,c)=>a+c.l,0);b.append(cEl('p','psub',tw+' won, '+tl+' lost, best streak '+(R.best||0)));
     for(const k of Object.keys(CLS))if(R.cls[k])b.append(cEl('div','drline',CLS[k].name+': '+R.cls[k].w+'–'+R.cls[k].l));
     const opp=Object.entries(R.opp||{}).sort((a,b)=>(b[1].w+b[1].l)-(a[1].w+a[1].l)).slice(0,5);if(opp.length){b.append(cEl('h4','','Against'));for(const[n,o]of opp)b.append(cEl('div','drline',n+': '+o.w+'–'+o.l))}
     L.after(b)}
