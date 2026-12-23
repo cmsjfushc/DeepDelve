@@ -45,9 +45,9 @@ function hire(){const p=pl;
   toast(HIRE[k].n+' hired',HIRE[k].d+' '+cost+' gold.');hudKey='';
   save.hired=(save.hired||0)+1;grant('hire1');if(save.hired>=10)grant('hire10');saveGame()}
 /* ---------- thinking ---------- */
-function allyTarget(a){let best=null,bd=1e9;const ax=a.x+5,ay=a.y+13;
-  for(const e of enemies){if(e.dead||e.sleep||e.hide||(e.alpha??1)<.4||e.k==='dummy'||e.k==='spar')continue;const dx=e.x+e.w/2-ax,dy=e.y+e.h/2-ay;const ch=comOrder==='charge',hd=comOrder==='hold';if(Math.abs(dx)>(ch?360:hd?150:230)||Math.abs(dy)>(ch?130:90))continue;
-    if(!ch&&!e.aggro&&Math.abs(e.x-pl.x)>180)continue;const d=Math.abs(dx)+Math.abs(dy)*1.5;if(d<bd){bd=d;best=e}}
+function allyTarget(a){{const d=Math.abs(pl.x-a.x);a.far=comOrder==='follow'&&(d>230||a.far&&d>120);if(a.far)return null}let best=null,bd=1e9;const ax=a.x+5,ay=a.y+13,off=comOrder==='follow'?Math.abs(pl.x-a.x):0;
+  for(const e of enemies){if(e.dead||e.sleep||e.hide||(e.alpha??1)<.4||e.k==='dummy'||e.k==='spar')continue;const dx=e.x+e.w/2-ax,dy=e.y+e.h/2-ay;const ch=comOrder==='charge',hd=comOrder==='hold';if(Math.abs(dx)>(ch?360:hd?150:230)||Math.abs(dy)>(ch?130:90)||off>170&&Math.abs(e.x-pl.x)>off-40)continue;/* told to follow: when you have gone on, only a foe nearer to you is worth stopping for */
+    if(!ch&&!e.aggro&&Math.abs(e.x-pl.x)>180||a.k==='sell'&&Math.abs(e.y+e.h-a.y-a.h)>=40&&!ET[e.k].fly)continue;/* a sword can't reach it up there: don't stand under it */const d=Math.abs(dx)+Math.abs(dy)*1.5;if(d<bd){bd=d;best=e}}
   return best}
 /* walk one way. Hops steps and blocks up to 3 high, jumps a gap only when there is floor within reach, and otherwise stops
    at the edge (a.wait counts how long). `back`: stepping away from a foe, which never jumps anything */
@@ -63,8 +63,14 @@ function allyGo(a,dir,spd,back){a.face=dir;const stopAt=()=>{a.vx=a.onGround?app
     for(let i=1;i<=land;i++)for(let y=r-4;y<r-1;y++)if(solid(cx+dir*i,y))land=0;
     if(!land||land>4)return stopAt();a.vy=land>3?-6.2:-5.4;a.jsq=7;a.leap=land>3?2.5:land>2?2.2:1.8;a.vx=dir*a.leap;return}
   a.vx=appr(a.vx,dir*spd,.3)}
-function allyFollow(a,spd){const tx=pl.x-pl.face*(a.k==='sell'?20:34),dx=tx-a.x;// already at the hero's side: shuffle into place, but don't hop onto things to do it
-  const close=Math.abs(pl.x-a.x)<44&&Math.abs(pl.y+pl.h-a.y-a.h)<30;if(Math.abs(dx)>10){const s=Math.min(spd,.9+Math.abs(dx)*.02);allyGo(a,Math.sign(dx),s,close);if(close)a.wait=0}else{a.vx=appr(a.vx,0,.3);a.face=pl.face}}
+/* each has a place of their own beside the hero (swords first, then bows and staffs), so two never stand inside each other. While the hero stands still they keep the side they are on */
+function allyFollow(a,spd){const ra=q=>q.k==='sell'?0:1,n=allies.filter(q=>q!==a&&q.state!=='dead'&&(ra(q)<ra(a)||ra(q)===ra(a)&&q.id<a.id)).length%3,
+  sd=Math.abs(pl.vx)>.5||Math.abs(a.x-pl.x)<9?-pl.face:Math.sign(a.x-pl.x),dx=pl.x+sd*(20+19*n)-a.x;// already at the hero's side: shuffle into place, but don't hop onto things to do it
+  const close=Math.abs(pl.x-a.x)<62&&Math.abs(pl.y+pl.h-a.y-a.h)<30;
+  // someone ahead has stopped (at a ledge, say): wait behind them, not inside them
+  const ds=Math.sign(dx),q=a.onGround&&allies.find(q=>q!==a&&q.state!=='dead'&&!q.beast&&!q.bossSoul&&q.onGround&&Math.abs(q.vx)<.5&&Math.abs(q.y+q.h-a.y-a.h)<12&&((q.x-a.x)*ds>.5&&(q.x-a.x)*ds<15||Math.abs(q.x-a.x)<=.5&&q.id<a.id));
+  if(q&&Math.abs(dx)>10){const gap=(q.x-a.x)*ds,bx=a.x+(ds>0?-4:a.w+4);if(gap<11&&!inStone({x:a.x-ds*4,y:a.y,w:a.w,h:a.h})&&standable(Math.floor(bx/TS),Math.floor((a.y+a.h+2)/TS)))a.vx=appr(a.vx,-ds*.8,.2);else a.vx=appr(a.vx,0,.3);a.face=pl.face;return}
+  if(Math.abs(dx)>10){const s=Math.min(spd,.9+Math.abs(dx)*.02);allyGo(a,Math.sign(dx),s,close);if(close)a.wait=0}else{a.vx=appr(a.vx,0,.3);a.face=pl.face}}
 function allyHit(a,s){const R=s.reach+4,hb={x:a.face>0?a.x+5:a.x+5-R,y:a.y-2,w:R,h:a.h+4};let hit=0;
   for(const e of enemies)if(!e.dead&&!e.sleep&&!e.hide&&ov(hb,e)){const r=damageEnemy(e,Math.max(1,Math.round(hirePow()*HIRE.sell.pow*s.d*rf(.9,1.1))),a.face,s.kb*.55,{small:!s.big,big:!!s.big});if(r!=='blocked')hit=1}
   sfx('swing',a.x);if(hit)hitstop(1)}
@@ -76,18 +82,23 @@ function updAlly(a){
   // catch up with the hero: out of a pit, out of a wall, from far behind, or from the wrong side of something too big to cross
   {const p=pl,safe=p.onGround&&p.state!=='dead'&&p.state!=='hurt',dx=Math.abs(p.x-a.x),dy=Math.abs((p.y+p.h)-(a.y+a.h)),tx=Math.floor((a.x+5)/TS),ty=Math.floor((a.y+a.h-4)/TS);
     const pit=a.y>LH*TS||tAt(tx,ty)===3||tAt(Math.floor((a.x+1)/TS),ty)===3||tAt(Math.floor((a.x+9)/TS),ty)===3||a.y+a.h>=(LH-2)*TS,inWall=solid(tx,Math.floor((a.y+13)/TS));
-    a.lost=pit||inWall||dx>320||dy>150?(a.lost||0)+1:0;if(a.wait>0)a.wait--;if(a.ign>0)a.ign--;
+    a.lost=pit||inWall||dx>290||dy>150?(a.lost||0)+1:0;if(a.wait>0)a.wait--;if(a.ign>0)a.ign--;
     // no closer to the hero for a while, with nothing to fight: stuck
-    const apart=dx>46||dy>44;if(!apart||a.state!=='normal'||a.busy){a.stuck=0;a.near=1e9}else{const d=dx+dy;if(d<a.near-5){a.near=d;a.stuck=0}else a.stuck=(a.stuck||0)+1}
-    if(safe&&(pit&&a.lost>12||comOrder!=='hold'&&(dx>520||a.lost>60||a.wait>40&&apart&&!a.busy||a.stuck>55)))allyWarp(a)}
+    const apart=dx>70||dy>44;if(!apart||a.state!=='normal'||a.busy){a.stuck=0;a.near=1e9}else{const d=dx+dy;if(d<a.near-5){a.near=d;a.stuck=0}else if(!(a.vx*(p.x-a.x)>0&&Math.abs(a.vx)>1))a.stuck=(a.stuck||0)+1}/* running after a hero who runs too is not stuck */
+    // the gate of a boss arena has shut behind you with them outside
+    const shut=ARN&&boss&&boss.aggro&&!boss.dead&&!bi&&p.x>ARN.gx*TS&&a.x<ARN.gx*TS;
+    if(safe&&(shut||pit&&a.lost>12||comOrder!=='hold'&&(dx>520||a.lost>60||a.wait>40&&apart&&!a.busy||a.stuck>55)))allyWarp(a)}
   const idle=bi||(typeof HOL!=='undefined'&&HOL&&HOL.intro)||pl.state==='dead'||mode!=='play';
   const T=idle||a.ign>0?null:allyTarget(a),H=HIRE[a.k];a.busy=T?1:0;
   // can't get to that foe (it is across a gap): leave it and stay with the hero
   if(T&&a.k==='sell'&&a.wait>30){a.ign=150;a.wait=0}
   if(a.state==='normal'){
-    if(!T){if(idle||comOrder==='hold')a.vx=appr(a.vx,0,.3);else allyFollow(a,2.1)}
+    if(!T){if(idle||comOrder==='hold')a.vx=appr(a.vx,0,.3);else allyFollow(a,Math.max(2.1,pl.st.spd*1.15))}
     else{const dx=T.x+T.w/2-(a.x+5),ad=Math.abs(dx),dir=Math.sign(dx)||a.face;
-      if(a.k==='sell'){if(ad>T.w/2+15)allyGo(a,dir,1.8);else{a.vx=appr(a.vx,0,.35);a.face=dir;if(a.cd<=0&&Math.abs(T.y+T.h-(a.y+a.h))<40){a.state='atk';a.t=0;a.ci=a.combo%3}}}
+      if(a.k==='sell'){/* two swords on the same foe: the second fights from a step behind the first (still in reach) */const bk=allies.some(q=>q!==a&&q.k==='sell'&&!q.bossSoul&&q.state!=='dead'&&q.id<a.id&&Math.abs(q.x-a.x)<11&&Math.abs(q.y+q.h-a.y-a.h)<12)?10:0,bx=a.x+(dir>0?-4:a.w+4);
+        if(ad>T.w/2+15+bk)allyGo(a,dir,1.8);else{a.vx=appr(a.vx,bk&&a.onGround&&ad<T.w/2+13+bk&&!inStone({x:a.x-dir*4,y:a.y,w:a.w,h:a.h})&&standable(Math.floor(bx/TS),Math.floor((a.y+a.h+2)/TS))?-dir*.9:0,.35);a.face=dir;if(a.cd<=0&&Math.abs(T.y+T.h-(a.y+a.h))<40){a.state='atk';a.t=0;a.ci=a.combo%3}
+          // a flier out of reach overhead: jump up at it
+          else if(a.cd<=0&&a.onGround&&ET[T.k].fly&&!(a.hopT>tk)){const up=a.y+a.h-T.y-T.h;if(up>=40&&up<115&&!solid(Math.floor((a.x+5)/TS),Math.floor(a.y/TS)-1)){a.vy=-Math.min(7.6,Math.sqrt(.64*(up-14)));a.jsq=7;a.hopT=tk+50}}}}
       else{const want=a.k==='bow'?100:90;
         if(ad<want-36)allyGo(a,-dir,1.6,true);else if(ad>want+70)allyGo(a,dir,1.8);else{a.vx=appr(a.vx,0,.3);a.face=dir}
         if(a.cd<=0&&ad<240&&a.onGround){a.face=dir;a.state='atk';a.t=0;a.shot=false;a.tgt=T.id;a.aimA=clamp(Math.atan2(T.y+T.h/2-(a.y+8),ad),-.8,.8)}}}}

@@ -154,10 +154,10 @@ function render(al){
   const glow=(x,y,rad,c,a)=>{const gr=X.createRadialGradient(x,y,0,x,y,rad);gr.addColorStop(0,`rgba(${c},${a})`);gr.addColorStop(1,`rgba(${c},0)`);X.fillStyle=gr;X.fillRect(x-rad,y-rad,rad*2,rad*2)};
   for(const[x,y,fl]of lights)glow(x,y,60*fl,depth>5&&bio().torch||'255,120,50',.2);
   glow(px-ox,py-oy-12,70,'255,170,100',.07);
-  if(fam(pl)==='pyro')glow(px-ox+pl.face*8,py-oy-16,40,'255,130,50',.12);
+  if(fam(pl)==='pyro')glow(px-ox+pl.face*8,py-oy-16,40,pl.cls==='necro'?'60,230,120':'255,130,50',.12);
   if(door)glow(door.x-ox+16,door.y-oy+22,48,'110,200,255',.18);
   for(const it of pickups)glow(it.x+5-ox,it.y+5-oy,26,it.k==='amulet'?'255,79,163':'255,220,120',.3);
-  for(const a of proj)if((a.k==='wave'&&!a.dust)||a.k==='bolt')glow(a.x+5-ox,a.y+5-oy,30,'255,130,50',.35);
+  for(const a of proj)if((a.k==='wave'&&!a.dust)||a.k==='bolt')glow(a.x+5-ox,a.y+5-oy,30,a.soul?'60,230,120':'255,130,50',.35);
   for(const a of proj)if(a.k==='bone')glow(a.x+3-ox,a.y+3-oy,16,'90,240,130',.3);
   if(ARN)for(const c of ARN.candles)if(c.lit)glow(c.x-ox,ARN.fy*TS-14-oy,34,'90,240,130',.22);
   if(boss&&!boss.dead&&boss.k==='abbot'&&(boss.alpha??1)>.3)glow(boss.x+boss.w/2-ox,boss.y+8-oy,40,'90,240,130',.16);
@@ -191,7 +191,7 @@ function drawPl(g,al){
     g.save();g.translate(px,py);if(pl.invis>0)g.globalAlpha=.28+Math.sin(tk*.25)*.05;const J=drawHero(g,pl,P,-(pl.x+5),-(pl.y+pl.h));
     // sword trail for the knight
     if((fam(pl)==='knight'||fam(pl)==='cave')&&pl.state==='atk'){const s=(fam(pl)==='cave'?CSW:KSW)[pl.ci],t=pl.t+al;if(t>=s.w&&t<s.w+s.a+5){const q=clamp((t-s.w)/s.a,0,1),fadeQ=t>s.w+s.a?1-(t-s.w-s.a)/5:1;
-      g.scale(pl.face,1);const cur=lerp(s.A[2],s.B[2],eOut(q));const th=pl.aimA||0;crescent(g,J.sF[0],J.sF[1],15+(s.big?3:0)+pl.wep*.5,lerp(s.A[2],cur,.15)-th,cur-th,s.big?7:5,.85*fadeQ)}}
+      g.scale(pl.face,1);const cur=lerp(s.A[2],s.B[2],eOut(q));const th=pl.aimA||0;if(whipOut(pl))lashTrail(g,J.sF[0],J.sF[1],s.reach+pl.wep,lerp(s.A[2],cur,.15)-th,cur-th,q,fadeQ);else crescent(g,J.sF[0],J.sF[1],15+(s.big?3:0)+pl.wep*.5,lerp(s.A[2],cur,.15)-th,cur-th,s.big?7:5,.85*fadeQ)}}
     // dagger smear for the rogue
     if(fam(pl)==='rogue'&&pl.state==='atk'){const sw=curRSW(pl),t=pl.t+al;if(t>=sw.w&&t<sw.w+sw.a+3){const q=clamp((t-sw.w)/sw.a,0,1),fq=t>sw.w+sw.a?1-(t-sw.w-sw.a)/3:1,th=pl.aimA||0,L=(sw.reach+pl.wep*.6)*(.55+.45*eOut(q));g.save();g.scale(pl.face,1);g.globalCompositeOperation='lighter';
       for(const yo of sw.big?[-3,2]:[sw.hand?-1:-2]){const y0=-14+yo,x1=3+L*Math.cos(th),y1=y0+L*Math.sin(th);const gr=g.createLinearGradient(3,y0,x1,y1);gr.addColorStop(0,'rgba(220,225,240,0)');gr.addColorStop(1,"rgba(240,244,255,"+(.8*fq)+")");g.fillStyle=gr;g.beginPath();g.moveTo(3,y0-.4);g.lineTo(x1,y1-(sw.big?1.6:1));g.lineTo(x1+2*Math.cos(th),y1+2*Math.sin(th));g.lineTo(x1,y1+(sw.big?1.6:1));g.lineTo(3,y0+.4);g.closePath();g.fill()}g.restore()}}
@@ -205,7 +205,7 @@ function drawPl(g,al){
   // Rage: one ember over the Caveman's head for each point
   if(fam(pl)==='cave'&&pl.rage>0&&pl.state!=='dead'){g.save();g.globalCompositeOperation='lighter';for(let i=0;i<pl.rage;i++){g.fillStyle=pl.rage>=CAVE.rageMax?'rgba(255,110,50,.95)':'rgba(255,160,90,.75)';g.beginPath();g.arc(px+(i-(pl.rage-1)/2)*3.6,py-37,1.1,0,6.283);g.fill()}g.restore()}
   // whirlwind ring
-  if(pl.state==='spin'){const t=pl.t+al;g.save();g.translate(px,py-13);for(let i=0;i<3;i++){const a=t*.5+i*2.09;g.strokeStyle=`rgba(240,245,255,${.55-i*.12})`;g.lineWidth=3-i*.7;g.beginPath();g.ellipse(0,0,30,11,0,a,a+2.2);g.stroke()}g.restore()}
+  if(pl.state==='spin'){const t=pl.t+al;g.save();g.translate(px,py-13);if(whipOut(pl))lashRing(g,t);else for(let i=0;i<3;i++){const a=t*.5+i*2.09;g.strokeStyle=`rgba(240,245,255,${.55-i*.12})`;g.lineWidth=3-i*.7;g.beginPath();g.ellipse(0,0,30,11,0,a,a+2.2);g.stroke()}g.restore()}
   if(PLAYERS.length)drawPMark(g,px,py,al);
   return[px,py];
 }
