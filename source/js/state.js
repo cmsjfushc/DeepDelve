@@ -52,6 +52,7 @@ function restat(){const old=pl.max;pl.st=stats(pl);pl.max=pl.st.hp;if(pl.max>old
 /* ---------- persistent progress: gold, gear, levels and skills survive death ---------- */
 const WDMG=[0,3,7,12,18,26],WPRICE=[0,80,180,320,500,750],BELT=[150,350];
 const ARM=[{n:'Rags',a:0,hp:0,c:0},{n:'Padded gambeson',a:1,hp:10,c:100},{n:'Chainmail',a:2,hp:20,c:220},{n:'Scale hauberk',a:4,hp:30,c:380},{n:'Blackened plate',a:6,hp:45,c:600}];
+const flaskMax=()=>3+save.belt+['fl3','fl5'].filter(k=>save.meta&&save.meta[k]).length;/* the belt and the Alchemist's two extra flasks */
 /* one save per player (it keeps the original key). There used to be three slots: a player who was on slot 2 or 3
    has that save swapped into place once, so they carry on where they were; the others stay in the browser, unused */
 const slotKey=n=>n===1?'deepdelve4-save':'deepdelve4-save-'+n,bestKey=n=>n===1?'deepdelve3-best':'deepdelve3-best-'+n;

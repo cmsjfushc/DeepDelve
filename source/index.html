@@ -353,7 +353,7 @@ canvas.wicon{width:56px;height:56px}
 .folkbox{max-width:min(640px,94vw);padding:16px 18px}.folktop{display:flex;gap:14px;align-items:center;text-align:left}
 .folkpic{width:104px;height:104px;border-radius:2px;border:1px solid var(--ln2)}
 .folkrole{color:rgb(var(--fc));font-size:14px}
-.folktabs{display:flex;gap:6px;justify-content:center;margin-bottom:10px;flex-wrap:wrap}.folktabs .sel{border-color:var(--acc)}
+.folktabs{display:flex;gap:6px;justify-content:center;margin-bottom:10px;flex-wrap:wrap}.folktabs button.go.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc);color:var(--gold)}
 .folkups{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px;margin:8px 0;max-height:46vh;overflow:auto}
 .fup{display:flex;flex-direction:column;gap:2px;text-align:left;padding:8px 10px;border-radius:2px;border:1px solid var(--ln);background:var(--p2);color:var(--ink);cursor:pointer}
 .fup span{font-size:13px;color:var(--mute)}.fup em{font-style:normal;font-size:13px;color:#e8875a}.fup.dim{opacity:.55}.fup.own{opacity:.8;border-color:#4a6a4a}.fup.own em{color:#8ac88a}
@@ -564,7 +564,7 @@ button.ctab.sel{color:var(--gold)}
 /* the Forge's buy buttons stay quiet so the Descend plate is the bold one */
 #ov .shop .ware button.go:not(:disabled){background:transparent;color:var(--gold);border:1px solid var(--acc);font-weight:600}
 #ov .shop .ware button.go:not(:disabled):hover{background:var(--acc);color:var(--brassInk)}
-#ov .shop .ware button.go:disabled{background:transparent;border:1px solid var(--ln);color:var(--dim)}
+#ov .shop .ware button.go:disabled{background:transparent;border:1px solid var(--ln);color:var(--mute);opacity:1;filter:none}
 button.go.descend{min-height:44px;font-size:21px}
 button.mcard{min-height:160px;justify-content:flex-start}button.mcard .cdesc{flex:1}
 @media (prefers-reduced-motion:reduce){button.mcard,button.go{transition:none}}

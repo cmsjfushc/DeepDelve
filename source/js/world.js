@@ -48,7 +48,7 @@ function num(x,y,v,c,sc=1){if(texts.length>=36)texts.shift();texts.push({x,y,s:S
 function doShake(a){if(a>=3)padRumble(Math.min(1,a/16),60+a*12,Math.min(1,a/9));if(!RM&&SET.shake)shake=Math.max(shake,a)}
 function toast(t,sub=''){const el=$('toast');el.textContent=t;if(sub){const s=document.createElement('small');s.textContent=sub;el.append(s)}el.classList.remove('on');el.classList.toggle('menu',mode!=='play'&&mode!=='trans'&&(!$('ov').hidden||!$('title').hidden||!$('achs').hidden));/* in the menus it needs its own box, over them */void el.offsetWidth;el.classList.add('on')}
 /* a big drop is a few fat coins, not hundreds of loose ones: each coin carries a value `v` (many coins on a floor lagged slow computers) */
-function dropCoins(x,y,n){n=Math.round(n*((pl&&pl.st&&pl.st.goldX)||1));if(n<=0)return;const k=Math.min(n,depth>=17?4:6),base=Math.floor(n/k);let extra=n-base*k;
+function dropCoins(x,y,n){n=Math.floor(n*((pl&&pl.st&&pl.st.goldX)||1)+Math.random());/* by chance, not to the nearest: 10% more of a 4 gold drop was always 4 */if(n<=0)return;const k=Math.min(n,depth>=17?4:6),base=Math.floor(n/k);let extra=n-base*k;
   for(let i=0;i<k;i++){const v=base+(i<extra?1:0);if(!v)continue;
     if(coins.length>=30){const q=coins[(Math.random()*coins.length)|0];q.v=(q.v||1)+v;continue}
     coins.push({x,y,w:4,h:4,vx:rf(-1.6,1.6),vy:rf(-3.5,-1.5),t:0,px:x,py:y,sp:Math.random()*6,v})}}
