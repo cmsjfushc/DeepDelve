@@ -21,7 +21,7 @@ async function glSend(){if(glBusy)return;const me=LB.all[LB.id];if(!me||!glShare
 function glDue(){LB.due=(LB.due||0)+1;lbSave();glSend()}
 async function glLoad(){if(!glOn())return;GLS.st=GLS.rows.length?'ok':'load';
   try{const a=await glCall('top_scores',{p_id:LB.id});GLS.rows=(Array.isArray(a.top)?a.top:[]).map(lbClean).filter(Boolean);GLS.total=lbInt(a.total,1e9);GLS.rank=lbInt(a.rank,1e9);GLS.st='ok';GLS.at=Date.now()}
-  catch(e){GLS.st='err'}
+  catch(e){GLS.st='err';GLS.rows=[]}// never show an old list as if it were current
   lbRefresh()}
 async function glSetShare(on){LB.noShare=!on;lbSave();if(on){glDue();return}
   LB.due=0;lbSave();try{await glCall('remove_score',{p_id:LB.id,p_secret:LB.sec})}catch(e){LB.noShare=false;lbSave();toast('Couldn\'t reach the leaderboard','Your score is still on it. Try again later.')}

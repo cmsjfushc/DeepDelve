@@ -133,7 +133,7 @@ function keepBoons(){if(!pl||!save||daily||(typeof duelOn==='function'&&duelOn()
 {const _er=endRun;endRun=function(won){keepBoons();return _er.apply(this,arguments)}}
 {const _sr=startRun;startRun=function(cls,fl,dly){const r=_sr.apply(this,arguments);
   if(!pl||dly||(typeof duelOn==='function'&&duelOn())||(typeof training!=='undefined'&&training))return r;
-  const L=((save.keep&&save.keep[pl.cls])||[]).filter(id=>CARD[id]&&!pl.cards.includes(id));
+  const L=((save.keep&&save.keep[pl.cls])||[]).filter(id=>CARD[id]&&!pl.cards.includes(id)).slice(-BOONSTART);// room is left under the cap for new finds
   if(L.length){for(const id of L){pl.cards.push(id);CARD[id].once?.(pl)}restat();pl.hp=pl.max;
     setTimeout(()=>toast(L.length+' boon'+(L.length>1?'s':'')+' kept','They came with you from your last runs'),900)}
   return r}}
@@ -143,3 +143,37 @@ function keepBoons(){if(!pl||!save||daily||(typeof duelOn==='function'&&duelOn()
   const dd=cEl('dd','kboons');if(!L.length)dd.textContent='None yet. Boons you find are kept for your next runs.';
   else for(const c of L){const s=cEl('span','kchip rar-'+c.r,c.n);s.title=c.d;dd.append(s)}
   kit.append(cEl('dt','','Boons ('+L.length+')'),dd)}catch(e){}return r}}
+
+/* ---------- boon cap: a hero carries at most BOONCAP boons in a run. A new one over the cap opens a swap screen:
+   drop any carried boon (or the new one). Works for every source (chest, boss, vault, shop, events) because it
+   watches the list. Co-op: the oldest boon is dropped for you. Kept boons come back at most BOONSTART per run. */
+const BOONCAP=15,BOONSTART=10;let SWAP=false;
+function dropBoon(id){const i=pl.cards.indexOf(id);if(i<0)return false;pl.cards.splice(i,1);
+  if(id==='flask'&&pl.potMax>1){pl.potMax--;pl.pot=Math.min(pl.pot,pl.potMax)}
+  const k=save.keep&&save.keep[pl.cls];if(k){const j=k.indexOf(id);if(j>=0){k.splice(j,1);saveGame()}}
+  restat();return true}
+function swapScreen(){SWAP=true;const el=$('pick'),box=cEl('div','pbox cpick bswap'),n=pl.cards.length-BOONCAP;
+  box.append(cEl('h2','','Too many boons'),cEl('p','psub','You can carry '+BOONCAP+'. Choose '+(n>1?n+' to drop':'one to drop')+', or skip the newest.'));
+  const row=cEl('div','crow');row.style.cssText='flex-wrap:wrap;max-height:60vh;overflow:auto;justify-content:center';
+  pl.cards.forEach((id,i)=>{const c=CARD[id];if(!c)return;const isNew=i>=BOONCAP,b=cEl('button','mcard rar-'+(c.r||'c'));b.style.cssText='width:150px;min-height:0;margin:3px';
+    b.append(cEl('span','ctag',isNew?'New':RAR[c.r]?RAR[c.r].n:'Boon'),cEl('b','',c.n),cEl('span','cdesc',c.d));
+    b.onclick=()=>{dropBoon(id);SWAP=false;$('pick').hidden=true;hudKey='';toast('Dropped',c.n)};row.append(b)});
+  const sk=mkBtn('Skip the newest boon','go alt',()=>{const id=pl.cards[pl.cards.length-1],c=CARD[id];dropBoon(id);SWAP=false;$('pick').hidden=true;toast('Skipped',c?c.n:'')});
+  box.append(row,sk);el.replaceChildren(box);el.hidden=false;sfx('pickup');if(inputMode==='pad')row.querySelector('button')?.focus()}
+{const _t=tick;tick=function(){
+  if(SWAP){if(!pl||!pl.cards||pl.cards.length<=BOONCAP||mode!=='play'){SWAP=false;$('pick').hidden=true}else{if(typeof pollPad==='function')pollPad();pressed.clear();return}}
+  try{if(pl&&pl.cards&&pl.cards.length>BOONCAP&&mode==='play'&&!picking&&!(typeof shopOpen!=='undefined'&&shopOpen)&&!CHESTPICK&&$('pick').hidden){
+    if(MP.kind||(typeof NET!=='undefined'&&NET.role)){while(pl.cards.length>BOONCAP){const c=CARD[pl.cards[0]];dropBoon(pl.cards[0]);toast('Boon cap',(c?c.n:'A boon')+' made room for a new one')}}
+    else{swapScreen();pressed.clear();return}}}catch(e){SWAP=false}
+  return _t()}}
+{const _pm=padMenu;padMenu=function(){if(SWAP)return $('pick');return _pm()}}
+// the pause screen counts them and lets you drop one (click twice)
+{const _pe=pauseExtras;pauseExtras=function(){const out=_pe();try{const w=out[0];if(!w||!w.classList.contains('pcards')||!pl||!pl.cards)return out;
+  const h=w.querySelector('h3');if(h)h.textContent='Boons this run ('+pl.cards.length+'/'+BOONCAP+')';
+  if(MP.kind||(typeof NET!=='undefined'&&NET.role)||(typeof duelOn==='function'&&duelOn()))return out;
+  const chips=[...w.querySelectorAll('.pchip')],ids=[...pl.cards];
+  chips.forEach((s,i)=>{const id=ids[i];if(!id)return;s.style.cursor='pointer';s.setAttribute('role','button');s.tabIndex=0;let armed=false;
+    const go=()=>{if(!armed){armed=true;s.classList.add('arm');s.title='Click again to drop this boon';const b=s.querySelector('i');if(b)b.textContent='Click again to drop this boon for good.';return}
+      dropBoon(id);toast('Dropped',CARD[id].n);buildPause()};
+    s.onclick=go;s.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
+  w.append(cEl('p','psub','Click a boon twice to drop it.'))}catch(e){}return out}}
