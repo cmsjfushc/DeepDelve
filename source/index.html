@@ -84,6 +84,8 @@ h2,h3,h4{font-weight:500}
 #toast{position:absolute;left:50%;top:15%;transform:translateX(-50%);font:400 clamp(20px,3.4vw,36px)/1.1 var(--disp);color:var(--ink);text-shadow:0 2px 0 #000,0 0 14px #000;pointer-events:none;opacity:0;white-space:nowrap;text-align:center}
 #toast small{display:block;font:500 clamp(12px,1.5vw,15px) var(--ui);color:var(--mute)}
 #toast.on{animation:toast 2.6s ease-out}#toast.low{top:64%}
+#toast.menu{position:fixed;top:64px;z-index:30;box-sizing:border-box;width:max-content;max-width:min(460px,92%);padding:11px 16px;white-space:normal;font-size:20px;background:var(--bg);border:1px solid var(--acc);border-radius:4px;box-shadow:0 6px 24px rgba(0,0,0,.6);text-shadow:none}
+#toast.menu.on{animation-duration:6s}#toast.menu small{margin-top:5px;font-size:14px;line-height:1.35;color:var(--ink)}
 @keyframes toast{0%{opacity:0;transform:translate(-50%,8px)}12%,75%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
 #rushT{position:absolute;left:50%;top:8px;transform:translateX(-50%);font:500 14px var(--ui);color:var(--gold);background:rgba(10,8,7,.7);padding:2px 10px;pointer-events:none;z-index:15}#rushT[hidden]{display:none}
 /* ---------- boss bar ---------- */
