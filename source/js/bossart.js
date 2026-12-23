@@ -354,4 +354,72 @@ const BA={};
     for(let i=0;i<6;i++){const a=i*1.047-t*.04;poly(g,[C(a)*hr*.4,S(a)*tr*.5,C(a)*hr*.15,S(a)*tr*.18,C(a+.4)*hr*.4,S(a+.4)*tr*.5],'#e0d0b0',0)}g.restore();
     eye(g,hx-hr*.2,hy-hr*.75,1.4,'255,220,150');if(k.x>0&&!TINT){for(let i=0;i<6;i++){ell(g,hx-hr*.8-i*5,hy+hr+S(i)*2,1.4+i*.2,1.1,'rgba(200,170,120,'+(.6-i*.08)+')',0,0)}}
     if(k.ph)glow(g,hx,hy,hr*2.5,'255,200,120',.2)});
+
+  /* 42 THE MOON'S EDGE: a cracked crescent of fallen moon, horns pointing at you, shards of itself circling the hollow */
+  reg('moonsedge',(g,w,h,k)=>{const t=k.t,R=h*.58,cy=-h*.5+S(t*.05)*2,tilt=S(t*.04)*.08-k.q*.55+k.x*.5;g.save();g.translate(-w*.05,cy);g.rotate(tilt);
+    const d=R*.45,r2=R*.85,xi=(R*R-r2*r2+d*d)/(2*d),th=Math.atan2(Math.sqrt(R*R-xi*xi),xi),ph=Math.atan2(Math.sqrt(R*R-xi*xi),xi-d);
+    const pts=[];for(let i=0;i<=16;i++){const a=th+i/16*(2*PI-2*th);pts.push(C(a)*R,S(a)*R)}for(let i=0;i<=12;i++){const a=2*PI-ph-i/12*(2*PI-2*ph);pts.push(d+C(a)*r2,S(a)*r2)}
+    poly(g,pts,'#dfe6f4');g.save();g.beginPath();g.moveTo(pts[0],pts[1]);for(let i=2;i<pts.length;i+=2)g.lineTo(pts[i],pts[i+1]);g.closePath();g.clip();
+    ell(g,-R*.35,-R*.3,R*.22,R*.2,'#b8c4dc',0,0);ell(g,-R*.6,R*.25,R*.16,R*.14,'#b8c4dc',0,0);ell(g,-R*.15,R*.55,R*.12,R*.1,'#b8c4dc',0,0);ell(g,-R*.8,-R*.1,R*.1,R*.1,'#a8b4cc',0,0);
+    g.strokeStyle=F('#6a7a9a');g.lineWidth=.8;g.beginPath();g.moveTo(-R*.9,-R*.4);g.lineTo(-R*.5,-R*.1);g.lineTo(-R*.6,R*.2);g.lineTo(-R*.2,R*.5);g.stroke();g.restore();
+    eye(g,-R*.25,R*.02,R*.07,'180,210,255');ell(g,-R*.2,R*.02,R*.025,R*.07,'#1a2a4a',0,0);
+    glow(g,R*.2,0,R*.7+k.q*12,'200,225,255',.25+k.q*.5+k.x*.3);g.restore();
+    for(let i=0;i<6;i++){const a=t*.04*(i%2?-1:1)+i*1.05,rr=R*(.9+(i%3)*.15)+k.x*8,px=w*.1+C(a)*rr*.8,py=cy+S(a)*rr*.6;g.save();g.translate(px,py);g.rotate(a*2);poly(g,[-3,-1.5,3,0,-1,2.5],'#e8eefa');g.restore()}
+    if(k.x>0&&!TINT){g.strokeStyle='rgba(220,235,255,'+k.x*.8+')';g.lineWidth=2;g.beginPath();g.arc(-w*.05,cy,R*1.25,-.9,.9);g.stroke()}});
+
+  /* 43 THE ROTTING KING: a hunched, bloated corpse in the rags of a royal robe, ribs showing, flies circling a crooked crown */
+  reg('rottingking',(g,w,h,k)=>{const t=k.t,wk=k.mv?S(t*.2)*2:0,br=S(t*.05)*1,lean=k.L*5;
+    for(const s2 of[-1,1])line(g,s2*w*.12,0,s2*w*.14+s2*wk,-h*.3,'#5a6a3a',w*.16);for(const s2 of[-1,1])ell(g,s2*w*.16+s2*wk,-1,w*.14,h*.018,'#3a4a2a');
+    crv(g,[-w*.45,-h*.12,-w*.5,-h*.4,-w*.4,-h*.65+br,-w*.1+lean,-h*.78+br,w*.25+lean,-h*.72+br,w*.42,-h*.45,w*.44,-h*.1,w*.2,-h*.16,0,-h*.08,-w*.2,-h*.15],'#4a3a4a');
+    for(let i=0;i<6;i++)poly(g,[-w*.45+i*w*.15,-h*.14,-w*.4+i*w*.15,-h*.14,-w*.42+i*w*.15,-h*.05-S(i*3)*3],'#4a3a4a');
+    crv(g,[-w*.15,-h*.34,-w*.2,-h*.55+br,w*.0+lean*.5,-h*.7+br,w*.2+lean*.5,-h*.55+br,w*.16,-h*.34],'#8a9a5a');for(let i=0;i<4;i++)line(g,-w*.14+lean*.2,-h*.62+i*h*.07+br,w*.16+lean*.2,-h*.6+i*h*.07+br,'#d8d4b8',1.1,0);line(g,w*.0+lean*.3,-h*.7+br,w*.0,-h*.36,'#d8d4b8',1.2,0);
+    ell(g,-w*.3,-h*.62+br,w*.14,h*.08,'#6a7a3a');for(let i=0;i<3;i++){line(g,-w*.38+i*w*.08,-h*.68+br,-w*.38+i*w*.08,-h*.76+br,'#e8e0c8',1.2,0);ell(g,-w*.38+i*w*.08,-h*.77+br,w*.05,h*.015,'#a8c86a',0,0)}
+    const hx=w*.18+lean,hy=-h*.82+br;ell(g,hx,hy,w*.15,h*.065,'#c8c8a0');ell(g,hx+w*.04,hy+h*.01,w*.06,h*.025,'#1a1a10',0,0);eye(g,hx+w*.07,hy,1,'200,255,120');poly(g,[hx-w*.04,hy+h*.05,hx+w*.12,hy+h*.05+k.q*3,hx+w*.1,hy+h*.1+k.q*4,hx-w*.02,hy+h*.08],'#b0b088');
+    poly(g,[hx-w*.14,hy-h*.04,hx+w*.12,hy-h*.1,hx+w*.12,hy-h*.15,hx+w*.04,hy-h*.11,hx-w*.02,hy-h*.17,hx-w*.08,hy-h*.1,hx-w*.14,hy-h*.14],'#b8963a');
+    for(const s2 of[0,1]){let ex,ey;const sx=w*.2*(s2?1:-.5)+lean,sy=-h*.66+br;if(k.q>0){ex=w*(.2+s2*.2)+lean;ey=-h*(1.0+k.q*.1)}else if(k.x>0){ex=w*(.8+k.x*.3);ey=-h*(.05+(1-k.x)*.4)}else{ex=sx+w*(.28+s2*.1)+S(t*.04+s2)*2;ey=-h*(.18-s2*.06)}
+      g.strokeStyle=OUT;g.lineWidth=w*.16+1.2;g.lineCap='round';g.beginPath();g.moveTo(sx,sy);g.quadraticCurveTo((sx+ex)/2-4,(sy+ey)/2+h*.05,ex,ey);g.stroke();qc(g,sx,sy,(sx+ex)/2-4,(sy+ey)/2+h*.05,ex,ey,'#7a8a4a',w*.16);for(let f=0;f<3;f++)line(g,ex,ey,ex+3+f*1.2,ey+4+f*1.5,'#6a7a3a',1,0)}
+    for(let i=0;i<5;i++){const a=t*.12+i*1.26,fx=hx+C(a)*w*.35,fy=hy-h*.05+S(a*1.3)*h*.1;ell(g,fx,fy,1.2,.9,'#1a1a10',0,0)}
+    for(let i=0;i<3;i++){const p=(t*.5+i*10)%32;if(!TINT){g.fillStyle='rgba(150,200,80,'+(.8-p/40)+')';g.fillRect(-w*.3+i*w*.28,-h*.2+p*.8,1.4,2.5)}}});
+
+  /* 44 THE EMBER HEART: a huge beating heart of black glass and magma, vessels rising from it, empty chains swinging from its sides */
+  reg('emberheart',(g,w,h,k)=>{const t=k.t,pl=Math.max(0,S(t*.17*(1+k.q*.8)))**3,bt=1+pl*.08-k.x*.12,cy=-h*.5+S(t*.05)*2,s=w*.62;g.save();g.translate(0,cy);
+    for(const sd of[-1,1]){let x=sd*s*.95,y=-s*.3;for(let i=0;i<5;i++){const nx=x+sd*2.5+S(t*.06+i+sd)*2,ny=y+4.2;line(g,x,y,nx,ny,'#5a5460',1.6);x=nx;y=ny}ell(g,x,y+2,2,2.6,'#3a3640')}
+    for(const sd of[-1,1]){g.strokeStyle=OUT;g.lineWidth=w*.17+1.2;g.lineCap='round';g.beginPath();g.moveTo(sd*s*.35,-s*.5);g.quadraticCurveTo(sd*s*.3,-h*.4,sd*s*.1,-h*.55);g.stroke();qc(g,sd*s*.35,-s*.5,sd*s*.3,-h*.4,sd*s*.1,-h*.55,'#7a1a0a',w*.17);ell(g,sd*s*.1,-h*.56,w*.09,w*.04,'#1a0a06')}
+    g.save();g.scale(bt,bt);const hp=()=>{g.beginPath();g.moveTo(0,s*.95);g.bezierCurveTo(-s*1.5,s*.1,-s*.95,-s*.95,0,-s*.4);g.bezierCurveTo(s*.95,-s*.95,s*1.5,s*.1,0,s*.95);g.closePath()};
+    hp();g.fillStyle=F('#8a1a0a');g.fill();g.save();hp();g.clip();const op=k.q*5;
+    glow(g,0,0,s*1.6,'255,140,40',.55+pl*.3+k.q*.3);g.strokeStyle=F('#ff9a4a');g.lineWidth=1.1;for(let i=0;i<5;i++){g.beginPath();g.moveTo(-s*.9+i*s*.45,-s*.6);g.quadraticCurveTo(-s*.6+i*s*.35+S(t*.05+i)*2,0,-s*.3+i*s*.15,s*.8);g.stroke()}
+    ell(g,0,0,s*.3*(1+pl*.3),s*.3*(1+pl*.3),'#ffd080',0,0);
+    const pl2=[[-s*1.1,-s*.5,-s*.2,-s*.9,-s*.1,-s*.1,-s*.8,s*.1],[s*1.1,-s*.5,s*.2,-s*.9,s*.1,-s*.1,s*.8,s*.1],[-s*.9,s*.2,-s*.1,s*.15,-s*.05,s*.9,-s*.4,s*.8],[s*.9,s*.2,s*.1,s*.15,s*.05,s*.9,s*.4,s*.8]];
+    pl2.forEach((q2,i)=>{const sx=i%2?1:-1;g.save();g.translate(sx*op,(i>1?op:-op)*.5);poly(g,q2,'#1a1218');g.restore()});g.restore();hp();g.strokeStyle=OUT;g.lineWidth=.9;g.stroke();g.restore();
+    for(let i=0;i<3;i++){const p=(t*.7+i*13)%34;if(!TINT){g.fillStyle='rgba(255,150,50,'+(1-p/36)+')';g.fillRect(-s*.4+i*s*.4,s*.8+p,1.6,2.6)}}
+    if(k.x>0&&!TINT){g.strokeStyle='rgba(255,170,80,'+k.x+')';g.lineWidth=2;g.beginPath();g.arc(0,0,s*(1.2+(1-k.x)*2.5),0,6.283);g.stroke()}g.restore()});
+
+  /* 45 THE GATEKEEPER: a walking gatehouse, stone arch with a face on the keystone, a portcullis for a ribcage, a giant key for a club */
+  reg('gatekeeper',(g,w,h,k)=>{const t=k.t,wk=k.mv?S(t*.2)*1.5:0,rs=k.q*h*.28-k.x*h*.0,dr=k.x>0?0:rs;
+    for(const s2 of[-1,1]){poly(g,[s2*w*.5-w*.12,0,s2*w*.5+w*.12,0,s2*w*.5+w*.1,-h*.12,s2*w*.5-w*.1,-h*.12],'#6a5a40');}
+    poly(g,[-w*.52,-h*.1,-w*.3,-h*.1,-w*.3,-h*.62,-w*.52,-h*.62],'#8a7a5a');poly(g,[w*.3,-h*.1,w*.52,-h*.1,w*.52,-h*.62,w*.3,-h*.62],'#8a7a5a');
+    g.save();g.beginPath();g.rect(-w*.3,-h*.62,w*.6,h*.52);g.clip();ell(g,0,-h*.35,w*.28,h*.3,'#0a0806',0,0);glow(g,0,-h*.35,w*.45,'255,210,120',.4+k.q*.4);eye(g,-w*.08,-h*.32,w*.04,'255,210,120');eye(g,w*.08,-h*.32,w*.04,'255,210,120');
+    g.strokeStyle=F('#3a3a40');g.lineWidth=1.6;const gy=-h*.1-dr-(k.rest?h*.1:0);for(let i=0;i<5;i++){const x=-w*.26+i*w*.13;g.beginPath();g.moveTo(x,gy-h*.52);g.lineTo(x,gy);g.stroke();poly(g,[x-1.4,gy,x+1.4,gy,x,gy+4],'#3a3a40',0)}
+    g.beginPath();g.moveTo(-w*.3,gy-h*.18);g.lineTo(w*.3,gy-h*.18);g.moveTo(-w*.3,gy-h*.4);g.lineTo(w*.3,gy-h*.4);g.stroke();g.restore();
+    crv(g,[-w*.54,-h*.6,-w*.5,-h*.82,-w*.3,-h*.95,0,-h*1.0,w*.3,-h*.95,w*.5,-h*.82,w*.54,-h*.6,w*.3,-h*.62,w*.26,-h*.75,0,-h*.82,-w*.26,-h*.75,-w*.3,-h*.62],'#9a8a68');
+    poly(g,[-w*.1,-h*.8,w*.1,-h*.8,w*.12,-h*.98,0,-h*1.04,-w*.12,-h*.98],'#c8b080');eye(g,-w*.04,-h*.92,w*.025,'255,210,120');eye(g,w*.04,-h*.92,w*.025,'255,210,120');line(g,-w*.04,-h*.85,w*.04,-h*.85,'#2a2418',.9,0);
+    for(let i=0;i<4;i++)line(g,-w*.5,-h*(.2+i*.1),-w*.3,-h*(.2+i*.1),'#6a5a40',.7,0);
+    line(g,-w*.52,-h*.55,-w*.7,-h*.28+S(t*.05)*1.5,'#3a3a40',w*.14);ell(g,-w*.7,-h*.26,w*.1,w*.1,'#5a5a62');
+    const ra=k.q>0?-2.5*k.q+.2:k.x>0?.9:.35+S(t*.05)*.03;g.save();g.translate(w*.52,-h*.55);g.rotate(ra);line(g,0,0,0,h*.3,'#3a3a40',w*.15);g.translate(0,h*.3);
+    line(g,0,0,0,h*.55,'#e8c870',w*.07);g.strokeStyle=F('#e8c870');g.lineWidth=w*.07;g.beginPath();g.arc(0,h*.62,w*.09,0,6.283);g.stroke();poly(g,[w*.0,h*.38,w*.14,h*.38,w*.14,h*.44,w*.07,h*.44,w*.07,h*.5,0,h*.5],'#e8c870');g.restore()});
+
+  /* 46 THE GLASS MONK: a hooded man of faceted glass at prayer, a broken halo of shards behind him, glass beads circling his hands */
+  reg('glassmonk',(g,w,h,k)=>{const t=k.t,fl=-1+S(t*.05)*1.2,sp=t*.02*(1+k.q*3);g.save();g.translate(0,fl);
+    for(let i=0;i<9;i++){const a=sp+i*.698,r=w*(.95+k.q*.5),px=C(a)*r*.9+w*.02,py=-h*.8+S(a)*r*.9;g.save();g.translate(px,py);g.rotate(a+1.57);poly(g,[-1.5,-4,1.5,-4,0,4],'rgba(190,235,255,.85)');g.restore()}
+    g.globalAlpha*=.85;crv(g,[-w*.28,0,-w*.34,-h*.12,-w*.22,-h*.3,-w*.2,-h*.6,-w*.1,-h*.8,w*.1+k.L*2,-h*.82,w*.2,-h*.6,w*.24,-h*.3,w*.36,-h*.12,w*.3,0],'#9ad4f0');
+    for(let i=0;i<5;i++)poly(g,[-w*.3+i*w*.15,0,-w*.2+i*w*.15,0,-w*.24+i*w*.15,-h*.09-(i%2)*h*.04],'#c8ecff',0);
+    poly(g,[-w*.1,-h*.75,w*.04,-h*.8,w*.1,-h*.4,-w*.16,-h*.5],'rgba(255,255,255,.35)',0);poly(g,[w*.04,-h*.5,w*.2,-h*.45,w*.14,-h*.15,0,-h*.2],'rgba(80,160,220,.4)',0);g.globalAlpha/=.85;
+    g.strokeStyle=F('#e8faff');g.lineWidth=.7;g.beginPath();g.moveTo(-w*.1,-h*.7);g.lineTo(-w*.02,-h*.5);g.lineTo(-w*.12,-h*.3);g.moveTo(w*.12,-h*.55);g.lineTo(w*.06,-h*.35);g.stroke();
+    const hx=w*.02+k.L*2,hy=-h*.84;poly(g,[hx-w*.2,hy+h*.08,hx-w*.12,hy-h*.04,hx+w*.02,hy-h*.16,hx+w*.16,hy-h*.04,hx+w*.2,hy+h*.08],'#bfe8fa');ell(g,hx+w*.06,hy+h*.01,w*.1,h*.05,'#06121a',0,0);eye(g,hx+w*.1,hy,1,'160,240,255');eye(g,hx+w*.02,hy,1,'160,240,255');
+    let hx2,hy2;if(k.q>0){hx2=w*.0;hy2=-h*(.95+k.q*.15)}else if(k.x>0){hx2=w*(.5+k.x*.4);hy2=-h*.55}else{hx2=w*.28;hy2=-h*.52+S(t*.05)}
+    for(const s2 of[0,1])line(g,w*.05,-h*.68,hx2+s2*(k.q>0?-w*.2*0+w*.18*(s2?1:-1)*k.q:2),hy2+s2*1.5,'#9ad4f0',w*.14);ell(g,hx2,hy2,w*.08,w*.08,'#d8f4ff');
+    if(k.q>0){poly(g,[hx2-2,hy2-4,hx2+2,hy2-4,hx2,hy2-12],'#f4fcff');glow(g,hx2,hy2-4,w*.8,'190,240,255',.6*k.q)}
+    for(let i=0;i<7;i++){const a=t*.05+i*.9,bx=w*.2+C(a)*w*.35,by=-h*.5+S(a)*h*.05;ell(g,bx,by,1.2,1.2,'#e8faff',0,0)}
+    if(k.x>0&&!TINT)for(let i=0;i<6;i++){const a=(i-2.5)*.22,d=(1-k.x)*w*1.4+w*.5;g.save();g.translate(C(a)*d,-h*.55+S(a)*d);g.rotate(a);poly(g,[-3,-1.2,3,0,-3,1.2],'rgba(210,245,255,'+k.x+')');g.restore()}
+    g.restore()});
 }
