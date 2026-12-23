@@ -118,7 +118,7 @@ function train(m){const cap=heroCap(),c=trainCost(m);if(m.lv>=cap||save.gold<c)r
 function buildBarracks(pg){const cap=heroCap(),L=crewList(),sel=crewSel(),E=cEl;
   pg.append(E('p','plead',`Recruits are hired here and stay with you between runs. They gain levels as you do, never past your own level (${cap}). At level ${PROMO} you choose what they become. Bring up to ${HIRE_MAX} on a run.`));
   const hire=E('div','pblock');hire.append(E('h4','',`Hire a recruit${L.length>=CREWMAX?' (barracks full)':''}`));const price=CPRICE[Math.min(L.length,CPRICE.length-1)],row=E('div','diffs');
-  for(const k of['sell','bow','witch']){const b=mkBtn(`${CKIND[k].n}, ${price} gold`,'chip',()=>recruit(k));b.dataset.k='rc-'+k;b.title=CKIND[k].d;if(L.length>=CREWMAX||save.gold<price)b.disabled=true;row.append(b)}
+  for(const k of['sell','bow','witch']){const b=mkBtn(`${CKIND[k].n}, ${nf(price)} gold`,'chip',()=>recruit(k));b.dataset.k='rc-'+k;b.title=CKIND[k].d;if(L.length>=CREWMAX||save.gold<price)b.disabled=true;row.append(b)}
   hire.append(row,E('p','dnote','Sellsword: wades in with a sword. Bowman: shoots from behind you. Hedge-witch: throws fire and mends your wounds.'));pg.append(hire);
   if(!L.length){pg.append(E('p','dnote','Nobody yet. Hire your first recruit above.'));return}
   pg.append(E('p','dnote',`Bringing ${sel.length} of ${HIRE_MAX} on the next run.`));
@@ -127,7 +127,7 @@ function buildBarracks(pg){const cap=heroCap(),L=crewList(),sel=crewSel(),E=cEl;
     d.append(E('p','dnote',m.lv>=cap?`Level ${m.lv}, as high as you. Level up to take them further.`:`${m.xp} of ${cneed(m.lv)} xp to the next level.`));
     const r=E('div','diffs');
     const bring=mkBtn(on?'Bringing':'Bring','chip'+(on?' sel':''),()=>{const s=crewSel();if(on)s.splice(s.indexOf(m.id),1);else if(s.length<HIRE_MAX)s.push(m.id);saveGame();sfx('pick');buildHub()});bring.dataset.k='cb-'+m.id;bring.setAttribute('aria-pressed',on);if(!on&&sel.length>=HIRE_MAX)bring.disabled=true;r.append(bring);
-    const tb=mkBtn(m.lv>=cap?'Train (at your level)':`Train, ${trainCost(m)} gold`,'chip',()=>train(m));tb.dataset.k='ct-'+m.id;if(m.lv>=cap||save.gold<trainCost(m))tb.disabled=true;r.append(tb);
+    const tb=mkBtn(m.lv>=cap?'Train (at your level)':`Train, ${nf(trainCost(m))} gold`,'chip',()=>train(m));tb.dataset.k='ct-'+m.id;if(m.lv>=cap||save.gold<trainCost(m))tb.disabled=true;r.append(tb);
     if(!m.cls&&m.lv>=PROMO)for(const id in CCLS)if(CCLS[id].k===m.k){const pb=mkBtn('Become '+CCLS[id].n,'chip',()=>{m.cls=id;saveGame();sfx('relic');buildHub()});pb.dataset.k='cp-'+m.id+id;pb.title=CCLS[id].d;r.append(pb)}
     d.append(r);
     if(!m.cls&&m.lv>=PROMO){const g=E('div','dnote');for(const id in CCLS)if(CCLS[id].k===m.k)g.append(E('p','',`${CCLS[id].n}: ${CCLS[id].d}`));d.append(g)}

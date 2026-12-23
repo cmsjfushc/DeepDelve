@@ -108,7 +108,7 @@ function runSaveQuit(){if(!runSave()){toast('Can\'t save this run','Daily and we
   if(ab&&!pm.querySelector('.savequit')){const b=mkBtn('Save and leave','go alt savequit',runSaveQuit);b.title='Back to camp. Continue this run later from camp.';ab.before(b)}}}catch(e){}return r}}
 {const _bh=buildHub;buildHub=function(){const r=_bh.apply(this,arguments);try{const R=save.run,ov=$('ov');if(!R||!ov.classList.contains('camp')||ov.querySelector('.runcont'))return r;
   const foot=ov.querySelector('.cfoot');if(!foot)return r;const d=cEl('div','runcont'),when=new Date(R.at).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
-  d.append(cEl('span','',`Saved run: ${CLS[R.cls]?.name||R.cls}, floor ${R.depth}, ${R.pl.gold||0} gold, ${(R.pl.cards||[]).length} ${(R.pl.cards||[]).length===1?'boon':'boons'}. Saved ${when}.`));
+  d.append(cEl('span','',`Saved run: ${CLS[R.cls]?.name||R.cls}, floor ${R.depth}, ${nf(R.pl.gold)} gold, ${(R.pl.cards||[]).length} ${(R.pl.cards||[]).length===1?'boon':'boons'}. Saved ${when}.`));
   const b=mkBtn('Continue run','go',runContinue);d.append(b);foot.querySelector('.chint')?.remove();foot.prepend(d)}catch(e){}return r}}
 /* the page warning on close isn't needed once the run is saved: closing saves it */
 addEventListener('beforeunload',e=>{try{if(runSave()){e.stopImmediatePropagation()}}catch(err){}},true);

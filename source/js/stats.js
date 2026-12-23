@@ -18,7 +18,7 @@ function showRunStats(won,earned){
   const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
   const head=el('div','rs-cause');head.append(el('b','',won?'The Amulet of Embers is yours':(pl.cause||'Slain in the dark')));if(!won)head.classList.add('dead');
   const nums=el('div','rs-nums');
-  for(const[k,v]of[['Time',fmtTime(RS.t)],['Floor reached',depth+' / '+FINAL],['Damage dealt',RS.dealt],['Damage taken',RS.taken],['Gold earned',earned],['Hero level',pl.lvl]]){const c=el('div','rs-n');c.append(el('b','',String(v)),el('small','',k));nums.append(c)}
+  for(const[k,v]of[['Time',fmtTime(RS.t)],['Floor reached',depth+' / '+FINAL],['Damage dealt',RS.dealt],['Damage taken',RS.taken],['Gold earned',earned],['Hero level',pl.lvl]]){const c=el('div','rs-n');c.append(el('b','',typeof v==='number'?nf(v):v),el('small','',k));nums.append(c)}
   const kl=el('div','rs-kills');kl.append(el('h4','',pl.kills===1?'1 foe slain':pl.kills+' foes slain'));
   const ks=Object.entries(RS.kills).sort((a,b)=>b[1]-a[1]),mx=ks.length?ks[0][1]:1;
   if(!ks.length)kl.append(el('p','rs-none','None'));

@@ -21,7 +21,7 @@ function openHist(){achOpen=true;const L=Array.isArray(save.hist)?save.hist:[];c
   for(const e of L){const r=cEl('div','hrow'+(e.won?' won':''));
     const top=cEl('div','htop');top.append(cEl('b','',(CLS[e.cls]?.name||e.cls)+(e.kind?', '+e.kind:'')),cEl('span','hres',e.won?'Won on floor '+e.fl:'Floor '+e.fl+(e.cause?': '+e.cause:'')),
       cEl('em','',new Date(e.at).toLocaleDateString(undefined,{month:'short',day:'numeric'})));
-    const st=cEl('p','hstat',`${histTime(e.t)} long, level ${e.lvl}, ${e.kills} ${e.kills===1?'foe':'foes'} slain, ${e.gold} gold${e.diff?', '+e.diff:''}`);
+    const st=cEl('p','hstat',`${histTime(e.t)} long, level ${e.lvl}, ${nf(e.kills)} ${e.kills===1?'foe':'foes'} slain, ${nf(e.gold)} gold${e.diff?', '+e.diff:''}`);
     const bn=cEl('p','hboons',e.nb?'Boons: '+e.boons.join(', ')+(e.nb>e.boons.length?` and ${e.nb-e.boons.length} more`:''):'No boons');
     r.append(top,st,bn);list.append(r)}
   box.append(list);$('achs').replaceChildren(box);$('achs').hidden=false;cl.focus()}
