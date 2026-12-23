@@ -231,9 +231,9 @@ ABOSS.forEach((B,i)=>{const d=ABYSS0+i,S=ET[B.src]||ET.first,col=B.col,shp=B.shp
   const RF=RELICFX[i%RELICFX.length],w=Math.round(Math.min(64,S.w*B.sc)),h=Math.round(Math.min(96,S.h*B.sc));
   const HB=BOXFIX[B.k]||[w,h];
   deepBoss({k:B.k,chase:B.chase,name:B.name,title:B.title,col,w:HB[0],h:HB[1],hp:ABYSSHP(d),dmg:ABYSSDMG(d),poise:260+i*4,blood:'rgb('+col+')',spd:B.temper==='aggressive'?.9:B.temper==='patient'?.55:.72,nr:86,fly:B.fly?1:0,low:B.src==='pharaoh'?1:0,gap:B.temper==='aggressive'?36:B.temper==='patient'?52:44,third:d>=36?[B.name+' will not fall','It is everything now']:null,rise:'rise',
-    relic:{n:'Heart of '+B.name.toLowerCase().replace(/(^|\s)\S/g,m=>m.toUpperCase()).replace(/^The /,''),d:RF[0],ic:'heart',c:hsl2hx(...((h=>[h[0],h[1],h[2]])(hx2hsl('#'+col.split(',').map(v=>(+v).toString(16).padStart(2,'0')).join(''))))),st:RF[1]},
+    relic:{n:'Heart of '+B.name.toLowerCase().replace(/(^|[\s-])(?!of\b)\S/g,m=>m.toUpperCase()).replace(/^The /,'the '),d:RF[0],ic:'heart',c:hsl2hx(...((h=>[h[0],h[1],h[2]])(hx2hsl('#'+col.split(',').map(v=>(+v).toString(16).padStart(2,'0')).join(''))))),st:RF[1]},
     page:ABY[i].tag+'.',tip:B.fly?'It strikes from the air. Wait under it, roll its big attacks, and punish it when it comes down.':'Its wind-ups glow: white you can parry, red you must roll. Hit it while it rests after a big move.',
-    say:[B.name.replace(/^THE /,'The ').toLowerCase().replace(/(^|\s)\S/g,m=>m.toUpperCase())+' grows desperate','It changes how it fights'],
+    say:[B.name.toLowerCase().replace(/(^|[\s-])(?!of\b)\S/g,m=>m.toUpperCase())+' grows desperate','It changes how it fights'],
     near:B.near.filter(m=>!B.fly||FLYOK.includes(m)),far:B.far.filter(m=>!B.fly||FLYOK.includes(m)),p2:B.p2,moves:mv});
   // the body: a recoloured, resized rig or drawing of an older boss
   const pal=palRule('ab_'+B.k,(hh,ss,ll)=>[hh+B.o.h,Math.min(1,ss*B.o.s),Math.min(1,ll*B.o.l)]),f=Math.min(w/S.w,h/S.h);

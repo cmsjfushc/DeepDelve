@@ -14,7 +14,7 @@ const NEWCARDS=[
  {id:'cinderpath',n:'Cinderpath',t:'boon',r:'l',d:'Your dodge roll leaves a trail of fire behind you.'},
  {id:'rhythm',n:'Rhythm of Steel',t:'boon',r:'l',d:'Every third hit you land is a free finisher.'},
  {id:'kbulwark',n:'Riposte',t:'class',c:'knight',r:'r',d:'A parry makes your next swing a finisher that deals 50% more damage.'},
- {id:'rvenom',n:'Venom Draw',t:'class',c:'ranger',r:'c',d:'Fully drawn arrows carry three times the poison, and poison stacks up to 4 times, not 3.',st:s=>{s.poisonX=1}},
+ {id:'rvenom',n:'Venom Draw',t:'class',c:'ranger',r:'c',d:'A fully drawn arrow poisons as much as it can in one hit, and poison stacks up to 4 times, not 3.',st:s=>{s.poisonX=1}},
  {id:'pfrost',n:'Frostfire',t:'class',c:'pyro',r:'l',d:'Your fire also chills. Burning, chilled foes scald.',st:s=>{s.frostfire=1}},
  {id:'rshadow',n:'Night Blade',t:'class',c:'rogue',r:'r',d:'A backstab on a bleeding foe bursts its bleed at once.'}
 ];

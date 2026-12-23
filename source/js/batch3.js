@@ -101,7 +101,7 @@ function runContinue(){const R=save.run;if(!R)return;const h=save.heat,d=save.di
   else if(!(save.crewSel||[]).length)for(const k of R.hire||[])try{newAlly(k,pl.x-14,pl.y-20)}catch(e){}
   restat();pl.hp=Math.min(pl.max,Math.max(1,R.pl.hp||pl.max));save.run=R;// kept until the next save, in case the game closes now
   hudKey='';toast('Run continued','Floor '+depth+', '+FLOORS[depth-1]+'. '+(R.fl&&R.fl.h===FLH?'Just as you left it.':'You start at the beginning of the floor.'))}
-function runSaveQuit(){if(!runSave()){toast('Can\'t save this run','Daily and weekly runs, Boss Rush and online games can\'t be saved.');return}
+function runSaveQuit(){if(!runSave()){toast('Can\'t save this run','Daily runs, weekly runs and online games can\'t be saved.');return}
   setPaused(false);mode='dead';enemies=[];allies=[];proj=[];dsh=[];/* nothing goes on fighting (and earning xp) behind the camp */$('hud').hidden=true;$('bossbar').hidden=true;$('runstats').hidden=true;
   $('ovt').textContent='Camp';$('ovt').style.color='#c9a24a';$('ovp').textContent='Your run is saved. Continue it from camp whenever you like.';buildHub();$('ov').hidden=false}
 {const _bp=buildPause;buildPause=function(){const r=_bp.apply(this,arguments);try{if(runSaveOk()){const pm=$('pause'),ab=pm.querySelector('.danger');
@@ -114,7 +114,7 @@ function runSaveQuit(){if(!runSave()){toast('Can\'t save this run','Daily and we
 addEventListener('beforeunload',e=>{try{if(runSave()){e.stopImmediatePropagation()}}catch(err){}},true);
 
 /* ---------- Sword and Shield ---------- */
-{const S={id:'shield',n:'Sword and Shield',d:'Blows from the front do half damage while you aren\'t attacking. The sword hits 10% softer.'};
+{const S={id:'shield',n:'Sword and Shield',d:'Blows from the front do half damage while you aren\'t attacking. Red blows still land in full. The sword hits 10% softer.'};
   for(const k of['knight','paladin'])if(ALTW[k]&&!ALTW[k].some(w=>w.id==='shield'))ALTW[k].push({...S});AW.shield={...S,cls:'knight'};
   save.altU=save.altU||{};save.altU.shield=1}
 {const _a=applyAlt;applyAlt=function(p){const r=_a.apply(this,arguments);if(p&&p.alt==='shield')for(const s of KSW)s.d*=.9;return r}}

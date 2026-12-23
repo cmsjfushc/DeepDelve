@@ -63,7 +63,9 @@ addEventListener('keydown',ev=>{if(!pl||mode!=='play'||paused||ev.repeat)return;
   const st=[[p.scd>0?p.scd/p.st.spCd:0,p.scd>0],[p.pot>0?0:1,p.pot<1],[0,!(p.wpns&&p.wpns.length>1)],[0,!((typeof nearGrave==='function'&&nearGrave())||(p.cls==='necro'&&p.soul&&tk>=(p.soulCd||0))||(typeof tamerH==='function'&&tamerH()))]];
   for(let i=0;i<4;i++){const b=B[i],[cd,off]=st[i];const lab=HOT[i][1]()+(i===1?' '+p.pot:'');
     if(b.lastChild.textContent!==lab)b.lastChild.textContent=lab;b.firstChild.style.height=(cd*100).toFixed(0)+'%';b.classList.toggle('off',!!off)}}catch(e){}return r}}
-/* the Bestiary and boss names follow */
+/* the Bestiary and boss names follow, and the relic */
+for(const r of Object.values(RELIC))if(r.n==='Heart of the Scribe of Endings')r.n='Heart of the Ink Worm';
+{const f=s=>s.replace('Scribe of Endings','Ink Worm').replace('SCRIBE OF ENDINGS','INK WORM').replace('Archivist','Bookworm');for(const k of['archiv','scribe']){const d=DB[k];if(d)for(const t of['say','third'])if(d[t])d[t]=d[t].map(f)}for(const c of CREDITS)c[0]=f(c[0])}
 {for(const[k,n,pg]of[['archiv','The Bookworm','Lord of the Silent Library. It ate every book down here, and it is still hungry.'],['scribe','The Ink Worm',null]]){
   if(typeof ENAME!=='undefined'&&ENAME[k])ENAME[k]=n.replace(/^The /,'the ');
   if(typeof BIDX!=='undefined'&&BIDX.hasOwnProperty(k)){const E=BEAST[BIDX[k]];E[1]=n;if(pg)E[2]=pg}}}
