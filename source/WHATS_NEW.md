@@ -1,3 +1,14 @@
+# Deepdelve v5.9 patch notes: the deep fights back
+
+- Past floor 16, every common foe has a new look and one new trick. Ogres and golems send out waves of stone, wraiths swoop twice, hounds howl for the pack. The Bestiary tells you how each one works.
+- Nine deep floors have scenery of their own, so every floor from 17 to 50 now has its own backdrop.
+- Recruits have portraits, and a promoted recruit wears the cloak of their path. You can let a recruit go from the Barracks.
+- In co-op, player 2 can see and rally fallen recruits.
+- Changed your mind about a Reset? Undo it from Save for 7 days, on the same device.
+- Take back your newest skill for gold in camp and choose again.
+- A small note shows when your run is saved.
+- If the game runs slowly, Low graphics turns on the next time you open it, unless you have set it yourself.
+
 # Deepdelve v5.8 patch notes: slower on your feet
 
 - Heroes run a little slower, and sprinting is much gentler: about a third faster than running, not twice.

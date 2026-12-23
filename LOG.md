@@ -9,6 +9,13 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-23 v5.9: smarter deep foes, nine new scenes, recruits, handy fixes (live once pushed)
+- No new player reports were waiting; the user picked all four themes offered.
+- `js/foes3.js`: all 17 common foes past floor 16 have one more trick (waves, second swoops, a pack howl...), the floor's colours and a mark. The Bestiary says what each does.
+- Floors 17, 23, 28, 29, 33, 35, 40, 45 and 46 have scenes of their own (`SCN` in deepart.js). Every deep floor now has its own backdrop.
+- `js/handy.js`: recruit portraits and Let go; player 2 sees and rallies fallen recruits; Undo reset for 7 days; a small Saved note; Low graphics turns on for the next visit when the game is slow; take back skills for gold in camp.
+- Checked by script on desktop, phone size and two-player. Not played by hand: watch for reports that deep foes are too hard.
+
 ## 2026-12-23 v5.8: slower run and sprint
 - The user found both too fast. Run 10% slower, sprint 1.3 times the run (was 1.9) and later to start, top run speed capped at 2.4 so boots and boons can't stack past it. Duels unchanged. Numbers: `runX`, `runMax`, `sprint` in feel.js.
 
