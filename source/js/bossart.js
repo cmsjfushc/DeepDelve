@@ -470,13 +470,13 @@ const BAFULL=K>2; // false on Low graphics (inside the block below, K is the pos
   /* 50 THE HOLLOW GOD: a tall white mask, broken open where the mouth should be, on a wheel of long pale arms that reach,
      grab and, while it listens, cup themselves round it like ears. It cracks as it is hurt, and splits in phase 2 */
   reg('hollowgod',(g,w,h,k,e)=>{const t=k.t,cy=-h*.52+S(t*.04)*2,ear=k.st==='sig'?1:0,hurt=1-clamp((e.hp||0)/(e.max||1),0,1),q=ear?0:k.q,x=ear?0:k.x,n=9,spin=t*.009*(ear?.3:1);
-    // one ring of n arms, drawn as shared paths: limbs, hands, joints
-    const arms=(n,a0,L,sc,c,c2)=>{const A=new Path2D(),H=new Path2D(),J=new Path2D(),R=h*.24;for(let i=0;i<n;i++){const a=a0+i*6.283/n,ca=C(a),sa=S(a),x0=ca*R*.8,y0=sa*R,len=L*(sa>0?1-.42*sa:1)*(1+q*.22-x*.1),bend=ear?.5:.28+S(t*.05+a*3)*.08-q*.2,x1=x0+C(a-bend)*len*.5,y1=y0+S(a-bend)*len*.5;let ha=a+bend*(ear?2.6:.9);if(x>0)ha=lerp(ha,0,x*.5);const x2=x1+C(ha)*len*.42+x*w*.22*(ca>-.3?1:0),y2=Math.min(-cy-3,y1+S(ha)*len*.42),fa=Math.atan2(y2-y1,x2-x1),op=.2+q*.34-x*.1+(ear?.06:0),cl=ear?.75:.12+x*.9;
-      A.moveTo(x0,y0);A.lineTo(x1,y1);A.lineTo(x2,y2);J.moveTo(x1+1.9*sc,y1);J.arc(x1,y1,1.9*sc,0,6.283);J.moveTo(x2+2.5*sc,y2);J.arc(x2,y2,2.5*sc,0,6.283);
-      for(let f=0;f<4;f++){const f1=fa+(f-1.5)*op,ax=x2+C(f1)*5.4*sc,ay=y2+S(f1)*5.4*sc;H.moveTo(x2,y2);H.lineTo(ax,ay);H.lineTo(ax+C(f1+cl)*4.6*sc,ay+S(f1+cl)*4.6*sc)}const th=fa+.95+op;H.moveTo(x2,y2);H.lineTo(x2+C(th)*4.4*sc,y2+S(th)*4.4*sc)}
-      g.lineCap=g.lineJoin='round';const st=(p,c,w)=>{g.strokeStyle=TINT||c;g.lineWidth=w;g.stroke(p)};if(sc===1){st(A,OUT,4.3);st(H,OUT,2.7)}st(A,c,3*sc);st(H,c,1.4*sc);g.fillStyle=TINT||c2;g.fill(J);if(!TINT){g.lineWidth=.7;g.strokeStyle=OUT;g.stroke(J)}};
+    // one ring of n arms, drawn as shared paths: limbs (their ends hide under the joints, so no round caps), hands, joints (a dark dot under a pale one: far cheaper than outlining)
+    const arms=(n,a0,L,sc,c,c2)=>{const A=new Path2D(),H=new Path2D(),J=new Path2D(),O=new Path2D(),R=h*.24,dot=(x,y,r)=>{const i=TINT?r:r-.35;J.moveTo(x+i,y);J.arc(x,y,i,0,6.283);if(!TINT){O.moveTo(x+r+.35,y);O.arc(x,y,r+.35,0,6.283)}};for(let i=0;i<n;i++){const a=a0+i*6.283/n,ca=C(a),sa=S(a),x0=ca*R*.8,y0=sa*R,len=L*(sa>0?1-.42*sa:1)*(1+q*.22-x*.1),bend=ear?.5:.28+S(t*.05+a*3)*.08-q*.2,x1=x0+C(a-bend)*len*.5,y1=y0+S(a-bend)*len*.5;let ha=a+bend*(ear?2.6:.9);if(x>0)ha=lerp(ha,0,x*.5);const x2=x1+C(ha)*len*.42+x*w*.22*(ca>-.3?1:0),y2=Math.min(-cy-3,y1+S(ha)*len*.42),fa=Math.atan2(y2-y1,x2-x1),op=.2+q*.34-x*.1+(ear?.06:0),cl=ear?.75:.12+x*.9;
+      A.moveTo(x0,y0);A.lineTo(x1,y1);A.lineTo(x2,y2);dot(x1,y1,1.9*sc);dot(x2,y2,2.5*sc);
+      for(let f=0;f<4;f++){const f1=fa+(f-1.5)*op,ax=x2+C(f1)*5.4*sc,ay=y2+S(f1)*5.4*sc,bx=ax+C(f1+cl)*4.6*sc,by=ay+S(f1+cl)*4.6*sc;if(f%2){H.lineTo(x2,y2);H.lineTo(ax,ay);H.lineTo(bx,by)}else{H.moveTo(bx,by);H.lineTo(ax,ay)}}const th=fa+.95+op;H.moveTo(x2,y2);H.lineTo(x2+C(th)*4.4*sc,y2+S(th)*4.4*sc)}
+      const st=(p,c,w)=>{const j=p===A;g.lineCap=j?'butt':'round';g.lineJoin=j?'bevel':'round';g.strokeStyle=TINT||c;g.lineWidth=w;g.stroke(p)};if(sc===1){st(A,OUT,4.3);st(H,OUT,2.7)}st(A,c,3*sc);st(H,c,1.4*sc);if(!TINT){g.fillStyle=OUT;g.fill(O)}g.fillStyle=TINT||c2;g.fill(J)};
     g.save();g.translate(0,cy);glow(g,0,0,w*(1.25+q*.2),'255,240,205',.26+q*.25+x*.25);
-    if(!TINT){g.globalAlpha*=.5;for(let i=0;i<3;i++){g.strokeStyle='#e8dcc0';g.lineWidth=.7;g.beginPath();g.arc(0,0,h*(.62+i*.13)+S(t*.05+i)*1.2,t*.01*(i%2?1:-1)+i,t*.01*(i%2?1:-1)+i+4.2);g.stroke()}g.globalAlpha/=.5}
+    if(!TINT){g.globalAlpha*=.5;g.strokeStyle='#e8dcc0';g.lineWidth=.7;g.beginPath();for(let i=0;i<3;i++){const a=t*.01*(i%2?1:-1)+i,R=h*(.62+i*.13)+S(t*.05+i)*1.2;g.moveTo(C(a)*R,S(a)*R);g.arc(0,0,R,a,a+4.2)}g.stroke();g.globalAlpha/=.5}
     if(BAFULL)arms(5,-spin*.8+.35,h*.74,.85,'#8a8272','#a39a88');
     arms(n,spin,h*.6,1,'#d6cdb9','#efe8d8');
     // the mask

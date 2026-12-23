@@ -12,7 +12,7 @@ function rushPlace(){if(!RUSH||!pl||!ARN)return;
   cam.x=cam.px=clamp(pl.x-VW/2,0,LW*TS-VW);cam.y=cam.py=clamp(pl.y-VH*.55,0,LH*TS-VH)}
 {const _g=genLevel;genLevel=function(){const r=_g.apply(this,arguments);rushPlace();return r}}
 {const _n=nextFloor;nextFloor=function(){if(RUSH&&pl){pl.hp=Math.min(pl.max,pl.hp+Math.round(pl.max*.4));if(pl.pot<pl.potMax)pl.pot++}return _n()}}
-{const _t=tick;tick=function(){const r=_t();if(RUSH&&pl&&mode==='play'&&!paused&&!titleOn)rushT++;const el=$('rushT');if(el){const on=RUSH&&pl&&(mode==='play'||mode==='trans');el.hidden=!on;if(on&&tk%10===0)el.textContent='Boss Rush · '+fmtT(rushT)+(save.rushBest?' · best '+fmtT(save.rushBest):'')}return r}}
+{const _t=tick;tick=function(){const r=_t();if(RUSH&&pl&&mode==='play'&&!paused&&!titleOn)rushT++;const el=$('rushT');if(el){const on=!!(RUSH&&pl&&(mode==='play'||mode==='trans'));if(el.hidden===on)el.hidden=!on;if(on&&tk%10===0)el.textContent='Boss Rush · '+fmtT(rushT)+(save.rushBest?' · best '+fmtT(save.rushBest):'')}return r}}
 {const _e=endRun;endRun=function(won){if(!RUSH)return _e(won);const t=rushT,cls=pl.cls,newBest=won&&(!save.rushBest||t<save.rushBest);
   if(won){save.rushBest=newBest?t:save.rushBest;save.rushWins=(save.rushWins||0)+1;rushSkipEnd=true;grant('rush');if(t<6*3600)grant('rush_fast')}
   RUSH=false;const r=_e(won);

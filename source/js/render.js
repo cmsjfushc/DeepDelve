@@ -93,7 +93,7 @@ function render(al){
     g.beginPath();g.moveTo(x,y+46);g.lineTo(x,y+12);g.arc(x+16,y+12,16,Math.PI,0);g.lineTo(x+32,y+46);g.closePath();g.fillStyle=lg(g,0,y,0,y+46,'#0d1c2a','#05080c');g.fill();
     for(let i=0;i<7;i++){const a=Math.PI+i*Math.PI/6;g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=.6;g.beginPath();g.moveTo(x+16+Math.cos(a)*16,y+12+Math.sin(a)*16);g.lineTo(x+16+Math.cos(a)*21,y+12+Math.sin(a)*21);g.stroke()}
     const pu=.55+Math.sin((tk+al)/20)*.3;g.strokeStyle=`rgba(127,211,255,${pu})`;g.lineWidth=1.2;g.beginPath();g.moveTo(x+16,y+14);g.lineTo(x+16,y+30);g.moveTo(x+10,y+20);g.lineTo(x+22,y+20);g.moveTo(x+11,y+27);g.lineTo(x+16,y+30);g.lineTo(x+21,y+27);g.stroke();
-    if(tk%6===0)parts.push({x:x+rf(4,28),y:y+44,vx:0,vy:-rf(.3,.7),g:0,life:60,max:60,c:'#7fd3ff',s:.8,glow:1,fric:1})}
+    if(tk%6===0&&door.tk!==tk&&(door.tk=tk))parts.push({x:x+rf(4,28),y:y+44,vx:0,vy:-rf(.3,.7),g:0,life:60,max:60,c:'#7fd3ff',s:.8,glow:1,fric:1})}
   // chests
   for(const d of decals){if(d.x<ox-6||d.x>ox+VW+6)continue;g.globalAlpha=d.a;g.fillStyle=d.c;g.beginPath();g.ellipse(d.x,d.y,d.rx,d.ry,0,0,6.283);g.fill()}g.globalAlpha=1;
   for(const c of chests){if(c.wall||c.x<ox-20||c.x>ox+VW)continue;const x=c.x,y=c.y;
@@ -139,7 +139,7 @@ function render(al){
   // lighting
   LX.globalCompositeOperation='source-over';LX.clearRect(0,0,VW,VH);LX.fillStyle=`rgba(4,5,8,${depth>5?bio().dark:.38})`;LX.fillRect(0,0,VW,VH);
   LX.globalCompositeOperation='destination-out';
-  const hole=(x,y,rad,s)=>{const gr=LX.createRadialGradient(x,y,0,x,y,rad);gr.addColorStop(0,`rgba(0,0,0,${s})`);gr.addColorStop(1,'rgba(0,0,0,0)');LX.fillStyle=gr;LX.fillRect(x-rad,y-rad,rad*2,rad*2)};
+  const hole=(x,y,rad,s)=>{if(x+rad<0||x-rad>VW||y+rad<0||y-rad>VH)return;const gr=LX.createRadialGradient(x,y,0,x,y,rad);gr.addColorStop(0,`rgba(0,0,0,${s})`);gr.addColorStop(1,'rgba(0,0,0,0)');LX.fillStyle=gr;LX.fillRect(x-rad,y-rad,rad*2,rad*2)};
   hole(px-ox,py-oy-12,132,.92);for(const q of PLAYERS)if(q!==pl&&!q.gone)hole(q.x+5-ox,q.y+q.h-oy-12,112,.86);
   const lights=[];
   for(const t of torches){const x=t.x-ox,y=t.y-oy-5;if(x>-90&&x<VW+90){const fl=1+Math.sin((tk+al)*.19+t.ph)*.05+Math.sin((tk+al)*.47+t.ph)*.03;hole(x,y,100*fl,.9);lights.push([x,y,fl])}}
@@ -151,7 +151,7 @@ function render(al){
   for(const r of rings)if(r.t>=0)hole(r.x-ox,r.y-oy,r.r*1.4,.8*(1-r.t/18));
   X.setTransform(1,0,0,1,0,0);X.drawImage(lc,0,0,VW*K,VH*K);
   X.setTransform(K,0,0,K,0,0);X.globalCompositeOperation='lighter';
-  const glow=(x,y,rad,c,a)=>{const gr=X.createRadialGradient(x,y,0,x,y,rad);gr.addColorStop(0,`rgba(${c},${a})`);gr.addColorStop(1,`rgba(${c},0)`);X.fillStyle=gr;X.fillRect(x-rad,y-rad,rad*2,rad*2)};
+  const glow=(x,y,rad,c,a)=>{if(x+rad<0||x-rad>VW||y+rad<0||y-rad>VH)return;const gr=X.createRadialGradient(x,y,0,x,y,rad);gr.addColorStop(0,`rgba(${c},${a})`);gr.addColorStop(1,`rgba(${c},0)`);X.fillStyle=gr;X.fillRect(x-rad,y-rad,rad*2,rad*2)};
   for(const[x,y,fl]of lights)glow(x,y,60*fl,depth>5&&bio().torch||'255,120,50',.2);
   glow(px-ox,py-oy-12,70,'255,170,100',.07);
   if(fam(pl)==='pyro')glow(px-ox+pl.face*8,py-oy-16,40,pl.cls==='necro'?'60,230,120':'255,130,50',.12);
@@ -169,7 +169,7 @@ function render(al){
   // numbers
   X.setTransform(K,0,0,K,-ox*K,-oy*K);X.textAlign='center';X.lineJoin='round';
   {const many=texts.length>12;let sz='';X.lineWidth=2.6;X.strokeStyle='#07050a';
-  for(const t of texts){const pop=t.life>40?1+(t.life-40)*.07:1;X.globalAlpha=Math.min(1,t.life/14);
+  for(const t of texts){if(t.x<ox-150||t.x>ox+VW+150)continue;const pop=t.life>40?1+(t.life-40)*.07:1;X.globalAlpha=Math.min(1,t.life/14);
     const f=`700 ${Math.round(8*t.sc*pop*2)/2}px Rubik,sans-serif`;if(f!==sz){X.font=f;sz=f}   /* few distinct sizes: changing the font is the slow part */
     if(!many||t.sc>1.2)X.strokeText(t.s,t.x,t.y);X.fillStyle=t.c;X.fillText(t.s,t.x,t.y)}}
   X.globalAlpha=1;

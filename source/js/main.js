@@ -48,14 +48,17 @@ let acc=0,last=performance.now();
 let loopErr=0,perfEma=16.7,perfSlow=0,perfTold=false;
 function perfWatch(now){const dt=now-(perfWatch.l||now);perfWatch.l=now;if(dt>0&&dt<500)perfEma=perfEma*.97+dt*.03;if(perfEma>30&&mode==='play'&&!paused)perfSlow++;else if(perfEma<=30)perfSlow=Math.max(0,perfSlow-2);
   if(perfSlow>400&&!perfTold){perfTold=true;try{if(K>2)toast('Running slowly?','Settings has a Low graphics switch that makes the game smoother.')}catch(e){}}}
+/* a full-screen menu dims the dungeon to a tenth or less, so behind one it is drawn every fourth frame, and held still between two game steps */
+let backN=0;
+function drawGame(al){const back=!titleOn&&!introOn&&(paused||treeOpen||atCamp());if(!back)backN=0;else if(backN++%4)return;render(back?1:al)}
 function loop(now){
   requestAnimationFrame(loop);
   try{
     acc+=Math.min(250,now-last)*(slowT>0&&fxOn.slow()?.38:1);last=now;
     let n_=0;while(acc>=STEP&&n_<4){tick();acc-=STEP;n_++}if(acc>STEP*4)acc=STEP;/* a slow computer drops to slow motion instead of running a pile of catch-up steps per frame */
     perfWatch(now);
-    render(acc/STEP);hud();
-    if(!$('ov').hidden)drawPreviews();
+    drawGame(acc/STEP);hud();
+    if(n_&&!$('ov').hidden)drawPreviews();/* once per game step, so the heroes don't move faster on a 120 or 144 Hz screen */
   }catch(e){acc=0;if(loopErr++<5)console.error(e)}
 }
 requestAnimationFrame(loop);
