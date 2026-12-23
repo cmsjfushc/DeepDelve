@@ -82,14 +82,14 @@ RIG.drowned={...RIG.skeleton,
 BPOSE.drowned=BPOSE.revenant;
 AI.drowned=function(e,dx,dy,adx){
   if(!e.aggro)return patrol(e,.6);
-  if(e.st==='walk'){walk(e,Math.sign(dx)||e.face,.62);if(adx<34&&Math.abs(dy)<26&&e.cd===0){e.st='wind';e.t=0;e.vx=0;sfx('growl',e.x)}}
+  if(e.st==='walk'){closeIn(e,dx,.62);if(adx<34&&Math.abs(dy)<26&&e.cd===0){e.st='wind';e.t=0;e.vx=0;sfx('growl',e.x)}}
   else if(e.st==='wind'){e.vx=appr(e.vx,0,.3);e.face=Math.sign(dx)||e.face;if(e.t>=30){e.st='slash';e.t=0;e.hit=false;e.vx=e.face*2;sfx('swingBig',e.x)}}
-  else if(e.st==='slash'){strike(e,front(e,26,24,0),e.dmg);if(e.t===3){doShake(2);burst(e.x+e.w/2+e.face*20,e.y+e.h,'#9ad8d0',8,{sp:1.6,up:1,life:16})}if(e.t>=12){e.st='rest';e.t=0}}
+  else if(e.st==='slash'){if(blocked(e,e.face))e.vx=0;strike(e,front(e,26,24,0),e.dmg);if(e.t===3){doShake(2);burst(e.x+e.w/2+e.face*20,e.y+e.h,'#9ad8d0',8,{sp:1.6,up:1,life:16})}if(e.t>=12){e.st='rest';e.t=0}}
   else{e.vx=appr(e.vx,0,.2);if(e.t>=40){e.st='walk';e.t=0;e.cd=50}}};
 AI.eel=function(e,dx,dy,adx){
   const sub=WATER&&e.y>waterY()-2;e.nostun=e.st==='eelS'?1:0;
   if(e.st==='walk'||e.st==='lurk'){e.st='lurk';e.hide=sub?1:0;
-    if(!sub){e.vx=appr(e.vx,Math.sin(tk*.2+e.ph)*.6,.2);if(tk%20===0)burst(e.x+e.w/2,e.y+e.h,'#6aa89a',2,{sp:1,up:1,life:14});if(adx<40&&e.cd===0&&e.onGround){e.st='eelW';e.t=0}return}
+    if(!sub){if(!WATER&&e.aggro)walk(e,Math.sign(dx)||e.face,.8);/* a floor with no lake: it slithers after you */else e.vx=appr(e.vx,Math.sin(tk*.2+e.ph)*.6,.2);if(tk%20===0)burst(e.x+e.w/2,e.y+e.h,'#6aa89a',2,{sp:1,up:1,life:14});if(adx<40&&e.cd===0&&e.onGround){e.st='eelW';e.t=0}return}
     walk(e,Math.sign(dx)||e.face,adx<110?1.1:.3);if(tk%14===0)parts.push({x:e.x+e.w/2,y:waterY(),vx:0,vy:-.2,g:0,life:20,max:20,c:'rgba(200,250,240,.6)',s:1.4,fric:1});
     if(adx<46&&Math.abs(dy)<70&&e.cd===0){e.st='eelW';e.t=0;e.vx=0;sfx('gurgle',e.x)}}
   else if(e.st==='eelW'){e.hide=0;e.vx=0;e.face=Math.sign(dx)||e.face;if(e.t%4===0)burst(e.x+e.w/2,Math.min(e.y,waterY()),'#bfe8e0',3,{sp:1.4,up:1.4,life:16});
