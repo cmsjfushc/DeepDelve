@@ -15,6 +15,6 @@ for(const F of FOLK){const add=FOLKADD[F.k];if(add){const o=F.ups;F.ups=()=>o().
   if(metaHas('sm1'))s.dmg+=.04;if(metaHas('sm2'))s.dmg+=.04;if(metaHas('sm4'))s.dmg+=.06;if(metaHas('sm3'))s.armor+=1;
   if(metaHas('fl4'))s.hp+=15;if(metaHas('lb4'))s.goldX=(s.goldX||1)*1.08;return s}}
 {const _sr=startRun;startRun=function(cls,fl=1,dly=false){const r=_sr(cls,fl,dly);if(dly||!pl)return r;
-  if(metaHas('fl5')){pl.potMax++;pl.pot++}if(metaHas('ct5'))pl.gold+=60;if(metaHas('ct4')&&fl===1)pl.reroll=(pl.reroll||0)+1;return r}}
+  if(metaHas('fl5')){pl.potMax++;pl.pot++}if(metaHas('ct5'))pl.gold+=60;if(metaHas('ct4')&&!RUNCONT)pl.reroll=(pl.reroll||0)+1;return r}}
 {const _de=damageEnemy;damageEnemy=function(e,d,dir,kb,o={}){if(metaHas('lb6')&&typeof d==='number'&&(e.elN||e.mini||ET[e.k].isBoss))d=Math.round(d*1.06);return _de(e,d,dir,kb,o)}}
 {const _gx=gainXp;gainXp=function(n){return _gx(metaHas('lb5')?Math.round(n*1.1):n)}}

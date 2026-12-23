@@ -129,7 +129,7 @@ let CHESTPICK=null;
    Saved at the end of each floor and each run, given back when a run starts. Not in daily runs or duels. */
 const keepable=id=>{const c=CARD[id];return c&&c.t!=='pact'&&c.t!=='curse'&&!(typeof COCARDS!=='undefined'&&COCARDS.includes(c))};
 function keepBoons(){if(!pl||!save||daily||(typeof duelOn==='function'&&duelOn())||(typeof training!=='undefined'&&training))return;
-  const k=save.keep||(save.keep={}),had=k[pl.cls]||[],now=pl.cards.filter(keepable);
+  const k=save.keep||(save.keep={}),had=k[pl.cls]||[],now=pl.cards.filter(id=>keepable(id)&&id!==pl.prep);
   k[pl.cls]=[...new Set([...had,...now])];saveGame()}
 {const _cf=cardOnFloor;cardOnFloor=function(){keepBoons();return _cf.apply(this,arguments)}}
 {const _er=endRun;endRun=function(won){keepBoons();return _er.apply(this,arguments)}}

@@ -27,8 +27,10 @@ function dropShards(x,y,n){for(let i=0;i<n;i++)pickups.push({x:x-5+rf(-6,6),y:y-
 {const _sr=startRun;startRun=function(cls,fl=1,dly=false){const r=_sr(cls,fl,dly);if(dly||!pl)return r;
   if(metaHas('fl3')){pl.potMax++;pl.pot++}
   if(metaHas('ct1'))pl.gold+=40;
-  if(metaHas('ct2')&&fl===1){const own=new Set(pl.cards),L=CARDS.filter(c=>c.r==='c'&&c.t!=='pact'&&!own.has(c.id)&&(!c.c||c.c===pl.cls));if(L.length){const c=pick(L);pl.cards.push(c.id);c.once?.(pl);restat();setTimeout(()=>toast('Prepared: '+c.n,c.d),900)}}
-  if(metaHas('ct3')&&fl===1&&typeof randRelic==='function'){const id=randRelic(false);if(id)giveRelic(id,pl.x+5,pl.y-10)}
+  /* every run gets these, wherever it starts (they came only on floor 1, though they say each run). The gift boon is for this run: kept with
+     the others (keepBoons skips pl.prep) it pushed a hero's best boons out, one a run, until ten Commons were all that came along */
+  if(metaHas('ct2')&&!RUNCONT){const own=new Set(pl.cards.concat(save.keep&&save.keep[pl.cls]||[])),L=CARDS.filter(c=>c.r==='c'&&c.t!=='pact'&&!own.has(c.id)&&(typeof cardFits==='function'?cardFits(c):!c.c||c.c===pl.cls));if(L.length){const c=pick(L);pl.cards.push(c.id);pl.prep=c.id;c.once?.(pl);restat();setTimeout(()=>toast('Prepared: '+c.n,c.d),save.keep&&(save.keep[pl.cls]||[]).length?3600:900)}}
+  if(metaHas('ct3')&&!RUNCONT&&typeof randRelic==='function'){const id=randRelic(false);if(id)giveRelic(id,pl.x+5,pl.y-10)}
   hudKey='';return r}}
 {const _de=damageEnemy;damageEnemy=function(e,d,dir,kb,o={}){if(metaHas('lb1')&&typeof d==='number'&&(e.elN||e.mini||ET[e.k].isBoss))d=Math.round(d*1.06);return _de(e,d,dir,kb,o)}}
 {const _g=grab;grab=function(it){if(it.k==='lore'&&metaHas('lb3')){pl.gold+=15;num(pl.x+5,pl.y-14,'+15 gold','#ffd27a',.8)}return _g(it)}}
