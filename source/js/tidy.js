@@ -43,7 +43,7 @@ function tidyLevel(){
   torches=torches.filter(t=>{const c=Math.floor(t.x/TS);if(!rockAt(c,Math.floor(t.y/TS)))return true;if(gnd[c]>0&&!rockAt(c,gnd[c]-3)){t.y=(gnd[c]-3)*TS;return true}return false});
   for(const b of banners){const c=Math.floor((b.x+7)/TS);b.y=(Math.max(ceil[c],0)+1)*TS}
   banners=banners.filter(b=>{for(const x of[b.x,b.x+13])for(let y=Math.floor(b.y/TS);y<=Math.floor((b.y+b.len)/TS);y++)if(rockAt(Math.floor(x/TS),y))return false;return true});
-  hazards=hazards.filter(h=>{const tx=Math.floor((h.x+(h.w||0)/2)/TS);if(h.x>=ARN.l)return true;if(SEC.some(S=>tx>=S.a-1&&tx<=S.a+8))return false;const up=['blade','icicle','press'].includes(h.k),dn=['col','spur','bones','vent'].includes(h.k);
+  hazards=hazards.filter(h=>{const tx=Math.floor((h.x+(h.w||0)/2)/TS);if(h.x>=ARN.l)return true;if(SEC.some(S=>tx>=S.a-1&&tx<=S.a+8)||MINI&&Math.abs(tx-MINI.a)<13)return false;const up=['blade','icicle','press'].includes(h.k),dn=['col','spur','bones','vent'].includes(h.k);
     if(up){const g=gnd[tx];if(g<0||rockAt(tx,Math.floor((h.y+4)/TS)))return false;let top=Math.floor((h.y+4)/TS);while(top>0&&!rockAt(tx,top-1))top--;const y=top*TS;if(h.k==='blade'){h.len+=h.y-y;h.y=y;if(h.len<70||Math.abs(h.y+h.len+13-g*TS)>1)return false;for(const o of[-3,3])if(rockAt(tx+o,g-2))return false}else if(h.k==='press')h.y=y;else h.y=y;return true}
     if(dn){for(const x of h.w?[h.x+2,h.x+h.w-2]:[h.x]){const c=Math.floor(x/TS),r=Math.round(h.y/TS);if(!rockAt(c,r)||rockAt(c,r-1))return false}if(h.top!=null){let t=Math.round(h.y/TS)-1;while(t>0&&!rockAt(tx,t-1))t--;h.top=t*TS}}
     return true});

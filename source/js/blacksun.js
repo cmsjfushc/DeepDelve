@@ -44,7 +44,7 @@ deepBoss({k:'blacksun',chase:'lash',name:'THE BLACK SUN',title:'What the First K
   idle(e,c){hover(e,clamp(c.px+Math.sin(tk*.012+e.ph)*90,c.L+40,c.R-40),c.fy-74+Math.sin(tk*.035)*18,.12,2.1);e.face=Math.sign(c.dx)||e.face},
   near:['flare','lash','motes'],far:['motes','rain','lash'],p2:['corona','collapse'],moves:{
     flare:{w:34,len:22,c:'r',p:'raise',rest:1.1,drift(e,c){hover(e,c.cx,c.cy+6,.2,1.5)},on(e,c){doShake(12);sfx('boomBig',e.x);sfx('phase2',e.x);flashR=Math.max(flashR,6);rings.push({x:c.cx,y:c.cy,r:70,t:0,c:VC});
-        dShot({k:'nova',x:c.cx,y:c.cy,r:8,v:3,max:e.ph2?260:170,d:c.d(.7),c:VC,red:1});if(e.ph3b)dShot({k:'nova',x:c.cx,y:c.cy,r:8,v:2,max:220,warn:18,d:c.d(.6),c:'255,200,255',red:1})},
+        dShot({k:'nova',x:c.cx,y:c.cy,r:8,v:3,max:e.ph2?260:170,d:c.d(.7),c:VC,red:1});if(e.ph3b)dShot({k:'nova',x:c.cx,y:c.cy,r:8,v:2,max:220,warn:90,d:c.d(.6),c:'255,200,255',red:1})},
       act(e,c){if(e.t<8)strike(e,{x:e.x-20,y:e.y-20,w:e.w+40,h:e.h+40},e.dmg)}},
     lash:{w:28,len:34,c:'w',p:'dash',move:1,lock:1,drift(e,c){hover(e,c.cx-e.face*30,c.py,.25,2.4)},on(e){e.vy=0;sfx('swingBig',e.x);sfx('swoop',e.x)},
       act(e,c){e.vx=e.face*(e.ph2?6.4:5.6);e.vy=(c.py-c.cy)*.08;strike(e,{x:e.x-6,y:e.y-4,w:e.w+12,h:e.h+8},c0(e,.85));if(tk%2===0)burst(c.cx-e.face*16,c.cy,'#e8d8ff',2,{sp:1,glow:1,life:18});if(e.face>0?e.x+e.w>=c.R-4:e.x<=c.L+4)e.t=34}},
