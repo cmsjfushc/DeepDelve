@@ -112,6 +112,7 @@ function updatePlayer(){
     // a pit costs a share of your health (no armor or roll helps) and puts you back on the last firm ground; it only kills if that was all you had
     const fell=p.y>LH*TS,cost=Math.max(1,Math.round(p.max*FEEL.pitDmg));if(p.state!=='dead'&&p.hp<=cost&&p.st.sw&&!p.swUsed){p.swUsed=true;p.hp=cost+1;toast('Second Wind')}
     if(p.state!=='dead'&&p.hp<=cost&&p.safe&&hasRelic('feather')&&!p.phx){featherRise();p.hp+=cost}
+    if(p.state!=='dead'&&p.hp<=cost&&p.safe&&hasCard('l_phoenix')&&!p.phxUsed){phxRise();p.hp+=cost}
     if(p.state!=='dead'&&p.hp>cost&&p.safe){p.hp-=cost;rsTaken(cost);num(p.x+5,Math.min(p.y,(LH-3)*TS)-4,cost,'#c23040',1.2);sfx(fell?'fall':'impale');if(fxOn.flash())flashR=12;doShake(8);hitstop(6);padRumble(.5,160);
       if(!fell)burst(p.x+5,p.y+p.h-4,'#6a0e16',26,{sp:3,life:40});
       p.x=p.px=p.safe.x;p.y=p.py=p.safe.y-1;p.vx=p.vy=0;p.state='hurt';p.t=0;p.inv=Math.max(p.inv,FEEL.pitSafe);p.cape=mkChain(7,p.x,p.y+6,3.1);p.plume=mkChain(4,p.x,p.y-2,2.3);burst(p.x+5,p.y+14,'#9ad8ff',16,{sp:1.8,glow:1,g:0,life:22});capeTick();return}

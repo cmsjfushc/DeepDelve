@@ -133,15 +133,15 @@ const B3CARDS=[
  {id:'b3_greed',n:'Magpie',t:'boon',r:'c',d:'Foes drop 25% more gold.',st:s=>{s.goldX*=1.25}},
  {id:'b3_frost',n:'Winter\'s Bite',t:'boon',r:'r',d:'Your hits have a 25% chance to chill foes.',hit:['chill',.25,1]},
  {id:'b3_venom',n:'Venom Coat',t:'boon',r:'r',d:'Your hits have a 25% chance to poison foes.',hit:['poison',.25,1]},
- {id:'b3_flame',n:'Ember Edge',t:'boon',r:'r',d:'Your hits have a 20% chance to set foes burning.',hit:['burn',.2,1]},
+ {id:'b3_flame',n:'Ember Edge',t:'boon',r:'r',no:['pyro'],d:'Your hits have a 20% chance to set foes burning.',hit:['burn',.2,1]},
  {id:'b3_feast',n:'Feast',t:'boon',r:'r',d:'Every kill heals 3.',st:s=>{s.life+=3}},
  {id:'b3_focus',n:'Deep Focus',t:'boon',r:'r',d:'Your special recharges 20% faster and hits 15% harder.',st:s=>{s.spCd*=.8;s.spDmg+=.15}},
  {id:'b3_giant',n:'Giant\'s Heart',t:'boon',r:'r',d:'+40 maximum health, and you take 5% less damage.',st:s=>{s.hp+=40;s.taken*=.95}},
  {id:'b3_reaper',n:'The Reaper',t:'boon',r:'l',d:'+60% damage to foes under 30% health, +12% critical chance, and every kill heals 4.',st:s=>{s.exec=1;s.crit+=.12;s.life+=4}},
  {id:'b3_titan',n:'Titan\'s Blood',t:'boon',r:'l',d:'+25% damage, +40 maximum health and +3 armor.',st:s=>{s.dmg+=.25;s.hp+=40;s.armor+=3}}];
 CARDS.push(...B3CARDS);for(const c of B3CARDS)CARD[c.id]=c;
-/* status-on-hit for these (the boss-boon handler only knows boss boons) */
-{const _de=damageEnemy;damageEnemy=function(e,d,dir,kb,o){const r=_de.apply(this,arguments);try{if(pl&&e&&!e.dead&&!(o&&(o.dot||o.trap))&&pl.cards){for(const c of B3CARDS)if(c.hit&&pl.cards.includes(c.id)&&Math.random()<c.hit[1])addStatus(e,c.hit[0],c.hit[2])}}catch(err){}return r}}
+/* status-on-hit for every boon but the boss boons (their own handler does those) */
+{const _de=damageEnemy;damageEnemy=function(e,d,dir,kb,o){const r=_de.apply(this,arguments);try{if(pl&&e&&!e.dead&&!(o&&(o.dot||o.trap))&&pl.cards){for(const id of pl.cards){const c=CARD[id];if(c&&c.hit&&c.r!=='b'&&Math.random()<c.hit[1])addStatus(e,c.hit[0],c.hit[2])}}}catch(err){}return r}}
 /* ---------- more relics ---------- */
 const B3RELICS=[
  {id:'r3_horn',n:'Drinking Horn',d:'Flasks heal 25% more.',ic:'flask',c:'#c89050',st:s=>{s.flaskX=(s.flaskX||1)*1.25}},

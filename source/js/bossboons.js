@@ -19,7 +19,7 @@ const BOSSBOONS=[
  BB('THE BONE ABBOT','bb_boneward','Bone Ward','+3 armor, and foes that strike you take damage back.',{st:s=>{s.armor+=3;s.thorns=1}}),
  BB('THE BONE ABBOT','bb_lastrites','Last Rites','+60% damage to foes under 30% health, and +5% critical chance.',{st:s=>{s.exec=1;s.crit+=.05}}),
  // 4 The Ember Warden
- BB('THE EMBER WARDEN','bb_wflame','Warden\'s Flame','Your hits have a 35% chance to set foes burning.',{hit:['burn',.35,1]}),
+ BB('THE EMBER WARDEN','bb_wflame','Warden\'s Flame','Your hits have a 35% chance to set foes burning, and burning hurts 25% more.',{st:s=>{s.burnD=1.25},hit:['burn',.35,1]}),
  BB('THE EMBER WARDEN','bb_emberheart','Ember Heart','Burn stacks one higher, and +15% damage.',{st:s=>{s.burnX=1;s.dmg+=.15}}),
  BB('THE EMBER WARDEN','bb_ashen','Ashen Guard','You take 15% less damage.',{st:s=>{s.taken*=.85}}),
  // 5 The Drowned King
@@ -29,9 +29,9 @@ const BOSSBOONS=[
  // 6 Rimehold
  BB('RIMEHOLD','bb_mantle','Rime Mantle','+5 armor. −5% run speed.',{st:s=>{s.armor+=5;s.spd*=.95}}),
  BB('RIMEHOLD','bb_frostbite','Frostbite','Your hits have a 50% chance to chill foes.',{hit:['chill',.5,1]}),
- BB('RIMEHOLD','bb_shatter','Shatter','+40% damage to chilled foes.',{shatter:1}),
+ BB('RIMEHOLD','bb_shatter','Shatter','Your hits have a 20% chance to chill foes. +40% damage to chilled or frozen foes.',{shatter:1,hit:['chill',.2,1]}),
  // 7 Mother Mycel
- BB('MOTHER MYCEL','bb_bloom','Spore Bloom','Foes that die poisoned burst, poisoning the foes around them.',{bloom:1}),
+ BB('MOTHER MYCEL','bb_bloom','Spore Bloom','Your hits have a 20% chance to poison foes. Those that die poisoned burst, poisoning the foes around them.',{bloom:1,hit:['poison',.2,1]}),
  BB('MOTHER MYCEL','bb_mycelium','Mycelium','Your hits have a 40% chance to poison foes.',{hit:['poison',.4,1]}),
  BB('MOTHER MYCEL','bb_rot','Rot Feast','Every kill heals 4, and +20 maximum health.',{st:s=>{s.life+=4;s.hp+=20}}),
  // 8 The Archivist
@@ -79,7 +79,7 @@ let BBFOR=0;
   if(BBFOR&&!(typeof duelOn==='function'&&duelOn())){const own=new Set(pl.cards),L=bossBoonsFor(BBFOR).filter(c=>!own.has(c.id));
     if(rerolling){const R=BOSSBOONS.filter(c=>!own.has(c.id)&&!L.includes(c)),out=[];while(out.length<3&&R.length)out.push(R.splice(ri(0,R.length-1),1)[0]);if(out.length)return out}
     if(L.length)return L.slice()}
-  if(CHESTPICK){const own=new Set(pl.cards),L=CARDS.filter(c=>c.r===CHESTPICK.r&&c.t!=='pact'&&!own.has(c.id)&&(!c.c||c.c===pl.cls)),out=[];
+  if(CHESTPICK){const own=new Set(pl.cards),L=CARDS.filter(c=>c.r===CHESTPICK.r&&c.t!=='pact'&&!own.has(c.id)&&cardFits(c)),out=[];
     while(out.length<3&&out.length<L.length){const c=pick(L);if(!out.includes(c))out.push(c)}if(out.length)return out}
   return _dco()}}
 /* the pick screen says whose spoils these are. A Twist of Fate swaps the boss's three for Boss boons of other foes, and draws new ones from a chest */
@@ -89,15 +89,15 @@ let BBFOR=0;
   if(!picking)return;const box=$('pick').querySelector('.pbox');
   if(boss&&picking.offer.every(c=>c.r==='b')){box.classList.add('bosspick');const h=box.querySelector('h2');if(h)h.textContent='Spoils of '+bbName(boss.name);
     const sub=box.querySelector('.psub');if(sub)sub.textContent=(rerolling?'Fate twists: Boss boons from other foes.':'Boss boons, made from the foe you just beat.')+' Choose one; your hero keeps it for later runs.'}
-  if(CHESTPICK){const lg=CHESTPICK.r==='l',h=box.querySelector('h2');if(h)h.textContent=lg?'A legendary find':'A boon in the chest';const sub=box.querySelector('.psub');if(sub)sub.textContent='Choose one '+(lg?'legendary':'common')+' boon. It lasts until this run ends.'}}}
-const bbName=n=>n.toLowerCase().replace(/(^|\s)\S/g,m=>m.toUpperCase());
+  if(CHESTPICK){const lg=CHESTPICK.r==='l',h=box.querySelector('h2');if(h)h.textContent=lg?'A legendary find':'A boon in the chest';const sub=box.querySelector('.psub');if(sub)sub.textContent='Choose one '+(lg?'legendary':'common')+' boon. Your hero keeps it for later runs.'}}}
+const bbName=n=>n.toLowerCase().replace(/(^|\s)\S/g,m=>m.toUpperCase()).replace(/ Of /g,' of ').replace(/-king$/,'-King');
 
 /* ---------- chest boons: a choice of three Common boons, with the game held still ---------- */
 let CHESTPICK=null;
 {const _g=grab;grab=function(it){
   if((it.k!=='card'&&it.k!=='legend')||(typeof PLAYERS!=='undefined'&&PLAYERS.filter(p=>!p.gone).length>1))return _g(it);// co-op: one is picked for you
   const lg=it.k==='legend',r=lg?'l':'c',own=new Set(pl.cards);
-  if(!CARDS.some(c=>c.r===r&&c.t!=='pact'&&!own.has(c.id)&&(!c.c||c.c===pl.cls)))return _g(it);// none left to choose from: the old gift
+  if(!CARDS.some(c=>c.r===r&&c.t!=='pact'&&!own.has(c.id)&&cardFits(c)))return _g(it);// none left to choose from: the old gift
   if(lg){burst(it.x+5,it.y+5,'#f0c85a',40,{sp:3,glow:1,g:-.04,life:44});rings.push({x:it.x+5,y:it.y+5,r:50,t:0,c:'240,200,90'});sfx('legend')}
   else burst(it.x+5,it.y+5,'#9ec4e8',22,{sp:2,glow:1,g:-.04,life:34});
   hudKey='';CHESTPICK={r};pl.vx=0;
@@ -109,7 +109,7 @@ let CHESTPICK=null;
 /* ---------- boss boon effects ---------- */
 {const _de=damageEnemy;damageEnemy=function(e,d,dir,kb,o={}){
   const p=pl,mine=p&&p.cards&&!o.dot&&!o.env&&!e.dead&&e.k!=='duelist';
-  if(mine&&typeof d==='number'&&bbHas('shatter')&&e.sts&&e.sts.chill)d=Math.round(d*1.4);
+  if(mine&&typeof d==='number'&&bbHas('shatter')&&(e.frz>0||e.sts&&e.sts.chill))d=Math.round(d*1.4);
   const r=_de(e,d,dir,kb,o);if(!mine||r==='blocked')return r;
   for(const id of p.cards){const c=CARD[id];if(!c||c.r!=='b')continue;
     for(const h of[c.hit,c.hit2])if(h&&!e.dead&&Math.random()<h[1])addStatus(e,h[0],h[2]);
@@ -154,14 +154,25 @@ function dropBoon(id,run){const i=pl.cards.indexOf(id);if(i<0)return false;pl.ca
   if(id==='flask'&&pl.potMax>1){pl.potMax--;pl.pot=Math.min(pl.pot,pl.potMax)}
   const k=!run&&save.keep&&save.keep[pl.cls];/* `run`: it only leaves this run, not the hero's kept boons */if(k){const j=k.indexOf(id);if(j>=0){k.splice(j,1);saveGame()}}
   restat();return true}
-function swapScreen(){SWAP=true;const el=$('pick'),box=cEl('div','pbox cpick bswap'),n=pl.cards.length-BOONCAP;
-  box.append(cEl('h2','','Too many boons'),cEl('p','psub','You can carry '+BOONCAP+'. Choose '+(n>1?n+' to drop':'one to drop')+', or skip the newest.'));
-  const row=cEl('div','crow');row.style.cssText='flex-wrap:wrap;max-height:60vh;overflow:auto;justify-content:center';
-  pl.cards.forEach((id,i)=>{const c=CARD[id];if(!c)return;const isNew=i>=BOONCAP,b=cEl('button','mcard rar-'+(c.r||'c'));b.style.cssText='width:150px;min-height:0;margin:3px';
-    b.append(cEl('span','ctag',isNew?'New':RAR[c.r]?RAR[c.r].n:'Boon'),cEl('b','',c.n),cEl('span','cdesc',c.d));
-    b.onclick=()=>{dropBoon(id);SWAP=false;$('pick').hidden=true;hudKey='';toast('Dropped',c.n)};row.append(b)});
-  const sk=mkBtn('Skip the newest boon','go alt',()=>{const id=pl.cards[pl.cards.length-1],c=CARD[id];dropBoon(id);SWAP=false;$('pick').hidden=true;toast('Skipped',c?c.n:'')});
-  box.append(row,sk);el.replaceChildren(box);el.hidden=false;sfx('pickup');if(inputMode==='pad')row.querySelector('button')?.focus()}
+/* one new boon at a time: it stands on top, the carried ones below. Choosing one only marks it; the button under the list drops it */
+function swapScreen(){SWAP=true;const el=$('pick'),box=cEl('div','pbox cpick bswap'),nid=pl.cards[pl.cards.length-1],N=CARD[nid]||{n:'the new boon',d:'',r:'c'};let sel=null;
+  const done=(id,t)=>{dropBoon(id);SWAP=false;el.hidden=true;hudKey='';toast(t,(CARD[id]||N).n)},tag=c=>(RAR[c.r]||RAR.c).n;
+  const nw=cEl('div','snew rar-'+(N.r||'c'));nw.append(cEl('small','','New '+tag(N).toLowerCase()+' boon'),cEl('b','',N.n),cEl('span','',N.d));
+  box.append(cEl('h2','','Too many boons'),nw,cEl('p','psub','You carry '+BOONCAP+', the most you can. To take it, choose one to drop for good.'));
+  const row=cEl('div','srow'),take=mkBtn('Choose one to drop','go',()=>{if(sel)done(sel,'Dropped')});take.disabled=true;
+  for(const id of pl.cards.slice(0,-1)){const c=CARD[id];if(!c)continue;const b=cEl('button','sboon rar-'+(c.r||'c'));b.setAttribute('aria-pressed','false');b.append(cEl('b','',c.n),cEl('small','',tag(c)),cEl('span','',c.d));
+    b.onclick=()=>{sel=id;for(const q of row.children){const on=q===b;q.classList.toggle('sel',on);q.setAttribute('aria-pressed',on)}take.disabled=false;take.textContent='Drop '+c.n;sfx('pick')};row.append(b)}
+  const ft=cEl('div','crow2');ft.append(take,mkBtn('Leave '+N.n+' behind','go alt',()=>done(nid,'Left behind')));
+  box.append(row,ft);el.replaceChildren(box);el.hidden=false;sfx('pickup');if(inputMode==='pad')row.querySelector('button')?.focus()}
+/* a boon screen can open in the middle of a fight: the presses of someone still attacking don't choose anything.
+   It listens after half a second, or 0.4 s after the last early press (at most 2 s) */
+let pickT=0,pickQ=0;new MutationObserver(()=>{if(!$('pick').hidden){pickT=performance.now();pickQ=pickT+500}}).observe($('pick'),{attributes:true,attributeFilter:['hidden']});
+const boonUp=()=>!!(picking||SWAP||(typeof SOULSEL!=='undefined'&&SOULSEL));
+const pickHush=()=>{const n=performance.now();if(n>pickQ||n-pickT>2000)return false;pickQ=Math.max(pickQ,n+400);return true};
+addEventListener('click',e=>{if(boonUp()&&$('pick').contains(e.target)&&pickHush()){e.preventDefault();e.stopImmediatePropagation()}},true);
+addEventListener('focusin',()=>{if(boonUp()&&inputMode==='pad')pickHush()}); // a controller's first press only marks a card, and counts as an early one
+// arrow keys move between the cards, Enter chooses
+addEventListener('keydown',e=>{if(!boonUp()||setOpen)return;const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!d)return;e.preventDefault();e.stopImmediatePropagation();const m=$('pick');if(!m.contains(document.activeElement))padFocus(m,0,1);else padFocus(m,...d)},true);
 {const _t=tick;tick=function(){
   if(SWAP){if(!pl||!pl.cards||pl.cards.length<=BOONCAP||mode!=='play'){SWAP=false;$('pick').hidden=true}else{if(typeof pollPad==='function')pollPad();pressed.clear();return}}
   try{if(pl&&pl.cards&&(PLAYERS.length||pl.cards.length>BOONCAP)&&mode==='play'&&!picking&&!(typeof shopOpen!=='undefined'&&shopOpen)&&!CHESTPICK&&$('pick').hidden){
@@ -175,7 +186,7 @@ function swapScreen(){SWAP=true;const el=$('pick'),box=cEl('div','pbox cpick bsw
   if(MP.kind||(typeof NET!=='undefined'&&NET.role)||(typeof duelOn==='function'&&duelOn()))return out;
   const chips=[...w.querySelectorAll('.pchip')],ids=[...pl.cards];
   chips.forEach((s,i)=>{const id=ids[i];if(!id)return;s.style.cursor='pointer';s.setAttribute('role','button');s.tabIndex=0;let armed=false;
-    const go=()=>{if(!armed){armed=true;s.classList.add('arm');s.title='Click again to drop this boon';const b=s.querySelector('i');if(b)b.textContent='Click again to drop this boon for good.';return}
+    const go=()=>{if(armed&&performance.now()-armed<400)return;if(!armed){armed=performance.now();s.classList.add('arm');s.title='Click again to drop this boon';const b=s.querySelector('i');if(b)b.textContent='Click again to drop this boon for good.';return}
       dropBoon(id);toast('Dropped',CARD[id].n);buildPause()};
     s.onclick=go;s.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
   w.append(cEl('p','psub','Click a boon twice to drop it.'))}catch(e){}return out}}

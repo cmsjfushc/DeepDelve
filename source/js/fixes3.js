@@ -52,12 +52,17 @@ function freeFromSecrets(){for(const e of enemies){if(e.dead||ET[e.k].isBoss)con
   for(let ly=Math.floor((feet-1)/TS);ly>=Math.floor((feet-15)/TS);ly--){const top=ly*TS;if(!solid(fx,ly))continue;if(solid(fx,ly-1))break;
     const gap=feet-top;if(gap<0||gap>14)break;let room=true;for(let k=1;k<=Math.ceil(p.h/TS);k++)if(solid(fx,ly-k))room=false;
     const nx=p.x+dir*Math.max(2,Math.min(6,Math.abs(p.vx)+2));if(room){p.y=top-p.h;p.vy=0;p.x=nx;p.px=p.x;p.py=p.y;p.onGround=true}break}}catch(e){}return r}}
-/* below the first sixteen floors (the Abyss), every boon pick between floors is three Boss boons, drawn from all of
-   them (the Abyss bosses have none of their own). Chests keep their own picks. */
+/* below the first sixteen floors (the Abyss), every boon pick between floors is three Boss boons: two that suit the boss
+   you just beat (ABYFIT, ids without bb_) and one from all of them. Chests keep their own picks. */
+const ABYFIT={blacksun:'ashen,kingfire,emberheart',mourner:'lastrites,lastpage,embalm',orchard:'rot,mycelium,brood',houndmaster:'scurry,communion,thunder',tideglass:'undertow,prism,tide',broker:'hoard,turnkey,redmass',mothsaint:'refract,bloom,rite',cantor:'annot,rite,gears',giant:'breath,collar,crown',
+ briar:'mirror,boneward,swarm',bellringer:'shackle,annot,self',stareater:'refract,margin,tithe',saltwidow:'embalm,plague,swarm',willking:'wflame,refract,crown',forgemother:'gears,scrap,emberheart',gardener:'bloom,mycelium,rot',thunderprince:'chain,haste,thunder',twin:'mirror,self,learned',ashbishop:'ashen,wflame,redmass',
+ winterqueen:'frostbite,mantle,shatter',coralwarden:'scales,breath,tide',lightless:'lastrites,undertow,margin',timekeeper:'annot,haste,gears',redherald:'communion,tithe,redmass',scribe:'annot,margin,lastpage',greatworm:'brood,scales,plague',moonsedge:'prism,learned,margin',rottingking:'rot,plague,decree',
+ emberheart:'emberheart,wflame,kingfire',gatekeeper:'scrap,collar,shackle',glassmonk:'prism,refract,mirror',tidemother:'undertow,tide,breath',furnaceking:'steam,gears,emberheart',laststep:'haste,lastpage,scurry'};
 const abyBoons=()=>typeof BBFOR!=='undefined'&&BBFOR>=16&&!(typeof duelOn==='function'&&duelOn())&&!(typeof CHESTPICK!=='undefined'&&CHESTPICK);
 {const _d=drawCardOffer;drawCardOffer=function(){if(abyBoons()&&pl){const own=new Set(pl.cards),L=BOSSBOONS.filter(c=>!own.has(c.id)),out=[];
+    const fit=rerolling?[]:(ABYFIT[(BOSSES[BBFOR-1]||{}).k]||'').split(',').map(k=>CARD['bb_'+k]).filter(c=>c&&!own.has(c.id));while(out.length<2&&fit.length)out.push(fit.splice(ri(0,fit.length-1),1)[0]);
     while(out.length<3&&out.length<L.length){const c=pick(L);if(!out.includes(c))out.push(c)}if(out.length)return out}
   return _d.apply(this,arguments)}}
 {const _sc=showCards;showCards=function(done){const ab=abyBoons();const r=_sc.apply(this,arguments);
   try{if(ab&&picking&&picking.offer.length&&picking.offer.every(c=>c.r==='b')){const box=$('pick').querySelector('.pbox');box.classList.add('bosspick');
-    const h=box.querySelector('h2');if(h)h.textContent='Spoils of the deep';const sub=box.querySelector('.psub');if(sub)sub.textContent='Down here every boon is a Boss boon. Choose one; your hero keeps it for later runs.'}}catch(e){}return r}}
+    const h=box.querySelector('h2');if(h)h.textContent='Spoils of '+(BOSSES[BBFOR-1]?bbName(BOSSES[BBFOR-1].name):'the deep');const sub=box.querySelector('.psub');if(sub)sub.textContent=(rerolling?'Fate twists: other Boss boons.':'Boss boons, taken from the deep.')+' Choose one; your hero keeps it for later runs.'}}catch(e){}return r}}

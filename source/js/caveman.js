@@ -161,6 +161,6 @@ Object.assign(SFX,{
 });
 CARDS.push(
  {id:'cboulder',n:'Bigger Rock',t:'class',c:'cave',r:'c',d:'Your boulders hit 40% harder and burst 50% wider.',st:s=>{s.boulder=1}},
- {id:'cmammoth',n:'Mammoth Heart',t:'class',c:'cave',r:'r',d:'Rage builds twice as fast, and +15 maximum health.',st:s=>{s.rageFast=1;s.hp+=15}},
+ {id:'cmammoth',n:'Mammoth Heart',t:'class',c:'cave',r:'r',d:'Rage builds twice as fast, and +30 maximum health.',st:s=>{s.rageFast=1;s.hp+=30}},
  {id:'cmeteor',n:'Sky Fall Down',t:'class',c:'cave',r:'l',d:'Primal Roar calls down three burning rocks.',st:s=>{s.meteor=1}});
 for(const c of CARDS.slice(-3))CARD[c.id]=c;

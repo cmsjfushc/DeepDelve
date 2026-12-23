@@ -15,10 +15,10 @@ CARDS.push(...LEGENDS);for(const c of LEGENDS)CARD[c.id]=c;
 
 {const _sr=startRun;startRun=function(...a){const r=_sr.apply(this,a);if(pl){pl.phxUsed=0;pl.vampT=0;pl.thunN=0}return r}}
 // Phoenix Heart: once per run, rise from a killing blow
-{const _h=hurtPlayer;hurtPlayer=function(d,fromX,trap){const p=pl,r=_h(d,fromX,trap);
-  if(p&&p.state==='dead'&&hasCard('l_phoenix')&&!p.phxUsed){p.phxUsed=1;p.state='normal';p.t=0;p.hp=Math.ceil(p.max*.5);p.inv=Math.max(p.inv||0,90);p.vy=-2;delete p.cause;hudKey='';
+function phxRise(){const p=pl;p.phxUsed=1;p.state='normal';p.t=0;p.hp=Math.ceil(p.max*.5);p.inv=Math.max(p.inv||0,90);p.vy=-2;delete p.cause;hudKey='';
     const x=p.x+5,y=p.y+12;burst(x,y,'#ffb04a',50,{sp:3.4,glow:1,life:40,g:-.05});rings.push({x,y,r:60,t:0,c:'255,150,60'});sfx('legend');doShake(6);toast('Phoenix Heart','You rise from the ashes');
     for(const q of nearFoes(x,y,60))addStatus(q,'burn',3)}
+{const _h=hurtPlayer;hurtPlayer=function(d,fromX,trap){const p=pl,r=_h(d,fromX,trap);if(p&&p.state==='dead'&&hasCard('l_phoenix')&&!p.phxUsed)phxRise();
   return r}}
 {const _de=damageEnemy;damageEnemy=function(e,d,dir,kb,o={}){const p=pl,mine=p&&p.cards&&!o.dot&&!o.env&&!e.dead&&e.k!=='duelist';
   if(mine&&hasCard('l_thunder')&&++p.thunN%5===0&&typeof d==='number'){d*=2;const x=e.x+e.w/2,y=e.y+e.h/2;
