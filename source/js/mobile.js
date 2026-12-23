@@ -146,7 +146,8 @@ const fsLabel=()=>document.fullscreenElement?'Exit full screen':'Full screen';
   document.addEventListener('touchmove',e=>{if(e.touches.length>1||(typeof e.scale==='number'&&e.scale!==1)||(document.body.classList.contains('mplay')&&!(e.target.closest&&e.target.closest('.over'))))e.preventDefault()},{passive:false});
   // the controls: no double-tap zoom, no text selection callout, nothing scrolls under a thumb
   for(const t of['touchstart','touchmove'])TOV.addEventListener(t,e=>e.preventDefault(),{passive:false});
-  let lastTap=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastTap<320&&!e.target.closest('input,textarea,select'))e.preventDefault();lastTap=n},{passive:false});
+  // buttons are left out: stopping the second tap there swallowed quick taps in menus (they can't zoom, see touch-action in index.html)
+  let lastTap=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastTap<320&&!e.target.closest('button,a,summary,label,input,textarea,select'))e.preventDefault();lastTap=n},{passive:false});
   window.visualViewport&&visualViewport.addEventListener('resize',()=>{if(document.body.classList.contains('mplay'))unzoom()});
   const _s=tovSync;tovSync=function(force){_s(force);if(!TOV.hidden)unzoom()}}
 
