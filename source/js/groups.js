@@ -22,8 +22,8 @@ function waitTick(e){
   if(Math.abs(tx-cx)>6)walk(e,Math.sign(tx-cx),(T.spd||1)*.8);else{e.vx=appr(e.vx,0,.2);e.face=Math.sign(px-cx)||e.face}
   if(e.wait===0)e.side=0;
 }
-/* a crowd nudges foes apart gently: a push never speeds a foe past 2.2 (it used to stack up and fling them across the screen) */
-function sepPush(o,dv){if(o.stun>0)return;const nv=o.vx+dv;if(Math.abs(nv)>Math.abs(o.vx)&&Math.abs(nv)>2.2)return;o.vx=nv}
+/* a crowd nudges foes apart gently: a push never speeds a foe past 2.2 (it used to stack up and fling them across the screen), nor off an edge */
+function sepPush(o,dv){if(o.stun>0)return;const nv=o.vx+dv;if(Math.abs(nv)>Math.abs(o.vx)&&Math.abs(nv)>2.2)return;if(o.onGround&&Math.sign(nv)===Math.sign(dv)&&blocked(o,Math.sign(dv)))return;o.vx=nv}
 function separate(){
   const L=enemies.filter(e=>!e.dead&&!e.sleep&&!e.hide&&!ET[e.k].isBoss);
   for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];if(!!ET[a.k].fly!==!!ET[b.k].fly)continue;
