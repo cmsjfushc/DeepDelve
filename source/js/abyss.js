@@ -157,7 +157,7 @@ function abyssDown(){FINAL=ABYSSEND;hudKey='';grant('sunless');const p=pl;if(!da
 {const _t=tick;tick=function(){const n=vq&&vq.t,r=_t();if(vq&&vq.t===150&&n!==150&&depth===ABYSSEND&&!(typeof isClient==='function'&&isClient())&&!pickups.some(p=>p.k==='amulet')){const x=clamp(vq.x,ARN.l+20,ARN.r-20),y=Math.min(vq.y,ARN.fy*TS-30);
   pickups.push({x:x-5,y:y-10,w:10,h:10,vy:-3,k:'amulet',t:0});burst(x,y,'#ff4fa3',50,{sp:3,glow:1,g:-.03,life:50});for(const q of[40,90])rings.push({x,y,r:q,t:0,c:'255,90,170'});sfx('legend');toast('The Amulet of Embers','Take it and climb home.')}return r}}
 {const _er=endRun;endRun=function(won){const d=depth;if(won&&d>=ABYSSEND&&!daily)grant('abyss_end');return _er.apply(this,arguments)}}
-ACH.push({id:'abyss_in',n:'Deeper Still',d:'Go below the Black Sun, to floor 17.',i:'▼'},{id:'abyss_mid',n:'Halfway to Nothing',d:'Reach floor 31.',i:'◆'},{id:'abyss_end',n:'Silence',d:'Beat the Hollow God on floor 50.',i:'✦'});
+ACH.push({id:'abyss_in',n:'Below the Sun',d:'Go below the Black Sun, to floor 17.',i:'▼'},{id:'abyss_mid',n:'Halfway to Nothing',d:'Reach floor 31.',i:'◆'},{id:'abyss_end',n:'Silence',d:'Beat the Hollow God on floor 50.',i:'✦'});
 
 /* ---------- moves the Abyss bosses are made of: col is the colour, s the shape of what they throw ---------- */
 /* the box of a blow in front of a boss, never so high that a tall boss swings over a hero who is standing still */
@@ -232,7 +232,7 @@ ABOSS.forEach((B,i)=>{const d=ABYSS0+i,S=ET[B.src]||ET.first,col=B.col,shp=B.shp
   const HB=BOXFIX[B.k]||[w,h];
   deepBoss({k:B.k,chase:B.chase,name:B.name,title:B.title,col,w:HB[0],h:HB[1],hp:ABYSSHP(d),dmg:ABYSSDMG(d),poise:260+i*4,blood:'rgb('+col+')',spd:B.temper==='aggressive'?.9:B.temper==='patient'?.55:.72,nr:86,fly:B.fly?1:0,low:B.src==='pharaoh'?1:0,gap:B.temper==='aggressive'?36:B.temper==='patient'?52:44,third:d>=36?[B.name+' will not fall','It is everything now']:null,rise:'rise',
     relic:{n:'Heart of '+B.name.toLowerCase().replace(/(^|\s)\S/g,m=>m.toUpperCase()).replace(/^The /,''),d:RF[0],ic:'heart',c:hsl2hx(...((h=>[h[0],h[1],h[2]])(hx2hsl('#'+col.split(',').map(v=>(+v).toString(16).padStart(2,'0')).join(''))))),st:RF[1]},
-    page:'Lord of '+ABY[i].n+'. '+ABY[i].tag+'.',tip:B.fly?'It strikes from the air. Wait under it, roll its big attacks, and punish it when it comes down.':'Its wind-ups glow: white you can parry, red you must roll. Hit it while it rests after a big move.',
+    page:ABY[i].tag+'.',tip:B.fly?'It strikes from the air. Wait under it, roll its big attacks, and punish it when it comes down.':'Its wind-ups glow: white you can parry, red you must roll. Hit it while it rests after a big move.',
     say:[B.name.replace(/^THE /,'The ').toLowerCase().replace(/(^|\s)\S/g,m=>m.toUpperCase())+' grows desperate','It changes how it fights'],
     near:B.near.filter(m=>!B.fly||FLYOK.includes(m)),far:B.far.filter(m=>!B.fly||FLYOK.includes(m)),p2:B.p2,moves:mv});
   // the body: a recoloured, resized rig or drawing of an older boss

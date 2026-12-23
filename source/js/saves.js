@@ -11,7 +11,7 @@ function openSaves(){achOpen=true;const box=document.createElement('div');box.cl
   const cl=document.createElement('button');cl.className='go';live(cl,()=>'Close'+kx(onPad()?backKey():kp('P')));cl.onclick=closeAch;h.append(t,cl);
   const g=document.createElement('div');g.className='slots';
   {const n=SLOT,inf=slotInfo(n),r=document.createElement('div');r.className='slot cur';
-    const d=document.createElement('small');d.textContent=inf?`${inf.hero} level ${inf.lvl} · ${inf.gold} gold · ${inf.runs} runs · deepest floor ${inf.best||1} · ${inf.ach}/${ACH.length} achievements`:'A fresh game';
+    const d=document.createElement('small');d.textContent=inf?`${inf.hero} level ${inf.lvl} · ${inf.gold} gold · ${inf.runs} runs · deepest floor ${inf.best||1} · ${inf.ach} ${inf.ach===1?"achievement":"achievements"}`:'A fresh game';
     const tx=document.createElement('div');tx.append(d);
     const bs=document.createElement('div');bs.className='sbtns';
     bs.append(mkBtn('Download','go alt',()=>downloadSlot(n)));

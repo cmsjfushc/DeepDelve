@@ -10,7 +10,7 @@ const HIRE_ORDER=['sell','bow','witch'],HIRE_MAX=2;
 let allies=[],hireRun=0,hireRot=0,comOrder='follow',curAlly=null;
 const hirePow=()=>(8+5*depth+WDMG[pl.wep]*.5)*((pl.cls==='necro'&&pl.st&&pl.st.dread)||1)*(curAlly&&typeof allyMul==='function'?allyMul(curAlly):1)*((curAlly&&curAlly.dm)||1);
 const hireCost=()=>Math.round((30+15*(depth-1))*(1+.35*hireRun)/5)*5;
-ACH.push({id:'hire1',n:'Coin for Steel',d:'Hire your first hireling.',i:'⚑'},{id:'hire10',n:'Company Captain',d:'Hire 10 hirelings.',i:'⚔'});
+ACH.push({id:'hire1',n:'Coin for Steel',d:'Hire your first recruit in the Barracks at camp.',i:'⚑'},{id:'hire10',n:'Company Captain',d:'Hire 10 recruits.',i:'⚔'});
 /* controls: H on the keyboard (rebindable), R3 on a controller, a Hire button on touch screens */
 ACTIONS.splice(ACTIONS.findIndex(a=>a[0]==='W')+1,0,['H','Rally a fallen recruit']);DEFBIND.H=['h'];applyBinds();
 

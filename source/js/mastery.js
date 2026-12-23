@@ -24,7 +24,7 @@ function openMastery(){achOpen=true;const c=selCls,p=mastPts(c),r=mastRank(c),bo
   const h=cEl('div','thead'),cl=cEl('button','go');live(cl,()=>'Close'+kx(onPad()?backKey():kp('P')));cl.onclick=closeAch;
   h.append(cEl('h2','',CLS[c].name+' mastery'),cEl('span','',`Rank ${r} of ${MRANK.length}: ${mastTitle(c)}`),cl);
   const nx=MRANK[r],bar=cEl('div','abar'),f=cEl('i');f.style.width=(nx?100*(p-MRANK[r-1][0])/(nx[0]-MRANK[r-1][0]):100)+'%';bar.append(f);
-  const lead=cEl('p','thint',nx?`${p} points. ${nx[0]-p} more for rank ${r+1}, ${nx[1]}. Each run gives one point per floor reached, and ten more for a win.`:`${p} points. This hero has every rank.`);
+  const lead=cEl('p','thint',nx?`${p} ${p===1?'point':'points'}. ${nx[0]-p} more for rank ${r+1}, ${nx[1]}. Each run gives one point per floor reached, and ten more for a win.`:`${p} points. This hero has every rank.`);
   const g=cEl('div','mlist');MRANK.forEach(([need,n],i)=>{const on=r>=i+1,row=cEl('div','arow'+(on?' on':''));
     const tx=cEl('div');tx.append(cEl('b','',`Rank ${i+1}: ${n}`),cEl('small','',(need?need+' points':'From the start')+(MREW[i+1]?'. Unlocks the '+MREW[i+1]+'.':'')));
     row.append(cEl('span','ai',on?String(i+1):'?'),tx);g.append(row)});

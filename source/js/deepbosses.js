@@ -79,7 +79,7 @@ function deepBoss(b){const k=b.k,i=BOSSES.length;DB[k]=b;
   NEWMOVE[k]=b.p2[0]+'W';GAP[k]=b.chase+'W';// chase: the answer to a hero who keeps running away
   BOSSES.push({k,name:b.name,title:b.title,col:b.col,relic:{n:b.relic.n,d:b.relic.d,ap(){}}});
   const R={id:'r_'+k,boss:1,...b.relic};RELICS.push(R);RELIC[R.id]=R;BOSS_RELIC[i]=R.id;
-  ENAME[k]=b.name.toLowerCase().replace(/(^|[ -])[a-z]/g,m=>m.toUpperCase()).replace(/^The /,'the ');
+  ENAME[k]=b.name.toLowerCase().replace(/(^|[ -])[a-z]/g,m=>m.toUpperCase()).replace(/^The /,'the ').replace(/ Of /g,' of ');
   BEAST.push([k,ENAME[k].replace(/^the /,'The '),b.page,b.tip]);BIDX[k]=BEAST.length-1;
   if(b.sts)FOE_STS[k]=b.sts;
   BLOCK[k]=e=>e.hide||(e.yo||0)>e.h*.6?-1:undefined;
