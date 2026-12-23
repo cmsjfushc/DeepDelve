@@ -69,7 +69,10 @@ const trapFits=(k,x)=>flatAt(x,k==='crumble'?4:k==='blade'?3:2)&&gnd[x]-ceil[x]>
       if(h.h>9){const hb={x:h.x+1,y:h.y-h.h,w:h.w-2,h:h.h};hit(h,hb,.36);foes(h,hb,.35)}}}}}
 const COLC={spore:'#8affb0',bolt:'#d8e8ff',light:'#f0f4ff',gold:'#ffd070',tide:'#bfeaf8'},COLR={spore:'120,255,170',bolt:'200,225,255',light:'225,235,255',gold:'255,205,90',tide:'120,205,235'};
 function drawDeepHaz(g,h,al){const t=tk+al;
-  if(h.k==='icicle'){if(h.st===3)return;const j=h.st===1?Math.sin(t*2.3)*1.1:0,y=h.y+h.dy;g.save();g.translate(h.x+j,y);
+  if(h.k==='icicle'){if(h.st===3)return;
+    if(h.st){/* it is loose: mark where it lands, as wide as it hits, because a third of them hang above the screen */const L=h.s==='lamp',w=L?11:7,q=h.st===2?1:Math.min(1,.35+.65*h.t/(L?15:28)),c=h.s==='icicle'||h.s==='glass'?'190,230,255':'255,180,90';
+      g.fillStyle='rgba(0,0,0,.55)';g.beginPath();g.ellipse(h.x,h.gy-.4,w*q,2,0,0,6.283);g.fill();g.strokeStyle=`rgba(${c},${(tk>>2)%2?.95:.5})`;g.lineWidth=1.1;g.beginPath();g.ellipse(h.x,h.gy-.6,w+1,2.4,0,0,6.283);g.stroke()}
+    const j=h.st===1?Math.sin(t*2.3)*1.1:0,y=h.y+h.dy;g.save();g.translate(h.x+j,y);
     if(h.s==='icicle'){dPoly(g,[-6,0,6,0,2,14,0,24,-2,13],'#bfe6f8');dPoly(g,[-2,0,2,0,.4,20,-1,12],'#f4fcff');g.strokeStyle='rgba(50,110,150,.7)';g.lineWidth=.5;g.beginPath();g.moveTo(-6,0);g.lineTo(-2,13);g.lineTo(0,24);g.lineTo(2,14);g.lineTo(6,0);g.stroke()}
     else if(h.s==='hook'||h.s==='cleaver'){g.strokeStyle='#5a4a3c';g.lineWidth=1;g.setLineDash([2,1.5]);g.beginPath();g.moveTo(0,-h.dy-2);g.lineTo(0,2);g.stroke();g.setLineDash([]);
       if(h.s==='hook'){g.strokeStyle='#8a8478';g.lineWidth=1.8;g.lineCap='round';g.beginPath();g.moveTo(0,0);g.lineTo(0,10);g.arc(-4,10,4,0,Math.PI*.95);g.lineTo(-8,6);g.stroke();dPoly(g,[-9.5,8,-6.5,8,-8,3],'#cfc9b8')}
@@ -93,7 +96,7 @@ function drawDeepHaz(g,h,al){const t=tk+al;
 /* a jagged bolt of lightning between two points */
 function dZig(g,x0,y0,x1,y1,c,w,s){const n=Math.max(3,Math.round(Math.hypot(x1-x0,y1-y0)/14)),nx=-(y1-y0),ny=x1-x0,L=Math.hypot(nx,ny)||1;for(const[lw,k]of[[w*2.2,.35],[w*.8,1]]){g.globalAlpha=k;g.strokeStyle=k===1?'#ffffff':c;g.lineWidth=lw;g.lineJoin='round';g.beginPath();g.moveTo(x0,y0);for(let i=1;i<n;i++){const q=i/n,o=(hr(i,s,5)-.5)*13;g.lineTo(lerp(x0,x1,q)+nx/L*o,lerp(y0,y1,q)+ny/L*o)}g.lineTo(x1,y1);g.stroke()}g.globalAlpha=1}
 {const _dh=drawHazards;drawHazards=function(g,al){_dh(g,al);if(depth<DEEP0&&!tideOn())return;for(const h of hazards)if(h.x>cam.x-80&&h.x<cam.x+VW+80)drawDeepHaz(g,h,al)}}
-{const _hl=hazLights;hazLights=function(hole,ox,oy){_hl(hole,ox,oy);if(depth<DEEP0&&!tideOn())return;for(const h of hazards){if(h.x<ox-60||h.x>ox+VW+60)continue;if(h.k==='col'&&(tk+h.ph)%h.per>=94)hole(h.x-ox,h.y-20-oy,h.f?90:36,h.f?.8:.55);if(h.k==='spur'&&(h.h>0||(tk+h.ph)%h.per>=104))hole(h.x+16-ox,h.y-8-oy,44,.6);if(h.k==='icicle'&&h.st<3)hole(h.x-ox,h.y+h.dy+10-oy,h.s==='lamp'?56:26,.5);if(h.k==='press')hole(h.x+14-ox,h.y+h.h-oy,34,.5)}}}
+{const _hl=hazLights;hazLights=function(hole,ox,oy){_hl(hole,ox,oy);if(depth<DEEP0&&!tideOn())return;for(const h of hazards){if(h.x<ox-60||h.x>ox+VW+60)continue;if(h.k==='col'&&(tk+h.ph)%h.per>=94)hole(h.x-ox,h.y-20-oy,h.f?90:36,h.f?.8:.55);if(h.k==='spur'&&(h.h>0||(tk+h.ph)%h.per>=104))hole(h.x+16-ox,h.y-8-oy,44,.6);if(h.k==='icicle'&&h.st<3){hole(h.x-ox,h.y+h.dy+10-oy,h.s==='lamp'?56:26,.5);if(h.st)hole(h.x-ox,h.gy-4-oy,30,.6)}if(h.k==='press')hole(h.x+14-ox,h.y+h.h-oy,34,.5)}}}
 SFX.zap=()=>{nz(.22,'highpass',5200,1400,1,.4);nz(.5,'lowpass',900,60,1,.45);tn('square',1600,90,.16,.07)};
 
 /* ---------- unlocks on the way down (the run used to end here, so these used to be paid out at the end) ---------- */
