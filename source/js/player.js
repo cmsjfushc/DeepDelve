@@ -2,7 +2,7 @@
 /* =========================== player =========================== */
 /* ---------- Knight parry: raise the blade just before a blow lands to turn it aside ---------- */
 let slowT=0,parryHint=0;const PW=FEEL.parryWin;
-function startParry(){const p=pl;p.pb=0;p.state='parry';p.t=0;p.parried=0;p.vx*=.4;sfx('swing')}
+function startParry(){const p=pl;p.pb=0;if(held.L!==held.R&&(held.L||held.R))p.face=held.R?1:-1;p.state='parry';p.t=0;p.parried=0;p.vx*=.4;sfx('swing')}
 function doParry(fromX){if(RS&&++RS.parries>=10)grant('parry');
   const p=pl,hx=p.x+5+p.face*9,hy=p.y+9;p.parried=1;p.rip=70;
   sfx('parry');padRumble(.35,100);flashW=Math.max(flashW,7);if(fxOn.slow())slowT=FEEL.parrySlow;hitstop(FEEL.stopParry);doShake(FEEL.shakeParry);
@@ -27,7 +27,7 @@ function hurtPlayer(d,fromX,trap){
 }
 function startAttack(i){const p=pl;p.pb=0;p.atkAir=!p.onGround;if(p.invis>0&&!p.st.vanish)p.invis=0;p.state='atk';p.t=0;p.ci=i;p.ab=0;p.hitSet=new Set();p.shot=false;if(held.L||held.R)p.face=held.R?1:-1;if(fam(p)==='knight'||fam(p)==='rogue'||fam(p)==='cave'){const ma=aimFor(p);p.aimA=ma!==null?clamp(ma,-1.1,1.1):0}}
 function startRoll(){
-  const p=pl;p.rb=p.ab=0;p.rcd=Math.round(p.st.rollCd);p.rollStart=tk;if(p.st.shadowstep){p.invis=Math.max(p.invis||0,60);p.amb=1}
+  const p=pl,hd=(held.R?1:0)-(held.L?1:0);if(hd)p.face=hd;/* you roll the way you hold, even out of a swing or a stagger facing the other way */p.rb=p.ab=0;p.rcd=Math.round(p.st.rollCd);p.rollStart=tk;if(p.st.shadowstep){p.invis=Math.max(p.invis||0,60);p.amb=1}
   if(p.st.blink){const d=p.face;let n=0;burst(p.x+5,p.y+13,'#ff9a4a',18,{sp:1.6,glow:1,life:24,g:-.02});
     for(;n<16;n++){p.x+=d*4;const tx=Math.floor((d>0?p.x+p.w:p.x)/TS);let hit=false;for(let ty=Math.floor(p.y/TS);ty<=Math.floor((p.y+p.h-1)/TS);ty++)if(solid(tx,ty))hit=true;if(hit){p.x-=d*4;break}
       if(n%2===0)ghosts.push({x:p.x,y:p.y,face:p.face,P:heroPose(p,0),life:14,c:'rgba(255,150,70,1)'})}
