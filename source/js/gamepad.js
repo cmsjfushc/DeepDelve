@@ -40,7 +40,7 @@ const onPad=()=>inputMode==='pad';
 const TOUCHNAME={J:'Jump',A:'Attack',O:'Roll',S:'Special',W:'Swap',F:'Flask',B:'Parry',D:'↓',L:'←',R:'→',P:'Pause',T:'Skills',H:'Hire',En:'Tap',M:'',Rs:'Reroll'};
 const onTouch=()=>inputMode==='touch';
 function kp(a){return onPad()?padFor(a):onTouch()?(TOUCHNAME[a]??''):keyFor(a)}
-const backKey=()=>onPad()?padName(1):onTouch()?'':'Esc';        // closes a menu
+const backKey=()=>onPad()?padName(1):onTouch()?'':document.fullscreenElement?kp('P'):'Esc';        // closes a menu
 const pickKey=i=>onPad()?padName(0):onTouch()?'':String(i+1);    // chooses option i
 /* " (K)" after a button's name; nothing on a touch screen, where you just tap the button */
 const kx=k=>onTouch()||!k?'':' ('+k+')';

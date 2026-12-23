@@ -21,7 +21,7 @@ GLOWS.push({id:'m10',n:'Master\'s light',c:'255,220,150',req:'Reach mastery rank
       toast(CLS[cls].name+' mastery rank '+after+': '+mastTitle(cls),rw.length?'New in the Wardrobe: '+rw.join(', ')+'.':'')},1200)}
   return r}}
 function openMastery(){achOpen=true;const c=selCls,p=mastPts(c),r=mastRank(c),box=cEl('div','abox mbox');
-  const h=cEl('div','thead'),cl=cEl('button','go');live(cl,()=>'Close'+kx(onPad()?backKey():kp('P')));cl.onclick=closeAch;
+  const h=cEl('div','thead'),cl=cEl('button','go');live(cl,()=>'Close'+kx(backKey()));cl.onclick=closeAch;
   h.append(cEl('h2','',CLS[c].name+' mastery'),cEl('span','',`Rank ${r} of ${MRANK.length}: ${mastTitle(c)}`),cl);
   const nx=MRANK[r],bar=cEl('div','abar'),f=cEl('i');f.style.width=(nx?100*(p-MRANK[r-1][0])/(nx[0]-MRANK[r-1][0]):100)+'%';bar.append(f);
   const lead=cEl('p','thint',nx?`${p} ${p===1?'point':'points'}. ${nx[0]-p} more for rank ${r+1}, ${nx[1]}. Each run gives one point per floor reached, and ten more for a win.`:`${p} points. This hero has every rank.`);

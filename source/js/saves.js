@@ -1,17 +1,17 @@
 /* ---------- the save screen: download, load a file, or wipe the save ---------- */
 function slotInfo(n){let s=null;try{s=JSON.parse(localStorage.getItem(slotKey(n)))}catch(e){}
   if(!s||typeof s!=='object'||!s.cls)return null;
-  const lv=Object.values(s.cls).map(c=>c&&c.lvl||1),top=Object.entries(s.cls).sort((a,b)=>(b[1].lvl||1)-(a[1].lvl||1))[0];
+  const lv=Object.values(s.cls).map(c=>c&&c.lvl||1),top=s.lock&&s.cls[s.lock.cls]?[s.lock.cls,s.cls[s.lock.cls]]:Object.entries(s.cls).sort((a,b)=>(b[1].lvl||1)-(a[1].lvl||1))[0];
   let bst=0;try{bst=+localStorage.getItem(bestKey(n))||0}catch(e){}
-  return{gold:s.gold||0,runs:s.runs||0,lvl:Math.max(...lv,1),hero:top&&CLS[top[0]]?CLS[top[0]].name:'',ach:s.ach?Object.keys(s.ach).length:0,best:bst}}
+  return{gold:s.gold||0,runs:s.runs||0,lvl:top&&top[1].lvl||Math.max(...lv,1),hero:top&&CLS[top[0]]?CLS[top[0]].name:'',ach:s.ach?Object.keys(s.ach).length:0,best:bst}}
 function wipeSlot(n){try{localStorage.removeItem(slotKey(n));localStorage.removeItem(slotKey(n)+'-bak');localStorage.removeItem(bestKey(n))}catch(e){}
   if(n===SLOT)location.reload();else openSaves()}
 function openSaves(){achOpen=true;const box=document.createElement('div');box.className='abox';
   const h=document.createElement('div');h.className='thead';const t=document.createElement('h2');t.textContent='Your save';
-  const cl=document.createElement('button');cl.className='go';live(cl,()=>'Close'+kx(onPad()?backKey():kp('P')));cl.onclick=closeAch;h.append(t,cl);
+  const cl=document.createElement('button');cl.className='go';live(cl,()=>'Close'+kx(backKey()));cl.onclick=closeAch;h.append(t,cl);
   const g=document.createElement('div');g.className='slots';
   {const n=SLOT,inf=slotInfo(n),r=document.createElement('div');r.className='slot cur';
-    const d=document.createElement('small');d.textContent=inf?`${inf.hero} level ${inf.lvl} · ${inf.gold} gold · ${inf.runs} runs · deepest floor ${inf.best||1} · ${inf.ach} ${inf.ach===1?"achievement":"achievements"}`:'A fresh game';
+    const d=document.createElement('small');d.textContent=inf?`${inf.hero} level ${inf.lvl}, ${nf(inf.gold)} gold, ${nf(inf.runs)} runs, deepest floor ${inf.best||1}, ${inf.ach} ${inf.ach===1?'achievement':'achievements'}`:'A fresh game';
     const tx=document.createElement('div');tx.append(d);
     const bs=document.createElement('div');bs.className='sbtns';
     bs.append(mkBtn('Download','go alt',()=>downloadSlot(n)));

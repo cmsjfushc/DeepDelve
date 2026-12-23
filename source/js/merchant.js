@@ -53,13 +53,13 @@ const WTAG={whet:'Weapon',relic:'Relic',x_plate:'Armor',x_flask:'Flask',x_lens:'
 function buildShop(){
   const el=$('pick'),box=document.createElement('div'),at=[...el.querySelectorAll('.ware')].indexOf(document.activeElement);box.className='pbox mshop';
   const h=document.createElement('h2');h.textContent='The Peddler';const sub=document.createElement('p');sub.className='psub';sub.textContent=merSay?'"'+merSay.t+'"':'';
-  const g=document.createElement('p');g.className='sgold';g.textContent='Your gold: '+pl.gold;
+  const g=document.createElement('p');g.className='sgold';g.textContent='Your gold: '+nf(pl.gold);
   const row=document.createElement('div');row.className='crow';
   MER.stock.forEach((it,i)=>{const b=document.createElement('button');b.className='mcard ware '+(it.cursed?'pact':it.k==='boon'?'rar-'+(it.card?.r||'c'):'');b.style.setProperty('--d',i*.06+'s');
     const tag=document.createElement('span');tag.className='ctag';tag.textContent=it.cursed?'Cursed bargain':it.k==='boon'?'Boon':it.k==='fate'?'Fate':WTAG[it.k]||'Potion';
     const ic=document.createElement('canvas');ic.width=ic.height=96;ic.className='wicon';drawWare(ic.getContext('2d'),it);
     const n=document.createElement('b');n.textContent=it.n;const d=document.createElement('span');d.className='cdesc';d.textContent=it.d;
-    const k=document.createElement('span');k.className='ckey';const no=it.sold?'':noNeed(it);live(k,()=>it.sold?'Sold':no||it.p+' gold'+(pickKey(i)?' ('+pickKey(i)+')':''));
+    const k=document.createElement('span');k.className='ckey';const no=it.sold?'':noNeed(it);live(k,()=>it.sold?'Sold':no||nf(it.p)+' gold'+(pickKey(i)?' ('+pickKey(i)+')':''));
     if(it.sold||no||pl.gold<it.p)b.classList.add('dim');b.append(tag,ic,n,d,k);b.onclick=()=>{if(performance.now()-shopAt>350)buyWare(i)};/* a double tap on Use must not buy what opens under the finger */row.append(b)});
   const x=live(mkBtn('','go',closeShop),()=>'Leave'+kx(backKey()));box.append(h,sub,g,row,x);el.replaceChildren(box);el.hidden=false;
   if(inputMode==='pad')(row.children[Math.max(0,at)]||row.firstChild)?.focus();/* stay on the ware you were on: going back to the first one sold draughts by accident */

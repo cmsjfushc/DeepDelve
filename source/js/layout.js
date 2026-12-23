@@ -29,14 +29,14 @@ function layCamp(){
   /* top bar: purse and menu links */
   const top=cEl('div','ctop'),purse=cEl('div','purse');
   const coin=(n,v,cl)=>{const s=cEl('span',cl);s.append(cEl('b','',v),' '+n);return s};
-  purse.append(coin('gold',save.gold,'pg'),coin('ember shards',save.shards||0,'ps'));
+  purse.append(coin('gold',nf(save.gold),'pg'),coin('ember shards',nf(save.shards),'ps'));
   const links=cEl('nav','clinks');
   for(const b of [find(/^Settings/),find(/^Save$/),find(/^Title/)])if(b){b.className='lnk'+(b.classList.contains('ttl')?' ttl':'');b.textContent=b.textContent.replace(/\s*·\s*/,' ');links.append(b)}
   top.append(purse,links);
   /* hero column */
   const hero=cEl('section','chero');
   const big=cEl('canvas','cbig');big.width=big.height=300;
-  const id=cEl('div','cid');id.append(cEl('h3','',c.name),cEl('p','',`Level ${r.lvl}`+(r.pts?` · ${r.pts} skill point${r.pts>1?'s':''} unspent`:'')));
+  const id=cEl('div','cid');id.append(cEl('h3','',c.name),cEl('p','',`Level ${r.lvl}`+(r.pts?`, ${nf(r.pts)} skill point${r.pts>1?'s':''} to spend`:'')));
   const kit=cEl('dl','ckit');
   const row=(k,v)=>{kit.append(cEl('dt','',k),cEl('dd','',v))};
   row('Weapon',c.weps[r.wep]);row('Armour',ARM[save.armor].n);row('Flasks',String(flaskMax()));row('Special',c.special);
@@ -50,6 +50,7 @@ function layCamp(){
   for(const[k,n]of CTABS){const t=cEl('button','ctab',n);t.dataset.k='tab-'+k;t.setAttribute('role','tab');t.onclick=()=>{campTab=k;showTab()};tabs.append(t);pages[k]=cEl('div','cpage');pages[k].dataset.p=k}
   // forge
   const shop=q('.shop');if(shop){for(const b of shop.querySelectorAll('button'))b.textContent=b.textContent.replace(/^Buy · /,'');pages.forge.append(cEl('p','plead','Better gear for every run. Weapons are for this hero; armour and flasks are shared.'),shop)}
+  for(const b of pages.forge.querySelectorAll('button:disabled')){const m=b.textContent.replace(/,/g,'').match(/^(\d+) gold/);if(m&&+m[1]>save.gold)b.title='You need '+nf(+m[1]-save.gold)+' more gold'}
   // camp folk
   const folk=q('.folkrow');if(folk){folk.querySelector('.shardc')?.remove();pages.folk.append(cEl('p','plead','Spend Ember Shards on lasting upgrades. Shards drop from bosses, mini-bosses and some elites.'),folk)}
   // challenges

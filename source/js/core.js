@@ -6,6 +6,7 @@ const cv=$('cv'),X=cv.getContext('2d');cv.width=VW*K;cv.height=VH*K;
 const lc=document.createElement('canvas');lc.width=VW;lc.height=VH;const LX=lc.getContext('2d');
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const rf=(a,b)=>a+Math.random()*(b-a);
+const nf=n=>Number(n||0).toLocaleString('en-US');// 12340 -> 12,340, for numbers in menus
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const appr=(v,t,s)=>v<t?Math.min(v+s,t):Math.max(v-s,t);

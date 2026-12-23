@@ -32,7 +32,7 @@ function tovSync(force){const show=tovOn()&&pl&&!titleOn&&!introOn&&(mode==='pla
 {const _t=tick;tick=function(){const r=_t();if(tk%6===0)tovSync();return r}}
 tovSync(true);
 /* settings */
-{const _bs=buildSettings;buildSettings=function(){_bs();const box=$('settings').querySelector('.sbox');if(!box)return;const last=box.lastElementChild;
+{const _bs=buildSettings;buildSettings=function(){_bs();const box=$('settings').querySelector('.sbox');if(!box)return;const last=null;/* at the end: after the keys and their Reset button, and after Combat with a controller */
   const h=document.createElement('h3');h.textContent='Touch controls';const row=document.createElement('div');row.className='srow tmodes';const lab=document.createElement('span');lab.textContent='Show';row.append(lab);
   for(const[v,t]of[['auto','Automatic'],['on','Always'],['off','Never']]){const b=mkBtn(t,'go alt'+(SET.touch===v?' sel':''),()=>{SET.touch=v;saveSettings();tovSync(true);buildSettings()});row.append(b)}
   const sl=(key,label,min,max,unit)=>{const r=document.createElement('label');r.className='srow';const n=document.createElement('span');n.textContent=label;const i=document.createElement('input');i.type='range';i.min=min;i.max=max;i.step=5;i.value=SET[key];const v=document.createElement('b');v.textContent=SET[key]+unit;

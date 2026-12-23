@@ -13,7 +13,7 @@ function endRun(won){
   setTimeout(()=>{
     $('ovt').textContent=won?'Victory':'You have fallen';$('ovt').style.color=won?'#c9a24a':'#9e2a36';
     $('ovp').textContent=(won?`The Amulet of Embers is yours. ${pl.kills} ${pl.kills===1?"foe":"foes"} slain.`
-      :`${pl.cause||'Slain'} on floor ${depth}, ${FLOORS[depth-1]}. ${pl.kills} ${pl.kills===1?"foe":"foes"} slain.`)+` You bring back ${earned} gold. `+(dsc!==null?`Daily score: ${dsc}.`:'Arm yourself and descend again.');
+      :`${pl.cause||'Slain'} on floor ${depth}, ${FLOORS[depth-1]}. ${pl.kills} ${pl.kills===1?"foe":"foes"} slain.`)+` You bring back ${nf(earned)} gold. `+(dsc!==null?`Daily score: ${nf(dsc)}.`:'Arm yourself and descend again.');
     showRunStats(won,earned);selCls=pl.cls;buildHub();$('ov').hidden=titleOn;$('hud').hidden=true;// not over the title, when an online run ended because the host was lost
   },won?1400:900);
 }
@@ -66,7 +66,7 @@ function buildHub(){
     const s=document.createElement('small');s.textContent=it.t;const n=document.createElement('b');n.textContent=it.n;const ds=document.createElement('span');ds.textContent=it.d;
     const b=document.createElement('button');b.className='go';
     if(!it.buy){b.textContent='Owned';b.disabled=true}
-    else{b.textContent=`Buy · ${it.p} gold`;b.disabled=save.gold<it.p;b.onclick=()=>{if(save.gold<it.p)return;save.gold-=it.p;it.buy();saveGame();sfx('level');buildHub();toast(it.n,it.d.replace(/ Now: .*| All heroes\./,''))}}
+    else{b.textContent=`Buy · ${nf(it.p)} gold`;b.disabled=save.gold<it.p;b.onclick=()=>{if(save.gold<it.p)return;save.gold-=it.p;it.buy();saveGame();sfx('level');buildHub();toast(it.n,it.d.replace(/ Now: .*| All heroes\./,''))}}
     d.append(s,n,ds,b);shop.append(d)}
   const row=document.createElement('div');row.className='hbtns';
   const sk=document.createElement('button');sk.className='go alt';sk.textContent='Skills'+kx(kp('T'))+(r.pts?` · ${r.pts} to spend`:'');sk.onclick=openTree;

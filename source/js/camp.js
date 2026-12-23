@@ -50,7 +50,7 @@ let folkOpen=false;
 function openFolk(k){const F=FOLK.find(f=>f.k===k)||FOLK[0];folkOpen=F.k;const el=$('pick'),box=document.createElement('div');box.className='pbox folkbox';box.style.setProperty('--fc',F.col);
   const top=document.createElement('div');top.className='folktop';const cv2=document.createElement('canvas');cv2.width=cv2.height=160;cv2.className='folkpic';drawFolk(cv2.getContext('2d'),F.k,160);
   const tx=document.createElement('div');const h=document.createElement('h2');h.textContent=F.n;const r=document.createElement('small');r.className='folkrole';r.textContent=F.role;const q=document.createElement('p');q.className='psub';q.textContent=pick(F.lines);tx.append(h,r,q);top.append(cv2,tx);
-  const sh=document.createElement('p');sh.className='sgold';sh.textContent='Ember Shards: '+(save.shards||0);
+  const sh=document.createElement('p');sh.className='sgold';sh.textContent='Ember Shards: '+nf(save.shards);
   if(upList(F).every(u=>u.has()))sh.textContent+='. You own everything here';const list=document.createElement('div');list.className='folkups';
   for(const u of upList(F)){const b=document.createElement('button');b.className='fup';const has=u.has(),lock=u.req&&!metaHas(u.req);
     const n=document.createElement('b');n.textContent=u.n;const d=document.createElement('span');d.textContent=u.d;const c=document.createElement('em');c.textContent=has?'Owned':lock?'Needs '+(upList(F).find(q=>q.id===u.req)||{n:'the one before'}).n+' first':u.cost+' shards';
@@ -80,7 +80,7 @@ function drawFolk(g,k,S){const F=FOLK.find(f=>f.k===k);g.save();g.scale(S/160,S/
     g.fillStyle='#1a1010';g.fillRect(-2.4,-22,1.2,.9);g.fillRect(1.2,-22,1.2,.9);g.save();g.translate(6,-8);g.rotate(.3);g.beginPath();g.rect(-2,-6,4,12);shape(g,lg(g,-2,0,2,0,'#e0d0a8','#a89468'),.7);g.strokeStyle='#8a3a2a';g.lineWidth=.3;g.beginPath();g.moveTo(-1,-4);g.lineTo(1,-1);g.lineTo(-.6,2);g.stroke();g.restore()}
   g.restore()}
 /* camp row of folk under the shop */
-function folkRow(){altRefund();const w=document.createElement('div');w.className='folkrow';const s=document.createElement('small');s.className='shardc';s.textContent='Ember Shards: '+(save.shards||0);w.append(s);
+function folkRow(){altRefund();const w=document.createElement('div');w.className='folkrow';const s=document.createElement('small');s.className='shardc';s.textContent='Ember Shards: '+nf(save.shards);w.append(s);
   for(const F of FOLK){const b=document.createElement('button');b.className='folkb';b.style.setProperty('--fc',F.col);const c=document.createElement('canvas');c.width=c.height=56;drawFolk(c.getContext('2d'),F.k,56);
     const owned=upList(F).filter(u=>u.has()).length,tot=upList(F).length;const n=document.createElement('b');n.textContent=F.role;const m=document.createElement('span');m.textContent=owned+' of '+tot+' upgrades';b.append(c,n,m);b.onclick=()=>openFolk(F.k);w.append(b)}
   return w}

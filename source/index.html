@@ -59,7 +59,7 @@ body.pad .over button:focus,body.pad #tree button:focus,body.pad #pause button:f
 .over[hidden],#ov[hidden]{display:none!important}
 @keyframes fade{from{opacity:0}}
 @keyframes pulse{to{opacity:.55}}
-.tbox,.sbox,.abox,.pbox.folkbox,.pbox.evbox,.pbox.bestbox,.pbox.wardbox,#runstats{background:var(--p1);border:1px solid var(--ln);border-radius:3px;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.tbox,.sbox,.abox,#runstats{background:var(--p1);border:1px solid var(--ln);border-radius:3px;box-shadow:0 20px 50px rgba(0,0,0,.6)}
 h2,h3,h4{font-weight:500}
 /* ---------- HUD ---------- */
 #hud[hidden]{display:none}
@@ -209,7 +209,7 @@ button.rrow b{font-weight:500;font-size:17px}button.rrow span{color:var(--mute);
 #ov.choose .cards{grid-template-columns:repeat(9,minmax(0,1fr))!important;gap:6px;width:min(1040px,100%)}#ov.choose .card{padding:6px 2px 8px;gap:2px}#ov.choose .card b{font-size:clamp(13px,1.45vw,19px)}#ov.choose .card small{display:none}#ov.choose .card.sel{background:rgba(191,154,74,.16);box-shadow:0 0 0 1px var(--acc)}
 .newsave.hinfo{width:min(720px,100%);gap:4px;min-height:112px;align-content:start}#ov.choose .newsave p{max-width:none}#ov.choose .newsave p.htag{color:var(--gold)}
 #ov.choose .htop{flex-direction:column;gap:6px}.newsave.begin{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 12px;width:auto;position:sticky;bottom:-14px;padding:6px 10px 10px;background:rgba(11,10,9,.94)}.newsave.begin .chkeys{flex-basis:100%;font-size:14px}
-@media(max-width:900px){#ov.choose:not([hidden]){gap:6px;padding:8px 10px}#ov.choose #ovt{font-size:26px}#ov.choose #ovp,#ov.choose .newsave p{font-size:14px;line-height:1.35}#ov.choose .card canvas{max-width:56px}.newsave.hinfo{min-height:82px;gap:2px}.newsave.hinfo b{font-size:22px}#ov.choose .htop{gap:3px}#ov.choose .dbtn{padding:4px 10px}.newsave.begin{bottom:-8px;padding:4px 10px 6px}}
+@media(max-width:900px),(min-width:821px) and (max-height:680px){#ov.choose:not([hidden]){gap:6px;padding:8px 10px}#ov.choose #ovt{font-size:26px}#ov.choose #ovp,#ov.choose .newsave p{font-size:14px;line-height:1.35}#ov.choose .card canvas{max-width:56px}.newsave.hinfo{min-height:82px;gap:2px}.newsave.hinfo b{font-size:22px}#ov.choose .htop{gap:3px}#ov.choose .dbtn{padding:4px 10px}.newsave.begin{bottom:-8px;padding:4px 10px 6px}}
 @media(max-width:700px) and (orientation:portrait){#ov.choose:not([hidden]){background:var(--bg)}#ov.choose .cards{grid-template-columns:repeat(5,minmax(0,1fr))!important}#ov.choose .card b{font-size:12.5px}#ov.choose .diffs{display:grid;grid-template-columns:1fr 1fr;width:min(330px,100%)}.newsave.hinfo{min-height:118px}.newsave.begin{width:100%;flex-wrap:nowrap;background:var(--bg)}.newsave.begin .chkeys{display:none}.newsave.begin .go{white-space:nowrap;padding:9px 14px}}
 @media(max-height:500px) and (orientation:landscape){#ov.choose:not([hidden]){gap:5px;padding:6px 10px}#ov.choose #ovt{font-size:24px}#ov.choose #ovp{font-size:13px;max-width:none}#ov.choose .card canvas{max-width:44px}#ov.choose .card{padding:2px 2px 4px}.newsave.hinfo{min-height:74px;gap:2px}.newsave.hinfo b{font-size:20px}#ov.choose .newsave p{font-size:13px;line-height:1.3}#ov.choose .dbtn{padding:3px 10px}#ov.choose .htop .ddesc{font-size:13px;line-height:1.2}.newsave.begin{bottom:-6px;padding:2px 10px 4px;background:var(--bg)}}
 .ddesc{margin:0;font-size:14px;color:var(--mute)}
@@ -302,7 +302,7 @@ button.mcard b{font:500 18px/1.15 var(--ui);color:var(--ink)}
 .snew,.sboon{--g:200,200,200;color:var(--ink);font:400 14px/1.35 var(--ui)}.snew.rar-r,.sboon.rar-r{--g:150,190,230}.snew.rar-l,.sboon.rar-l{--g:236,196,100}.snew.rar-b,.sboon.rar-b{--g:255,140,100}
 .snew small,.sboon small{color:rgb(var(--g));font-size:13px}.snew b,.sboon b{font-weight:500;font-size:16px}
 .snew{display:grid;justify-items:center;gap:2px;padding:8px 18px;border:2px solid rgb(var(--g));border-radius:6px;background:var(--p2);max-width:min(560px,100%);text-align:center}
-.pbox.bswap .srow{display:grid;align-items:stretch;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px;width:min(1040px,88vw);max-height:46vh;overflow:auto;padding:3px;grid-auto-rows:max-content}
+.pbox.bswap{grid-template-columns:minmax(0,1fr);justify-items:center;max-width:100%}.pbox.bswap .srow{display:grid;align-items:stretch;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px;width:min(1040px,88vw);max-width:100%;box-sizing:border-box;max-height:46vh;overflow:auto;padding:3px;grid-auto-rows:max-content}
 .sboon{display:grid;grid-template-columns:1fr auto;gap:1px 8px;align-content:start;text-align:left;padding:8px 10px;min-height:44px;background:var(--p2);border:1px solid var(--ln2);border-left:3px solid rgb(var(--g));border-radius:4px;cursor:pointer}
 .sboon b{text-align:left}.sboon span{grid-column:1/-1;text-align:left;color:var(--mute);font-size:13px}.sboon:hover,.sboon:focus{outline:2px solid rgb(var(--g));outline-offset:0}.sboon.sel{outline:3px solid var(--ember);background:var(--p1)}.sboon.sel b::after{content:' (drop)';color:var(--ember)}
 .bswap .crow2 .go{min-height:44px}.bswap .go:disabled{opacity:.55;cursor:default}
@@ -361,7 +361,7 @@ canvas.wicon{width:56px;height:56px}
 .folkbox{max-width:min(640px,94vw);padding:16px 18px}.folktop{display:flex;gap:14px;align-items:center;text-align:left}
 .folkpic{width:104px;height:104px;border-radius:2px;border:1px solid var(--ln2)}
 .folkrole{color:rgb(var(--fc));font-size:14px}
-.folktabs{display:flex;gap:6px;justify-content:center;margin-bottom:10px;flex-wrap:wrap}.folktabs button.go.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc);color:var(--gold)}
+.folktabs{display:flex;gap:6px;justify-content:center;margin-bottom:10px;flex-wrap:wrap}.folktabs button.go.sel,.sgbox .sgkinds button.go.sel{color:#fff;background:linear-gradient(180deg,#7a6230,#54421d);border-color:var(--acc2)}
 .folkups{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px;margin:8px 0;max-height:46vh;overflow:auto}
 .fup{display:flex;flex-direction:column;gap:2px;text-align:left;padding:8px 10px;border-radius:2px;border:1px solid var(--ln);background:var(--p2);color:var(--ink);cursor:pointer}
 .fup span{font-size:13px;color:var(--mute)}.fup em{font-style:normal;font-size:13px;color:#e8875a}.fup.dim{opacity:.55}.fup.own{opacity:.8;border-color:#4a6a4a}.fup.own em{color:#8ac88a}
@@ -543,8 +543,8 @@ input.jcode{font:700 32px/1.2 ui-monospace,Menlo,Consolas,'Courier New',monospac
 .lblist{list-style:none;margin:0;padding:0;text-align:left}.lblist li{display:grid;grid-template-columns:26px minmax(90px,150px) minmax(0,1fr) auto 76px;gap:8px;align-items:baseline;padding:5px 8px;font-size:15px;color:var(--mute);border-bottom:1px solid var(--ln)}
 .lblist li.me{background:rgba(196,83,45,.14)}.lblist i,.lblist em{font-style:normal;color:var(--dim);font-size:13px}.lblist b{font-weight:600;color:var(--ink);overflow-wrap:anywhere}.lblist strong{font-weight:600;color:var(--ink);text-align:right}
 @media(max-width:640px){.lblist li{grid-template-columns:22px minmax(0,1fr) 70px}.lblist span{grid-column:2;grid-row:2}.lblist em{display:none}}
-.lb-res{text-align:center;font-size:15px;color:var(--mute);margin:0 0 8px!important}.lb-res b{font-size:20px;color:#e0b464}
-.mphelp{width:min(600px,92%)}.mphelp h2{font-size:34px}.mptabs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:4px 0}.mptabs .chip.sel{border-color:var(--em,#c4532d);color:var(--ink)}.mphelp ul{margin:0;padding:0 0 0 18px;text-align:left;color:var(--ink);font-size:15px;line-height:1.35;min-height:150px}.mphelp li{margin:0 0 7px}
+.lb-res{text-align:center;font-size:15px;color:var(--mute);margin:0 auto 8px!important}.lb-res b{font-size:20px;color:#e0b464}
+.mphelp{width:min(600px,92%)}.mphelp h2{font-size:34px}.mptabs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:4px 0}.mptabs .chip.sel{border-color:var(--acc);color:var(--ink);background:rgba(191,154,74,.16)}.mphelp ul{margin:0;padding:0 0 0 18px;text-align:left;color:var(--ink);font-size:15px;line-height:1.35;min-height:150px}.mphelp li{margin:0 0 7px}
 
 /* ---------- menus, v2.9: stone, brass and parchment (frontend-design pass) ----------
    Brass is for what you can do, ember only for danger, and the Descend plate is the one bold thing. */
@@ -555,7 +555,7 @@ button.go.alt{color:var(--ink);font-weight:500}
 button.go.danger{color:#f2a48e;border-color:#6e2a1e}
 button.go.danger.arm{background:var(--ember);color:#fff4ec;border-color:#f08a64}
 :focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
-.tbox,.sbox,.abox,.pbox.folkbox,.pbox.evbox,.pbox.bestbox,.pbox.wardbox,#runstats{border-color:var(--ln2);box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 18px 40px rgba(4,6,10,.55)}
+.tbox,.sbox,.abox,#runstats{border-color:var(--ln2);box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 18px 40px rgba(4,6,10,.55)}
 .pbox h2,.tbox h2,.sbox h2,.abox h2{letter-spacing:.01em}
 /* the Descend plate: engraved blackletter on brass, with four rivets */
 button.go.descend{position:relative;font:400 23px/1 var(--disp);letter-spacing:.02em;color:var(--brassInk);padding:0 34px;min-height:50px;border-radius:3px;
@@ -593,8 +593,8 @@ button.mcard{min-height:160px;justify-content:flex-start}button.mcard .cdesc{fle
 #rl.cd,#sp.cd{color:var(--dim)}
 #wpnT[hidden]{display:none}#wpnT{color:var(--mute)}
 body.mplay #hud{background:none;border:0;padding:0}
-/* F2: the whole game fits the window's height (short laptops and Chromebooks), and the Descend bar stays in view while the Forge list scrolls */
-@media (pointer:fine){.wrap{max-width:min(max(1240px,72vw),calc((100vh - 76px)*16/9 + 34px))}}
+/* F2: the whole game fills a big window and fits the window's height (short laptops and Chromebooks), and the Descend bar stays in view while the Forge list scrolls */
+@media (pointer:fine){.wrap{max-width:min(max(1640px,72vw),calc((100vh - 76px)*16/9 + 34px))}}
 /* D2, D4: title menu and camp links big enough to tap on touch screens */
 @media (pointer:coarse){#ov.camp button.lnk{min-width:44px}}
 /* D3: an upright tablet centres the game instead of leaving the lower half empty */
@@ -643,6 +643,13 @@ ol.wklist b{color:var(--acc);font-variant-numeric:tabular-nums}
 .hstat,.hboons{margin:3px 0 0;font-size:13px;color:var(--dim);line-height:1.4}
 .mlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;margin-top:10px;max-height:min(38vh,330px);overflow:auto;text-align:left}
 .cid p.cmast{color:var(--acc);margin-top:2px}
+#ov.camp .cbody p{margin-left:0;margin-right:0}.purse b{font-variant-numeric:tabular-nums}.dly-h button{white-space:nowrap;flex:none}
+/* hiring and training are buys, so they look like the Forge's */
+#ov.camp .cpage .diffs .chip{min-height:36px;padding:4px 14px;font-size:14px;border-color:var(--acc);color:var(--gold);background:none}
+#ov.camp .cpage .diffs .chip:hover:not(:disabled){background:rgba(191,154,74,.16)}#ov.camp .cpage .diffs .chip.sel{background:rgba(191,154,74,.2);color:var(--ink)}#ov.camp .cpage .diffs .chip:disabled{border-color:var(--ln);color:var(--dim);cursor:default}
+/* a low window: the hero stands beside the name, so his gear and the Skills button need no scrolling */
+@media(min-width:821px) and (max-height:700px){#ov.camp .chero{display:grid;grid-template-columns:minmax(0,1fr) 112px;align-content:start}.chero>*{grid-column:1/-1;grid-row:7}.chero>#cards{grid-row:1}.chero>.ckit{grid-row:3}.chero>.tcomp{grid-row:4}.chero>.chb{grid-row:5}.chero>.ddesc{grid-row:6}.chero>.cid{grid-area:2/1;align-self:center}.chero>.cbig{grid-area:2/2;width:112px;margin:-6px 0}
+#ov.result{gap:8px}#ov.result h2{font-size:38px}#ov.result #hub{display:contents}#ov.result .resbtns{position:sticky;bottom:-14px;margin:0;padding:6px 0 12px;background:#0a0908}}
 .mgain{color:var(--acc)}
 .lblist b small.lbtitle{color:var(--acc);font-weight:400;font-size:.82em}
 /* Thunderclap counter in the HUD (js/fixes3.js) */
@@ -706,7 +713,38 @@ button.go.descend{font:400 23px/1 var(--disp);border:1px solid #2a1e08;border-ra
   box-shadow:inset 0 1px 0 rgba(255,250,220,.8),inset 0 -3px 0 rgba(60,40,8,.45),0 0 0 2px var(--iron),0 0 0 3px var(--brassD),0 4px 0 #2a1e08,0 10px 18px rgba(0,0,0,.55)}
 /* the HUD: a portrait, a thick framed health bar, bottles and a coin */
 body:not(.mplay) #hud{padding:9px 12px 10px 84px;min-height:84px;gap:6px;width:min(50%,398px)}
-.pbox{padding-top:22px}
+.pbox{padding:22px 22px 18px}.abox .thead h2{text-align:left}
+@media(max-width:820px){.pbox{padding:22px 12px 16px;max-width:100%}#pause .pbox{grid-template-columns:minmax(0,1fr)}#pause .pcards{width:100%}}
+/* on a computer every window fits the picture: its title or its way out stays in view and only the list inside scrolls */
+@media(min-width:821px) and (min-height:501px){
+#achs,#settings,#pick,#pause{grid-template:minmax(0,1fr)/minmax(0,1fr);place-content:stretch;place-items:center}
+#achs>*,#settings>*,#pick>*,#pause>*{max-height:100%;max-width:100%;overflow:auto}
+.mshop>button.go:last-child{position:sticky;bottom:0;z-index:2}
+.abox>.thead,.sbox>.thead{position:sticky;top:-14px;z-index:2;margin:-14px -18px 4px;padding:14px 18px 10px;border-bottom:1px solid var(--iron);align-items:center;flex-wrap:nowrap;
+  background:radial-gradient(circle,var(--brassL) 0 1.6px,#8a6424 2.2px 2.9px,transparent 3.3px) left 3px top 3px/12px 12px no-repeat,radial-gradient(circle,var(--brassL) 0 1.6px,#8a6424 2.2px 2.9px,transparent 3.3px) right 3px top 3px/12px 12px no-repeat,var(--plate)}
+.sbox>.thead{top:-16px;margin-top:-16px}.sbox h3{scroll-margin-top:74px}
+.thead>button{flex:none}
+.pbox.folkbox,.pbox.bestbox,.pbox.wardbox{display:flex;flex-direction:column;align-items:center;overflow:hidden}
+.pbox.folkbox>*,.pbox.bestbox>*,.pbox.wardbox>*{flex:none}
+.pbox .folkups,.pbox .bestwrap,.pbox .lorelist,.pbox .wardwrap{flex:0 1 auto;min-height:0;align-self:stretch;max-height:none;margin:0}
+.pbox .bestwrap,.pbox .wardwrap{grid-template-rows:minmax(0,1fr)}.pbox .bestgrid{max-height:none}.pbox .bestdet,.pbox .wardside{overflow:auto;min-height:0;max-height:100%}
+.evscene{width:min(480px,62vh)}
+#pick .mcard.curse{min-height:0;width:440px;max-width:100%;padding:14px 16px 26px}.sgrid .srow{grid-template-columns:150px 1fr 44px}
+/* paused: the menu on the left, what you carry on the right */
+#pause .pbox:has(.pcards){grid-template-columns:230px minmax(0,1fr);gap:8px 22px;width:min(860px,96%);align-content:start}
+#pause .pbox:has(.pcards)>h2,#pause .pbox:has(.pcards)>.psub{grid-column:1/-1}
+#pause .pbox:has(.pcards)>.pcol{grid-column:1;grid-row:3/span 6;align-self:start}
+#pause .pcards{grid-column:2;width:100%;margin:0;text-align:left}#pause .pcards h3{text-align:left;margin:4px 0 8px}
+#pause .pchips{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}#pause .pchips>*{max-width:none}}
+/* a low window (a small Chromebook, the frame on itch.io): tighter, so the choices and the way out fit */
+@media(min-width:821px) and (min-height:501px) and (max-height:680px){
+.pbox{padding:12px 18px 12px;gap:6px}#pick .pbox h2,#pause .pbox h2{font-size:30px}
+#pause .pcol{gap:6px}#pause .pcol .go{min-height:36px;padding:6px 14px}
+.folkpic{width:64px;height:64px}.folkbox .folktabs{margin-bottom:0}.folktabs .go{min-height:34px;padding:6px 14px}
+.cpick button.mcard{min-height:120px;width:210px;gap:5px;padding-top:14px}.cpick .crow{gap:12px}.cpick .gnote{margin:0}
+.curseoff{margin-top:0}
+#pick .mshop .ware{min-height:0;padding-top:10px}.mshop .ware .wicon{width:38px;height:38px}
+.evscene{width:min(480px,50vh)}.evrow{margin-top:0}.evch{padding:5px 12px}}
 #hpor{position:absolute;left:10px;top:10px;width:62px;height:62px}
 #hpor canvas{width:62px;height:62px;border-radius:50%;display:block;box-shadow:0 0 0 2px var(--iron),0 0 0 4px #b48a3a,0 0 0 5px var(--iron),0 4px 10px rgba(0,0,0,.6)}
 #hlv{position:absolute;right:-8px;bottom:-6px;min-width:24px;height:24px;padding:0 4px;border-radius:12px;background:radial-gradient(circle at 40% 35%,#fbe7a8,#c99a44 55%,#7e5a1c);color:#1d170a;font:700 13px/24px var(--ui);text-align:center;box-shadow:0 0 0 2px var(--iron),0 2px 4px rgba(0,0,0,.5)}
