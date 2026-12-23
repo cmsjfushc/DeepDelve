@@ -93,15 +93,15 @@ function g4fire(tr){const p=pl;if(G4.busy||!p||!p.cards||p.state==='dead'||mode!
 {const _up=updatePlayer;updatePlayer=function(){const p=pl,was=p&&p.state,sc=p&&p.scd;_up();if(!p||!p.cards)return;
   if(p.state==='roll'&&was!=='roll')g4fire('roll');if(p.state==='drink'&&was!=='drink')g4fire('flask');if((p.scd||0)>(sc||0)+20)g4fire('spec')}}
 {const _oc=openChest;openChest=function(c){const was=c.open;_oc(c);if(!was&&c.open&&!c.wall)g4fire('chest')}}
-{const _gl=genLevel;genLevel=function(){const r=_gl.apply(this,arguments);if(pl&&pl.cards&&mode==='play')setTimeout(()=>g4fire('floor'),900);return r}}
-{const _t=tick;tick=function(){const r=_t.apply(this,arguments);const p=pl;if(!p||!p.cards||mode!=='play'||paused||titleOn||p.state==='dead')return r;
-  g4own(p);if(!p.g4t.length&&!p.g4s.length&&!(p.gb&&p.gb.length)){return r}
+{const _gl=genLevel;genLevel=function(){const r=_gl.apply(this,arguments);if(pl&&pl.cards&&mode==='play')setTimeout(()=>eachP(()=>g4fire('floor')),900);return r}}
+function g4tick(){const p=pl;if(!p||!p.cards||mode!=='play'||paused||titleOn||p.state==='dead')return;
+  g4own(p);if(!p.g4t.length&&!p.g4s.length&&!(p.gb&&p.gb.length))return;
   if(p.gb&&p.gb.length){let cut=0;for(const b of p.gb)if(--b.t<=0)cut=1;if(cut){p.gb=p.gb.filter(b=>b.t>0);restat()}}
   if(p.state==='normal'&&p.onGround&&Math.abs(p.vx)<.05){p.stillT=(p.stillT||0)+1;if(p.stillT===90)g4fire('still')}else p.stillT=0;
   if(p.g4g==null)p.g4g=p.gold;const dg=p.gold-p.g4g;if(dg>0){p.g4c=(p.g4c||0)+dg;while(p.g4c>=40){p.g4c-=40;g4fire('coin')}}p.g4g=p.gold;
   if(p.hp<p.max/3)g4fire('low');
-  if(p.g4s.length&&tk%6===0){const cs={};let key='';C4.forEach((C,i)=>{const v=!!C[3](p);cs[i]=v;key+=v?1:0});if(key!==p.csk){p.csk=key;p.cs=cs;restat()}}
-  return r}}
+  if(p.g4s.length&&tk%6===0){const cs={};let key='';C4.forEach((C,i)=>{const v=!!C[3](p);cs[i]=v;key+=v?1:0});if(key!==p.csk){p.csk=key;p.cs=cs;restat()}}}
+{const _t=tick;tick=function(){const r=_t.apply(this,arguments);eachP(g4tick);return r}}
 /* the pick screen: more than half the slots come from the new boons (they are seven times as many as the old ones) */
 {const _dco=drawCardOffer;drawCardOffer=function(){const base=_dco.apply(this,arguments);
   if((typeof CHESTPICK!=='undefined'&&CHESTPICK)||base.some(c=>c.r==='b'))return base;
