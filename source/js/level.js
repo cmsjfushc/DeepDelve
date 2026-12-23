@@ -33,7 +33,7 @@ function genLevel(){
   for(const m of RM_MARK.e){if(m.x<20||Math.random()>Math.min(1,(depth===1?.82:.66+.018*deepN())*DIF.dens))continue;sp1(pick(pool),m.x,m.y);if(Math.random()<(depth>1?.22+.02*deepN():.08)*DIF.dens)sp1(pick(pool),m.x+1,m.y)}
   // every floor ends in a sealed arena with its own boss, asleep until the intro
   const bk=BOSSES[depth-1].k,bx=(LW-14)*TS;spawn(bk,bx,ag*TS-ET[bk].h);boss=enemies[enemies.length-1];boss.sleep=true;boss.onGround=true;boss.face=-1;door=null;
-  ARN={gx:arena+2,l:(arena+3)*TS,r:(LW-2)*TS,fy:ag,trig:(arena+6)*TS,gate:0,candles:depth===3?[-70,-38,38,70].map(d=>({x:bx+ET[bk].w/2+d,lit:0})):[]};
+  ARN={gx:arena+2,l:(arena+3)*TS,r:(LW-1)*TS,fy:ag,trig:(arena+6)*TS,gate:0,candles:depth===3?[-70,-38,38,70].map(d=>({x:bx+ET[bk].w/2+d,lit:0})):[]};
   pl.x=4*TS;pl.y=gnd[4]*TS-pl.h;pl.vx=pl.vy=0;pl.safe={x:pl.x,y:pl.y};pl.state='normal';pl.inv=40;pl.swUsed=false;
   pl.cape=mkChain(7,pl.x,pl.y+6,3.1);pl.plume=mkChain(4,pl.x,pl.y-2,2.3);
   cam.x=cam.px=clamp(pl.x-VW/2,0,LW*TS-VW);cam.y=cam.py=clamp(pl.y-VH*.55,0,LH*TS-VH);
