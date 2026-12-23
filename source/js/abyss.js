@@ -148,10 +148,11 @@ function abyssDown(){FINAL=ABYSSEND;hudKey='';grant('sunless');const p=pl;if(!da
 {const _br=bossReward;bossReward=function(){const r=_br.apply(this,arguments);if(false&&depth===RUNLEN&&FINAL===RUNLEN&&!daily&&!(typeof RUSH!=='undefined'&&RUSH)&&!(typeof isClient==='function'&&isClient()))setTimeout(()=>{if(mode==='play'&&depth===RUNLEN)abyssAsk()},900);return r}}
 {const _t=tick;tick=function(){if(ABYASK&&mode==='play'){pollPad();pressed.clear();return}return _t()}}
 {const _pm=padMenu;padMenu=function(){if(ABYASK)return $('pick');return _pm()}}
-// the last boss drops something worth climbing back for
-{const _k=killEnemy;killEnemy=function(e){const was=e.dead;_k(e);if(!was&&e.dead&&e===boss&&depth===ABYSSEND)pickups.push({x:e.x+e.w/2-5,y:e.y+10,w:10,h:10,vy:-3,k:'amulet',t:0})}}
-{const _er=endRun;endRun=function(won){const d=depth;if(won&&d>=ABYSSEND&&!daily)grant('abyss_end');const r=_er.apply(this,arguments);
-  if(won&&d>=ABYSSEND)setTimeout(()=>{const t=$('ovt'),p=$('ovp');if(t)t.textContent='The Deep Is Silent';if(p)p.textContent='The Hollow God was only a hunger with a name. It goes quiet, and for the first time in a thousand years nothing below the world is listening. You climb fifty floors with the Amulet warm in your hand.'},40);return r}}
+/* the last boss leaves the Amulet, but only once its name has faded and its reward has dropped: before, a hero standing
+   close picked it up at once and the run ended without the relic, the gold or the skill point */
+{const _t=tick;tick=function(){const n=vq&&vq.t,r=_t();if(vq&&vq.t===150&&n!==150&&depth===ABYSSEND&&!(typeof isClient==='function'&&isClient())&&!pickups.some(p=>p.k==='amulet')){const x=clamp(vq.x,ARN.l+20,ARN.r-20),y=Math.min(vq.y,ARN.fy*TS-30);
+  pickups.push({x:x-5,y:y-10,w:10,h:10,vy:-3,k:'amulet',t:0});burst(x,y,'#ff4fa3',50,{sp:3,glow:1,g:-.03,life:50});for(const q of[40,90])rings.push({x,y,r:q,t:0,c:'255,90,170'});sfx('legend');toast('The Amulet of Embers','Take it and climb home.')}return r}}
+{const _er=endRun;endRun=function(won){const d=depth;if(won&&d>=ABYSSEND&&!daily)grant('abyss_end');return _er.apply(this,arguments)}}
 ACH.push({id:'abyss_in',n:'Deeper Still',d:'Go below the Black Sun, to floor 17.',i:'▼'},{id:'abyss_mid',n:'Halfway to Nothing',d:'Reach floor 31.',i:'◆'},{id:'abyss_end',n:'Silence',d:'Beat the Hollow God on floor 50.',i:'✦'});
 
 /* ---------- moves the Abyss bosses are made of: col is the colour, s the shape of what they throw ---------- */
@@ -232,6 +233,8 @@ ABOSS.forEach((B,i)=>{const d=ABYSS0+i,S=ET[B.src]||ET.first,col=B.col,shp=B.shp
   const pal=palRule('ab_'+B.k,(hh,ss,ll)=>[hh+B.o.h,Math.min(1,ss*B.o.s),Math.min(1,ll*B.o.l)]),f=Math.min(w/S.w,h/S.h);
   if(B.body==='r'){RIG[B.k]={...(RIG[B.src]||RIG.first)};DRAW[B.k]=(g,e,al)=>{const was=PALF;PALF=pal;try{g.scale(f,f);const P=enemyPose(e,al);if(P.dead)g.rotate(-P.dead*1.45*e.face);g.scale(e.face,1);drawRig(g,RIG[B.k],P)}finally{PALF=was}}}
   else DRAW[B.k]=(g,e,al)=>{const was=PALF;PALF=pal;try{g.scale(f,f);(DRAW[B.src]||DRAW.engine)(g,e,al)}finally{PALF=was}}});
+// the credits name every one of them, two to a line, with the last boss on his own
+{const i=CREDITS.findIndex(c=>/The Black Sun/i.test(c[0])),N=ABOSS.slice(0,-1).map(B=>ENAME[B.k]);if(i>0)CREDITS.splice(i+1,0,...N.flatMap((n,j)=>j%2?[]:[[N[j+1]?n.replace(/^the /,'The ')+', '+N[j+1]:n.replace(/^the /,'The '),'n']]),['',''],['The Hollow God','b'],['',''])}
 if(BOSSES.length!==ABYSSEND)console.warn('Abyss: boss count',BOSSES.length);
 
 /* ---------- every boss: a voice, a temper, and weight ----------
