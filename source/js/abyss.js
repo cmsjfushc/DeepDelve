@@ -169,7 +169,7 @@ const MV={
  homing:(c,s)=>({w:28,len:40,c:'w',p:'cast',act(e,x){if(e.t%10===1&&e.t<30)dShot({k:'orb',s,x:x.cx,y:e.y+8,vx:e.face*1.5,vy:-1.6,hm:.06,r:4.4,life:220,d:x.d(.5),c,br:1})}}),
  beam:c=>({w:30,len:50,c:'r',p:'cast',lock:1,on(e,x){const a=Math.atan2(x.py-x.cy,x.px-x.cx);dShot({k:'beam',x:x.cx+e.face*14,y:x.cy,a,da:0,len:620,w:8,warn:28,wm:28,act:20,d:x.d(.8),c})}}),
  sweep:c=>({w:34,len:60,c:'r',p:'cast',lock:1,on(e,x){const a=Math.atan2(x.py-x.cy,x.px-x.cx),s2=Math.random()<.5?1:-1;dShot({k:'beam',x:x.cx+e.face*18,y:x.cy,a:a+s2*.62,da:-s2*.026,len:620,w:9,warn:26,wm:26,act:48,d:x.d(.8),c})}}),
- nova:c=>({w:30,len:30,c:'r',p:'raise',on(e,x){sfx('boomBig',e.x);doShake(8);dShot({k:'nova',x:x.cx,y:x.cy,r:8,v:2.6,max:270,d:x.d(.7),c,red:1});if(e.ph2)dShot({k:'nova',x:x.cx,y:x.cy,r:8,v:2.6,max:270,warn:26,d:x.d(.7),c,red:1})}}),
+ nova:c=>({w:30,len:30,c:'r',p:'raise',on(e,x){sfx('boomBig',e.x);doShake(8);dShot({k:'nova',x:x.cx,y:x.cy,r:8,v:2.6,max:270,d:x.d(.7),c,red:1});if(e.ph2)dShot({k:'nova',x:x.cx,y:x.cy,r:8,v:2.6,max:270,warn:96,d:x.d(.7),c,red:1})}}),
  bounce:(c,s)=>({w:28,len:30,c:'w',p:'cast',on(e,x){sfx('cast',e.x);for(let i=0;i<(e.ph2?4:3);i++)dShot({k:'orb',s,x:x.cx,y:e.y+6,vx:e.face*(1.4+i*.7),vy:-3.4-i*.4,g:.14,bn:1,r:5,life:330,d:x.d(.55),c})}}),
  blink:c=>({w:24,len:30,c:'w',p:'thrust',move:1,on(e,x){const s2=Math.sign(x.dx)||1;burst(x.cx,x.cy,'rgb('+c+')',18,{sp:2,glow:1,life:20});e.x=clamp(x.px+s2*42-e.w/2,x.L,x.R-e.w);e.px=e.x;e.face=-s2;sfx('blink',e.x)},act(e){if(e.t>8)strike(e,front(e,48,30,6),e.dmg)}}),
  summon:c=>({w:30,len:30,c:'w',p:'raise',on(e,x){sfx('roar',e.x);const L=(DEEPPOOL[depth]||['wraith']).filter(k=>ET[k]&&!ET[k].isBoss);if(enemies.filter(q=>!q.dead&&!ET[q.k].isBoss).length>=5)return;
