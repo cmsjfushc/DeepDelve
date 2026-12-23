@@ -2,7 +2,7 @@
    does not end the run, it pulls you down into a drowned crypt with rising and falling water, three new foes
    (Drowned Knight, Crypt Eel, Lantern Wisp) and a new final boss, the Drowned King. */
 FLOORS.push('The Sunken Crypt');
-BIO.push({n:'The Sunken Crypt',tag:'The lake came in, and the dead stayed',col:'110,210,200',tint:'rgba(40,120,120,.18)',stone:'rgba(30,90,90,.14)'});
+BIO.push({n:'The Sunken Crypt',tag:'The lake came in, and the dead stayed',col:'110,210,200',tint:'rgba(40,120,120,.18)',stone:'rgba(30,90,90,.14)',dark:.27});
 ROMAN[5]='V';
 if(Array.isArray(FEEL.bossHpX))FEEL.bossHpX[4]=FEEL.bossHpX[4]||2.45;
 if(Array.isArray(FEEL.bossDmgX))FEEL.bossDmgX[4]=FEEL.bossDmgX[4]||(FEEL.bossDmgX[3]||1)*1.05;
@@ -36,18 +36,23 @@ function drawWater(g){if(!WATER)return;const y=waterY(),x0=cam.x-4,x1=cam.x+VW+4
 /* ---------- the backdrop, props and music of the crypt ---------- */
 BG[5]=null;
 {const _bg=bgFor;bgFor=function(d){if(d!==5)return _bg(d);if(BG[5])return BG[5];
-  BG[5]={sky:mk(VW,VH,g=>{const gr=g.createLinearGradient(0,0,0,VH);gr.addColorStop(0,'#040a0c');gr.addColorStop(.6,'#08161a');gr.addColorStop(1,'#0c2226');g.fillStyle=gr;g.fillRect(0,0,VW,VH);
+  BG[5]={sky:mk(VW,VH,g=>{const gr=g.createLinearGradient(0,0,0,VH);gr.addColorStop(0,'#07151a');gr.addColorStop(.6,'#0f2d35');gr.addColorStop(1,'#184a52');g.fillStyle=gr;g.fillRect(0,0,VW,VH);
       for(let i=0;i<10;i++){const x=rf(0,VW),l=g.createLinearGradient(x,0,x+40,VH);l.addColorStop(0,'rgba(120,220,210,.08)');l.addColorStop(1,'rgba(120,220,210,0)');g.fillStyle=l;g.beginPath();g.moveTo(x,0);g.lineTo(x+12,0);g.lineTo(x+70,VH);g.lineTo(x+40,VH);g.fill()}
       for(let i=0;i<60;i++){g.fillStyle=`rgba(150,220,210,${rf(.04,.12)})`;g.beginPath();g.arc(rf(0,VW),rf(0,VH),rf(.5,1.6),0,6.283);g.fill()}}),
-    far:mk(640,VH,g=>{for(let x=0;x<640;x+=160){g.fillStyle='#061012';g.beginPath();g.moveTo(x+20,VH);g.lineTo(x+20,110);g.lineTo(x+80,60);g.lineTo(x+140,110);g.lineTo(x+140,VH);g.fill();
+    far:mk(640,VH,g=>{for(let x=0;x<640;x+=160){g.fillStyle='#0a1b20';g.beginPath();g.moveTo(x+20,VH);g.lineTo(x+20,110);g.lineTo(x+80,60);g.lineTo(x+140,110);g.lineTo(x+140,VH);g.fill();
         g.fillStyle='#030809';g.fillRect(x+60,120,40,VH);g.beginPath();g.arc(x+80,120,20,Math.PI,0);g.fill();
         g.fillStyle='rgba(90,180,170,.08)';for(let y=130;y<VH;y+=10)g.fillRect(x+24,y,8,6);}}),
-    mid:mk(384,VH,g=>{for(let x=0;x<384;x+=192){g.fillStyle='#0a1416';g.fillRect(x+12,150,70,40);g.fillRect(x+8,146,78,6);
-        g.fillStyle='#0e1c1e';g.beginPath();g.ellipse(x+47,150,30,6,0,Math.PI,0);g.fill();
-        g.strokeStyle='#0c2422';g.lineWidth=2;for(let i=0;i<6;i++){g.beginPath();g.moveTo(x+110+i*12,VH);g.quadraticCurveTo(x+104+i*12,VH-50,x+114+i*12,VH-90-i*6);g.stroke()}
-        g.fillStyle='#0a1416';g.fillRect(x+150,60,10,VH);g.fillRect(x+140,60,30,6)}})};
+    mid:mk(384,VH,g=>{for(let x=0;x<384;x+=192){g.fillStyle='#10252a';g.fillRect(x+12,150,70,40);g.fillRect(x+8,146,78,6);
+        g.fillStyle='#183338';g.beginPath();g.ellipse(x+47,150,30,6,0,Math.PI,0);g.fill();
+        g.strokeStyle='#14403a';g.lineWidth=2;for(let i=0;i<6;i++){g.beginPath();g.moveTo(x+110+i*12,VH);g.quadraticCurveTo(x+104+i*12,VH-50,x+114+i*12,VH-90-i*6);g.stroke()}
+        g.fillStyle='#10252a';g.fillRect(x+150,60,10,VH);g.fillRect(x+140,60,30,6)}})};
   return BG[5]}}
-{const _db=drawBack;drawBack=function(ox,oy){if(depth!==5)return _db(ox,oy);const b=bgFor(5);X.setTransform(1,0,0,1,0,0);X.drawImage(b.sky,0,0);drawPar(b.far,ox*.15,-oy*.08+10);drawPar(b.mid,ox*.45,-oy*.25+30);
+/* something huge swims past behind the drowned halls now and then */
+function deepShape(ox){const L=1500,t=tk%L;if(t>1100)return;const dir=Math.floor(tk/L)%2?-1:1,x=dir>0?t*.8-160-ox*.05%60:VW+160-t*.8-ox*.05%60,y0=112;X.setTransform(K,0,0,K,0,0);X.fillStyle='rgba(3,14,18,.62)';X.beginPath();
+  for(let i=0;i<=22;i++){const px=x-dir*i*11,py=y0+Math.sin(tk*.03-i*.42)*(3+i*.6),r=i<3?15+i*2.4:21*(1-(i-3)/21)+1.5;X.moveTo(px+r,py);X.ellipse(px,py,r,r*.78,0,0,6.283)}
+  for(const[i,h]of[[5,30],[12,20]]){const px=x-dir*i*11,py=y0+Math.sin(tk*.03-i*.42)*(3+i*.6);X.moveTo(px+dir*12,py-8);X.lineTo(px-dir*14,py-h);X.lineTo(px-dir*12,py-4)}X.fill();
+  X.fillStyle='rgba(170,240,225,.75)';X.beginPath();X.arc(x+dir*4,y0+Math.sin(tk*.03)*3-4,1.7,0,6.283);X.fill();X.setTransform(1,0,0,1,0,0)}
+{const _db=drawBack;drawBack=function(ox,oy){if(depth!==5)return _db(ox,oy);const b=bgFor(5);X.setTransform(1,0,0,1,0,0);X.drawImage(b.sky,0,0);deepShape(ox);drawPar(b.far,ox*.15,-oy*.08+10);drawPar(b.mid,ox*.45,-oy*.25+30);
   X.globalCompositeOperation='lighter';for(let i=0;i<5;i++){const bx=(((i*130-ox*.4)%650)+650)%650-80,a=.03+Math.sin(tk/70+i*1.7)*.015;X.fillStyle=`rgba(120,220,210,${a})`;X.beginPath();X.moveTo(bx*K,0);X.lineTo((bx+30)*K,0);X.lineTo((bx+110)*K,VH*K);X.lineTo((bx+70)*K,VH*K);X.fill()}X.globalCompositeOperation='source-over'}}
 {const _p=prop;prop=function(g,d,x,y,v){if(d!==5)return _p(g,d,x,y,v);g.save();g.translate(x,y);
   if(v<.35){g.fillStyle='#1a2a28';g.fillRect(-7,-10,14,10);g.fillStyle='#22383a';g.fillRect(-8,-11,16,2);g.strokeStyle='#0a1414';g.lineWidth=.6;g.strokeRect(-7,-10,14,10);g.fillStyle='rgba(120,200,190,.25)';g.fillRect(-5,-7,3,2)}
