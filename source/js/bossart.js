@@ -227,4 +227,66 @@ const BA={};
     const sa=k.q>0?-2.1*k.q+.3:k.x>0?.5+k.x*.2:-.15+S(t*.04)*.06,open=k.q>0?.75*k.q+.2:k.x>0?.05+(1-k.x)*.3:.3+S(t*.1)*.08;
     g.save();g.translate(w*.2+lean*.5,-h*.52);g.rotate(sa);line(g,0,0,0,h*.2,'#c8d4c8',w*.16);g.translate(0,h*.22);g.rotate(PI/2-.3);
     for(const sg of[-1,1]){g.save();g.rotate(sg*open*.5);poly(g,[-2.6,0,2.2,0,.6,h*.78,0,h*.86],'#c0c8cc');ell(g,0,-h*.1,w*.1,h*.05,'#7a8a8a',0,1);g.restore()}ell(g,0,0,1.8,1.8,'#4a4a50');g.restore()});
+
+  /* 32 THE THUNDER PRINCE: a gold-armoured prince riding a storm cloud, a jagged lightning spear, a crown of bolts */
+  reg('thunderprince',(g,w,h,k)=>{const t=k.t,bob=S(t*.07)*2;g.save();g.translate(0,bob-3);
+    for(let i=0;i<7;i++){const a=i*.9,bx=-w*.5+i*w*.17,by=-h*.07+S(a*2+t*.03)*3;ell(g,bx,by,w*.2,h*.08,i%2?'#4a5a8a':'#6a7aaa')}
+    ell(g,0,-h*.08,w*.35,h*.1,'#7a8aba',0,0);if(!TINT&&tk%7<2){g.strokeStyle='#fff6b0';g.lineWidth=.9;g.beginPath();g.moveTo(-w*.2,-h*.1);g.lineTo(-w*.1,-h*.03);g.lineTo(-w*.16,0);g.stroke()}
+    crv(g,[-w*.15,-h*.7,-w*.6,-h*.62+S(t*.06)*2,-w*.8,-h*.35,-w*.5,-h*.18,-w*.1,-h*.2],'#2a3a6a');for(let i=0;i<3;i++)ell(g,-w*.5-i*w*.1,-h*.45+i*h*.1+S(t*.08+i)*2,w*.18,h*.06,'#3a4a8a',0,0);
+    const lx=k.L*3;poly(g,[-w*.2,-h*.2,w*.2,-h*.2,w*.24+lx,-h*.68,-w*.24+lx,-h*.68],'#c8a440');poly(g,[-w*.1,-h*.2,w*.1,-h*.2,w*.08,-h*.6,-w*.08,-h*.6],'#e8c860',0);
+    for(const s2 of[-1,1])poly(g,[s2*w*.2+lx,-h*.66,s2*w*.4+lx,-h*.7,s2*w*.45+lx,-h*.58,s2*w*.28+lx,-h*.52],'#a88a30');
+    const hx=w*.02+lx,hy=-h*.8;ell(g,hx,hy,w*.2,h*.1,'#d8b450');poly(g,[hx+w*.02,hy-h*.02,hx+w*.2,hy-h*.01,hx+w*.2,hy+h*.04,hx+w*.02,hy+h*.04],'#0a0a14',0);eye(g,hx+w*.12,hy,1.2,'255,250,170');
+    for(let i=-1;i<=1;i++){const bx=hx+i*w*.14,bh=h*(.14+(1-Math.abs(i))*.05)+k.q*5;g.strokeStyle=F('#fff4a0');g.lineWidth=1.5;g.beginPath();g.moveTo(bx,hy-h*.09);g.lineTo(bx+3,hy-h*.09-bh*.4);g.lineTo(bx-2,hy-h*.09-bh*.55);g.lineTo(bx+1,hy-h*.09-bh);g.stroke()}
+    const ra=k.q>0?-1.9*k.q-.1:k.x>0?1.57-(1-k.x)*.2:-.15+S(t*.05)*.05,len=h*.95;g.save();g.translate(w*.2+lx,-h*.52);g.rotate(ra);line(g,0,0,0,-h*.12,'#c8a440',w*.12);
+    g.strokeStyle=OUT;g.lineWidth=3.2;g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(0,h*.1);for(let i=1;i<=6;i++)g.lineTo((i%2?1:-1)*(i<6?2.2:0)+S(t*.4+i)*.6,h*.1-i*len/6);g.stroke();
+    g.strokeStyle=F('#fff4b0');g.lineWidth=1.5;g.stroke();glow(g,0,-len*.7,w*.5+k.q*8+k.x*10,'255,235,140',.5);g.restore();
+    if(k.x>0&&!TINT){g.strokeStyle='rgba(255,246,170,'+k.x+')';g.lineWidth=1.2;g.beginPath();g.moveTo(w*.4,-h*.52);for(let i=1;i<6;i++)g.lineTo(w*.4+i*w*.28,-h*.52+(i%2?-4:4));g.stroke()}g.restore()});
+
+  /* 33 THE HOLLOW TWIN: a ragged figure with a hole where its heart should be, and a shade of itself a half-step behind */
+  reg('twin',(g,w,h,k)=>{const t=k.t,wk=k.mv?S(t*.3)*2:0;
+    const fig=(ox,al,main)=>{const L=main?k.L:k.L*.6+S(t*.06)*.2,q=main?k.q:Math.max(0,k.q-.15),x=main?k.x:k.x*.7;g.save();g.translate(ox,0);g.globalAlpha*=al;
+      line(g,-w*.1,0,-w*.08+wk,-h*.4,main?'#2a2040':'#8a70c0',w*.14,main);line(g,w*.1,0,w*.1-wk,-h*.4,main?'#2a2040':'#8a70c0',w*.14,main);
+      crv(g,[-w*.3,-h*.08,-w*.2,-h*.5,-w*.1+L*3,-h*.72,w*.14+L*3,-h*.72,w*.26,-h*.5,w*.34,-h*.04,w*.12,-h*.14,0,-h*.02,-w*.14,-h*.12],main?'#4a3a6a':'#7a60b0',main);
+      if(main){ell(g,w*.02+L*1.5,-h*.5,w*.1,w*.1,'#07040e',0,0);g.strokeStyle='#c8a0ff';g.lineWidth=.8;g.beginPath();g.arc(w*.02+L*1.5,-h*.5,w*.12,0,6.283);g.stroke();for(let i=0;i<5;i++){const a=i*1.26+.4;line(g,w*.02+L*1.5+C(a)*w*.12,-h*.5+S(a)*w*.12,w*.02+L*1.5+C(a)*w*.22,-h*.5+S(a)*w*.22,'#c8a0ff',.7,0)}glow(g,w*.02,-h*.5,w*.35,'200,160,255',.45)}
+      const hx=w*.04+L*3,hy=-h*.82;crv(g,[hx-w*.18,hy+h*.08,hx-w*.16,hy-h*.08,hx,hy-h*.14,hx+w*.16,hy-h*.06,hx+w*.2,hy+h*.08],main?'#2a2040':'#7a60b0',main);if(main){ell(g,hx+w*.06,hy,w*.11,h*.06,'#0a0612',0,0);eye(g,hx+w*.1,hy,1.2,'220,190,255');eye(g,hx+w*.02,hy,1.2,'220,190,255')}
+      const ra=q>0?-2.3*q+.2:x>0?1.1+(1-x)*-.5:.3+S(t*.05)*.05;g.save();g.translate(w*.2+L*2,-h*.62);g.rotate(ra);line(g,0,0,0,h*.28,main?'#4a3a6a':'#7a60b0',w*.13,main);g.translate(0,h*.28);g.rotate(-ra*.4+(q>0?-.4:x>0?-.2:0)-PI*.5-.3);
+      poly(g,[-1.2,0,1.2,0,1,h*.7,0,h*.78],main?'#d0c8f0':'#a090d8',main);line(g,-w*.16,0,w*.16,0,'#6a5a90',1.4,0);g.restore();g.restore()};
+    fig(-5-S(t*.05)*3-k.x*5+k.q*4,.4,0);fig(0,1,1)});
+
+  /* 34 THE ASH BISHOP: a tall crumbling prelate in a split mitre, swinging a censer on a long chain, ash falling from him */
+  reg('ashbishop',(g,w,h,k)=>{const t=k.t,sw=S(t*.06)*.12+k.L*.1;
+    poly(g,[-w*.3,0,w*.3,0,w*.36,-h*.05,w*.2,-h*.12,w*.28,-h*.18,-w*.26,-h*.18,-w*.2,-h*.1,-w*.38,-h*.04],'#4a4640',1);
+    crv(g,[-w*.3,-h*.15,-w*.22,-h*.5,-w*.14,-h*.76,w*.14+k.L*2,-h*.76,w*.22,-h*.5,w*.32,-h*.15,w*.1,-h*.2,-w*.1,-h*.16],'#5a5650');poly(g,[-w*.04,-h*.2,w*.06,-h*.2,w*.05,-h*.74,-w*.03,-h*.74],'#c8c0b0',0);
+    for(const[a,b,c2,d]of[[-.15,-.3,.0,-.45],[.1,-.4,.2,-.55],[-.2,-.55,-.05,-.62]])line(g,w*a,h*b,w*c2,h*d,'#ff8a3a',.8,0);glow(g,0,-h*.45,w*.5,'255,140,50',.2+k.ph*.15);
+    const hx=w*.02+k.L*2,hy=-h*.84;ell(g,hx,hy,w*.13,h*.06,'#b8b0a0');eye(g,hx+w*.05,hy,1,'255,170,90');eye(g,hx-w*.02,hy,1,'255,170,90');
+    poly(g,[hx-w*.2,hy-h*.04,hx+w*.2,hy-h*.04,hx+w*.12,hy-h*.1,hx+w*.02,hy-h*.34-S(t*.1)*.5,hx-w*.1,hy-h*.1],'#c8c0b0');line(g,hx+w*.0,hy-h*.12,hx+w*.02,hy-h*.3,'#2a2620',1,0);
+    ell(g,hx-w*.12,hy-h*.04,w*.14,h*.02,'#a09888',0,0);
+    line(g,-w*.1,-h*.7,-w*.38,-h*.42,'#5a5650',w*.2);ell(g,-w*.4,-h*.4,w*.07,w*.07,'#b8b0a0');
+    const ang=k.q>0?-1.9*k.q+S(t*.1)*.05:k.x>0?1.3*k.x+.2:sw,cl=h*.34;g.save();g.translate(w*.28,-h*.62);line(g,0,0,w*.1,h*.12,'#5a5650',w*.18);g.translate(w*.1,h*.1);g.rotate(ang*(k.x>0||k.q>0?1:1));
+    g.strokeStyle=F('#6a6a70');g.lineWidth=.9;g.setLineDash([2,1.4]);g.beginPath();g.moveTo(0,0);g.lineTo(0,cl);g.stroke();g.setLineDash([]);ell(g,0,cl+3,w*.14,w*.14,'#3a3430');line(g,-w*.1,cl+3,w*.1,cl+3,'#8a8478',.7,0);glow(g,0,cl+3,w*.6+k.q*6+k.x*10,'255,150,60',.5);
+    for(let i=0;i<4;i++){const p=(t*.6+i*7)%24;ell(g,S(i*2+p*.1)*3,cl-p*.8,2+p*.07,2+p*.07,'rgba(110,104,98,'+(.5-p/60)+')',0,0)}g.restore();
+    for(let i=0;i<7;i++){const p=(t*.5+i*9)%40,x=-w*.3+(i*5%7)*w*.1+S(t*.05+i)*3;if(!TINT){g.fillStyle='rgba(120,114,108,'+(.8-p/50)+')';g.fillRect(x,-h*.6+p*h*.012*3,1.6,1.2)}}});
+
+  /* 35 THE WINTER QUEEN: a gown of stacked ice shards, a sunburst crown of icicles, eyes that have never closed */
+  reg('winterqueen',(g,w,h,k)=>{const t=k.t,br=S(t*.04)*1;
+    for(let l=0;l<3;l++){const y0=-h*(.12+l*.14),ww=w*(.56-l*.11);const p=[];const n=9;for(let i=0;i<=n;i++){const x=-ww+i*ww*2/n;p.push(x,y0+(i%2?-h*.02:h*.09+(l?-h*.02:0)))}p.push(ww*.7,y0-h*.16,-ww*.7,y0-h*.16);poly(g,p,['#6a7ac0','#8a9ad8','#a8b8f0'][l])}
+    crv(g,[-w*.14,-h*.35,-w*.18,-h*.55,-w*.1,-h*.7+br,w*.12,-h*.7+br,w*.18,-h*.55,w*.14,-h*.35],'#cfe0ff');poly(g,[-w*.04,-h*.35,w*.04,-h*.35,w*.03,-h*.66,-w*.03,-h*.66],'#fff',0);
+    const hx=w*.03+k.L*2,hy=-h*.8+br;for(let i=0;i<6;i++){const a=-2.6+i*.3;poly(g,[hx-w*.1,hy,hx-w*.16+C(a)*h*.22*(.8+k.q*.2),hy+S(a)*h*.32,hx-w*.05,hy+h*.04],'#cfeaff',0)}
+    ell(g,hx,hy,w*.14,h*.075,'#e8f0ff');ell(g,hx+w*.05,hy,w*.045,w*.045,'#fff',0,0);ell(g,hx-w*.03,hy,w*.045,w*.045,'#fff',0,0);eye(g,hx+w*.05,hy,w*.02,'100,170,255');eye(g,hx-w*.03,hy,w*.02,'100,170,255');
+    for(let i=0;i<11;i++){const a=-PI*.95+i*PI*.19,L2=h*(.2+(i%3)*.06)+(i===5?h*.08:0)+k.q*3;poly(g,[hx+C(a)*w*.1-1.6,hy-h*.06+S(a)*h*.06,hx+C(a)*w*.1+1.6,hy-h*.06+S(a)*h*.06,hx+C(a)*(w*.1+L2*.75),hy-h*.06+S(a)*(h*.06+L2)],'#e8f6ff',0);}
+    glow(g,hx,hy-h*.1,w*.9,'190,230,255',.25+k.q*.3);
+    for(const s2 of[-1,1]){let ex,ey;if(k.q>0){ex=s2*w*.3+w*.1;ey=-h*(.95+k.q*.1)}else if(k.x>0){ex=w*.6;ey=-h*.5+s2*3}else{ex=s2*w*.3+w*.1;ey=-h*.4+S(t*.05+s2)*2}
+      line(g,s2*w*.12,-h*.62,ex,ey,'#cfe0ff',w*.1);poly(g,[ex-2,ey,ex+2,ey,ex,ey-h*.2*(k.q+.4)],'#e8f6ff',0)}
+    if(k.x>0)for(let i=0;i<5;i++){const sx=w*(.55+i*.2),sh=h*(.1+.35*Math.sin(Math.min(1,(k.x*1.4-i*.12))*PI*.5)*(k.x>i*.1?1:0));poly(g,[sx-3,0,sx+3,0,sx,-sh],'#cfeaff')}
+    for(let i=0;i<4;i++){const a=t*.03+i*1.57;ell(g,C(a)*w*.9,-h*.5+S(a)*h*.15,1.6,1.6,'#e8f6ff',0,0)}});
+
+  /* 36 THE CORAL WARDEN: a drowned nautilus in a spiralled shell crowned with pink coral, tentacles gripping a coral trident */
+  reg('coralwarden',(g,w,h,k)=>{const t=k.t,cy=-h*.5+S(t*.06)*3,pu=1+S(t*.12)*.03;g.save();g.translate(0,cy);
+    for(let i=0;i<8;i++){const a=(i/7-.5)*1.4,bx=w*.2+S(a)*w*.3;let ex=w*.25+S(a)*w*.55+S(t*.09+i)*3,ey=h*.35+C(a)*h*.1;if(i<2&&k.q>0){ex=w*.5;ey=-h*.5*k.q+h*.1}if(i<2&&k.x>0){ex=w*(.7+k.x*.6);ey=-h*.02}
+      qc(g,bx,h*.1,bx+S(a)*w*.2,h*.3+S(t*.1+i)*4,ex,ey,i%2?'#e0708a':'#c85a72',w*.07)}
+    const tx=w*.7+(k.x>0?w*(.6*k.x):0),ty=-h*.02-(k.q>0?h*.3*k.q:0),ta=k.q>0?-.7*k.q:0;g.save();g.translate(tx,ty);g.rotate(ta+(k.x>0?PI/2*0:0));line(g,-w*.3,0,w*.55,0,'#d86a82',1.6);for(const o of[-3,0,3])poly(g,[w*.5,o-1,w*.7,o-.6,w*.5,o+1],'#ffd0d8',0);g.restore();
+    g.save();g.scale(pu,pu);ell(g,0,0,w*.55,w*.55,'#ffc0c8');g.strokeStyle=F('#c8607a');g.lineWidth=1.5;g.beginPath();for(let i=0;i<=60;i++){const a=i*.2,r=w*.04*Math.exp(a*.2);const x=-w*.05+C(a+t*.0)*r,y=S(a)*r*1;i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();
+    for(let i=0;i<5;i++){const a=-PI*.9+i*.5;line(g,C(a)*w*.55,S(a)*w*.55,C(a)*w*.62,S(a)*w*.62,'#ff90a0',1.4,0)}g.restore();
+    for(let i=0;i<4;i++){const a=-PI*.78+i*.38,bx=C(a)*w*.52,by=S(a)*w*.52,len=w*(.35+(i%2)*.12),d=i%2?1:-1;qc(g,bx,by,bx+d*len*.2,by-len*.6,bx+d*len*.4,by-len,'#ff8a98',w*.07);qc(g,bx+d*len*.2,by-len*.5,bx+d*len*.5,by-len*.7,bx+d*len*.7,by-len*.8,'#ffb0bc',w*.05);ell(g,bx+d*len*.4,by-len,w*.04,w*.04,'#fff0e8',0,0)}
+    ell(g,w*.4,h*.08,w*.2,h*.14,'#e0708a');eye(g,w*.5,h*.04,w*.06,'255,240,200');ell(g,w*.5,h*.04,w*.028,w*.028,'#1a0a10',0,0);if(k.ph)glow(g,0,0,w*.9,'255,120,150',.25);g.restore()});
 }
