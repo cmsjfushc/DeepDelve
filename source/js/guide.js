@@ -31,7 +31,7 @@ function guideTick(){
   if(gCur){gT++;const c=gCur.c;const done=(c.ok&&c.ok())||(c.time&&gT>=c.time);
     if(done){if(gCur.step)T.s++;else T.f[gCur.k]=1;if(T.s>=GSTEPS.length&&!T.done)T.done=1;saveGame();
       if(gCur.step&&!c.time){gEl.classList.add('gok');setTimeout(()=>gEl&&gEl.classList.remove('gok'),400)}guideHide()}
-    else if(!gCur.step||!c.time)gEl.querySelector('span').textContent=c.t();return}
+    else if(!gCur.step||!c.time){const s=gEl.querySelector('span'),t=c.t();if(s.textContent!==t)s.textContent=t}return}
   if(pl.state==='dead')return;
   for(const k in GTIPS)if(!T.f[k]&&GTIPS[k].when()){gCur={k,c:GTIPS[k]};gT=0;guideShow(GTIPS[k].h,GTIPS[k].t());return}
   if(!T.done&&depth===1&&T.s<GSTEPS.length){const c=GSTEPS[T.s];if(c.wait&&!c.wait())return;gCur={step:1,c};gT=0;guideShow(c.h,c.t())}}

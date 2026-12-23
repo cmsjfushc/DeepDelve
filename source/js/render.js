@@ -93,7 +93,7 @@ function render(al){
     g.beginPath();g.moveTo(x,y+46);g.lineTo(x,y+12);g.arc(x+16,y+12,16,Math.PI,0);g.lineTo(x+32,y+46);g.closePath();g.fillStyle=lg(g,0,y,0,y+46,'#0d1c2a','#05080c');g.fill();
     for(let i=0;i<7;i++){const a=Math.PI+i*Math.PI/6;g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=.6;g.beginPath();g.moveTo(x+16+Math.cos(a)*16,y+12+Math.sin(a)*16);g.lineTo(x+16+Math.cos(a)*21,y+12+Math.sin(a)*21);g.stroke()}
     const pu=.55+Math.sin((tk+al)/20)*.3;g.strokeStyle=`rgba(127,211,255,${pu})`;g.lineWidth=1.2;g.beginPath();g.moveTo(x+16,y+14);g.lineTo(x+16,y+30);g.moveTo(x+10,y+20);g.lineTo(x+22,y+20);g.moveTo(x+11,y+27);g.lineTo(x+16,y+30);g.lineTo(x+21,y+27);g.stroke();
-    if(tk%6===0)parts.push({x:x+rf(4,28),y:y+44,vx:0,vy:-rf(.3,.7),g:0,life:60,max:60,c:'#7fd3ff',s:.8,glow:1,fric:1})}
+    if(tk%6===0&&door.tk!==tk&&(door.tk=tk))parts.push({x:x+rf(4,28),y:y+44,vx:0,vy:-rf(.3,.7),g:0,life:60,max:60,c:'#7fd3ff',s:.8,glow:1,fric:1})}
   // chests
   for(const d of decals){if(d.x<ox-6||d.x>ox+VW+6)continue;g.globalAlpha=d.a;g.fillStyle=d.c;g.beginPath();g.ellipse(d.x,d.y,d.rx,d.ry,0,0,6.283);g.fill()}g.globalAlpha=1;
   for(const c of chests){if(c.wall||c.x<ox-20||c.x>ox+VW)continue;const x=c.x,y=c.y;

@@ -86,7 +86,7 @@ function whip(g,wt){const t=WHIPT[Math.min(5,wt)],ex=wt>5?wt-5:0,sw=Math.sin(tk*
   const nm=document.createElement('b');nm.textContent=c.name;const ds=document.createElement('span');ds.textContent=c.desc;const sm=document.createElement('small');sm.textContent=`Health ${c.hp} · Special: ${c.special}`;
   b.dataset.k=k;b.append(cvs,nm,ds,sm);b.onclick=()=>{selCls=k;buildHub()};$('cards').append(b);
   prev.push({k,g:cvs.getContext('2d'),pe:{cls:k,x:0,y:0,face:1,state:'normal',t:0,onGround:true,vx:0,vy:0,run:0,runP:0,land:0,jsq:0,cape:mkChain(7,0,-18,3.1),plume:mkChain(4,0,-30,2.3)}})}
-{const _dp=drawPreviews;drawPreviews=function(){_dp();const p=prev.find(q=>q.k==='tamer');if(!p||!p.g)return;try{const g=p.g,b=tsave().beast;g.setTransform(1,0,0,1,0,0);drawBeastAt(g,b,236,TB_K[b].fly?196+Math.sin(tk*.05)*5:252,3.6,-1,{t:tk,ph:tk*.5});
+{const _dp=drawPreviews;drawPreviews=function(){_dp();const p=prev.find(q=>q.k==='tamer');if(!p||!p.g||p.g.canvas.parentNode.hidden||$('ov').classList.contains('result'))return;try{const g=p.g,b=tsave().beast;g.setTransform(1,0,0,1,0,0);drawBeastAt(g,b,236,TB_K[b].fly?196+Math.sin(tk*.05)*5:252,3.6,-1,{t:tk,ph:tk*.5});
   if(selCls==='tamer'){const c=document.querySelector('#ov.camp .cbig');if(c){const g2=c.getContext('2d');g2.clearRect(0,0,300,300);g2.drawImage(g.canvas,0,0,300,300)}}}catch(e){}}}
 /* a few skills in the old tree (the Web shows instead, but ranks and saves expect a tree) */
 {const T2=(id,n,d,m,ap)=>({id,n,d,m,ap});

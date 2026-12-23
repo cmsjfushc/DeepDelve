@@ -69,18 +69,19 @@ $('frame').append(TOV);
 
 /* ---------- each moment: what to show, cooldowns, counts ---------- */
 let mReady=false,mTip=false;
+const tovTxt=(b,q,t)=>{const e=b.querySelector(q);t=String(t);if(e.textContent!==t)e.textContent=t};/* writing the same words again still makes the browser lay the buttons out */
 function tovLive(){if(!pl||TOV.hidden)return;const p=pl,show=(b,v)=>{if(b.hidden===!v)return;b.hidden=!v};
-  const cd=(b,f)=>b.style.setProperty('--cd',Math.max(0,Math.min(1,f)).toFixed(3));
+  const cd=(b,f)=>{const v=Math.max(0,Math.min(1,f)).toFixed(3);if(b.cdv!==v)b.style.setProperty('--cd',b.cdv=v)};
   cd(TB.O,p.rcd>0?p.rcd/p.st.rollCd:0);const sc=p.scd>0?p.scd/p.st.spCd:0;cd(TB.S,sc);
   const ready=sc<=0;if(ready&&!mReady&&tk>60)buzz(.3,60);TB.S.classList.toggle('ready',ready);mReady=ready;
-  TB.F.querySelector('.tbadge').textContent=p.pot;TB.F.classList.toggle('dim',p.pot<1);
+  tovTxt(TB.F,'.tbadge',p.pot);TB.F.classList.toggle('dim',p.pot<1);
   show(TB.W,p.wpns&&p.wpns.length>1);show(TB.B,fam(p)==='knight');
   show(TB.D,tk-useHint<8);
   const duel=typeof DUEL!=='undefined'&&DUEL&&DUEL.on,yard=typeof training!=='undefined'&&training;
   const soulH=!duel&&!yard&&((p.cls==='necro'&&!!p.soul)||(typeof tamerH==='function'&&tamerH()));show(TB.H,!duel&&!yard&&((typeof nearGrave==='function'&&!!nearGrave())||soulH));
-  if(TB.Y){show(TB.Y,!duel&&!yard&&typeof comOrder!=='undefined'&&allies.some(a=>a.state!=='dead'&&!a.snow));TB.Y.querySelector('.tl').textContent=typeof ORDERS!=='undefined'?ORDERS[comOrder].n:'Orders'}
-  if(!TB.H.hidden&&p.cls==='tamer'){TB.H.querySelector('.tl').textContent='Beast';TB.H.classList.remove('dim')}else if(!TB.H.hidden&&soulH&&!(typeof nearGrave==='function'&&nearGrave())){const w=Math.max(0,Math.ceil(((p.soulCd||0)-tk)/60));TB.H.querySelector('.tl').textContent=w>0?'Soul '+w+'s':'Raise';TB.H.classList.toggle('dim',w>0)}
-  else if(!TB.H.hidden){const c=rallyCost(),full=allies.filter(a=>a.state!=='dead'&&!a.snow&&!a.skel).length>=HIRE_MAX;TB.H.querySelector('.tl').textContent=full?'Full':'Rally '+c+'g';TB.H.classList.toggle('dim',full||p.gold<c)}
+  if(TB.Y){show(TB.Y,!duel&&!yard&&typeof comOrder!=='undefined'&&allies.some(a=>a.state!=='dead'&&!a.snow));tovTxt(TB.Y,'.tl',typeof ORDERS!=='undefined'?ORDERS[comOrder].n:'Orders')}
+  if(!TB.H.hidden&&p.cls==='tamer'){tovTxt(TB.H,'.tl','Beast');TB.H.classList.remove('dim')}else if(!TB.H.hidden&&soulH&&!(typeof nearGrave==='function'&&nearGrave())){const w=Math.max(0,Math.ceil(((p.soulCd||0)-tk)/60));tovTxt(TB.H,'.tl',w>0?'Soul '+w+'s':'Raise');TB.H.classList.toggle('dim',w>0)}
+  else if(!TB.H.hidden){const c=rallyCost(),full=allies.filter(a=>a.state!=='dead'&&!a.snow&&!a.skel).length>=HIRE_MAX;tovTxt(TB.H,'.tl',full?'Full':'Rally '+c+'g');TB.H.classList.toggle('dim',full||p.gold<c)}
   show(TB.T,p.pts>0);
   if(!mTip&&document.body.classList.contains('mplay')&&innerHeight>innerWidth){mTip=true;setTimeout(()=>{if(pl&&mode==='play')toast('Tip','Turn your phone sideways for a bigger view')},2500)}}
 {const _t=tick;tick=function(){const r=_t();if(tk%3===0&&!TOV.hidden)tovLive();return r}}
