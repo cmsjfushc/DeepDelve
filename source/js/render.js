@@ -137,7 +137,7 @@ function render(al){
   // lighting
   LX.globalCompositeOperation='source-over';LX.clearRect(0,0,VW,VH);LX.fillStyle=`rgba(4,5,8,${depth>5?bio().dark:.38})`;LX.fillRect(0,0,VW,VH);
   LX.globalCompositeOperation='destination-out';
-  const hole=(x,y,rad,s)=>{const gr=LX.createRadialGradient(x,y,0,x,y,rad);gr.addColorStop(0,`rgba(0,0,0,${s})`);gr.addColorStop(1,'rgba(0,0,0,0)');LX.fillStyle=gr;LX.fillRect(x-rad,y-rad,rad*2,rad*2)};
+  const hole=(x,y,rad,s)=>{if(x+rad<0||x-rad>VW||y+rad<0||y-rad>VH)return;const gr=LX.createRadialGradient(x,y,0,x,y,rad);gr.addColorStop(0,`rgba(0,0,0,${s})`);gr.addColorStop(1,'rgba(0,0,0,0)');LX.fillStyle=gr;LX.fillRect(x-rad,y-rad,rad*2,rad*2)};
   hole(px-ox,py-oy-12,132,.92);for(const q of PLAYERS)if(q!==pl&&!q.gone)hole(q.x+5-ox,q.y+q.h-oy-12,112,.86);
   const lights=[];
   for(const t of torches){const x=t.x-ox,y=t.y-oy-5;if(x>-90&&x<VW+90){const fl=1+Math.sin((tk+al)*.19+t.ph)*.05+Math.sin((tk+al)*.47+t.ph)*.03;hole(x,y,100*fl,.9);lights.push([x,y,fl])}}
@@ -149,7 +149,7 @@ function render(al){
   for(const r of rings)if(r.t>=0)hole(r.x-ox,r.y-oy,r.r*1.4,.8*(1-r.t/18));
   X.setTransform(1,0,0,1,0,0);X.drawImage(lc,0,0,VW*K,VH*K);
   X.setTransform(K,0,0,K,0,0);X.globalCompositeOperation='lighter';
-  const glow=(x,y,rad,c,a)=>{const gr=X.createRadialGradient(x,y,0,x,y,rad);gr.addColorStop(0,`rgba(${c},${a})`);gr.addColorStop(1,`rgba(${c},0)`);X.fillStyle=gr;X.fillRect(x-rad,y-rad,rad*2,rad*2)};
+  const glow=(x,y,rad,c,a)=>{if(x+rad<0||x-rad>VW||y+rad<0||y-rad>VH)return;const gr=X.createRadialGradient(x,y,0,x,y,rad);gr.addColorStop(0,`rgba(${c},${a})`);gr.addColorStop(1,`rgba(${c},0)`);X.fillStyle=gr;X.fillRect(x-rad,y-rad,rad*2,rad*2)};
   for(const[x,y,fl]of lights)glow(x,y,60*fl,depth>5&&bio().torch||'255,120,50',.2);
   glow(px-ox,py-oy-12,70,'255,170,100',.07);
   if(fam(pl)==='pyro')glow(px-ox+pl.face*8,py-oy-16,40,'255,130,50',.12);
@@ -167,7 +167,7 @@ function render(al){
   // numbers
   X.setTransform(K,0,0,K,-ox*K,-oy*K);X.textAlign='center';X.lineJoin='round';
   {const many=texts.length>12;let sz='';X.lineWidth=2.6;X.strokeStyle='#07050a';
-  for(const t of texts){const pop=t.life>40?1+(t.life-40)*.07:1;X.globalAlpha=Math.min(1,t.life/14);
+  for(const t of texts){if(t.x<ox-150||t.x>ox+VW+150)continue;const pop=t.life>40?1+(t.life-40)*.07:1;X.globalAlpha=Math.min(1,t.life/14);
     const f=`700 ${Math.round(8*t.sc*pop*2)/2}px Rubik,sans-serif`;if(f!==sz){X.font=f;sz=f}   /* few distinct sizes: changing the font is the slow part */
     if(!many||t.sc>1.2)X.strokeText(t.s,t.x,t.y);X.fillStyle=t.c;X.fillText(t.s,t.x,t.y)}}
   X.globalAlpha=1;

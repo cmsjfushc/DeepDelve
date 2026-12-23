@@ -84,7 +84,7 @@ addEventListener('keydown',e=>{if(!shopOpen)return;const i=['1','2','3','4','5']
   return r}}
 /* ---------- art ---------- */
 function drawMerchant(g){
-  if(!MER)return;const x=MER.x,y=MER.y,t=MER.t,bob=Math.sin(t*.05)*.6,face=pl&&pl.x+5<x?-1:1;
+  if(!MER||MER.x<cam.x-160||MER.x>cam.x+VW+160)return;const x=MER.x,y=MER.y,t=MER.t,bob=Math.sin(t*.05)*.6,face=pl&&pl.x+5<x?-1:1;
   // cart
   g.save();g.translate(x+16,y);g.fillStyle='#2a1e14';g.fillRect(-10,-12,22,8);g.fillStyle='#3a2a1a';g.fillRect(-10,-12,22,2);
   g.strokeStyle='#14100c';g.lineWidth=.8;g.strokeRect(-10,-12,22,8);g.fillStyle='#4a3420';for(let i=-8;i<12;i+=5)g.fillRect(i,-11,1,6);

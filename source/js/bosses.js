@@ -217,9 +217,9 @@ function drawBossProj(g,a,al){
 /* --- arena props: candles and the iron portcullis --- */
 function drawArena(g,al){
   if(!ARN)return;const fy=ARN.fy*TS;
-  for(const c of ARN.candles){const x=c.x;g.fillStyle='#2a2420';g.fillRect(x-3,fy-1.4,6,1.4);g.fillStyle='#cfc6ae';g.fillRect(x-1.2,fy-9,2.4,7.6);g.fillStyle='#a89e84';g.fillRect(x-1.2,fy-9,2.4,1);
+  for(const c of ARN.candles){const x=c.x;if(x<cam.x-60||x>cam.x+VW+60)continue;g.fillStyle='#2a2420';g.fillRect(x-3,fy-1.4,6,1.4);g.fillStyle='#cfc6ae';g.fillRect(x-1.2,fy-9,2.4,7.6);g.fillStyle='#a89e84';g.fillRect(x-1.2,fy-9,2.4,1);
     if(c.lit){const fl=Math.sin((tk+al)*.3+x)*.6;flame(g,x,fy-9,2.6,6+fl,fl*.6,'#4ac070');flame(g,x,fy-9,1.4,3.6+fl*.5,fl*.4,'#d8ffe0')}}
-  if(ARN.gate>0){const x=ARN.gx*TS,top=3*TS,h=(fy-top)*ARN.gate,b=top+h;
+  if(ARN.gate>0&&ARN.gx*TS>cam.x-80&&ARN.gx*TS<cam.x+VW+80){const x=ARN.gx*TS,top=3*TS,h=(fy-top)*ARN.gate,b=top+h;
     g.fillStyle='#0c0a0a';g.fillRect(x-2,top-3,TS+4,4);
     g.save();g.beginPath();g.rect(x-4,top,TS+8,h);g.clip();
     for(let i=0;i<5;i++){const bx=x+1+i*3.4;g.fillStyle='#161412';g.fillRect(bx-.9,top,1.8,h);g.fillStyle='#4a4440';g.fillRect(bx-.9,top,.5,h)}
