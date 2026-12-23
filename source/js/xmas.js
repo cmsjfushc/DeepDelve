@@ -87,7 +87,7 @@ function xmasWin(){const p=pl;if(!p||p.state==='dead')return;p.hp=p.max;hudKey='
   setTimeout(()=>{if(!(XM&&XM.active)||mode==='dead')return;const own=new Set(p.cards);
     const done=()=>{CHESTPICK=null;hudKey='';xmasSnowJoin();setTimeout(xmasBack,2600)};
     if(CARDS.some(c=>c.r==='l'&&c.t!=='pact'&&!own.has(c.id)&&(!c.c||c.c===p.cls))){CHESTPICK={r:'l'};showCards(done);if(!picking){CHESTPICK=null;done()}else{const h=$('pick').querySelector('h2');if(h)h.textContent='Santa\'s sack'}}else done()},2200)}
-function xmasBack(){if(!(XM&&XM.active))return;mode='trans';fadeTo=1;onFaded=()=>{BOSSES[XM.depth-1]=XM.old;FLOORS[XM.depth-1]=XM.fname;XM.active=false;hudKey='';FLNEXT=XM.fl?XM.fl.s:0;try{genLevel();cardOnFloor()}finally{FLNEXT=0}try{flApply(XM.fl)}catch(e){}mode='play';fadeTo=0;toast(FLOORS[depth-1],'The sleigh drops you back where Frost found you.')}}
+function xmasBack(){if(!(XM&&XM.active))return;mode='trans';fadeTo=1;onFaded=()=>{BOSSES[XM.depth-1]=XM.old;FLOORS[XM.depth-1]=XM.fname;XM.active=false;hudKey='';flNext(XM.fl);try{genLevel();cardOnFloor()}finally{flNext()}try{flApply(XM.fl)}catch(e){}mode='play';fadeTo=0;toast(FLOORS[depth-1],'The sleigh drops you back where Frost found you.')}}
 {const _er=endRun;endRun=function(){const on=XM&&XM.active;if(on){BOSSES[XM.depth-1]=XM.old;XM.active=false}const r=_er.apply(this,arguments);if(on)FLOORS[XM.depth-1]=XM.fname;return r}}
 /* ---------- the Warrior Snowman ---------- */
 function xmasSnowJoin(){XM.snow=true;xmasSnowSpawn();toast('Frost joins you','A Warrior Snowman fights beside you for the rest of this run.')}

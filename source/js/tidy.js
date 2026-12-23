@@ -41,6 +41,9 @@ function tidyLevel(){
   for(const S of SEC)if(!S.open&&!chests.some(c=>c.wall===S))chests.push({x:S.wx*TS,y:(S.g-2)*TS,w:TS,h:2*TS,open:0,wall:S,lastHit:-99});
   /* 3. torches, banners and traps */
   torches=torches.filter(t=>{const c=Math.floor(t.x/TS);if(!rockAt(c,Math.floor(t.y/TS)))return true;if(gnd[c]>0&&!rockAt(c,gnd[c]-3)){t.y=(gnd[c]-3)*TS;return true}return false});
+  // under a low roof the flame hangs a little lower, so it isn't half inside the stone
+  for(const t of torches){const c=Math.floor(t.x/TS),r=Math.floor((t.y-10)/TS);if(rockAt(c,r))t.y=(r+1)*TS+12}
+  torches=torches.filter(t=>!rockAt(Math.floor(t.x/TS),Math.floor((t.y+10)/TS)));
   for(const b of banners){const c=Math.floor((b.x+7)/TS);b.y=(Math.max(ceil[c],0)+1)*TS}
   banners=banners.filter(b=>{for(const x of[b.x,b.x+13])for(let y=Math.floor(b.y/TS);y<=Math.floor((b.y+b.len)/TS);y++)if(rockAt(Math.floor(x/TS),y))return false;return true});
   hazards=hazards.filter(h=>{const tx=Math.floor((h.x+(h.w||0)/2)/TS);if(h.x>=ARN.l)return true;if(SEC.some(S=>tx>=S.a-1&&tx<=S.a+8)||MINI&&Math.abs(tx-MINI.a)<13)return false;const up=['blade','icicle','press'].includes(h.k),dn=['col','spur','bones','vent'].includes(h.k);
@@ -50,7 +53,8 @@ function tidyLevel(){
   /* 4. the merchant, events and weapon rack stand on real, open floor */
   const busy=(c,me)=>(MER&&me!==MER&&Math.abs(MER.a-c)<14)||(MINI&&me!==MINI&&Math.abs(MINI.a-c)<18)||EVS.some(E=>E!==me&&Math.abs(E.a-c)<12)||(RACK&&me!==RACK&&Math.abs(RACK.a-c)<8)||SEC.some(S=>c>S.a-6&&c<S.a+14)||(typeof HOL!=='undefined'&&HOL&&Math.abs(HOL.a-c)<24);
   const R0=reachMap(),okAt=(a,g,r)=>{for(let c=a-r;c<=a+r;c++)if(gnd[c]!==g||rockAt(c,g-1)||rockAt(c,g-2)||rockAt(c,g-3))return false;return!!R0.seen[(g-1)*LW+a]};
-  const seat=(o,r,off)=>{if(okAt(o.a,o.g??gnd[o.a],r))return true;for(let q=r;q>0;q--){const p=flatNear(o.a,q,18,end-6,c=>!busy(c,o)&&R0.seen[(gnd[c]-1)*LW+c]);if(p){o.a=p.a;if('g'in o)o.g=p.g;o.x=p.a*TS+off;o.y=p.g*TS;hazards=hazards.filter(h=>Math.abs(h.x-o.x)>(q+3)*TS);return true}}return false};
+  const deep=g=>!!WATER&&g>WATER.md;// ground the tide covers over your head
+  const seat=(o,r,off)=>{const here=okAt(o.a,o.g??gnd[o.a],r);if(here&&!deep(o.g??gnd[o.a]))return true;for(let q=r;q>(here?r-1:0);q--){const p=flatNear(o.a,q,18,end-6,c=>!busy(c,o)&&R0.seen[(gnd[c]-1)*LW+c]&&!(here&&deep(gnd[c])));if(p){o.a=p.a;if('g'in o)o.g=p.g;o.x=p.a*TS+off;o.y=p.g*TS;hazards=hazards.filter(h=>Math.abs(h.x-o.x)>(q+3)*TS);return true}}return here};
   if(MER&&!seat(MER,3,0))MER=null;EVS=EVS.filter(E=>seat(E,2,8));if(RACK&&gnd[RACK.a]>0)RACK.y=gnd[RACK.a]*TS;if(RACK&&!seat(RACK,1,8))RACK=null;
   /* 5. foes and chests: out of the masonry, onto the floor, somewhere you can get to */
   const R=reachMap(),open=(x,y,w,h)=>boxFree(x,y,w,h)&&!!R.seen[Math.floor((y+h-2)/TS)*LW+Math.floor((x+w/2)/TS)];

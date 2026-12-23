@@ -151,18 +151,18 @@ const far=mk(640,VH,g=>{
     g.fillStyle=col}
   g.fillRect(0,VH-72,640,72);for(let x=0;x<640;x+=11)g.fillRect(x,VH-78,6.5,6)});
 const mid=mk(384,VH,g=>{
-  const gr=g.createLinearGradient(0,30,0,VH);gr.addColorStop(0,'#0d1115');gr.addColorStop(1,'#07090c');g.fillStyle=gr;g.fillRect(0,30,384,VH);
+  const gr=g.createLinearGradient(0,30,0,VH);gr.addColorStop(0,'#161c23');gr.addColorStop(1,'#0c1015');g.fillStyle=gr;g.fillRect(0,30,384,VH);
   g.globalCompositeOperation='destination-out';
   for(let x=0;x<384;x+=128){g.beginPath();g.moveTo(x+30,VH);g.lineTo(x+30,112);g.arc(x+64,112,34,Math.PI,0);g.lineTo(x+98,VH);g.fill()}
   g.globalCompositeOperation='source-over';
   for(let x=0;x<384;x+=128){
-    g.strokeStyle='#14191e';g.lineWidth=4;g.beginPath();g.arc(x+64,112,36,Math.PI,0);g.stroke();
-    g.fillStyle='#14191e';g.fillRect(x+26,110,4.5,VH);g.fillRect(x+97.5,110,4.5,VH);
-    g.fillStyle='#0c1218';g.fillRect(x+108,30,10,VH);g.fillStyle='#101419';g.fillRect(x+108,30,2,VH);
+    g.strokeStyle='#232b34';g.lineWidth=4;g.beginPath();g.arc(x+64,112,36,Math.PI,0);g.stroke();
+    g.fillStyle='#232b34';g.fillRect(x+26,110,4.5,VH);g.fillRect(x+97.5,110,4.5,VH);
+    g.fillStyle='#141b22';g.fillRect(x+108,30,10,VH);g.fillStyle='#1c242c';g.fillRect(x+108,30,2,VH);
     for(let y=44;y<VH;y+=13){g.fillStyle='rgba(0,0,0,.25)';g.fillRect(x-12,y,22,.8);g.fillRect(x+118,y,10,.8)}
     g.strokeStyle='rgba(120,160,190,.25)';g.lineWidth=.6;g.beginPath();g.arc(x+64,112,34,Math.PI,0);g.stroke()}
-  g.fillStyle='#0d1115';g.fillRect(0,30,384,12);for(let x=0;x<384;x+=12)g.fillRect(x,22,8,8)});
-const vig=mk(VW,VH,g=>{const gr=g.createRadialGradient(VW/2,VH/2,VH*.38,VW/2,VH/2,VW*.62);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.6,'rgba(1,2,4,.22)');gr.addColorStop(1,'rgba(0,0,0,.8)');g.fillStyle=gr;g.fillRect(0,0,VW,VH)});
+  g.fillStyle='#161c23';g.fillRect(0,30,384,12);for(let x=0;x<384;x+=12)g.fillRect(x,22,8,8)});
+const vig=mk(VW,VH,g=>{const gr=g.createRadialGradient(VW/2,VH/2,VH*.38,VW/2,VH/2,VW*.62);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.6,'rgba(1,2,4,.16)');gr.addColorStop(1,'rgba(0,0,0,.62)');g.fillStyle=gr;g.fillRect(0,0,VW,VH)});
 const grain=document.createElement('canvas');grain.width=grain.height=256;{const g=grain.getContext('2d'),d=g.createImageData(256,256);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}g.putImageData(d,0,0);grain.px=d.data}
 /* gritty colour grade: drain saturation, cool the shadows, add film grain */
 /* the film look. Every blend mode here makes the graphics chip copy the whole picture first, so the fewer passes the better:

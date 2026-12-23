@@ -137,7 +137,7 @@ function render(al){
     else{g.fillStyle=q.c;g.fillRect(q.x-q.s/2,q.y-q.s/2,q.s,q.s)}}
   g.globalAlpha=1;g.globalCompositeOperation='source-over';
   // lighting
-  LX.globalCompositeOperation='source-over';LX.clearRect(0,0,VW,VH);LX.fillStyle=`rgba(4,5,8,${depth>5?bio().dark:.38})`;LX.fillRect(0,0,VW,VH);
+  LX.globalCompositeOperation='source-over';LX.clearRect(0,0,VW,VH);LX.fillStyle=`rgba(4,5,8,${bio().dark??.38})`;LX.fillRect(0,0,VW,VH);
   LX.globalCompositeOperation='destination-out';
   const hole=(x,y,rad,s)=>{if(x+rad<0||x-rad>VW||y+rad<0||y-rad>VH)return;const gr=LX.createRadialGradient(x,y,0,x,y,rad);gr.addColorStop(0,`rgba(0,0,0,${s})`);gr.addColorStop(1,'rgba(0,0,0,0)');LX.fillStyle=gr;LX.fillRect(x-rad,y-rad,rad*2,rad*2)};
   hole(px-ox,py-oy-12,132,.92);for(const q of PLAYERS)if(q!==pl&&!q.gone)hole(q.x+5-ox,q.y+q.h-oy-12,112,.86);

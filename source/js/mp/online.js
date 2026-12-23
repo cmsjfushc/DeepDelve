@@ -4,9 +4,9 @@
    hero locally so movement and attacks answer at once (prediction). When a snapshot says where the host put
    that hero, the client resets to it and replays the inputs the host hasn't seen yet (reconciliation). */
 const ONL={seq:0,hist:[],C:null,H:null,buf:[],objs:new Map(),applied:null,ack:0,replay:false,snapN:0,tlSent:null,lvlDepth:0,ended:false,sfxQ:[],cox:0,coy:0,fxq:0};
-const SYNC_ARR=['enemies','proj','coins','pickups','chests','hazards','allies','texts','EVS','plats','kproj','hproj','wproj','bolts','mbp','mbz','globs','bwarn','booms','fx2','cinders','wispOrbs','rings'];
+const SYNC_ARR=['enemies','proj','coins','pickups','chests','hazards','allies','texts','EVS','plats','kproj','hproj','wproj','bolts','mbp','mbz','globs','bwarn','booms','fx2','cinders','wispOrbs','rings','DEB'];
 const SYNC_ONE=['door','ARN','MER','RACK','MINI','vq','bi','HOL','WATER'];
-const SYNC_VAL=['mode','depth','fade','fadeTo','lb','flashW','slowT'];
+const SYNC_VAL=['mode','depth','fade','fadeTo','lb','flashW','slowT','windT','windDir'];
 const _gg={},_gs={};
 function gv(n){try{return(_gg[n]||(_gg[n]=new Function('return typeof '+n+'!=="undefined"?'+n+':undefined')))()}catch(e){return undefined}}
 function gsv(n,v){try{(_gs[n]||(_gs[n]=new Function('v',n+'=v')))(v)}catch(e){}}
