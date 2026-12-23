@@ -52,3 +52,6 @@ Object.assign(SFX,{
  dstab(){nz(.16,'bandpass',900,2400,1.4,.22);tn('triangle',500,240,.12,.05)},
  pogo(){tn('square',380,760,.07,.05);nz(.06,'highpass',2600,4000,1,.16);tn('sine',160,90,.1,.12)}
 });
+
+/* starting a run on a deep floor (a checkpoint) skipped the floor-rule notice, so a floating jump on a low-gravity floor looked like a bug; say the rule once at the start */
+{const _sr=startRun;startRun=function(){const r=_sr.apply(this,arguments);try{if(depth>1&&typeof ruleNow==='function'&&typeof RULEDESC!=='undefined'){const R=ruleNow(),F=typeof ABYF==='function'&&inAbyss()?ABYF(depth):null;if(R&&RULEDESC[R])setTimeout(()=>{if(mode==='play'&&pl)toast(F?F.n:'Floor rule',RULEDESC[R])},1800)}}catch(e){}return r}}
