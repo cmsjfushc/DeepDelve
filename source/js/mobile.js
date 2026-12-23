@@ -53,7 +53,7 @@ TB.T.addEventListener('pointerdown',e=>{e.stopImmediatePropagation();e.preventDe
   const set=(dx,dy)=>{const r=st.clientWidth*.42,l=Math.hypot(dx,dy),m=l>r?r/l:1;dx*=m;dy*=m;kn.style.transform=`translate(${dx}px,${dy}px)`;const nx=dx/r,ny=dy/r;
     held.L=nx<-.28;held.R=nx>.28;const d=ny>.62&&Math.abs(nx)<.7;if(d&&!held.D)press('D');held.D=d};
   const home=()=>{st.style.left=st.style.top='';st.classList.remove('on','float')};
-  zone.addEventListener('pointerdown',e=>{if(bi){bi.skip=1;return}e.preventDefault();if(id!==null)return;id=e.pointerId;try{zone.setPointerCapture(id)}catch(_){}
+  zone.addEventListener('pointerdown',e=>{const c=cineNow();if(c){c.skip=1;return}e.preventDefault();if(id!==null)return;id=e.pointerId;try{zone.setPointerCapture(id)}catch(_){}
     const f=TOV.getBoundingClientRect(),w=st.offsetWidth;ox=e.clientX;oy=e.clientY;
     st.style.left=(ox-f.left-w/2)+'px';st.style.top=(oy-f.top-w/2)+'px';st.classList.add('on','float');set(0,0)});
   zone.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;let dx=e.clientX-ox,dy=e.clientY-oy;
@@ -91,7 +91,7 @@ function tovLive(){if(!pl||TOV.hidden)return;const p=pl,show=(b,v)=>{if(b.hidden
 // the skill-point badge in the HUD opens the tree
 $('pts').addEventListener('click',()=>{if(onTouch()&&mode==='play'&&!paused)openTree()});
 // tap the picture to skip a boss entrance
-$('frame').addEventListener('pointerdown',e=>{if(onTouch()&&bi&&!e.target.closest('button'))bi.skip=1},true);
+$('frame').addEventListener('pointerdown',e=>{const c=onTouch()&&cineNow();if(c&&!e.target.closest('button'))c.skip=1},true);
 // Android: go full screen when a run starts from a tap (hides the browser bars). iPhones can't, and don't need to
 {const _r=startRun;startRun=function(){if(onTouch()&&SET.tfull&&document.fullscreenEnabled&&!document.fullscreenElement&&navigator.userActivation?.isActive)
     try{document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}catch(e){}
