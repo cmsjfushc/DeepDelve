@@ -75,7 +75,7 @@ while(DEEPHASTE.length<ABYSSEND)DEEPHASTE.push(6);
 /* ---------- looks: while a floor's scenery, stone, weather or music is made, it is its src floor in its own colours ---------- */
 function asSrc(f){const d=depth,F=ABYF(d);if(!inAbyss()||!F)return f();const s=F.src,kb=BIO[s],ka=DEEPAMB[s];BIO[s]=BIO[d];DEEPAMB[s]=F.amb;depth=s;try{return f()}finally{depth=d;BIO[s]=kb;DEEPAMB[s]=ka}}
 {const _bg=bgFor;bgFor=function(d){const F=d>=ABYSS0&&d<=ABYSSEND?ABYF(d):null;if(!F)return _bg(d);if(DBG&&DBG.d===d)return DBG;
-  if(DBG)for(const k of['sky','far','mid'])if(DBG[k])DBG[k].width=DBG[k].height=0;const S=DEEPBG[F.src],keep=depth;depth=F.src;
+  bgDrop(d);if(DBG)for(const k of['sky','far','mid'])if(DBG[k])DBG[k].width=DBG[k].height=0;const S=DEEPBG[F.src],keep=depth;depth=F.src;
   try{DBG={d,sky:turnCanvas(mk(VW,VH,S.sky),F.o),far:turnCanvas(mk(640,VH,S.far),F.o),mid:turnCanvas(mk(384,VH,S.mid),F.o)}}finally{depth=keep}return DBG}}
 {const _db=drawBack;drawBack=function(ox,oy){const F=inAbyss()&&ABYF(depth);if(!F)return _db(ox,oy);const b=bgFor(depth),S=DEEPBG[F.src],src=F.src;
   const lv=()=>{X.save();X.setTransform(K,0,0,K,0,0);try{asSrc(()=>S.live(turnedCtx(X,F.o),ox,RM?600:tk))}finally{X.restore()}X.globalCompositeOperation='source-over';X.globalAlpha=1};

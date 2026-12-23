@@ -8,8 +8,10 @@ const bio=()=>BIO[Math.min(depth||1,BIO.length-1)]||BIO[1];
 /* ---------- painted backdrops ---------- */
 function bricks(g,w,h,base,lo,hi,seed){g.fillStyle=base;g.fillRect(0,0,w,h);for(let y=0,r=0;y<h;y+=7,r++)for(let x=-(r%2)*7;x<w;x+=14){const v=hr(x,y,seed);g.fillStyle=`rgba(${lo},${.25+v*.35})`;g.fillRect(x+.5,y+.5,13,6);if(v>.8){g.fillStyle=`rgba(${hi},.08)`;g.fillRect(x+.5,y+.5,13,1)}}}
 const BG={2:null,3:null,4:null};
+/* only the floor you are on keeps its painted scenery (15 MB each); the others are painted again when needed */
+function bgDrop(d){for(const k in BG)if(+k!==d&&BG[k]){for(const q of['sky','far','mid'])BG[k][q].width=BG[k][q].height=0;BG[k]=null}}
 function bgFor(d){
-  if(d<=1)return{sky,far,mid};if(BG[d])return BG[d];
+  if(d<=1)return{sky,far,mid};if(BG[d])return BG[d];bgDrop(d);
   if(d===2)BG[2]={
     sky:mk(VW,VH,g=>{bricks(g,VW,VH,'#090c0a','14,20,16','120,160,130',21);
       for(let i=0;i<26;i++){const x=rf(0,VW),l=rf(30,140),gr=g.createLinearGradient(0,0,0,l);gr.addColorStop(0,'rgba(20,40,26,.5)');gr.addColorStop(1,'rgba(20,40,26,0)');g.fillStyle=gr;g.fillRect(x,0,rf(2,6),l)}

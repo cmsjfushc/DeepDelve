@@ -84,7 +84,7 @@ const DEEPBG={
    live:(g,ox,t)=>{const x=VW*.5-ox*.015%80,y=84;g.globalCompositeOperation='lighter';for(let i=0;i<14;i++){const a=i/14*6.283+t*.002,L=120+Math.sin(t*.02+i*2)*26;dPoly(g,[x+Math.cos(a-.07)*40,y+Math.sin(a-.07)*40,x+Math.cos(a)*L,y+Math.sin(a)*L,x+Math.cos(a+.07)*40,y+Math.sin(a+.07)*40],'rgba(255,170,50,.10)')}dGlow(g,x,y,120,'255,170,60',.5);g.globalCompositeOperation='source-over';g.fillStyle='#050103';g.beginPath();g.arc(x,y,42,0,6.283);g.fill();g.strokeStyle='rgba(255,226,140,.95)';g.lineWidth=1.8;g.stroke()}}
 };
 let DBG=null;// painted canvases of the floor you're on
-{const _bg=bgFor;bgFor=function(d){if(d<DEEP0)return _bg(d);if(DBG&&DBG.d===d)return DBG;if(DBG)for(const k of['sky','far','mid'])if(DBG[k])DBG[k].width=DBG[k].height=0;const S=DEEPBG[Math.min(d,RUNLEN)];DBG={d,sky:mk(VW,VH,S.sky),far:mk(640,VH,S.far),mid:mk(384,VH,S.mid)};return DBG}}
+{const _bg=bgFor;bgFor=function(d){if(d<DEEP0)return _bg(d);if(DBG&&DBG.d===d)return DBG;bgDrop(d);if(DBG)for(const k of['sky','far','mid'])if(DBG[k])DBG[k].width=DBG[k].height=0;const S=DEEPBG[Math.min(d,RUNLEN)];DBG={d,sky:mk(VW,VH,S.sky),far:mk(640,VH,S.far),mid:mk(384,VH,S.mid)};return DBG}}
 {const _db=drawBack;drawBack=function(ox,oy){if(depth<DEEP0)return _db(ox,oy);const b=bgFor(depth),S=DEEPBG[Math.min(depth,RUNLEN)],lv=()=>{X.save();X.setTransform(K,0,0,K,0,0);S.live(X,ox,RM?600:tk);X.restore();X.globalCompositeOperation='source-over';X.globalAlpha=1};
   X.setTransform(1,0,0,1,0,0);X.drawImage(b.sky,0,0);const front=depth===10||depth===13||depth===11||depth===8;if(!front)lv();drawPar(b.far,ox*.15,-oy*.08+10);if(front)lv();drawPar(b.mid,ox*.45,-oy*.25+30)}}
 
