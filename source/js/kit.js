@@ -55,7 +55,7 @@ function flameTick(p){p.vx=appr(p.vx,0,.3);
   if(!held.A||p.t>=FEEL.flameMax){p.state='normal';p.chCd=FEEL.flameCd;sfx('flameOff')}}
 /* close-range answers for the ranged heroes */
 {const _sa=startAttack;startAttack=function(i){const p=pl;
-  if(i===0&&p.onGround&&!(p.closeCd>0)&&(fam(p)==='ranger'||fam(p)==='pyro')){const e=foeInFront(p,FEEL.closeRange);if(e){p.state=fam(p)==='ranger'?'kick':'fburst';p.t=0;p.ab=0;p.hitSet=new Set();p.closeCd=FEEL.closeCd;return}}
+  if(i===0&&p.onGround&&!(p.closeCd>0)&&(fam(p)==='ranger'||fam(p)==='pyro')){aimFor(p);/* turn to the cursor first, as every other attack does */const e=foeInFront(p,FEEL.closeRange);if(e){p.state=fam(p)==='ranger'?'kick':'fburst';p.t=0;p.ab=0;p.hitSet=new Set();p.closeCd=FEEL.closeCd;return}}
   _sa(i)}}
 function kickTick(p){p.vx*=.8;
   if(p.t===4){sfx('kick');const hb={x:p.face>0?p.x+p.w-2:p.x-16,y:p.y+8,w:18,h:p.h-8};
