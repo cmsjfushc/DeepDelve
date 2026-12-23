@@ -92,16 +92,18 @@ for(const[i,k]of Object.keys(CLS).entries()){
   prev.push({k,g:cvs.getContext('2d'),pe});
 }
 buildHub();
+/* a long blade, mace or whip needs room: from the third sword on the point was cut off the picture */
+const longArm=(cls,w)=>fam({cls})==='knight'&&(w>0||cls==='tamer');
 function drawPreviews(){
   const ov=$('ov');if(ov.classList.contains('result'))return;/* no hero cards on the results screen */
   for(const p of prev){if(p.g.canvas.parentNode.hidden)continue;/* a save has one hero: the other cards are hidden */
-    const g=p.g,pe=p.pe;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,300,300);
+    const g=p.g,pe=p.pe,far=longArm(pe.cls,save.cls[pe.cls].wep);g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,300,300);
     const gr=g.createRadialGradient(150,170,10,150,170,150);gr.addColorStop(0,'rgba(255,140,70,.08)');gr.addColorStop(1,'rgba(255,160,80,0)');g.fillStyle=gr;g.fillRect(0,0,300,300);
-    g.fillStyle='rgba(0,0,0,.5)';g.beginPath();g.ellipse(150,250,44,7,0,0,6.283);g.fill();
+    g.fillStyle='rgba(0,0,0,.5)';g.beginPath();g.ellipse(far?112:150,250,far?38:44,7,0,0,6.283);g.fill();
     pe.wep=save.cls[pe.cls].wep;pe.t++;const P=heroPose(pe,0),J=rig(RIG[pe.cls],P);
     updChain(pe.cape,J.sB[0]-.6,J.sB[1]+1,-.05+Math.sin(tk*.03)*.04,.24,0);
     if(fam(pe)==='knight')updChain(pe.plume,J.head[0]-1.6,J.head[1]-4,-.12,.12,0);
-    g.setTransform(7,0,0,7,150,250);
+    far?g.setTransform(5.8,0,0,5.8,112,250):g.setTransform(7,0,0,7,150,250);
     drawHero(g,pe,P,0,0);
   }
 }

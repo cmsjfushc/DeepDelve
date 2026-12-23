@@ -20,8 +20,10 @@ BELT.push(700,1200,1800);
  const tint=(c,h)=>{if(typeof c!=='string'||c[0]!=='#')return c;const[,s,l]=hx2hsl(c);return hsl2hx(h,Math.max(.35,s),l)};
  for(const A of[SWT,BWT,OWT,typeof DWT!=='undefined'?DWT:null,typeof CWT!=='undefined'?CWT:null]){if(!A||A.length!==6)continue;const top=A[5];
    TH.forEach((t,i)=>{const o=JSON.parse(JSON.stringify(top));for(const k in o){if(Array.isArray(o[k]))o[k]=o[k].map(c=>tint(c,t.hue));else if(typeof o[k]==='string'&&o[k][0]==='#'&&k!=='wood'&&k!=='wd')o[k]=tint(o[k],t.hue)}
-     if('glow'in top||A===SWT||A===DWT)o.glow=t.glow;if('rune'in top)o.rune='rgba('+t.glow+',1)';if('edge'in top)o.edge='rgba('+t.glow+',.95)';
+     if('glow'in top||A===SWT||A===DWT||A===OWT)o.glow=t.glow;if(A===BWT){o.wd=['#7a56c0','#a82c3a','#2fa35c','#ffc83a'][i];o.tip=['#e4d4ff','#ffc0c0','#d0ffe0','#ffffff'][i];o.str='rgba('+t.glow+',1)'}if('rune'in top)o.rune='rgba('+t.glow+',1)';if('edge'in top)o.edge='rgba('+t.glow+',.95)';
      if(typeof o.len==='number')o.len+=.5*(i+1);if(typeof o.r==='number')o.r+=.15*(i+1);if(typeof o.s==='number')o.s+=.2*(i+1);A.push(o)})}}
+// ...in their own colours, not turned by a hero's colour rule: the Necromancer's last four staffs were all the same green, the Huntress's bows all white
+for(const k of['paladin','huntress','necro']){const R=RIG[k],_w=R&&R.wpn;if(_w)R.wpn=function(g,J,P){if(WT<6||!PALF||ALTD)return _w.call(this,g,J,P);const f=PALF;PALF=null;try{return _w.call(this,g,J,P)}finally{PALF=f}}}
 
 /* the five new upgrades */
 const FORGE2=[
