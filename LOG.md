@@ -9,6 +9,11 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-23 v5.4: a signature attack for each of the 34 deep bosses (live once pushed)
+- Every boss on floors 17-50 has one attack no other boss uses, with its own way to beat it (`js/bosssig.js`). It comes every third attack; its name shows over the boss, and the first time in a fight a line says how to beat it. The Bestiary tips list it too.
+- The Forgemother no longer has the same attack list as the Cantor Engine.
+- Checked by script: all 34 in both phases, a bot that follows each hint against one that stands still, pictures of all 34, and seven of them in a two-player game. Not played by hand; damage and how often they come are not tuned by play. The Hollow Twin's second phase (two echoes) still caught the bot about once per attack.
+
 ## 2026-12-23 v5.3: Necromancer chooses which boss soul to keep (live once pushed)
 - Killing a second, different boss as the Necromancer now opens a "Choose a soul" screen: take the new soul or keep the one you hold, each card showing the boss's moves. Solo only; online and duels still take the new one. `js/necro2.js`.
 

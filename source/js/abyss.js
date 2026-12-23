@@ -192,7 +192,7 @@ const ABOSS=[
  BL('stareater','THE STAR EATER','Swallowed the Sky, Still Hungry','190,170,255','d','eel',3.2,60,1.1,1.1,'erratic',['charge','blink'],['homing','sweep'],['nova'],'charge','shard',1),
  BL('saltwidow','THE SALT WIDOW','Weeps Salt, Bleeds Salt','245,245,235','r','cardinal',1.15,-40,.2,1.35,'cunning',['cleave','blink'],['pillars','fan'],['rain'],'blink','crystal'),
  BL('willking','THE WILL-O-KING','Ruler of Every False Light','255,230,120','d','archiv',1.15,-40,1.2,1.15,'proud',['blink','homing'],['beam','bounce'],['summon'],'blink','spore',1),
- BL('forgemother','THE FORGEMOTHER','She Made the Iron, and the Iron Made Her','255,110,70','d','engine',1.15,-30,1.2,1,'aggressive',['charge','slam'],['rain','pillars'],['nova'],'charge','block'),
+ BL('forgemother','THE FORGEMOTHER','She Made the Iron, and the Iron Made Her','255,110,70','d','engine',1.15,-30,1.2,1,'aggressive',['slam','cleave'],['rain','bounce'],['nova'],'charge','block'),
  BL('gardener','THE PALE GARDENER','Prunes the Living','230,240,230','r','abbot',1.2,100,.25,1.3,'patient',['cleave','pillars'],['summon','rain'],['sweep'],'pillars','root'),
  BL('thunderprince','THE THUNDER PRINCE','Heir to the Storm Marshal','255,230,140','r','storm',1.25,-170,1.2,1.1,'aggressive',['thrust','thrust'],['beam','charge'],['nova'],'thrust','bolt'),
  BL('twin','THE HOLLOW TWIN','You, Without a Heart','200,160,255','r','dking',1.2,90,1,1,'cunning',['blink','cleave'],['fan','blink'],['summon'],'blink','shard'),
