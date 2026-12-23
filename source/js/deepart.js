@@ -237,7 +237,7 @@ const DSKY={};
   root:(g,x,y,a,b,tx,ty)=>{g.fillStyle=a;g.fillRect(x,y,16,16);g.strokeStyle=b;g.lineWidth=1.2;g.beginPath();g.moveTo(x,y+4+(tx%3)*3);g.bezierCurveTo(x+5,y+2,x+10,y+12,x+16,y+6+(ty%3)*2);g.stroke()},
   plate:(g,x,y,a,b)=>{g.fillStyle=a;g.fillRect(x,y,16,16);g.fillStyle=b;g.fillRect(x,y,16,1.2);g.fillRect(x,y+14.8,16,1.2);for(const[px,py]of[[2,2.5],[13,2.5],[2,13],[13,13]]){g.beginPath();g.arc(x+px,y+py,.9,0,6.3);g.fill()}},
   ice:(g,x,y,a,b,tx,ty)=>{g.fillStyle=a;g.fillRect(x,y,16,16);g.strokeStyle=b;g.lineWidth=.6;g.beginPath();g.moveTo(x+(tx%4)*4,y);g.lineTo(x+8,y+9);g.lineTo(x+16,y+12-(ty%3)*3);g.stroke();g.fillStyle='rgba(255,255,255,.15)';g.fillRect(x+2,y+2,4,1)},
-  coral:(g,x,y,a,b,tx,ty)=>{g.fillStyle=a;g.fillRect(x,y,16,16);g.fillStyle=b;for(let k=0;k<4;k++){const h=(tx*73856093^ty*19349663^k*83492791)>>>0;g.beginPath();g.arc(x+1+h%14,y+1+(h>>8)%14,.8+(h>>16)%3*.5,0,6.3);g.fill()}},
+  coral:(g,x,y,a,b,tx,ty)=>{g.fillStyle=a;g.fillRect(x,y,16,16);g.fillStyle=b;for(let k=0;k<4;k++){const h=(tx*73856093^ty*19349663^k*83492791)>>>0;g.beginPath();g.arc(x+1+h%14,y+1+(h>>>8)%14,.8+(h>>>16)%3*.5,0,6.3);g.fill()}},
   paper:(g,x,y,a,b,tx,ty)=>{g.fillStyle=a;g.fillRect(x,y,16,16);g.fillStyle=b;for(let k=0;k<4;k++)g.fillRect(x+1,y+2+k*3.6,14-((tx+k)%3)*2,.7)},
   sand:(g,x,y,a,b,tx,ty)=>{g.fillStyle=a;g.fillRect(x,y,16,16);g.fillStyle=b;for(let k=0;k<6;k++)g.fillRect(x+((tx*11+k*5)%15),y+((ty*7+k*3)%15),1,1)},
   obsidian:(g,x,y,a,b,tx,ty)=>{g.fillStyle=a;g.fillRect(x,y,16,16);g.fillStyle=b;g.beginPath();g.moveTo(x,y+((tx*5)%12));g.lineTo(x+16,y+((ty*7)%12)+2);g.lineTo(x+16,y+((ty*7)%12)+3);g.lineTo(x,y+((tx*5)%12)+1);g.fill()},
