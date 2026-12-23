@@ -78,7 +78,7 @@ function prop(g,d,x,y,v){
   if(d===4)for(let tx=ci*CH;tx<Math.min(LW-1,ci*CH+CH);tx++){const ty=gnd[tx];if(ty<1||hr(tx,ty,seedL+60)>.18)continue;g.strokeStyle='rgba(255,120,40,.5)';g.lineWidth=.6;g.beginPath();g.moveTo(tx*TS+2,ty*TS+2);g.lineTo(tx*TS+6,ty*TS+5);g.lineTo(tx*TS+5,ty*TS+9);g.lineTo(tx*TS+10,ty*TS+12);g.stroke()}
   return c}}
 /* ---------- grade ---------- */
-{const _g=grade;grade=function(){_g();if(titleOn||introOn||!pl)return;const B=bio();X.setTransform(1,0,0,1,0,0);X.globalCompositeOperation='soft-light';X.fillStyle=B.tint;X.fillRect(0,0,cv.width,cv.height);X.globalCompositeOperation='source-over'}}
+{const _g=grade;grade=function(){if(titleOn||introOn||!pl)return _g();gradeBase();X.globalCompositeOperation='soft-light';layTile(grainTint(bio().tint));X.globalCompositeOperation='source-over'}}
 /* ---------- ambient life ---------- */
 let amb=[];
 {const _gl=genLevel;genLevel=function(){const r=_gl.apply(this,arguments);amb=[];floorCard={t:-1};return r}}
