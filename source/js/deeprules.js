@@ -35,7 +35,7 @@ function deepTrap(k,s,x){const g=gnd[x],top=(ceil[x]+1)*TS,gy=g*TS;
   if(k==='press')hazards.push({k,s:k,x:x*TS-6,w:28,y:top,gy,per:ri(160,190),ph:ri(0,159),h:0});
   if(k==='col')hazards.push({k,s,x:x*TS+8,y:gy,top,per:s==='bolt'?ri(150,190):ri(180,220),ph:ri(0,179),f:0});
   if(k==='spur')hazards.push({k,s,x:x*TS-8,w:32,y:gy,per:ri(175,215),ph:ri(0,174),h:0});
-  if(k==='blade')hazards.push({k,x:x*TS+8,y:top,len:gy-top-13,per:ri(112,135),ph:ri(0,111),amp:rf(.9,1.05),a:0,pa:0,hit:0});
+  if(k==='blade')hazards.push({k,x:x*TS+8,y:top,len:gy-top-13,per:Math.round(ri(118,145)*BLADE_SLOW)/* as slow as the Gatehouse's, or nobody can walk under it */,ph:ri(0,160),amp:rf(.9,1.05),a:0,pa:0,hit:0});
   if(k==='crumble')for(let i=x-1;i<=x+1;i++){if(gnd[i]!==g)continue;for(let y=g;y<LH;y++)tl[y*LW+i]=0;tl[(LH-2)*LW+i]=3;tl[(LH-1)*LW+i]=1;tl[g*LW+i]=5;crumb.set(g*LW+i,{tx:i,ty:g,st:0,t:0});gnd[i]=-1}}
 const trapFits=(k,x)=>flatAt(x,k==='crumble'?4:k==='blade'?3:2)&&gnd[x]-ceil[x]>=(k==='blade'?8:k==='spur'||k==='crumble'?5:6);
 {const _gh=genHazards;genHazards=function(arena){_gh(arena);if(!deepOn())return;const used=[];
