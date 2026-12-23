@@ -39,7 +39,7 @@ function layCamp(){
   const id=cEl('div','cid');id.append(cEl('h3','',c.name),cEl('p','',`Level ${r.lvl}`+(r.pts?` · ${r.pts} skill point${r.pts>1?'s':''} unspent`:'')));
   const kit=cEl('dl','ckit');
   const row=(k,v)=>{kit.append(cEl('dt','',k),cEl('dd','',v))};
-  row('Weapon',c.weps[r.wep]);row('Armour',ARM[save.armor].n);row('Flasks',String(3+save.belt));row('Special',c.special);
+  row('Weapon',c.weps[r.wep]);row('Armour',ARM[save.armor].n);row('Flasks',String(flaskMax()));row('Special',c.special);
   const hb=cEl('div','chb');const sk=find(/^Skills/),tr=find(/^Training/);
   if(sk){sk.textContent='Skills'+(r.pts?` (${r.pts})`:'');hb.append(sk)}if(tr)hb.append(tr);
   hero.append(cards,big,id,kit,hb);

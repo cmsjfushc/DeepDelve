@@ -39,8 +39,8 @@ const fLvl=id=>(save&&save.forge&&save.forge[id])||0;
   for(const f of FORGE2){const l=fLvl(f.id),max=f.p.length,d=document.createElement('div');d.className='ware f2';
     const s=document.createElement('small');s.textContent=f.t;const n=document.createElement('b');const ds=document.createElement('span');const b=document.createElement('button');b.className='go';
     if(l>=max){n.textContent=f.n(l)+', the most there is';ds.textContent='The finest there is.';b.textContent='Owned';b.disabled=true}
-    else{n.textContent=f.n(l+1)+', level '+(l+1)+' of '+max;ds.textContent=f.d+(l?' Now: '+f.n(l)+'.':'');const pr=f.p[l];b.textContent=pr+' gold';b.disabled=save.gold<pr;
-      b.onclick=()=>{if(save.gold<pr)return;save.gold-=pr;save.forge=save.forge||{};save.forge[f.id]=l+1;saveGame();sfx('level');buildHub();toast(f.t,f.n(l+1))}}
+    else{n.textContent=f.n(l+1)+', level '+(l+1)+' of '+max;ds.textContent=(save.lock?f.d.replace(' All heroes.',''):f.d)+(l?' Now: '+f.n(l)+'.':'');const pr=f.p[l];b.textContent=pr+' gold';b.disabled=save.gold<pr;
+      b.onclick=()=>{if(save.gold<pr||fLvl(f.id)!==l)return;save.gold-=pr;save.forge=save.forge||{};save.forge[f.id]=l+1;saveGame();sfx('level');buildHub();toast(f.t,f.n(l+1))}}
     d.append(s,n,ds,b);shop.append(d)}
-  const lead=document.querySelector('#ov .plead');if(lead&&!/upgrades/.test(lead.textContent))lead.textContent='Better gear for every run. Weapons are for this hero; armour, flasks and the other upgrades are shared.';
+  const lead=document.querySelector('#ov .plead');if(lead&&!/upgrades/.test(lead.textContent))lead.textContent=[...shop.querySelectorAll('button')].every(b=>b.textContent==='Owned')?'Everything in the Forge is yours. Gold still hires and trains recruits in the Barracks.':'What you buy here is yours for good, in every run.'+(save.lock?'':' Weapons are for this hero; armour, flasks and the other upgrades are shared.');
  }catch(e){}return r}}

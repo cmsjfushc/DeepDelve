@@ -51,9 +51,9 @@ function openFolk(k){const F=FOLK.find(f=>f.k===k)||FOLK[0];folkOpen=F.k;const e
   const top=document.createElement('div');top.className='folktop';const cv2=document.createElement('canvas');cv2.width=cv2.height=160;cv2.className='folkpic';drawFolk(cv2.getContext('2d'),F.k,160);
   const tx=document.createElement('div');const h=document.createElement('h2');h.textContent=F.n;const r=document.createElement('small');r.className='folkrole';r.textContent=F.role;const q=document.createElement('p');q.className='psub';q.textContent=pick(F.lines);tx.append(h,r,q);top.append(cv2,tx);
   const sh=document.createElement('p');sh.className='sgold';sh.textContent='Ember Shards: '+(save.shards||0);
-  const list=document.createElement('div');list.className='folkups';
+  if(upList(F).every(u=>u.has()))sh.textContent+='. You own everything here';const list=document.createElement('div');list.className='folkups';
   for(const u of upList(F)){const b=document.createElement('button');b.className='fup';const has=u.has(),lock=u.req&&!metaHas(u.req);
-    const n=document.createElement('b');n.textContent=u.n;const d=document.createElement('span');d.textContent=u.d;const c=document.createElement('em');c.textContent=has?'Owned':lock?'Needs the one before':u.cost+' shards';
+    const n=document.createElement('b');n.textContent=u.n;const d=document.createElement('span');d.textContent=u.d;const c=document.createElement('em');c.textContent=has?'Owned':lock?'Needs '+(upList(F).find(q=>q.id===u.req)||{n:'the one before'}).n+' first':u.cost+' shards';
     b.append(n,d,c);if(has||lock||(save.shards||0)<u.cost){b.classList.add('dim');if(has)b.classList.add('own')}
     b.onclick=()=>{if(u.has()||lock)return;if((save.shards||0)<u.cost){sfx('deny');return}save.shards-=u.cost;u.buy();saveGame();sfx('level');sfx('coin');openFolk(F.k)};list.append(b)}
   const tabs=document.createElement('div');tabs.className='folktabs';for(const G of FOLK){const t=mkBtn(G.role,'go alt'+(G.k===F.k?' sel':''),()=>openFolk(G.k));tabs.append(t)}

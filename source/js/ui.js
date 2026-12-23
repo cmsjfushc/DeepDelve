@@ -57,16 +57,16 @@ function buildHub(){
   const B=t=>{const b=document.createElement('b');b.textContent=t;return b};
   stat.append('Gold ',B(save.gold),` · ${c.name} level `,B(r.lvl),' · ',B(r.pts),r.pts===1?' skill point':' skill points');
   if(!ARM[save.armor]||!c.weps[r.wep])return;/* the first draws come before the Forge's later levels are loaded; the camp is drawn again after */
-  const nw=r.wep+1,na=save.armor+1,items=[
-    nw<c.weps.length?{t:'Weapon',n:c.weps[nw],d:`Damage ${c.dmg+WDMG[r.wep]} → ${c.dmg+WDMG[nw]}. Now: ${c.weps[r.wep]}.`,p:WPRICE[nw],buy:()=>{r.wep=nw}}:{t:'Weapon',n:c.weps[r.wep],d:'The finest weapon there is.'},
-    na<ARM.length?{t:'Armor',n:ARM[na].n,d:`Armor ${ARM[save.armor].a} → ${ARM[na].a}, +${ARM[na].hp} health. All heroes.`,p:ARM[na].c,buy:()=>{save.armor=na}}:{t:'Armor',n:ARM[save.armor].n,d:'The best armor there is.'},
-    save.belt<BELT.length?{t:'Flask belt',n:`${4+save.belt} flasks`,d:'Carry one more healing flask. All heroes.',p:BELT[save.belt],buy:()=>{save.belt++}}:{t:'Flask belt',n:`${3+save.belt} flasks`,d:'Your belt is full.'}];
+  const nw=r.wep+1,na=save.armor+1,all=save.lock?'':' All heroes.',A0=ARM[save.armor],A1=ARM[na],items=[
+    nw<c.weps.length?{t:'Weapon',n:c.weps[nw],d:`Damage ${c.dmg+WDMG[r.wep]} to ${c.dmg+WDMG[nw]}. Now: ${c.weps[r.wep]}.`,p:WPRICE[nw],buy:()=>{r.wep=nw}}:{t:'Weapon',n:c.weps[r.wep],d:'The finest weapon there is.'},
+    na<ARM.length?{t:'Armor',n:ARM[na].n,d:`Armor ${A0.a} to ${A1.a}, health +${A0.hp} to +${A1.hp}.${all}`,p:ARM[na].c,buy:()=>{save.armor=na}}:{t:'Armor',n:ARM[save.armor].n,d:'The best armor there is.'},
+    save.belt<BELT.length?{t:'Flask belt',n:`${flaskMax()+1} flasks`,d:`Carry one more healing flask.${all}`,p:BELT[save.belt],buy:()=>{save.belt++}}:{t:'Flask belt',n:`${flaskMax()} flasks`,d:'Your belt is full.'}];
   const shop=document.createElement('div');shop.className='shop';
   for(const it of items){const d=document.createElement('div');d.className='ware';
     const s=document.createElement('small');s.textContent=it.t;const n=document.createElement('b');n.textContent=it.n;const ds=document.createElement('span');ds.textContent=it.d;
     const b=document.createElement('button');b.className='go';
     if(!it.buy){b.textContent='Owned';b.disabled=true}
-    else{b.textContent=`Buy · ${it.p} gold`;b.disabled=save.gold<it.p;b.onclick=()=>{if(save.gold<it.p)return;save.gold-=it.p;it.buy();saveGame();buildHub()}}
+    else{b.textContent=`Buy · ${it.p} gold`;b.disabled=save.gold<it.p;b.onclick=()=>{if(save.gold<it.p)return;save.gold-=it.p;it.buy();saveGame();sfx('level');buildHub();toast(it.n,it.d.replace(/ Now: .*| All heroes\./,''))}}
     d.append(s,n,ds,b);shop.append(d)}
   const row=document.createElement('div');row.className='hbtns';
   const sk=document.createElement('button');sk.className='go alt';sk.textContent='Skills'+kx(kp('T'))+(r.pts?` · ${r.pts} to spend`:'');sk.onclick=openTree;
