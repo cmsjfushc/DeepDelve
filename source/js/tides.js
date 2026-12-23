@@ -6,7 +6,7 @@
    throws you up into the air and bruises you, and kills ordinary foes (the same 'col' trap as the deep floors, style
    'tide'). The deeper water floors (Weeping Stair, Drowned Stars, Coral Tomb, Mother of Tides) use them too. */
 const BREATH=180;
-Object.assign(floorCause,{drown:'Drowned in the crypt'});
+Object.assign(floorCause,{drown:'Drowned, out of breath'});
 {const _gh=genHazards;genHazards=function(arena){_gh(arena);if(!tideOn())return;
   const gs=gnd.slice(14,LW-50).filter(v=>v>0).sort((a,b)=>a-b),md=gs[gs.length>>1]||12,used=[];
   for(let t=0,c=0;t<600&&c<5;t++){const x=ri(26,arena-9);if(gnd[x]>md+1||!trapFits('col',x)||used.some(o=>Math.abs(o-x)<14))continue;used.push(x);deepTrap('col','tide',x);c++}}}
