@@ -289,4 +289,69 @@ const BA={};
     for(let i=0;i<5;i++){const a=-PI*.9+i*.5;line(g,C(a)*w*.55,S(a)*w*.55,C(a)*w*.62,S(a)*w*.62,'#ff90a0',1.4,0)}g.restore();
     for(let i=0;i<4;i++){const a=-PI*.78+i*.38,bx=C(a)*w*.52,by=S(a)*w*.52,len=w*(.35+(i%2)*.12),d=i%2?1:-1;qc(g,bx,by,bx+d*len*.2,by-len*.6,bx+d*len*.4,by-len,'#ff8a98',w*.07);qc(g,bx+d*len*.2,by-len*.5,bx+d*len*.5,by-len*.7,bx+d*len*.7,by-len*.8,'#ffb0bc',w*.05);ell(g,bx+d*len*.4,by-len,w*.04,w*.04,'#fff0e8',0,0)}
     ell(g,w*.4,h*.08,w*.2,h*.14,'#e0708a');eye(g,w*.5,h*.04,w*.06,'255,240,200');ell(g,w*.5,h*.04,w*.028,w*.028,'#1a0a10',0,0);if(k.ph)glow(g,0,0,w*.9,'255,120,150',.25);g.restore()});
+
+  /* 37 THE LIGHTLESS: a tall hole in the shape of a person, four long arms, a smooth empty head, edges that fray into the dark */
+  reg('lightless',(g,w,h,k)=>{const t=k.t,rim=TINT||'rgba(120,120,170,.8)',blk='#06050a';
+    const tend=(x0,y0,x1,y1,wd)=>{g.lineCap='round';g.strokeStyle=rim;g.lineWidth=wd+1.4;g.beginPath();g.moveTo(x0,y0);g.quadraticCurveTo((x0+x1)/2+S(t*.07+x0)*3,(y0+y1)/2,x1,y1);g.stroke();g.strokeStyle=F(blk);g.lineWidth=wd;g.stroke()};
+    for(let i=0;i<8;i++){const x=-w*.35+i*w*.1;tend(x,-h*.3,x+S(t*.06+i)*5,-1+i%2*-2,w*.07)}
+    crv(g,[-w*.3,-h*.2,-w*.22,-h*.5,-w*.2,-h*.75,w*.1+k.L*3,-h*.78,w*.24,-h*.74,w*.26,-h*.45,w*.3,-h*.2,0,-h*.12],blk,0);
+    g.strokeStyle=rim;g.lineWidth=.8;g.beginPath();g.moveTo(-w*.2,-h*.75);g.quadraticCurveTo(-w*.28,-h*.45,-w*.3,-h*.2);g.moveTo(w*.24,-h*.74);g.quadraticCurveTo(w*.27,-h*.45,w*.3,-h*.2);g.stroke();
+    const hx=w*.04+k.L*4,hy=-h*.9+S(t*.04)*1;ell(g,hx,hy,w*.13,h*.07,blk,0,0);g.strokeStyle=rim;g.lineWidth=.8;g.beginPath();g.ellipse(hx,hy,w*.13,h*.07,0,0,6.283);g.stroke();
+    if(!TINT){g.strokeStyle='rgba(90,90,130,'+(.4+.2*S(t*.1))+')';g.lineWidth=.6;g.beginPath();g.ellipse(hx,hy-h*.01,w*.24,h*.12,0,0,6.283);g.stroke()}
+    eye(g,hx+w*.06,hy,.9,'200,200,230');
+    for(let a=0;a<2;a++){const sx=w*.12,sy=-h*(.68-a*.12);let ex,ey,ex2,ey2;
+      if(k.q>0){ex=-w*.55+a*w*.15;ey=-h*(1.0-a*.2)*k.q-h*.2*(1-k.q);ex=lerp(sx+w*.1,ex,k.q);ey=lerp(-h*.25,-h*(1.02-a*.25),k.q)}
+      else if(k.x>0){ex=w*(.7+k.x*.55);ey=-h*(.58-a*.14)}
+      else{ex=sx+w*.18+S(t*.05+a)*3;ey=-h*(.22-a*.0)+S(t*.04+a)*2}
+      tend(sx,sy,ex,ey,w*.075);for(let f=0;f<3;f++)tend(ex,ey,ex+(f-1)*3+(k.x>0?4:0),ey+5+f%2*2,1.1)}
+    for(let a=0;a<2;a++){const sx=-w*.14,sy=-h*(.68-a*.12);tend(sx,sy,-w*.4+a*w*.1+S(t*.05+a)*3,-h*(.2+a*.1)+S(t*.06)*2,w*.07)}});
+
+  /* 38 THE TIMEKEEPER: a giant pocket watch on stubby brass legs, its minute hand a sword, a chain trailing from the crown */
+  reg('timekeeper',(g,w,h,k)=>{const t=k.t,R=h*.46,cy=-h*.56,wk=k.mv?S(t*.3)*2:0;
+    for(const s2 of[-1,1]){line(g,s2*w*.16,cy+R*.7,s2*w*.18+s2*wk,-1,'#8a6a2a',w*.09);ell(g,s2*w*.18+s2*wk,-1,w*.07,h*.025,'#4a3a14')}
+    for(const[gx,gy,gr,gd]of[[-w*.38,cy+R*.3,R*.55,1],[w*.38,cy+R*.45,R*.45,-1]]){g.save();g.translate(gx,gy);g.rotate(t*.04*gd*(1+k.q*2));g.fillStyle=F('#5a4a24');g.beginPath();for(let i=0;i<16;i++){const a=i/16*6.283,r2=i%2?gr:gr*.8;g.lineTo(C(a)*r2,S(a)*r2)}g.closePath();g.fill();g.lineWidth=.7;g.strokeStyle=OUT;g.stroke();ell(g,0,0,gr*.3,gr*.3,'#2a2010',0,0);g.restore()}
+    qc(g,-w*.05,cy-R,-w*.3,cy-R-h*.2+S(t*.06)*3,-w*.55,cy-R*.4,'#8a6a2a',1.2);ell(g,0,cy-R-2,w*.06,w*.05,'#c8a850');g.strokeStyle=F('#c8a850');g.lineWidth=1.3;g.beginPath();g.arc(0,cy-R-w*.09,w*.06,0,6.283);g.stroke();
+    ell(g,0,cy,R,R,'#c8a850');ell(g,0,cy,R*.86,R*.86,'#dcd4b8');ell(g,0,cy,R*.86,R*.86,'#c0b898',0,0);g.strokeStyle=F('#6a5a2a');g.lineWidth=.8;
+    for(let i=0;i<12;i++){const a=i*.5236;g.beginPath();g.moveTo(C(a)*R*.68,cy+S(a)*R*.68);g.lineTo(C(a)*R*.8,cy+S(a)*R*.8);g.stroke()}
+    eye(g,-R*.3,cy-R*.2,R*.1,'140,190,255');eye(g,R*.3,cy-R*.2,R*.1,'140,190,255');
+    if(k.ph){g.strokeStyle=F('#2a2a30');g.lineWidth=.7;g.beginPath();g.moveTo(-R*.5,cy-R*.6);g.lineTo(-R*.1,cy-R*.1);g.lineTo(-R*.2,cy+R*.3);g.lineTo(R*.3,cy+R*.6);g.stroke()}
+    const hr=t*.012+k.q*(-1.4)+k.x*0;line(g,0,cy,C(hr)*R*.5,cy+S(hr)*R*.5,'#2a2020',R*.12);
+    const ma=k.q>0?-PI*.75-k.q*.9:k.x>0?.1+(1-k.x)*-1.4:-PI*.5+t*.05%6.283*0+(Math.floor(t/20)%12)*.5236*0-1.0+S(t*.06)*.04,ml=R*(.85+k.x*.7+k.q*.2);
+    g.save();g.translate(0,cy);g.rotate(ma);poly(g,[-1.4,0,1.4,0,1,ml*.88,0,ml*1.05],'#2a2020',1);if(k.x>0||k.q>0)glow(g,0,ml*.7,R*.6,'160,200,255',.5*Math.max(k.x,k.q));g.restore();ell(g,0,cy,R*.1,R*.1,'#c8a850',0,0);
+    line(g,0,cy+R,S(t*.08)*4,cy+R+h*.07,'#8a6a2a',1,0);ell(g,S(t*.08)*4,cy+R+h*.09,w*.04,w*.04,'#c8a850')});
+
+  /* 39 THE RED HERALD: a gaunt crier in a plumed cap and red tabard with a trumpet longer than his arm and a torn banner behind */
+  reg('redherald',(g,w,h,k)=>{const t=k.t,wk=k.mv?S(t*.3)*2:0,lx=k.L*3;
+    line(g,-w*.4,0,-w*.4,-h*.95,'#3a2a1a',1.6);crv(g,[-w*.4,-h*.95,-w*.9,-h*.9+S(t*.1)*2,-w*1.2,-h*.82+S(t*.1+1)*3,-w*.95,-h*.72,-w*1.1,-h*.62+S(t*.12)*2,-w*.4,-h*.6],'#a81818');line(g,-w*.4,-h*.78,-w*1.0,-h*.8+S(t*.1)*2,'#e8c050',.8,0);
+    for(const s2 of[-1,1]){line(g,s2*w*.1,0,s2*w*.1+s2*wk,-h*.4,s2>0?'#a81818':'#e8c050',w*.1)}
+    crv(g,[-w*.22,-h*.34,-w*.2,-h*.6,-w*.1+lx,-h*.72,w*.14+lx,-h*.72,w*.24,-h*.6,w*.24,-h*.34,0,-h*.28],'#c02020');poly(g,[-w*.08,-h*.34,w*.08,-h*.34,w*.08,-h*.66,-w*.08,-h*.66],'#e8c050',0);
+    const hx=w*.03+lx,hy=-h*.8;ell(g,hx,hy,w*.14,h*.065,'#e8d0b0');poly(g,[hx+w*.04,hy+h*.02,hx+w*.2,hy+h*.04,hx+w*.04,hy+h*.06],'#e8d0b0',0);eye(g,hx+w*.08,hy-1,1,'255,90,90');
+    poly(g,[hx-w*.2,hy-h*.04,hx+w*.18,hy-h*.04,hx+w*.1,hy-h*.14,hx-w*.12,hy-h*.12],'#8a1010');qc(g,hx-w*.1,hy-h*.12,hx-w*.5,hy-h*.3+S(t*.1)*2,hx-w*.6,hy-h*.1,'#e8c050',1.6);
+    const ta=k.q>0?-.7-k.q*.4:k.x>0?.4:.9+S(t*.05)*.04;g.save();g.translate(w*.16+lx,-h*.56);g.rotate(0);
+    let mx,my,bx,by;if(k.q>0){mx=w*.12;my=-h*.22;bx=w*.7;by=-h*(.5+k.q*.25)}else if(k.x>0){mx=w*.4;my=-h*.02;bx=w*(1.1+k.x*.3);by=-h*.0}else{mx=w*.3;my=h*.02;bx=w*.5;by=h*.3+S(t*.05)*2}
+    line(g,0,0,mx,my,'#c02020',w*.1);const ang=Math.atan2(by-my,bx-mx),L=Math.hypot(bx-mx,by-my);g.save();g.translate(mx,my);g.rotate(ang);line(g,0,0,L*.8,0,'#e8c040',1.6);poly(g,[L*.7,-1,L*1.05,-w*.22,L*1.05,w*.22,L*.7,1],'#f0d060');ell(g,L*1.04,0,2,w*.22,'#3a2a0a',0,0);
+    if(k.x>0&&!TINT){g.strokeStyle='rgba(255,200,120,'+k.x+')';g.lineWidth=1.3;for(let i=0;i<3;i++){g.beginPath();g.arc(L*1.05,0,(1-k.x)*34+i*8,-.7,.7);g.stroke()}}g.restore();g.restore()});
+
+  /* 40 THE SCRIBE OF ENDINGS: a hooded shape behind a great floating book, a long quill in its hand and loose pages in orbit */
+  reg('scribe',(g,w,h,k)=>{const t=k.t,cy=-h*.5+S(t*.06)*3;g.save();g.translate(0,cy);
+    for(let i=0;i<4;i++){const x0=(i-1.5)*w*.2;qc(g,x0,h*.1,x0+S(t*.08+i)*5,h*.3,x0*1.4+S(t*.1+i*2)*6,h*.5,'#1a2a20',w*.2)}
+    crv(g,[-w*.3,h*.15,-w*.25,-h*.2,-w*.12,-h*.4,w*.14+k.L*2,-h*.4,w*.28,-h*.2,w*.3,h*.15,0,h*.28],'#1e3a2a');
+    const hx=w*.04+k.L*2,hy=-h*.42;ell(g,hx,hy,w*.2,h*.1,'#14281c');ell(g,hx+w*.06,hy,w*.12,h*.07,'#050a07',0,0);eye(g,hx+w*.1,hy,1.2,'150,255,170');eye(g,hx+w*.02,hy,1.2,'150,255,170');
+    const open=.5+S(t*.1)*.08+k.q*.5+k.x*.2;g.save();g.translate(w*.32,-h*.02);g.rotate(-.1);
+    for(const s2 of[-1,1]){g.save();g.rotate(s2*open*.55);crv(g,[0,0,s2*w*.5,-h*.16,s2*w*.62,h*.14,0,h*.2],'#e8dcc0');for(let i=0;i<4;i++)line(g,s2*w*.08,-h*.02+i*h*.05,s2*w*.5,-h*.02+i*h*.045,'#8a7a5a',.6,0);g.restore()}
+    ell(g,0,h*.04,w*.05,h*.2,'#2a4a30',0,1);if(k.q>0||k.x>0)glow(g,0,0,w*.7,'150,255,170',.4);g.restore();
+    const qa=k.q>0?-1.4*k.q:k.x>0?1.2:.35+S(t*.05)*.1;g.save();g.translate(w*.3,h*.0);g.rotate(qa);line(g,0,0,0,h*.15,'#1e3a2a',w*.14);
+    g.translate(0,-h*.05);line(g,0,h*.15,0,-h*.55,'#f0ecd8',1.4);for(let i=0;i<7;i++){const y=-h*.5+i*h*.08;poly(g,[0,y,-w*.2,y+h*.1,0,y+h*.06],'#d8e8d0',0);poly(g,[0,y,w*.12,y+h*.09,0,y+h*.06],'#c0d8c0',0)}poly(g,[-1,h*.15,1,h*.15,0,h*.24],'#0a0a0a');g.restore();
+    for(let i=0;i<5;i++){const a=t*.035+i*1.256,px=C(a)*w*.95,py=S(a)*h*.3+(i%2)*h*.1;g.save();g.translate(px,py);g.rotate(a*2+i);poly(g,[-3,-4,3,-4,3,4,-3,4],'#e8dcc0');line(g,-2,-1.5,2,-1.5,'#8a7a5a',.5,0);g.restore()}
+    if(k.ph)glow(g,0,0,w*1.1,'150,255,170',.15);g.restore()});
+
+  /* 41 THE GREAT WORM: a vast banded sand-worm arching out of nowhere, a round mouth of turning teeth */
+  reg('greatworm',(g,w,h,k)=>{const t=k.t,cy=-h*.5,N=14,rise=-k.q*h*.4+k.x*0,lunge=k.x*w*.12-k.q*w*.1;
+    const P=[];for(let i=0;i<=N;i++){const u=i/N,x=w*.33-u*w*.95+lunge*(1-u),y=cy+S(u*PI*2.2+t*.06-i*.0)*h*.3*(u>.05?1:0)+rise*(1-u)*1.1+u*h*.05;P.push([x,y,h*.43*(1-u*.58)])}
+    for(let i=N;i>=1;i--){const[x,y,r]=P[i],c=i%2?'#c8a878':'#b49462';ell(g,x,y,r*.85,r,c);ell(g,x-r*.15,y+r*.35,r*.6,r*.5,'#dcc496',0,0);g.strokeStyle=F('#6a4a2a');g.lineWidth=.8;g.beginPath();g.arc(x,y,r*.95,PI*.7,PI*1.3);g.stroke()}
+    const[hx,hy,hr]=P[0],op=.4+S(t*.08)*.1+k.q*.5;ell(g,hx,hy,hr,hr,'#c8a878');ell(g,hx+hr*.25,hy,hr*.7,hr*.95*Math.min(1,.55+op*.7),'#1a0a08');
+    g.save();g.translate(hx+hr*.25,hy);const tr=hr*.95*Math.min(1,.55+op*.7);for(let i=0;i<10;i++){const a=i*.628+t*.03;poly(g,[C(a)*hr*.7,S(a)*tr,C(a)*hr*.3,S(a)*tr*.4,C(a+.3)*hr*.7,S(a+.3)*tr],'#f0e4c8',0)}
+    for(let i=0;i<6;i++){const a=i*1.047-t*.04;poly(g,[C(a)*hr*.4,S(a)*tr*.5,C(a)*hr*.15,S(a)*tr*.18,C(a+.4)*hr*.4,S(a+.4)*tr*.5],'#e0d0b0',0)}g.restore();
+    eye(g,hx-hr*.2,hy-hr*.75,1.4,'255,220,150');if(k.x>0&&!TINT){for(let i=0;i<6;i++){ell(g,hx-hr*.8-i*5,hy+hr+S(i)*2,1.4+i*.2,1.1,'rgba(200,170,120,'+(.6-i*.08)+')',0,0)}}
+    if(k.ph)glow(g,hx,hy,hr*2.5,'255,200,120',.2)});
 }
