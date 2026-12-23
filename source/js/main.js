@@ -7,8 +7,7 @@ function tick(){
   if(pressed.has('M'))toggleMute();
   tk++;
   if(pressed.has('P')&&treeOpen){closeTree();pressed.delete('P')}
-  if(atCamp()&&!treeOpen){for(const[i,k]of['c1','c2','c3','c4','c5','c6','c7','c8','c9'].entries())if(pressed.has(k)){selCls=Object.keys(CLS)[i];buildHub()}if(choosing&&(pressed.has('L')||pressed.has('R'))){const H=Object.keys(CLS);selCls=H[(H.indexOf(selCls)+(pressed.has('R')?1:H.length-1))%H.length];buildHub()}
-    if(pressed.has('En')){pressed.clear();startRun(selCls,(save.cp&&save.cp[selCls])||1);return}}
+  if(atCamp()&&!treeOpen){for(const[i,k]of['c1','c2','c3','c4','c5','c6','c7','c8','c9'].entries())if(pressed.has(k)){selCls=Object.keys(CLS)[i];buildHub()}if(pressed.has('En')){pressed.clear();startRun(selCls,(save.cp&&save.cp[selCls])||1);return}}
   if(pressed.has('T')&&!paused&&(mode==='play'||atCamp())){treeOpen?closeTree():openTree()}
   if(pressed.has('P')){if(treeOpen)closeTree();else if(mode==='play')setPaused(!paused)}
   if(paused||treeOpen){pressed.clear();return}

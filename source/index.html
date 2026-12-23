@@ -379,6 +379,9 @@ button.tbtn:disabled{color:#5e584f;cursor:default}
   #title button.tbtn{font-size:24px;line-height:1.45}
   #title .tsub{width:auto;max-width:100%;margin-top:12px}#title .tsub button.tbtn{font-size:18px;padding:2px 10px}
   #title .tver{position:static;text-align:center;margin-top:12px}}
+/* phones held sideways: the whole picture fits the screen, so the logo, the menu and the story text can all be seen */
+@media(max-height:500px) and (orientation:landscape) and (pointer:coarse){body:not(.mplay) header{display:none}.wrap{padding-top:4px;max-width:calc((100vh - 8px)*16/9 + 32px);max-width:calc((100dvh - 8px)*16/9 + 32px)}
+  #title{padding-bottom:4px}#title .tmenu:not(.tcred){margin-top:0;grid-template-columns:auto auto;column-gap:20px}#title .tmenu:not(.tcred)>button:first-child,#title .tnote,#title .tsub{grid-column:1/-1}#title .tnote{margin:-6px 0 0}#title .tsub{margin-top:0}#title .tsub button.tbtn{font-size:15px;padding:0 9px}}
 #lorep{position:absolute;left:50%;bottom:8%;transform:translate(-50%,20px);width:min(440px,80%);padding:12px 16px 10px;background:#d6c7a2;color:#2a1e10;border:1px solid #6a5030;box-shadow:0 14px 30px #000;border-radius:1px;opacity:0;pointer-events:none;transition:opacity .4s,transform .4s;z-index:6;font-family:Georgia,serif}
 #lorep.on{opacity:1;transform:translate(-50%,0)}#lorep b{display:block;font:400 22px/1 var(--disp);color:#4a2a10;margin-bottom:4px}#lorep p{margin:0 0 6px;font-size:15px;line-height:1.4;font-style:italic}#lorep small{font:500 12px var(--ui);color:#6a5030}
 /* ---------- touch ---------- */

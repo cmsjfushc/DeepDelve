@@ -155,6 +155,7 @@ $('ov').hidden=true;buildTitle();
     if(pressed.has('P')&&titleSub){titleSub='';buildTitle()}
     if(pressed.has('M'))toggleMute();
     pressed.clear();return}
+  if(choosing&&atCamp()&&!treeOpen&&!setOpen&&!achOpen&&(pressed.has('L')||pressed.has('R'))){const H=Object.keys(CLS);selCls=H[(H.indexOf(selCls)+(pressed.has('R')?1:H.length-1))%H.length];buildHub()}
   if(atCamp()&&!treeOpen&&!setOpen&&!achOpen&&pressed.has('P')){pressed.delete('P');showTitle();return}
   return _t()}}
 {const _pm=padMenu;padMenu=function(){if(setOpen||achOpen)return _pm();if(introOn)return null;if(titleOn)return $('title');return _pm()}}
