@@ -132,7 +132,7 @@ function keepBoons(){if(!pl||!save||daily||(typeof duelOn==='function'&&duelOn()
 {const _cf=cardOnFloor;cardOnFloor=function(){keepBoons();return _cf.apply(this,arguments)}}
 {const _er=endRun;endRun=function(won){keepBoons();return _er.apply(this,arguments)}}
 {const _sr=startRun;startRun=function(cls,fl,dly){const r=_sr.apply(this,arguments);
-  if(!pl||dly||(typeof duelOn==='function'&&duelOn())||(typeof training!=='undefined'&&training))return r;
+  if(!pl||dly||RUNCONT||(typeof duelOn==='function'&&duelOn())||(typeof training!=='undefined'&&training))return r;
   const L=((save.keep&&save.keep[pl.cls])||[]).filter(id=>CARD[id]&&!pl.cards.includes(id)).slice(-BOONSTART);// room is left under the cap for new finds
   if(L.length){for(const id of L){pl.cards.push(id);CARD[id].once?.(pl)}restat();pl.hp=pl.max;
     setTimeout(()=>toast(L.length+' boon'+(L.length>1?'s':'')+' kept','They came with you from your last runs'),900)}

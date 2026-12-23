@@ -132,7 +132,7 @@ function buildTitle(){
   const dd=typeof dailyDone==='function'&&dailyDone();
   const items=[
     [fresh?'Begin a new save':'Continue',()=>leaveTitle(goCamp)],
-    ['New Run',()=>leaveTitle(()=>{goCamp();startRun(selCls,1)}),fresh],
+    ['New Run',()=>leaveTitle(()=>{goCamp();newRun(selCls,1)}),fresh],
     [dd?'Daily Run · done today':'Daily Run',()=>leaveTitle(()=>{goCamp();startDaily()}),fresh||dd],
     ['Settings',openSettings],['Achievements',openAch],['Prologue',()=>playIntro(showTitle)],['Credits',()=>{titleSub='credits';buildTitle()}]];
   for(const[t,f,dis]of items){const b=mkBtn(t,'tbtn',f);b.disabled=!!dis;box.append(b)}

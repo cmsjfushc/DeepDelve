@@ -70,11 +70,11 @@ function buildHub(){
   const row=document.createElement('div');row.className='hbtns';
   const sk=document.createElement('button');sk.className='go alt';sk.textContent='Skills'+kx(kp('T'))+(r.pts?` · ${r.pts} to spend`:'');sk.onclick=openTree;
   const cp=(save.cp&&save.cp[selCls])||1;
-  const go=document.createElement('button');go.className='go descend';go.textContent=cp>1?`Descend to floor ${cp}${kx(kp(inputMode==='pad'?'P':'En'))}`:`Descend as ${c.name}${kx(kp(inputMode==='pad'?'P':'En'))}`;go.onclick=()=>startRun(selCls,cp);
+  const go=document.createElement('button');go.className='go descend';go.textContent=cp>1?`Descend to floor ${cp}${kx(kp(inputMode==='pad'?'P':'En'))}`:`Descend as ${c.name}${kx(kp(inputMode==='pad'?'P':'En'))}`;go.onclick=()=>newRun(selCls,cp);
   const dr=document.createElement('div');dr.className='diffs';const di=save.diff??1;
   DIFFS.forEach((D,i)=>{const b=document.createElement('button');b.className='dbtn'+(i===di?' sel':'');const n=document.createElement('b');n.textContent=D.n;const sm=document.createElement('small');sm.textContent=`Gold ×${D.gold}`;b.append(n,sm);b.title=D.d;b.setAttribute('aria-label',D.n+'. '+D.d);b.onclick=()=>{save.diff=i;saveGame();buildHub()};dr.append(b)});
   const dd=document.createElement('p');dd.className='ddesc';dd.textContent=DIFFS[di].d;
-  row.append(sk,mkBtn('Achievements '+ACH.filter(a=>save.ach[a.id]).length+'/'+ACH.length,'go alt',openAch),mkBtn('Settings','go alt',openSettings),mkBtn('Save','go alt',openSaves));if(cp>1){const f1=document.createElement('button');f1.className='go alt';f1.textContent='Start from floor 1';f1.onclick=()=>startRun(selCls,1);row.append(f1)}row.append(go);const top=document.createElement('div');top.className='htop';top.append(stat,dr);h.replaceChildren(top,shop,row,dailyPanel());
+  row.append(sk,mkBtn('Achievements '+ACH.filter(a=>save.ach[a.id]).length+'/'+ACH.length,'go alt',openAch),mkBtn('Settings','go alt',openSettings),mkBtn('Save','go alt',openSaves));if(cp>1){const f1=document.createElement('button');f1.className='go alt';f1.textContent='Start from floor 1';f1.onclick=()=>newRun(selCls,1);row.append(f1)}row.append(go);const top=document.createElement('div');top.className='htop';top.append(stat,dr);h.replaceChildren(top,shop,row,dailyPanel());
 }
 $('tree').addEventListener('pointerdown',e=>{if(e.target.id==='tree')closeTree()});
 
