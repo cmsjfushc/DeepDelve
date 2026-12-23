@@ -13,9 +13,10 @@ Object.assign(CLS.rogue,{hp:100,dmg:8});
    (they used to run on to floor 50, where a mage felt 2% of a blow and the Caveman 167%) */
 const TOUGH={knight:()=>1,ranger:d=>.74-.015*d,pyro:d=>.74-.016*d,rogue:d=>.88,cave:d=>1+.015*d};
 {const _h=hurtPlayer;hurtPlayer=function(d,fromX,trap){if(pl&&typeof d==='number'&&TOUGH[pl.cls])d=Math.max(1,Math.round(d*TOUGH[pl.cls](Math.min(10,deepN()))));return _h(d,fromX,trap)}}
-/* ...and how much of a ranged hero's damage bosses take */
-Object.defineProperty(FEEL,'bossRangedRanger',{get:()=>1.35+.01*deepN()});
-Object.defineProperty(FEEL,'bossRanged',{get:()=>1.3+.035*deepN()});
+/* ...and how much of a ranged hero's damage bosses take. Measured: the Huntress (her mark) and the Necromancer (his servants)
+   beat bosses about twice as fast as the others, so theirs is lower */
+Object.defineProperty(FEEL,'bossRangedRanger',{get:()=>1.35+.01*Math.min(10,deepN())-(pl&&pl.cls==='huntress'?.15:0)});
+Object.defineProperty(FEEL,'bossRanged',{get:()=>1.3+.035*(pl&&pl.cls==='necro'?Math.min(10,deepN()):deepN())});
 /* ---------- bosses ---------- */
 const BOSSUP={hp:[1.15,1.12,1.25,1.2,1.25,1.2,1.2,1.2,1.2,1.2,1.2,1.2,1.2,1.2,1.25],dmg:[1.12,1.05,1.2,1.15,1.2,1.15,1.15,1.15,1.15,1.15,1.15,1.15,1.15,1.15,1.15]};
 FEEL.bossHpX=FEEL.bossHpX.map((v,i)=>v*(BOSSUP.hp[i]||1));
