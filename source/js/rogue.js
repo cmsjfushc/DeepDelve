@@ -50,7 +50,7 @@ function rogueAttack(p,dir){
   const s=p.st,seq=rogueCombo(p),sw=curRSW(p),end=sw.w+sw.a+sw.r;if(sw.spin&&p.t>=sw.w&&(p.t-sw.w)%4===0)p.hitSet.clear();
   if(p.t<sw.w)p.vx*=.6;
   else if(p.t<sw.w+sw.a){
-    if(p.t===sw.w){sfx(sw.big?'swingBig':'stab');p.vx=p.onGround?p.face*sw.lunge:p.vx*.6;if(!p.onGround&&p.vy>0)p.vy=-.6;
+    if(p.t===sw.w){sfx(sw.big?'swingBig':'stab');p.vx=p.onGround?p.face*sw.lunge:p.vx*.6;
       const aa=p.aimA||0;burst(p.x+5+p.face*12,p.y+10+Math.sin(aa)*8,'#d8dde6',sw.big?6:3,{sp:2.6,g:0,up:0,glow:1,life:8,streak:1})}
     const aa=p.aimA||0,reach=sw.reach+p.wep*.6,rw=reach*(1-.3*Math.abs(Math.sin(aa)));
     const hb={x:p.face>0?p.x+p.w-4:p.x-rw+4,y:p.y-4+Math.sin(aa)*reach*.7,w:rw,h:p.h+6};

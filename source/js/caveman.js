@@ -27,7 +27,7 @@ function caveAttack(p){
   if(p.t<sw.w)p.vx*=.6;
   else if(p.t<sw.w+sw.a){
     const x=p.x+5+p.face*22,y=p.y+p.h;
-    if(p.t===sw.w){sfx(sw.big?'smash':'clubSw');p.vx=p.onGround?p.face*sw.lunge:p.vx*.6;if(!p.onGround&&p.vy>0)p.vy=-.8;
+    if(p.t===sw.w){sfx(sw.big?'smash':'clubSw');p.vx=p.onGround?p.face*sw.lunge:p.vx*.6;
       if(sw.big&&p.onGround){doShake(5);burst(x,y,'#8a8278',18,{sp:2.8,up:1.1,life:24});rings.push({x,y:y-2,r:22,t:2,c:'220,200,170'});
         if(p.st.quake)caveQuake(p)}}
     const reach=sw.reach+p.wep,aa=p.aimA||0,rw=reach*(1-.3*Math.abs(Math.sin(aa)));

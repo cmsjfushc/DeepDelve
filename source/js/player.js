@@ -60,7 +60,7 @@ function updatePlayer(){
   if(p.state==='smoke'){p.vx*=.8;rogueSpecial(p)}
   if(p.state==='spin'){const dur=s.cyclone?60:40;if(dir){p.face=dir;p.vx=appr(p.vx,dir*s.spd*.75,.3)}else p.vx*=.85;
     if(p.t%12===1)sfx('swing');
-    if(p.t%8===1){const R=34;let hit=0;for(const e of enemies)if(!e.dead){const dx=e.x+e.w/2-(p.x+5),dy=e.y+e.h/2-(p.y+13);if(Math.hypot(dx,dy)<R+e.w/2){damageEnemy(e,Math.round(baseDmg()*.75*s.spDmg),Math.sign(dx)||1,1.6,{small:1});hit=1}}if(hit)doShake(2)}
+    if(p.t%8===1){const R=34;let hit=0;for(const c of chests)if(!c.open&&Math.hypot(c.x+c.w/2-(p.x+5),c.y+c.h/2-(p.y+13))<R+c.w/2)openChest(c);for(const e of enemies)if(!e.dead){const dx=e.x+e.w/2-(p.x+5),dy=e.y+e.h/2-(p.y+13);if(Math.hypot(dx,dy)<R+e.w/2){damageEnemy(e,Math.round(baseDmg()*.75*s.spDmg),Math.sign(dx)||1,1.6,{small:1});hit=1}}if(hit)doShake(2)}
     if(s.cyclone)for(const e of enemies)if(!e.dead&&(ET[e.k].res||0)<1){const dx=p.x+5-(e.x+e.w/2);if(Math.abs(dx)<90&&Math.abs(dx)>14)e.vx+=Math.sign(dx)*.22}
     if(p.t%4===0)burst(p.x+5,p.y+14,'#e8eef5',3,{sp:2.6,g:0,up:0,glow:1,life:10,streak:1});
     if(p.t>=dur)p.state='normal'}
@@ -93,7 +93,7 @@ function updatePlayer(){
   let g=p.vy<0?(held.J?FEEL.gUpHeld:FEEL.gUp):FEEL.gDown;if(p.state==='roll'&&p.airRoll)g*=FEEL.airRollGrav;
   if(Math.abs(p.vy)<.9&&held.J)g*=FEEL.apexHang;
   p.vy=Math.min(p.vy+g,FEEL.fallMax);
-  if((p.state==='atk'||p.state==='volley'||p.state==='nova')&&!p.onGround)p.vy=Math.min(p.vy,FEEL.airAtkFall);
+  
   const fallV=p.vy,wasG=p.onGround;
   moveEnt(p);
   if(!wasG&&p.onGround&&p.state==='atk'&&p.atkAir){p.state='normal';p.land=Math.max(p.land,4)}
@@ -145,7 +145,7 @@ function attackTick(p,dir){
     const sw=KSW[p.ci],end=sw.w+sw.a+sw.r;
     if(p.t<sw.w)p.vx*=.6;
     else if(p.t<sw.w+sw.a){
-      if(p.t===sw.w){sfx(sw.big?'swingBig':'swing');burst(p.x+5+p.face*6,p.y+p.h,'#6b6478',3,{sp:.8,up:.2,g:.02,life:14});p.vx=p.onGround?p.face*sw.lunge:p.vx*.5;if(!p.onGround&&p.vy>0)p.vy=-.8}
+      if(p.t===sw.w){sfx(sw.big?'swingBig':'swing');burst(p.x+5+p.face*6,p.y+p.h,'#6b6478',3,{sp:.8,up:.2,g:.02,life:14});p.vx=p.onGround?p.face*sw.lunge:p.vx*.5}
       const reach=sw.reach+(sw.big&&s.cleave?10:0)+p.wep,aa=p.aimA||0,rw=reach*(1-.3*Math.abs(Math.sin(aa)));
       const hb={x:p.face>0?p.x+p.w-4:p.x-rw+4,y:p.y-8-(sw.air?8:0)+Math.sin(aa)*reach*.7,w:rw,h:p.h+12+(sw.air?16:0)};
       for(const e of enemies)if(!e.dead&&!p.hitSet.has(e.id)&&ov(hb,e)){p.hitSet.add(e.id);const cr=Math.random()<s.crit||p.rip>0;if(p.rip>0){p.rip=0;num(e.x+e.w/2,e.y-12,'Riposte','#ffd890',1)}
@@ -179,7 +179,7 @@ function attackTick(p,dir){
     if(p.t<=FEEL.pyroCast){const ma=aimFor(p);p.aimA=ma!==null?ma:p.onGround?lerp(p.aimA||0,autoAim(p,260),.35):FEEL.pyroAirAim}
     if(p.t===FEEL.pyroCast&&!p.onGround&&(p.airHops||0)<2){p.vy=Math.min(p.vy,-FEEL.pyroAirHop);p.airHops=(p.airHops||0)+1}
     if(p.t===FEEL.pyroCast&&(p.alt==='frost'||p.alt==='storm')){const cr=Math.random()<s.crit;altCast(p,p.aimA,cr);burst(p.x+5+p.face*12,p.y+8,p.alt==='frost'?'#bfe8ff':'#c8b8ff',8,{sp:1.4,glow:1,life:12,g:0})}
-    else if(p.t===FEEL.pyroCast){sfx('cast');const cr=Math.random()<s.crit,a=p.aimA;proj.push({k:'bolt',own:1,x:p.x+5+p.face*10,y:p.y+8,w:7,h:7,vx:Math.cos(a)*4.6*p.face,vy:Math.sin(a)*4.6,g:0,d:Math.round(baseDmg()*(cr?1.7:1)*rf(.9,1.1)),crit:cr,life:110,soul:p.cls==='necro'?1:0});burst(p.x+5+p.face*12,p.y+8,p.cls==='necro'?'#7dff9a':'#ffb04a',8,{sp:1.4,glow:1,life:12,g:0});muzzle(p.x+5+p.face*12,p.y+8,p.face>0?a:Math.PI-a,'255,150,50',cr)}
+    else if(p.t===FEEL.pyroCast){sfx('cast');const cr=Math.random()<s.crit,a=p.aimA;proj.push({k:'bolt',own:1,x:p.x+5+p.face*10,y:p.y+8,w:7,h:7,vx:Math.cos(a)*4.6*p.face,vy:Math.sin(a)*4.6,g:0,d:Math.round(baseDmg()*(cr?1.7:1)*rf(.9,1.1)),crit:cr,life:80,soul:p.cls==='necro'?1:0});burst(p.x+5+p.face*12,p.y+8,p.cls==='necro'?'#7dff9a':'#ffb04a',8,{sp:1.4,glow:1,life:12,g:0});muzzle(p.x+5+p.face*12,p.y+8,p.face>0?a:Math.PI-a,'255,150,50',cr)}
     if(p.t>=FEEL.pyroEnd)p.state='normal';
   }
 }
