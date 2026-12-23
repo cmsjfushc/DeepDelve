@@ -325,7 +325,7 @@ function tamerTick(){
   if(TMB.frenzy>0){TMB.frenzy--;pl.bond=Math.max(0,100*TMB.frenzy/(TMB.fmax||1));if(TMB.frenzy===0){pl.bond=0;toast('Frenzy over')}}
   else if(pl.bond>0&&tk-TMB.last>360)pl.bond=Math.max(0,pl.bond-.06);
   pl.fz=Math.ceil(TMB.frenzy/60);pl.fq=TMB.frenzy>0?Math.round(20*TMB.frenzy/(TMB.fmax||1))/20:0;pl.bdn=beastDead(TMB.a)?Math.max(0,Math.ceil((TMB.down-tk)/60)):0;// for the guest's own screen
-  if(TMB.a){TMB.a.fz=pl.fz;beasts.push(TMB.a)}}
+  if(TMB.a){TMB.a.fz=pl.fz;TMB.a.pid=pl.pid;beasts.push(TMB.a)}}
 {const _t=tick;tick=function(){const r=_t.apply(this,arguments);if(!isClient()&&!paused&&stop<=0){beasts=[];eachP(tamerTick)}return r}}
 /* the beast's lines in the corner list (company.js): [words, how full, colour] */
 function beastRows(){if(!pl||pl.cls!=='tamer'||duelOn())return[];const on=PLAYERS.length>0,a=on?beasts.find(q=>q.pid===pl.pid):TMB.a,K=TB_K[a?a.kind:pl.bk];if(!K)return[];
