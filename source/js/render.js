@@ -114,6 +114,8 @@ function render(al){
   // projectiles
   for(const a of proj){
     if(a.k==='arrow'||a.k==='parrow'){const ang=Math.atan2(a.vy||0,a.vx);g.save();g.translate(a.x+(a.vx>0?a.w:0),a.y+a.h/2);g.rotate(ang);g.globalAlpha=a.stuck?Math.min(1,a.life/20):1;
+      if(a.wp===2){g.fillStyle='#a8a29a';g.strokeStyle='#14100c';g.lineWidth=.6;g.beginPath();g.arc(0,0,1.9,0,6.283);g.fill();g.stroke();g.restore();g.globalAlpha=1;continue}/* a sling's stone */
+      if(a.wp===1){g.strokeStyle='#7a5630';g.lineWidth=1.5;g.beginPath();g.moveTo(-19,0);g.lineTo(0,0);g.stroke();g.fillStyle='#dfe8f0';g.beginPath();g.moveTo(-1,-2);g.lineTo(5.5,0);g.lineTo(-1,2);g.fill();g.restore();g.globalAlpha=1;continue}/* a javelin */
       g.strokeStyle=a.own?'#e8d8b0':'#b9ab88';g.lineWidth=.9;g.beginPath();g.moveTo(-10,0);g.lineTo(0,0);g.stroke();
       g.fillStyle='#cfd6e0';g.beginPath();g.moveTo(0,-1.4);g.lineTo(2.6,0);g.lineTo(0,1.4);g.fill();g.fillStyle=a.own?'#c4303b':'#6b6478';g.beginPath();g.moveTo(-10,0);g.lineTo(-12,-1.6);g.lineTo(-8.6,0);g.lineTo(-12,1.6);g.fill();g.restore();g.globalAlpha=1}
     else if(a.k==='bolt'){g.globalCompositeOperation='lighter';const gr=g.createRadialGradient(a.x+3,a.y+3,0,a.x+3,a.y+3,9);gr.addColorStop(0,a.soul?'rgba(230,255,235,1)':'rgba(255,250,220,1)');gr.addColorStop(.3,a.soul?'rgba(110,255,150,.9)':'rgba(255,170,70,.9)');gr.addColorStop(1,a.soul?'rgba(20,190,80,0)':'rgba(255,80,20,0)');g.fillStyle=gr;g.beginPath();g.arc(a.x+3,a.y+3,9,0,6.283);g.fill();g.globalCompositeOperation='source-over'}

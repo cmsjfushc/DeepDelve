@@ -163,22 +163,22 @@ function attackTick(p,dir){
        const lk=aimMul()?lockOn(p,p.aimA,380*aimMul(),(ma!==null?.38:.9)*aimMul()):null;p.lock=lk?lk.e.id:0;if(lk)p.aimA=lerp(p.aimA,lk.ea,(ma!==null?.75:1)*aimMul())}
       if(p.t===3)sfx('draw');
       if(p.t===CHG){sfx('ready');burst(p.x+5+p.face*9,p.y+9,'#ffe6a8',10,{sp:1.4,glow:1,life:14,g:0})}
-      const AWp=p.alt,mt=AWp==='xbow'?20:AWp==='short'?3:7;
+      const AWp=altAs(p),mt=AWp==='xbow'?20:AWp==='short'?3:7;
       if(p.t>=mt&&(AWp==='xbow'||!held.A||p.t>=120)){
         const q=AWp==='xbow'?1:AWp==='short'?0:clamp((p.t-7)/(CHG-7),0,1),full=q>=1,a=p.aimA,sp=AWp==='short'?8.5:7+3.5*q,cr=!!p.pdCrit||Math.random()<s.crit+(full?.15:0);p.pdCrit=0;
         proj.push({k:'parrow',own:1,x:p.x+5+p.face*8-5,y:p.y+9-3+Math.sin(a)*6,w:10,h:6,vx:Math.cos(a)*sp*p.face,vy:Math.sin(a)*sp,g:0,
-          d:Math.round(baseDmg()*(1+1.3*q)*(AWp==='short'?.8:AWp==='xbow'?.8:1)*(cr?1.7:1)*rf(.9,1.1)),crit:cr,pierce:s.pierce+(full?FEEL.fullPierce:0)+(AWp==='xbow'?2:0),hit:new Set(),life:120,pow:q,tgt:p.lock});
+          d:Math.round(baseDmg()*(1+1.3*q)*(AWp==='short'?.8:1)*(cr?1.7:1)*rf(.9,1.1)),crit:cr,pierce:s.pierce+(full?FEEL.fullPierce:0)+(AWp==='xbow'?2:0),hit:new Set(),life:120,pow:q,tgt:p.lock,wp:p.alt==='hjav'?1:p.alt==='hsling'?2:0});
         sfx(full?'bowFull':'bow');burst(p.x+5+p.face*10,p.y+9,full?'#ffd890':'#fff3c0',full?12:4,{sp:full?2:1,glow:1,life:10,g:0,streak:full?1:0});muzzle(p.x+5+p.face*11,p.y+9+Math.sin(a)*6,p.face>0?a:Math.PI-a,full?'255,210,130':'255,240,200',full);
         p.vx-=p.face*(.6+1.6*q);if(full)doShake(2.5);if(!p.onGround&&(p.airHops||0)<2){p.vy=Math.min(p.vy,-FEEL.airShotHop);p.airHops=(p.airHops||0)+1}
         p.shot=true;p.relT=p.t;
       }
-    }else if(p.t-p.relT>=(p.alt==='xbow'?22:p.alt==='short'?4:9))p.state='normal';
+    }else if(p.t-p.relT>=(altAs(p)==='xbow'?22:altAs(p)==='short'?4:9))p.state='normal';
   }
   if(fam(p)==='pyro'){
     p.vx*=p.onGround?.8:.97;
     if(p.t<=FEEL.pyroCast){const ma=aimFor(p);p.aimA=ma!==null?ma:p.onGround?lerp(p.aimA||0,autoAim(p,260),.35):FEEL.pyroAirAim}
     if(p.t===FEEL.pyroCast&&!p.onGround&&(p.airHops||0)<2){p.vy=Math.min(p.vy,-FEEL.pyroAirHop);p.airHops=(p.airHops||0)+1}
-    if(p.t===FEEL.pyroCast&&(p.alt==='frost'||p.alt==='storm')){const cr=Math.random()<s.crit;altCast(p,p.aimA,cr);burst(p.x+5+p.face*12,p.y+8,p.alt==='frost'?'#bfe8ff':'#c8b8ff',8,{sp:1.4,glow:1,life:12,g:0})}
+    if(p.t===FEEL.pyroCast&&/^(frost|storm)$/.test(altAs(p))){const cr=Math.random()<s.crit;altCast(p,p.aimA,cr);burst(p.x+5+p.face*12,p.y+8,p.alt==='frost'?'#bfe8ff':p.alt==='storm'?'#c8b8ff':'#e8f0d8',8,{sp:1.4,glow:1,life:12,g:0})}
     else if(p.t===FEEL.pyroCast){sfx('cast');const cr=Math.random()<s.crit,a=p.aimA;proj.push({k:'bolt',own:1,x:p.x+5+p.face*10,y:p.y+8,w:7,h:7,vx:Math.cos(a)*4.6*p.face,vy:Math.sin(a)*4.6,g:0,d:Math.round(baseDmg()*(cr?1.7:1)*rf(.9,1.1)),crit:cr,life:80,soul:p.cls==='necro'?1:0});burst(p.x+5+p.face*12,p.y+8,p.cls==='necro'?'#7dff9a':'#ffb04a',8,{sp:1.4,glow:1,life:12,g:0});muzzle(p.x+5+p.face*12,p.y+8,p.face>0?a:Math.PI-a,'255,150,50',cr)}
     if(p.t>=FEEL.pyroEnd)p.state='normal';
   }

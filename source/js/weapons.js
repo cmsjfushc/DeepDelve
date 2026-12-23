@@ -24,6 +24,8 @@ function applyAlt(p){
   if(a==='axe')for(const s of CSW){s.w=Math.max(2,s.w-2);s.r-=3;s.d*=.82;s.kb*=.8}
   if(a==='claws')for(const s of RSW){s.w=Math.max(1,s.w-1);s.r=Math.max(2,s.r-2);s.d*=.85}
 }
+/* a newer hero's find works like one of the first five's (ALTAS in heroes2.js): ask this, never p.alt, for how a weapon behaves */
+const altAs=p=>p.alt&&ALTAS[p.alt]||p.alt;
 function equipW(p,i){p.wi=i;p.alt=p.wpns[i]==='base'?null:p.wpns[i];applyAlt(p);restat();hudKey='';wKey=''}
 {const _np=newPlayer;newPlayer=function(cls){const p=_np(cls);p.wpns=['base'];p.wi=0;p.alt=null;applyAlt(null);return p}}
 /* claws bleed on every hit */
@@ -64,29 +66,30 @@ const rackNear=()=>RACK&&pl&&Math.abs(pl.x+5-RACK.x)<18&&Math.abs(pl.y+pl.h-RACK
 /* projectiles of the alternate staffs and knives live in their own list */
 let wproj=[];
 function altCast(p,a,cr){const d=Math.round(baseDmg()*(cr?1.7:1)*rf(.9,1.1));
-  if(p.alt==='frost'){for(const o of[-.09,0,.09])wproj.push({k:'ice',x:p.x+5+p.face*10,y:p.y+8,vx:Math.cos(a+o)*6*p.face,vy:Math.sin(a+o)*6,d:Math.round(d*.36),crit:cr,life:60,chill:o===0});sfx('ice')}
-  else{wproj.push({k:'spark',x:p.x+5+p.face*10,y:p.y+8,vx:Math.cos(a)*7.5*p.face,vy:Math.sin(a)*7.5,d:Math.round(d*.8),crit:cr,life:50});sfx('zap')}}
+  const so=p.cls==='necro'?1:0;
+  if(altAs(p)==='frost'){for(const o of[-.09,0,.09])wproj.push({k:'ice',so,x:p.x+5+p.face*10,y:p.y+8,vx:Math.cos(a+o)*6*p.face,vy:Math.sin(a+o)*6,d:Math.round(d*.36),crit:cr,life:60,chill:o===0});sfx('ice')}
+  else{wproj.push({k:'spark',so,x:p.x+5+p.face*10,y:p.y+8,vx:Math.cos(a)*7.5*p.face,vy:Math.sin(a)*7.5,d:Math.round(d*.8),crit:cr,life:50});sfx('zap')}}
 function throwKnives(p,big){const a=p.aimA||0,n=big?3:2;for(let i=0;i<n;i++){const o=(i-(n-1)/2)*.1;
   wproj.push({k:'knife',x:p.x+5+p.face*8,y:p.y+9,vx:Math.cos(a+o)*7*p.face,vy:Math.sin(a+o)*7,d:Math.round(baseDmg()*(big?1.05:.72)*rf(.9,1.1)),crit:Math.random()<p.st.crit,life:55,rot:0})}sfx('throw')}
 function hitW(e,a,dir){const back=fam(pl)==='rogue'&&e.face===Math.sign(a.vx)&&!ET[e.k].fly;
-  const r=damageEnemy(e,Math.round(a.d*(back?(pl.st.back||1.75):1)),dir,a.k==='knife'?1.2:.8,{crit:a.crit||back,small:1,ranged:1,back});
+  const r=damageEnemy(e,Math.round(a.d*(back?(pl.st.back||1.75):1)),dir,a.k==='knife'?1.2:.8,{crit:a.crit||back,small:1,ranged:1,back,cold:a.k==='ice'});
   if(back&&r!=='blocked')num(e.x+e.w/2,e.y-12,'Backstab','#c9a2ff',.9);return r}
 function chainFrom(e,d,n,seen){const cx=e.x+e.w/2,cy=e.y+e.h/2;let best=null,bd=90;
   for(const q of enemies)if(!q.dead&&!q.hide&&!seen.has(q.id)){const dd=Math.hypot(q.x+q.w/2-cx,q.y+q.h/2-cy);if(dd<bd){bd=dd;best=q}}
-  if(!best||n<=0)return;seen.add(best.id);bolts.push({x1:cx,y1:cy,x2:best.x+best.w/2,y2:best.y+best.h/2,t:12,seed:Math.random()*99});
+  if(!best||n<=0)return;seen.add(best.id);bolts.push({x1:cx,y1:cy,x2:best.x+best.w/2,y2:best.y+best.h/2,t:12,so:pl.cls==='necro'?1:0,seed:Math.random()*99});
   damageEnemy(best,Math.max(1,Math.round(d)),Math.sign(best.x-e.x)||1,.6,{small:1,ranged:1});if(!best.dead&&Math.random()<.35)best.stun=Math.max(best.stun||0,14);
   chainFrom(best,d*.8,n-1,seen)}
 let bolts=[];
 function updWproj(){
   for(const a of wproj){a.life--;a.x+=a.vx;a.y+=a.vy;if(a.k==='knife'){a.vy+=.08;a.rot+=.6}
     if(a.k==='rock'){rockTick(a);continue}
-    if(a.k==='ice'&&tk%2===0)parts.push({x:a.x,y:a.y,vx:0,vy:0,g:0,life:12,max:12,c:'#bfe8ff',s:.8,glow:1,fric:1});
-    if(a.k==='spark')parts.push({x:a.x+rf(-1,1),y:a.y+rf(-1,1),vx:rf(-.4,.4),vy:rf(-.4,.4),g:0,life:8,max:8,c:'#d8c8ff',s:.8,glow:1,fric:.9});
-    if(solid(Math.floor(a.x/TS),Math.floor(a.y/TS))||a.life<=0){a.dead=1;burst(a.x,a.y,a.k==='ice'?'#cfeaff':a.k==='spark'?'#c8b8ff':'#c0c4cc',5,{sp:1.2,glow:a.k!=='knife',life:12});continue}
+    if(a.k==='ice'&&tk%2===0)parts.push({x:a.x,y:a.y,vx:0,vy:0,g:0,life:12,max:12,c:a.so?'#e8e0c4':'#bfe8ff',s:.8,glow:1,fric:1});
+    if(a.k==='spark')parts.push({x:a.x+rf(-1,1),y:a.y+rf(-1,1),vx:rf(-.4,.4),vy:rf(-.4,.4),g:0,life:8,max:8,c:a.so?'#8dffb0':'#d8c8ff',s:.8,glow:1,fric:.9});
+    if(solid(Math.floor(a.x/TS),Math.floor(a.y/TS))||a.life<=0){a.dead=1;burst(a.x,a.y,a.k==='ice'?a.so?'#efe6cc':'#cfeaff':a.k==='spark'?a.so?'#7dff9a':'#c8b8ff':'#c0c4cc',5,{sp:1.2,glow:a.k!=='knife',life:12});continue}
     const box={x:a.x-3,y:a.y-3,w:6,h:6};
     for(const e of enemies)if(!e.dead&&!e.hide&&ov(box,e)){const r=hitW(e,a,Math.sign(a.vx)||1);a.dead=1;
       if(r!=='blocked'){if(a.k==='ice'&&a.chill)addStatus(e,'chill',1);if(a.k==='knife'&&pl.st.bleed)addStatus(e,'bleed',1);
-        if(a.k==='spark'){const seen=new Set([e.id]);chainFrom(e,a.d*.8,3,seen);rings.push({x:a.x,y:a.y,r:14,t:0,c:'200,180,255'});doShake(2)}}
+        if(a.k==='spark'){const seen=new Set([e.id]);chainFrom(e,a.d*.8,3,seen);rings.push({x:a.x,y:a.y,r:14,t:0,c:a.so?'125,255,154':'200,180,255'});doShake(2)}}
       break}
     if(!a.dead)for(const c of chests)if(!c.open&&ov(box,c)){openChest(c);a.dead=1;break}}
   wproj=wproj.filter(a=>!a.dead);for(const b of bolts)b.t--;bolts=bolts.filter(b=>b.t>0)}
@@ -135,11 +138,11 @@ function drawRack(g){if(!RACK)return;const x=RACK.x,y=RACK.y;
 function drawWproj(g){
   for(const a of wproj){g.save();g.translate(a.x,a.y);g.rotate(Math.atan2(a.vy,a.vx)+(a.k==='knife'?a.rot:0));
     if(a.k==='rock'){g.rotate(-Math.atan2(a.vy,a.vx)+a.rot);rockArt(g,5.4,a.hot);g.restore();continue}
-    if(a.k==='ice'){g.globalCompositeOperation='lighter';g.fillStyle='rgba(170,220,255,.5)';g.beginPath();g.arc(0,0,4,0,6.283);g.fill();g.globalCompositeOperation='source-over';g.fillStyle='#e8f8ff';g.beginPath();g.moveTo(4,0);g.lineTo(-2,-1.5);g.lineTo(-3,0);g.lineTo(-2,1.5);g.fill()}
-    else if(a.k==='spark'){g.globalCompositeOperation='lighter';const gr=g.createRadialGradient(0,0,0,0,0,7);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.35,'rgba(190,160,255,.9)');gr.addColorStop(1,'rgba(120,80,255,0)');g.fillStyle=gr;g.beginPath();g.arc(0,0,7,0,6.283);g.fill();g.globalCompositeOperation='source-over'}
+    if(a.k==='ice'){g.globalCompositeOperation='lighter';g.fillStyle=a.so?'rgba(230,220,180,.35)':'rgba(170,220,255,.5)';g.beginPath();g.arc(0,0,4,0,6.283);g.fill();g.globalCompositeOperation='source-over';g.fillStyle=a.so?'#f4ecd2':'#e8f8ff';g.beginPath();g.moveTo(4,0);g.lineTo(-2,-1.5);g.lineTo(-3,0);g.lineTo(-2,1.5);g.fill()}
+    else if(a.k==='spark'){g.globalCompositeOperation='lighter';const gr=g.createRadialGradient(0,0,0,0,0,7);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.35,a.so?'rgba(110,255,150,.9)':'rgba(190,160,255,.9)');gr.addColorStop(1,a.so?'rgba(20,190,80,0)':'rgba(120,80,255,0)');g.fillStyle=gr;g.beginPath();g.arc(0,0,7,0,6.283);g.fill();g.globalCompositeOperation='source-over'}
     else{g.fillStyle='#d8dde6';g.beginPath();g.moveTo(4,0);g.lineTo(-1,-1);g.lineTo(-1,1);g.fill();g.fillStyle='#4a2a20';g.fillRect(-3.5,-.6,2.6,1.2)}
     g.restore()}
-  g.globalCompositeOperation='lighter';for(const b of bolts){const al=b.t/12;g.strokeStyle=`rgba(210,190,255,${al})`;g.lineWidth=1.4;g.beginPath();g.moveTo(b.x1,b.y1);let r=b.seed;
+  g.globalCompositeOperation='lighter';for(const b of bolts){const al=b.t/12;g.strokeStyle=`rgba(${b.so?'140,255,170':'210,190,255'},${al})`;g.lineWidth=1.4;g.beginPath();g.moveTo(b.x1,b.y1);let r=b.seed;
     for(let i=1;i<6;i++){const q=i/6;r=(r*9301+49297)%233280;g.lineTo(lerp(b.x1,b.x2,q)+(r/233280-.5)*8,lerp(b.y1,b.y2,q)+((r*7)%233280/233280-.5)*8)}g.lineTo(b.x2,b.y2);g.stroke();g.strokeStyle=`rgba(255,255,255,${al})`;g.lineWidth=.5;g.stroke()}
   g.globalCompositeOperation='source-over'}
 {const _f=drawFxq;drawFxq=function(g){drawRack(g);drawAltPrompt(g);drawWproj(g);return _f(g)}}
