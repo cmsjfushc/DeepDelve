@@ -58,7 +58,8 @@ function mpAfterTick(){
 }
 
 /* ---------- per-hero simulation ---------- */
-{const _u=updatePlayer;updatePlayer=function(){
+// put on last, around what every later script adds (new heroes' specials, swimming, wind, ledge help, boons), so all of it runs for each hero and not only the host's
+addEventListener('DOMContentLoaded',()=>{const _u=updatePlayer;updatePlayer=function(){
   if(!PLAYERS.length||MP.kind==='client')return _u();
   const f=pl,saved={...held},mOn=mouse.on,pa=padAim;
   try{for(const p of PLAYERS){if(p.gone)continue;pl=p;if(typeof applyAlt==='function')applyAlt(p);// swing tables follow each hero's own weapon
@@ -72,7 +73,7 @@ function mpAfterTick(){
     const n0=proj.length,g0=ghosts.length;
     try{_u()}finally{for(let i=n0;i<proj.length;i++){const a=proj[i];if(a&&a.own&&a.pid==null)a.pid=p.pid}for(let i=g0;i<ghosts.length;i++)ghosts[i].cls=p.cls}}
   }finally{pl=f;if(typeof mpPostHeroes==='function')mpPostHeroes();if(typeof applyAlt==='function')applyAlt(f);mouse.on=mOn;padAim=pa;setGlobalInput(saved,null)}
-}}
+}});
 /* ---------- enemies pick a hero to hunt ---------- */
 function targetOf(e){
   let t=heroOf(e.tgtP);
