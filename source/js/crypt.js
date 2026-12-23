@@ -17,7 +17,7 @@ const cryptOpen=()=>!!(save&&save.crypt);
 /* ---------- water ---------- */
 let WATER=null;
 const waterY=()=>{if(!WATER)return 1e9;if(ARN&&pl&&pl.x>ARN.l-20)return ARN.fy*TS-(boss&&boss.ph2&&!boss.dead?7:-6);const q=.5+.5*Math.sin(tk*6.283/WATER.per+WATER.ph);return WATER.base-q*WATER.amp};
-{const _gl=genLevel;genLevel=function(){const r=_gl.apply(this,arguments);WATER=null;if(depth===5&&!(typeof training!=='undefined'&&training)){const gs=gnd.slice(14,LW-50).filter(v=>v>0).sort((a,b)=>a-b),md=gs[gs.length>>1]||12;WATER={md,base:(md+1.4)*TS,amp:2.6*TS,per:1500,ph:rf(0,6.28)}}if(WATER)seeded('eels',placeEels);return r}}
+{const _gl=genLevel;genLevel=function(){const r=_gl.apply(this,arguments);WATER=null;if(depth===5&&!(typeof training!=='undefined'&&training)){const gs=gnd.slice(14,LW-50).filter(v=>v>0).sort((a,b)=>a-b),md=Math.max(gs[gs.length>>1]||12,gnd[5]-2);/* never so high that the first room stays under water */WATER={md,base:(md+1.4)*TS,amp:2.6*TS,per:1500,ph:rf(0,6.28)};WATER.ph=-1.571-tk*6.283/WATER.per/* the tide is out when you arrive, so nobody starts under water */}if(WATER)seeded('eels',placeEels);return r}}
 function placeEels(){const arena=LW-50;let n=0;for(let t=0;t<200&&n<5;t++){const x=ri(30,arena-4);if(gnd[x]<WATER.md||gnd[x-1]!==gnd[x]||gnd[x+1]!==gnd[x])continue;if(enemies.some(e=>Math.abs(e.x-x*TS)<60)||MER&&Math.abs(MER.x-x*TS)<150)continue;spawn('eel',x*TS,gnd[x]*TS-ET.eel.h);n++}}
 const inWater=o=>WATER&&o.y+o.h>waterY()+3;
 {const _t=tick;tick=function(){
