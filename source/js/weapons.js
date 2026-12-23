@@ -71,7 +71,7 @@ function altCast(p,a,cr){const d=Math.round(baseDmg()*(cr?1.7:1)*rf(.9,1.1));
   if(altAs(p)==='frost'){for(const o of[-.09,0,.09])wproj.push({k:'ice',so,x:p.x+5+p.face*10,y:p.y+8,vx:Math.cos(a+o)*6*p.face,vy:Math.sin(a+o)*6,d:Math.round(d*.36),crit:cr,life:60,chill:o===0});sfx('ice')}
   else{wproj.push({k:'spark',so,x:p.x+5+p.face*10,y:p.y+8,vx:Math.cos(a)*7.5*p.face,vy:Math.sin(a)*7.5,d:Math.round(d*.8),crit:cr,life:50});sfx('zap')}}
 function throwKnives(p,big){const a=p.aimA||0,n=big?3:2,amb=p.amb>0;p.amb=0;for(let i=0;i<n;i++){const o=(i-(n-1)/2)*.1,cr=amb||Math.random()<p.st.crit;
-  wproj.push({k:'knife',x:p.x+5+p.face*8,y:p.y+9,vx:Math.cos(a+o)*7*p.face,vy:Math.sin(a+o)*7,d:Math.round(baseDmg()*(big?.58:.45)*(cr?1.7:1)*rf(.9,1.1)),crit:cr,life:55,rot:0})}sfx('throw')}
+  wproj.push({k:'knife',x:p.x+5+p.face*8,y:p.y+9,vx:Math.cos(a+o)*7*p.face,vy:Math.sin(a+o)*7,d:Math.round(baseDmg()*(big?.58:.45)*(cr?1.7:1)*(amb?p.st.spDmg:1)*rf(.9,1.1)),crit:cr,life:55,rot:0})}sfx('throw')}
 function hitW(e,a,dir){const back=fam(pl)==='rogue'&&e.face===Math.sign(a.vx);
   const r=damageEnemy(e,Math.round(a.d*(back?(pl.st.back||1.75):1)),dir,a.k==='knife'?1.2:.8,{crit:a.crit||back,small:1,ranged:1,back,cold:a.k==='ice'});
   if(back&&r!=='blocked')num(e.x+e.w/2,e.y-34,'Backstab','#c9a2ff',.9);return r}

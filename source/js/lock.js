@@ -11,7 +11,10 @@ function beginSave(){if(!choosing)return;const di=save.diff??1;save.lock={cls:se
 function chooseEnter(){const n=performance.now(),k=selCls+(save.diff??1);if(n-chAt<1500)return;
   if(chArm!==k){chArm=k;chArmT=n;toast('Begin as '+CLS[selCls].name+'?',`Press ${kp('En')} again. You can't change it later.`);return}if(n-chArmT>500)setTimeout(beginSave,0)}
 function lockedDiff(){return save.lock?save.lock.diff:save.diff??1}
+/* a save locked to a hero whose file loads later (Paladin, Huntress, Necromancer, Beast Tamer) waits: the camp is drawn once everything is in */
+let hubLate=false;document.addEventListener('DOMContentLoaded',()=>{if(hubLate){hubLate=false;buildHub()}});
 {const _bh=buildHub;buildHub=function(){
+  if(save.lock&&!CLS[save.lock.cls]){hubLate=true;return}
   if(save.lock){selCls=save.lock.cls;if(save.diff!==save.lock.diff){save.diff=save.lock.diff;saveGame()}DIF=DIFFS[save.diff]}
   _bh();
   for(const b of document.querySelectorAll('#cards .card'))b.hidden=!!save.lock&&b.dataset.k!==save.lock.cls;$('cards').style.gridTemplateColumns=save.lock?'minmax(0,170px)':'';

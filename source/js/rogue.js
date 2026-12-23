@@ -56,7 +56,7 @@ function rogueAttack(p,dir){
     const hb={x:p.face>0?p.x+p.w-4:p.x-rw+4,y:p.y-4+Math.sin(aa)*reach*.7,w:rw,h:p.h+6+Math.max(0,-Math.sin(aa)*reach*.7)};
     for(const e of enemies)if(!e.dead&&!p.hitSet.has(e.id)&&ov(hb,e)){p.hitSet.add(e.id);
       const back=e.face===p.face,amb=p.amb>0,cr=amb||Math.random()<s.crit;
-      let m=sw.d*(back?s.back||1.75:1)*(cr?1.7:1);
+      let m=sw.d*(back?s.back||1.75:1)*(cr?1.7:1)*(amb?s.spDmg:1);// a strike from hiding is what Smoke Bomb is for, so special damage counts here
       const r=damageEnemy(e,Math.round(baseDmg()*m*rf(.9,1.1)),p.face,sw.kb,{big:sw.big,fin:sw.big,crit:cr||back,back,ang:p.face>0?aa:Math.PI-aa});
       if(r!=='blocked'){
         if(back){num(e.x+e.w/2,e.y-34,'Backstab','#c9a2ff',1);burst(e.x+e.w/2,e.y+e.h/2,'#c9a2ff',6,{sp:2,glow:1,life:12,streak:1})}
@@ -90,7 +90,7 @@ function rogueSmokeTick(a){
   a.life--;if(a.life<=0)a.dead=1;const q=a.life/a.max;
   if(tk%2===0)parts.push({x:a.x+rf(-a.r,a.r)*.8,y:a.y+rf(-a.r*.4,a.r*.3),vx:rf(-.2,.2),vy:-rf(.05,.3),g:0,life:50,max:50,c:`rgba(110,104,122,${.4*q})`,s:rf(4,7),fric:1});
   const own=ownerOf(a)||pl;/* the smoke is the thrower's, also when player 2 throws it */
-  if(own.st.choke&&tk%30===0){const keep=pl;pl=own;try{for(const e of enemies)if(!e.dead&&!e.sleep&&Math.hypot((e.x+e.w/2-a.x)/a.r,(e.y+e.h/2-a.y)/(a.r*.6))<1)damageEnemy(e,Math.max(2,Math.round(baseDmg()*.3)),0,0,{dot:1,c:'#9a90b0'})}finally{pl=keep}}
+  if(own.st.choke&&tk%30===0){const keep=pl;pl=own;try{for(const e of enemies)if(!e.dead&&!e.sleep&&Math.hypot((e.x+e.w/2-a.x)/a.r,(e.y+e.h/2-a.y)/(a.r*.6))<1)damageEnemy(e,Math.max(2,Math.round(baseDmg()*.3*own.st.spDmg)),0,0,{dot:1,c:'#9a90b0'})}finally{pl=keep}}
 }
 /* around the hero, drawn by drawPl: how long you stay hidden (a ring that empties, red for the last second), and how long until you can roll after a press that came too early */
 function drawSelf(g,px,py){const p=pl;
