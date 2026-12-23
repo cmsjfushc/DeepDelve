@@ -77,7 +77,7 @@ ACTIONS.splice(ACTIONS.findIndex(a=>a[0]==='H')+1,0,['Y','Orders for your compan
 /* a kill near them: now and then they say something */
 {const _k=killEnemy;killEnemy=function(e){const was=e.dead,r=_k.apply(this,arguments);if(!was&&e.dead&&pl&&mode==='play'){const near=cLive().filter(a=>Math.abs(a.x-e.x)<240&&Math.abs(a.y-e.y)<120);if(near.length&&Math.random()<.16)bark(cPick(near),'kill')}return r}}
 /* a new floor: the company grows with the foes */
-{const _g=genLevel;genLevel=function(){const r=_g.apply(this,arguments);GR=[];bossSaid=null;
+{const _g=genLevel;genLevel=function(){const r=_g.apply(this,arguments);GR=[];bossSaid=null;if(comOrder==='hold')comOrder='follow';// the spot they held is on the floor above
   for(const a of allies)if(a.name&&a.state!=='dead'&&!a.snow&&!a.skel){const f=a.hp/a.max;a.max=allyMax(a);a.hp=Math.min(a.max,Math.max(a.hp,Math.round(a.max*Math.min(1,f+.4))))}
   const live=cLive();if(live.length&&depth>1)setTimeout(()=>{if(mode==='play')bark(cPick(live),'floor')},900);return r}}
 {const _s=startRun;startRun=function(...a){GR=[];comOrder='follow';bossSaid=null;lowSaid=0;lastBark=0;crewDone=false;lastTot=null;return _s.apply(this,arguments)}}

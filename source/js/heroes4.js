@@ -34,7 +34,7 @@ const NEWHEROES_T={
   // steel turns tanned leather, red cloth turns forest green, browns and golds stay
   pal:palRule('tam',(h,s,l)=>s<.18?[30,.32,Math.min(.8,l*.78+.04)]:(h>=335||h<20)?[108,Math.min(.5,s*.7),l*.85]:[h,s,l]),
   cape:['#4a3a22','#22180c',6,3],tough:d=>.92-.012*d,
-  moves:['Tap attack: three-lash whip combo','Hold attack: a heavy overhead crack','Your beast fights beside you. Hitting what it bites builds Bond; full Bond sends it into a frenzy','{S}: Call of the Wild (lashes all round and sends the beast in; brings it back if it fell)','H: change beast'],
+  moves:['Tap attack: three-lash whip combo','Hold attack: a heavy overhead crack','Your beast fights beside you. Hitting what it bites builds Bond; full Bond sends it into a frenzy','{S}: Call of the Wild (lashes all round and sends the beast in; brings it back if it fell)','{H}: change beast'],
   alts:[{id:'tspear',as:'spear',n:'Hunting Spear',d:'Fast, long thrusts with a big lunge. Keep them at arm\'s length.'},
         {id:'tnet',as:'great',n:'Weighted Net',d:'Slow, wide throws: +40% damage, longer reach, foes knocked flying.'}]}};
 Object.assign(NEWHEROES,NEWHEROES_T);
@@ -130,7 +130,7 @@ function beastStrike(a,e,mult,kb,o){const sic=a.sicN>0;let m=mult*(sic?1.8:1);co
   if(r!=='blocked'){if(tst('bloodbond')&&pl.hp<pl.max&&tk%2===0){pl.hp=Math.min(pl.max,pl.hp+1);hudKey=''}}return r}
 function beastTarget(a){const ax=a.x+a.w/2,ay=a.y+a.h/2,K=TB_K[a.kind],sic=a.sicT>tk;let best=null,bd=1e9;
   for(const e of enemies){if(e.dead||e.sleep||e.hide||(e.alpha??1)<.4||e.k==='dummy'||e.k==='spar')continue;const dx=e.x+e.w/2-ax,dy=e.y+e.h/2-ay;
-    if(Math.abs(dx)>(sic?440:K.fly?330:250)||Math.abs(dy)>(K.fly?240:sic?130:90))continue;if(!sic&&!e.aggro&&Math.abs(e.x-pl.x)>180)continue;
+    if(Math.abs(dx)>(sic?440:K.fly?330:250)||Math.abs(dy)>(K.fly?240:sic?130:90)||!K.fly&&Math.abs(e.y+e.h-a.y-a.h)>=44)continue;/* no standing under a foe it can't reach */if(!sic&&!e.aggro&&Math.abs(e.x-pl.x)>180)continue;
     const d=Math.abs(dx)+Math.abs(dy)*1.5;if(d<bd){bd=d;best=e}}return best}
 function beastWarp(a){burst(a.x+a.w/2,a.y+a.h/2,'#ffe9a0',12,{sp:1.6,glow:1,life:20});a.x=beastSpot();a.y=pl.y-4;a.vx=a.vy=0;a.lost=0;a.wait=0;a.stuck=0;a.ign=0;a.near=1e9;a.inv=Math.max(a.inv,40);a.state='normal';a.t=0;a.px=a.x;a.py=a.y;
   burst(a.x+a.w/2,a.y+a.h/2,'#ffe9a0',14,{sp:2,glow:1,life:22});sfx('blink',a.x)}
@@ -149,12 +149,12 @@ function updBeast(a){
   // lost: out of a pit, from far behind
   {const tx=Math.floor((a.x+a.w/2)/TS),ty=Math.floor((a.y+a.h-4)/TS),pit=a.y>LH*TS||tAt(tx,ty)===3||a.y+a.h>=(LH-2)*TS,inWall=solid(tx,Math.floor((a.y+a.h/2)/TS));
     a.lost=pit||inWall||dxp>340||dyp>150?(a.lost||0)+1:0;if(a.wait>0)a.wait--;if(a.ign>0)a.ign--;
-    const apart=dxp>56||dyp>44;if(!apart||a.state!=='normal'||a.busy){a.stuck=0;a.near=1e9}else{const d=dxp+dyp;if(d<a.near-5){a.near=d;a.stuck=0}else a.stuck=(a.stuck||0)+1}
+    const apart=dxp>56||dyp>44;if(!apart||a.state!=='normal'||a.busy){a.stuck=0;a.near=1e9}else{const d=dxp+dyp;if(d<a.near-5){a.near=d;a.stuck=0}else if(!(a.vx*(pl.x-a.x)>0&&Math.abs(a.vx)>1))a.stuck=(a.stuck||0)+1}
     if(pl.onGround&&pl.state!=='dead'&&(pit&&a.lost>12||dxp>540||a.lost>60||a.wait>40&&apart&&!a.busy||a.stuck>55)){beastWarp(a)}}
-  const T=idle||a.ign>0?null:beastTarget(a);a.busy=T?1:0;
+  let T=idle||a.ign>0?null:beastTarget(a);a.far=a.sicT<=tk&&(dxp>230||a.far&&dxp>120);if(T&&a.sicT<=tk&&(a.far||dxp>170&&Math.abs(T.x-pl.x)>dxp-40))T=null;/* you have gone on: it runs after you */a.busy=T?1:0;
   if(T&&a.wait>30){a.ign=150;a.wait=0}
   if(a.state==='normal'){
-    if(!T){if(idle)a.vx=appr(a.vx,0,.3);else{const tx=pl.x-pl.face*(a.kind==='bear'?26:34),dx=tx-a.x,close=dxp<50&&dyp<30;if(Math.abs(dx)>12){allyGo(a,Math.sign(dx),Math.min(K.spd*spdM,.9+Math.abs(dx)*.025),close);if(close)a.wait=0}else{a.vx=appr(a.vx,0,.3);a.face=pl.face}}}
+    if(!T){if(idle)a.vx=appr(a.vx,0,.3);else{const tx=pl.x-pl.face*(a.kind==='bear'?26:34),dx=tx-a.x,close=dxp<50&&dyp<30;if(Math.abs(dx)>12){allyGo(a,Math.sign(dx),Math.min(Math.max(K.spd*spdM,pl.st.spd*1.15),.9+Math.abs(dx)*.025),close);if(close)a.wait=0}else{a.vx=appr(a.vx,0,.3);a.face=pl.face}}}
     else{const dx=T.x+T.w/2-(a.x+a.w/2),ad=Math.abs(dx),dir=Math.sign(dx)||a.face,vgap=Math.abs(T.y+T.h-(a.y+a.h));
       if(a.kind==='boar'&&a.cd<=0&&ad>46&&ad<260&&vgap<40&&a.onGround){a.state='charge';a.t=0;a.face=dir;a.hit=new Set();sfx('roar',a.x)}
       else if(ad>T.w/2+K.reach*.6){allyGo(a,dir,K.spd*spdM)}
