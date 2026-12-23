@@ -30,7 +30,8 @@ function equipW(p,i){p.wi=i;p.alt=p.wpns[i]==='base'?null:p.wpns[i];applyAlt(p);
 {const _np=newPlayer;newPlayer=function(cls){const p=_np(cls);p.wpns=['base'];p.wi=0;p.alt=null;applyAlt(null);return p}}
 /* claws bleed on every hit */
 {const _s=stats;stats=function(p){const s=_s(p);if(p.alt==='claws')s.bleed=1;if(p.alt==='axe')s.axe=1;return s}}
-function swapW(){const p=pl;if(!p||p.wpns.length<2||!(p.state==='normal'))return;equipW(p,1-p.wi);sfx('swap');
+/* pressed in the middle of a swing: the swap waits for the swing to end (it used to be lost) */
+function swapW(){const p=pl;if(!p||p.wpns.length<2)return;if(p.state!=='normal'){if(p.state!=='dead')p.swQ=tk+90;return}p.swQ=0;equipW(p,1-p.wi);sfx('swap');
   burst(p.x+5,p.y+8,'#e0d8c0',8,{sp:1.4,glow:1,life:14});toast(wName(p,p.wpns[p.wi]),p.alt?AW[p.alt].d:'Back to your own weapon')}
 function takeW(id,x,y){const p=pl;let dropped=null;
   if(p.wpns.includes(id))return null;
@@ -99,9 +100,10 @@ function updWproj(){
   if(p.t<sw.w)p.vx*=.6;else if(p.t===sw.w){const ma=aimFor(p);if(ma!==null)p.aimA=clamp(ma,-1.1,1.1);else p.aimA=autoAim(p,300);throwKnives(p,sw.big);p.vx=-p.face*.8}
   else if(p.t<end){p.vx*=.8;if(p.ab&&p.ci<seq.length-1&&p.t>=sw.w+sw.a)startAttack(p.ci+1)}else p.state='normal'}}
 {const _t=tick;tick=function(){
-  const sw=pressed.has('W'),pd=pressed.has('D')&&!pressed.has('J');const r=_t();
+  const sw=pressed.has('W'),pd=pressed.has('D')&&!pressed.has('J');if(pl&&pl.swQ)pressed.delete('A');const r=_t();
   if(!pl||mode!=='play'||paused||titleOn||(typeof shopOpen!=='undefined'&&shopOpen))return r;
   if(sw)swapW();
+  eachP(p=>{if(!p.swQ)return;if(tk>p.swQ||p.state==='dead')p.swQ=0;else if(p.state==='normal')swapW();else p.ab=0});
   if(RACK&&RACK.w&&rackNear()&&pd&&pl.state==='normal'){if(pl.wpns.includes(RACK.w)){if(tk-(pl.dupT||-999)>150){pl.dupT=tk;toast('You already carry the '+AW[RACK.w].n)}}else{const d=takeW(RACK.w,RACK.x,RACK.y-12);if(d){RACK.w=d}else RACK.w=null;if(!RACK.w)RACK.empty=1}}
   else if(pd&&pl.state==='normal'&&altSolo()&&!(RACK&&rackNear())){const it=altNear();if(it){it.take=1;it.got=1;grab(it)}}
   if(stop<=0)updWproj();updWKey();return r}}
