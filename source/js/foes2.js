@@ -226,7 +226,7 @@ Object.assign(AI,{
   if(e.st==='pile'){e.vx=appr(e.vx,0,.3);if(e.t>=220){e.st='rise';e.t=0;sfx('rise',e.x)}return}
   if(e.st==='rise'){e.vx=0;if(e.t>=36){e.st='walk';e.t=0;e.pile=0;e.nostun=0;e.hp=Math.round(e.max*.6);e.cd=40;burst(e.x+e.w/2,e.y+e.h-4,'#cfc6ae',10,{sp:1.6,life:20})}return}
   if(!e.aggro)return patrol(e,.8);
-  if(e.st==='walk'){walk(e,Math.sign(dx)||e.face,.85);if(adx<30&&Math.abs(dy)<24&&e.cd===0){e.st='wind';e.t=0;e.vx=0}}
+  if(e.st==='walk'){closeIn(e,dx,.85);if(adx<30&&Math.abs(dy)<24&&e.cd===0){e.st='wind';e.t=0;e.vx=0}}
   else if(e.st==='wind'){e.vx=appr(e.vx,0,.3);if(e.t>=22){e.st='slash';e.t=0;e.hit=false;e.vx=e.face*2.4;sfx('swing',e.x)}}
   else if(e.st==='slash'){if(blocked(e,e.face))e.vx=0;strike(e,front(e,18,20,2),e.dmg);if(e.t>=10){e.st='rest';e.t=0}}
   else{e.vx=appr(e.vx,0,.2);if(e.t>=30){e.st='walk';e.t=0;e.cd=50}}},

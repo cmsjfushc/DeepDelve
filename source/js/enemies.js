@@ -17,6 +17,8 @@ function updEnemy(e){
 function phys(e){if(ET[e.k].fly){e.x+=e.vx;e.y+=e.vy;e.vx*=.97;e.vy*=.97}else{e.vy=Math.min(e.vy+.36,6.5);moveEnt(e);if(e.y>LH*TS+40){e.dead=true;e.dt=99}}}
 function walk(e,dir,spd){e.face=dir;if(blocked(e,dir)){e.vx=appr(e.vx,0,.3);return false}e.vx=appr(e.vx,dir*spd,.15);return true}
 function patrol(e,spd){if((e.t+e.ph)%200<130){if(!walk(e,e.pdir,spd*.5))e.pdir*=-1}else e.vx=appr(e.vx,0,.2)}
+/* step up to you and stop at arm's length: a foe between blows used to run back and forth through you */
+function closeIn(e,dx,spd){const d=Math.sign(dx)||e.face;if(Math.abs(dx)<18&&e.cd>0){e.vx=appr(e.vx,0,.3);e.face=d}else walk(e,d,spd)}
 function strike(e,hb,d){if(!e.hit&&ov(hb,pl)){redNow=isRedAtk(e);if(hurtPlayer(d,e.x+e.w/2))e.hit=true;redNow=false}}
 /* is there open air between a foe's eyes and yours? Archers and casters step closer instead of shooting at stone */
 function seeP(e){const x=e.x+e.w/2,y=e.y+8,dx=pl.x+5-x,dy=pl.y+10-y,n=Math.ceil(Math.hypot(dx,dy)/7);for(let i=1;i<n;i++)if(solid(Math.floor((x+dx*i/n)/TS),Math.floor((y+dy*i/n)/TS)))return false;return true}
@@ -25,7 +27,7 @@ const AI={
  rat(e,dx,dy,adx){if(!e.aggro)return patrol(e,1.5);walk(e,Math.sign(dx)||e.face,1.5);if(e.onGround&&Math.random()<.012)e.vy=-2.6;touch(e,e.dmg,45)},
  goblin(e,dx,dy,adx){
   if(!e.aggro)return patrol(e,1);
-  if(e.st==='walk'){walk(e,Math.sign(dx)||e.face,1);if(adx<48&&Math.abs(dy)<24&&e.cd===0){e.st='wind';e.t=0;e.vx=0}}
+  if(e.st==='walk'){closeIn(e,dx,1);if(adx<48&&Math.abs(dy)<24&&e.cd===0){e.st='wind';e.t=0;e.vx=0}}
   else if(e.st==='wind'){e.vx=appr(e.vx,0,.3);if(e.t>=26){e.st='lunge';e.t=0;e.hit=false;e.vx=e.face*3.8;sfx('swing',e.x);burst(e.x+4,e.y+e.h,'#6b6478',5,{sp:1,life:12})}}
   else if(e.st==='lunge'){if(blocked(e,e.face))e.vx=0;strike(e,front(e,17,14,2),e.dmg);if(e.t>=12){e.st='rest';e.t=0}}
   else{e.vx=appr(e.vx,0,.2);if(e.t>=34){e.st='walk';e.t=0;e.cd=40}}},
