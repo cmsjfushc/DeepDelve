@@ -14,7 +14,7 @@ function endRun(won){
     $('ovt').textContent=won?'Victory':'You have fallen';$('ovt').style.color=won?'#c9a24a':'#9e2a36';
     $('ovp').textContent=(won?`The Amulet of Embers is yours. ${pl.kills} ${pl.kills===1?"foe":"foes"} slain.`
       :`${pl.cause||'Slain'} on floor ${depth}, ${FLOORS[depth-1]}. ${pl.kills} ${pl.kills===1?"foe":"foes"} slain.`)+` You bring back ${earned} gold. `+(dsc!==null?`Daily score: ${dsc}.`:'Arm yourself and descend again.');
-    showRunStats(won,earned);selCls=pl.cls;buildHub();$('ov').hidden=false;$('hud').hidden=true;
+    showRunStats(won,earned);selCls=pl.cls;buildHub();$('ov').hidden=titleOn;$('hud').hidden=true;// not over the title, when an online run ended because the host was lost
   },won?1400:900);
 }
 

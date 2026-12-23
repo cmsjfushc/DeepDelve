@@ -142,7 +142,9 @@ MPH.s=(L,m)=>{if(!isClient()||!ONL.C)return;const st=snapRecv(ONL.C,m);if(!st)re
   ONL.buf.push({q:m.q,at:performance.now(),st,n:m.c||0,tk:m.n||0});ONL.buf.sort((a,b)=>a.q-b.q);while(ONL.buf.length>10)ONL.buf.shift();
   if(m.fx&&m.q===ONL.C.newest)for(const[n,x]of m.fx)if(n!=='step'||x==null||Math.abs(x-pl.x)<200)sfx(n,x);
   if(m.q===ONL.C.newest)reconcile(st['P|'+myPid()],m.ai)};
-MPH.end=(L,m)=>{if(!isClient())return;ONL.ended=true;const me=pl;PLAYERS=[];try{endRun(!!m.won)}finally{PLAYERS=me?[me]:[]}};
+MPH.end=(L,m)=>{if(!isClient())return;ONL.ended=true;const me=pl;PLAYERS=[];try{bankRun();endRun(!!m.won)}finally{PLAYERS=me?[me]:[]}};
+// a guest who dropped out took their gold home then: after rejoining the same run only what came later is added
+function bankRun(){if(!pl)return;let b=null;try{b=JSON.parse(sessionStorage.getItem('dd-bank'))}catch(e){}const g=pl.gold||0,h=pl.shards||0;if(b&&b.s===ONL.run){save.runs=Math.max(0,save.runs-1);pl.gold=Math.max(0,g-b.g);if(pl.shards)pl.shards=Math.max(0,h-b.h)}try{sessionStorage.setItem('dd-bank',JSON.stringify({s:ONL.run,g,h}))}catch(e){}}
 /* inputs: newest frame every tick, sent every MPF.inputBatch ticks with the last few repeated */
 function myAim(){if(padAim)return{x:padAim.x,y:padAim.y};if(typeof mouseAiming==='function'&&mouseAiming()&&pl){const dx=mouse.sx+cam.x-(pl.x+5),dy=mouse.sy+cam.y-(pl.y+9),d=Math.hypot(dx,dy)||1;if(SET.attackDir!=='mouse'&&Math.abs(dx)>2&&Math.sign(dx)!==pl.face)return null;return{x:dx/d,y:dy/d}}return null}
 function clientTick(){
@@ -232,16 +234,19 @@ function applyState(st,n,t){
   const me=pl;PLAYERS=[me,...others].sort((a,b)=>a.pid-b.pid);
 }
 function setFlat(o,f){const prev=o._sk;for(const k in f)o[k]=f[k];if(prev)for(const k of prev)if(!(k in f))delete o[k];o._sk=Object.keys(f)}
+// nothing from the host for a while: say so, instead of a world that just stands still
+function weakLink(){const s=performance.now()-(NETSTAT.lastSnap||performance.now());if(s<MPF.snapDropAfter||ONL.ended||mode!=='play'&&mode!=='trans')return;const S=K;X.save();X.setTransform(1,0,0,1,0,0);X.textAlign='center';X.fillStyle='rgba(12,10,9,.82)';X.fillRect(VW*S/2-92*S,VH*S*.2-10*S,184*S,24*S);
+  X.font=`600 ${7.5*S}px Rubik,sans-serif`;X.fillStyle='#ffd27a';X.fillText('Waiting for the host',VW*S/2,VH*S*.2);X.font=`500 ${6*S}px Rubik,sans-serif`;X.fillStyle='#ebe3d4';X.fillText('The connection is weak. Nothing for '+Math.floor(s/1000)+' seconds',VW*S/2,VH*S*.2+9*S);X.restore()}
 {const _r=render;render=function(al){
   if(isClient()&&LOBBY&&LOBBY.inRun&&pl&&mode!=='title'){clientFrame();const ox=pl.x,oy=pl.y;pl.x+=ONL.cox;pl.y+=ONL.coy;pl.px+=ONL.cox;pl.py+=ONL.coy;
-    try{return _r(1)}catch(e){if(!ONL.rerr){ONL.rerr=1;console.error('client render',e)}}finally{pl.x=ox;pl.y=oy;pl.px-=ONL.cox;pl.py-=ONL.coy}}
+    try{const r=_r(1);weakLink();return r}catch(e){if(!ONL.rerr){ONL.rerr=1;console.error('client render',e)}}finally{pl.x=ox;pl.y=oy;pl.px-=ONL.cox;pl.py-=ONL.coy}}
   return _r(al)}}
 
 /* ---------- leaving ---------- */
 function mpRunLeft(rp,why){const p=PLAYERS.find(q=>q.pid===rp.pid);if(!p)return;p.gone=true;burst(p.x+5,p.y+12,p.col||'#fff',20,{sp:2,glow:1,life:26});toast(rp.name+(why==='timeout'?' lost connection':' left the game'))}
 function mpLateJoin(){return false}
 function mpEndOnline(){
-  if(isClient()&&pl&&(mode==='play'||mode==='trans')){const me=pl;PLAYERS=[];try{endRun(false)}catch(e){}PLAYERS=me?[me]:[]}
+  if(isClient()&&pl&&(mode==='play'||mode==='trans')){const me=pl;PLAYERS=[];try{bankRun();endRun(false)}catch(e){}PLAYERS=me?[me]:[]}
   PLAYERS=[];MP.kind=null;MP.roster=[];RUNSEED=null;ONL.buf=[];ONL.objs.clear();ONL.H=null;ONL.C=null;paused=false;$('pause')&&($('pause').hidden=true)}
 /* after the result screen: back to the lobby together */
 function mpBackToLobby(){
