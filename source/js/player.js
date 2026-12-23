@@ -44,10 +44,10 @@ function updatePlayer(){
   const p=pl,s=p.st;
   if(p.invis===1){p.amb=0;sfx('unseen')}
   /* a press made while you can't act on it yet waits for the moment you can (it used to run out first and do nothing): nearly anything
-     while you reel from a blow, an attack during a swing, roll or parry, a flask during a swing or roll */
-  {const st=p.state,hurt=st==='hurt',atk=st==='atk',wait=k=>hurt?p[k]>5&&k!=='pb':k==='ab'?st==='roll'||st==='parry'||atk&&(fam(p)==='pyro'||atkPhase(p)!=='rec'):k==='fb'&&(st==='roll'||atk);
+     while you reel from a blow, an attack during a swing, roll or parry, a flask during a swing or roll, a roll during a move you can't break off (Roar, Boulder, Nova...) */
+  {const st=p.state,hurt=st==='hurt',atk=st==='atk',wait=k=>hurt?p[k]>5&&k!=='pb':k==='ab'?st==='roll'||st==='parry'||atk&&(fam(p)==='pyro'||atkPhase(p)!=='rec'):k==='fb'?st==='roll'||atk:k==='rb'&&p.rcd<=p.rb&&!canRoll(p)&&!/^(roll|dstab|dead|won|cine)$/.test(st);
   for(const k of['jb','ab','rb','fb','sb','pb'])if(p[k]>0&&!wait(k))p[k]--}
-  for(const k of['pcd','rip','rush','invis','inv','rcd','scd','drop','land','jsq','pogoT'])if(p[k]>0)p[k]--;
+  for(const k of['rno','pcd','rip','rush','invis','inv','rcd','scd','drop','land','jsq','pogoT'])if(p[k]>0)p[k]--;
   p.t++;p.runP=p.run;
   if(p.state==='dead'){p.vx*=.92;p.vy=Math.min(p.vy+.3,6);moveEnt(p);if(p.t===80)endRun(false);capeTick();return}
   if(p.state==='won'){p.vx*=.8;p.vy=Math.min(p.vy+.3,6);moveEnt(p);capeTick();return}
@@ -73,7 +73,7 @@ function updatePlayer(){
       burst(p.x+5+p.face*Math.cos(p.aimA||0)*8,p.y+8+Math.sin(p.aimA||0)*8,'#fff3c0',8,{sp:1.6,glow:1,life:12,g:0})}
     if(p.t>=24)p.state='normal'}
   if(p.state==='nova'){p.vx*=.8;if(p.t===14){const R=62*s.radius;explode(p.x+5,p.y+14,R,Math.round(baseDmg()*2.4*s.spDmg),3.6,true);if(s.phoenix){const h=Math.round(p.max*.12);p.hp=Math.min(p.max,p.hp+h);num(p.x+5,p.y-6,'+'+h,'#7dff8a',1)}}if(p.t>=30)p.state='normal'}
-  if(p.rb===5&&p.rcd>0){const el=$('rl');el.classList.remove('ping');void el.offsetWidth;el.classList.add('ping')}
+  if(p.rb===5&&p.rcd>=5&&isMine(p)&&!ONL.replay){/* too early to be remembered: say so, at the hero's feet and on the Roll plate */p.rno=36;sfx('noRoll');padRumble(.15,40);const el=$('rl');el.classList.remove('ping');void el.offsetWidth;el.classList.add('ping')}
   if(p.rb&&p.rcd===0&&canRoll(p))startRoll();
   if(p.sb&&p.scd===0&&(p.state==='normal'||p.state==='atk'))startSpecial();
   else if(p.sb===5&&p.scd>0)toast(CLS[p.cls].special+' recharging');

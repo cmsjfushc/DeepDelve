@@ -220,7 +220,7 @@ Object.assign(AI,{
     if(e.t>=30){e.st='erupt';e.t=0;e.hide=0;e.hit=false;e.vy=-4.4;sfx('erupt',e.x);doShake(4);burst(e.x+e.w/2,e.y+e.h,'#4a3a2e',18,{sp:2.4,up:2,life:30})}}
   else if(e.st==='erupt'){strike(e,{x:e.x-2,y:e.y-6,w:e.w+4,h:e.h+10},e.dmg);if(e.t>4&&e.onGround){e.st='walk';e.t=0;e.ut=0;e.nostun=0}}
   else if(e.st==='dig'){e.vx=0;if(tk%4===0)burst(e.x+e.w/2,e.y+e.h,'#4a3a2e',2,{sp:1,up:1,life:18});if(e.t>=24){e.st='under';e.t=0;e.hide=1}}
-  else{e.hide=0;e.ut=(e.ut||0)+1;walk(e,Math.sign(dx)||e.face,.5);touch(e,Math.round(e.dmg*.6),45);
+  else{e.hide=0;e.ut=(e.ut||0)+1;walk(e,e.aggro?Math.sign(dx)||e.face:e.face,.5);if(e.aggro)touch(e,Math.round(e.dmg*.6),45);
     if(e.ut>150){e.st='dig';e.t=0;e.nostun=1;sfx('dig',e.x)}}},
  revenant(e,dx,dy,adx){
   if(e.st==='pile'){e.vx=appr(e.vx,0,.3);if(e.t>=220){e.st='rise';e.t=0;sfx('rise',e.x)}return}
