@@ -51,7 +51,7 @@ function mpPostHeroes(){if(!duelOn()||MP.kind==='client')return;duelAct=0;syncPr
   if(!o.dot&&A&&teamOf(A)===teamOf(H))return false;
   if(MP.kind==='client'){burst(e.x+5,e.y+12,'#fff3c0',5,{sp:2.2,glow:1,life:10,g:0});sfx('hit',e.x);return true}
   const dd=Math.max(1,Math.round(d*MPF.duelDmg*(o.ranged?MPF.duelRangedDmg:1)*(A&&MPF.duelCls[A.cls]||1)*(A&&MPF.duelVs[A.cls+'>'+H.cls]||1)));
-  const fx=!o.dot&&A?A.x+5:H.x+5-(dir||0)*10,hp0=H.hp,keep=pl;let r;
+  const fx=!o.dot&&A?A.x+5:H.x+5-(dir||0)*10,hp0=H.hp,keep=pl,minion=typeof curAlly!=='undefined'&&curAlly&&H.state!=='hurt'?[H.state,H.t,H.vx,H.vy,H.face]:null;let r;
   pl=H;redNow=!!(o.heavy||(o.big&&o.fin));try{r=hurtPlayer(dd,fx)}finally{redNow=false;pl=keep}
   if(r==='parry'){H.dPar=(H.dPar||0)+1;if(A&&!o.ranged&&A!==H){A.state='hurt';A.t=-12;A.vx=Math.sign(A.x-H.x||1)*2.6;A.vy=-1.6;num(A.x+5,A.y-12,'Staggered','#e6d6b4',.9)}return 'blocked'}
   if(H.hp<hp0){const dealt=hp0-H.hp;if(A&&A!==H){A.dDealt=(A.dDealt||0)+dealt;
@@ -63,6 +63,7 @@ function mpPostHeroes(){if(!duelOn()||MP.kind==='client')return;duelAct=0;syncPr
     if(H.state!=='dead'){if(H.cbN>=MPF.comboBreak){H.cbN=0;H.inv=MPF.knockdownIF;H.vx=Math.sign(H.x-(A?A.x:fx)||1)*3.2;H.vy=-3.4;H.state='hurt';H.t=-10;num(H.x+5,H.y-14,'Breakaway','#9ae4ff',1)}
       else{H.inv=Math.min(H.inv,o.big?14:9);H.t=Math.max(H.t,FEEL.hurtStun-Math.min(MPF.duelHitstunMax,FEEL.hurtStun))}}
     if(!o.dot){playHit(e,o,e.x+5);if(!o.ranged)hitstop(o.big?5:3)}}
+  if(minion&&H.state==='hurt')[H.state,H.t,H.vx,H.vy,H.face]=minion;// a skeleton's hit hurts but never staggers: two of them kept a hero from ever swinging back
   return true}}
 // specials recharge slower in duels; nothing else about the classes changes
 {const _s=stats;stats=function(p){const s=_s(p);if(duelOn()){s.spCd*=MPF.duelSpCd;s.hp=Math.round(s.hp*(MPF.duelHpCls[p.cls]||1))}return s}}
@@ -237,11 +238,12 @@ function duelQuit(){duelEl().hidden=true;DUEL=null;DZ=[];
   mpBackToLobby()}
 
 /* ---------- clients ---------- */
-function duelClientStart(m){ONL.duel=1;ONL.idelay=clamp(m.set.idelay??MPF.inputDelayDefault,0,3);startRun(myCls(),1);fixedLoadout(pl);clientClear()}
+function duelClientStart(m){ONL.duel=1;ONL.dmn=0;ONL.idelay=clamp(m.set.idelay??MPF.inputDelayDefault,0,3);startRun(myCls(),1);fixedLoadout(pl);clientClear()}
 // a client predicts its own swings against the other side's stand-ins only
 {const _p=predict;predict=function(f,replay){if(duelOn()){const T=teamOf(pl);for(const e of enemies)if(e.k==='duelist'){const H=PLAYERS.find(p=>p.pid===e.hero);e.dead=e.team===T||!H||H.spec||H.state==='dead'}}return _p(f,replay)}}
 // clients see DUEL from the snapshot, then show the match screen; leaving the duel clears it
-{const _ct=clientTick;clientTick=function(){const r=_ct();if(DUEL&&DUEL.on&&DUEL.st==='match')duelEndShow();else if(!$('duelend')?.hidden&&DUEL&&DUEL.st!=='match')duelEl().hidden=true;return r}}
+{const _ct=clientTick;clientTick=function(){const r=_ct();if(DUEL&&DUEL.on&&(DUEL.mn||0)!==(ONL.dmn||0)&&pl){ONL.dmn=DUEL.mn||0;fixedLoadout(pl)}// a rematch starts from the fixed loadout here too, without the last match's boons
+  if(DUEL&&DUEL.on&&DUEL.st==='match')duelEndShow();else if(!$('duelend')?.hidden&&DUEL&&DUEL.st!=='match')duelEl().hidden=true;return r}}
 {const _bl=mpBackToLobby;mpBackToLobby=function(){DUEL=null;DZ=[];if($('duelend'))duelEl().hidden=true;ONL.duel=0;ONL.idelay=0;return _bl.apply(this,arguments)}}
 
 /* ---------- lobby settings for duels ---------- */

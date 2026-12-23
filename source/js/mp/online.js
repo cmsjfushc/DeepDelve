@@ -253,7 +253,7 @@ function mpBackToLobby(){
   if(!LOBBY){mpEndOnline();showTitle();return}
   LOBBY.inRun=false;for(const p of LOBBY.players)p.ready=p.pid===0;
   PLAYERS=[];MP.kind=null;RUNSEED=null;ONL.ended=false;paused=false;
-  $('ov').hidden=true;$('hud').hidden=true;$('bossbar').hidden=true;mode='title';titleOn=true;$('title').hidden=true;
+  $('ov').hidden=true;$('pause').hidden=true;$('hud').hidden=true;$('bossbar').hidden=true;mode='title';titleOn=true;$('title').hidden=true;
   lobbyEl().hidden=false;if(NET.role==='host'){lobbySync();netBroadcast({t:'tolob'})}else{sendUp({ready:false})}drawLobby()}
 {const _bh=buildHub;buildHub=function(){const r=_bh.apply(this,arguments);
   if(ONL.ended&&LOBBY){const ov=$('ov');for(const b of ov.querySelectorAll('.cfoot button,.rbtns button,#hub .go'))b.hidden=true;
