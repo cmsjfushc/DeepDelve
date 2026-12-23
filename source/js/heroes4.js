@@ -224,6 +224,14 @@ function quad(g,K,P){const L=K.L,H=K.H,bodyY=-H*.8-(P.bob||0),mv=P.mv;
   g.fillStyle=f&&!TINT?'#ff4a2a':C(K.eye);g.fillRect(K.hr*.32,-K.hr*.28,1.5,1.2);
   if(f&&!TINT){g.save();g.globalCompositeOperation='lighter';const gr=g.createRadialGradient(K.hr*.4,-K.hr*.2,0,K.hr*.4,-K.hr*.2,5);gr.addColorStop(0,'rgba(255,90,40,.7)');gr.addColorStop(1,'rgba(255,90,40,0)');g.fillStyle=gr;g.fillRect(-5,-8,12,12);g.restore()}
   g.restore()}
+/* the whip's trail in render.js: a thin leather lash as long as the blow really reaches, and a crack at its end */
+const whipOut=p=>p.cls==='tamer'&&!AW[p.alt];
+function lashTrail(g,cx,cy,R,a0,a1,q,al){const gl=pl.wep>5?WHIPG[Math.min(3,pl.wep-6)]:'240,206,150';g.save();
+  const P=(a,r)=>[cx+Math.sin(a)*r,cy+Math.cos(a)*r],n=14;
+  for(const[r,w,c,o]of[[R-4,5,'214,170,110',.16],[R-1,2.4,'60,36,18',.75],[R-1,1.4,gl,1]]){g.lineCap=w>4?'butt':'round';for(let i=0;i<n;i++){const f=(i+1)/n,A=P(lerp(a0,a1,i/n),r-(1-f)*6),B=P(lerp(a0,a1,f),r-(1-f-1/n)*6);g.strokeStyle=`rgba(${c},${o*f*al})`;g.lineWidth=w*(.3+.7*f);g.beginPath();g.moveTo(...A);g.lineTo(...B);g.stroke()}}
+  if(q>.55){const[x,y]=P(a1,R-1),k=(1-al*.4)*5.5;g.globalCompositeOperation='lighter';g.strokeStyle=`rgba(255,240,200,${.9*al})`;g.lineWidth=.9;g.beginPath();for(let i=0;i<5;i++){const a=i*1.257+.4;g.moveTo(x+Math.cos(a)*1.4,y+Math.sin(a)*1.4);g.lineTo(x+Math.cos(a)*k,y+Math.sin(a)*k)}g.stroke()}
+  g.restore()}
+function lashRing(g,t){g.lineCap='round';for(const[c,w]of[['60,36,18',2.6],['226,184,122',1.5]])for(let i=0;i<2;i++)for(let j=0;j<8;j++){const a=t*.5+i*3.14+j*.3;g.strokeStyle=`rgba(${c},${.12+.1*j})`;g.lineWidth=w*(.4+.075*j);g.beginPath();g.ellipse(0,Math.sin(a+t*.2)*1.5,33,11,0,a,a+.32);g.stroke()}}
 function hawkArt(g,P){const fl=P.dive?.9:Math.sin(P.ph*.9),wa=P.dive?-.2:.2+fl*.9,c='#8a5e38',dk='#4a301c',lt='#e8d8b0';
   const wing=(far)=>{g.save();g.translate(-1.5,-1);g.rotate(far?wa*.6-.2:wa);g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(-4,-8,-1,-13);g.lineTo(2,-12);g.lineTo(3.4,-9);g.lineTo(5,-10.4);g.lineTo(4.6,-5);g.quadraticCurveTo(3.2,-1.4,1.6,0);g.closePath();shape(g,lg(g,0,0,0,-13,far?dk:c,far?'#2e1c0e':dk),.8);
     g.strokeStyle=C(lt);g.lineWidth=.3;g.beginPath();g.moveTo(0,-2);g.lineTo(-1.6,-10);g.moveTo(1.4,-2);g.lineTo(2.6,-9);g.stroke();g.restore()};
