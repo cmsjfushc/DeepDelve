@@ -2,7 +2,7 @@
 /* =========================== player =========================== */
 /* ---------- Knight parry: raise the blade just before a blow lands to turn it aside ---------- */
 let slowT=0,parryHint=0;const PW=FEEL.parryWin;
-function startParry(){const p=pl;p.pb=0;p.state='parry';p.t=0;p.parried=0;p.vx*=.4;sfx('swing')}
+function startParry(){const p=pl;p.pb=0;if(held.L!==held.R&&(held.L||held.R))p.face=held.R?1:-1;p.state='parry';p.t=0;p.parried=0;p.vx*=.4;sfx('swing')}
 function doParry(fromX){if(RS&&++RS.parries>=10)grant('parry');
   const p=pl,hx=p.x+5+p.face*9,hy=p.y+9;p.parried=1;p.rip=70;
   sfx('parry');padRumble(.35,100);flashW=Math.max(flashW,7);if(fxOn.slow())slowT=FEEL.parrySlow;hitstop(FEEL.stopParry);doShake(FEEL.shakeParry);
@@ -27,7 +27,7 @@ function hurtPlayer(d,fromX,trap){
 }
 function startAttack(i){const p=pl;p.pb=0;p.atkAir=!p.onGround;if(p.invis>0&&!p.st.vanish)p.invis=0;p.state='atk';p.t=0;p.ci=i;p.ab=0;p.hitSet=new Set();p.shot=false;if(held.L||held.R)p.face=held.R?1:-1;if(fam(p)==='knight'||fam(p)==='rogue'||fam(p)==='cave'){const ma=aimFor(p);p.aimA=ma!==null?clamp(ma,-1.1,1.1):0}}
 function startRoll(){
-  const p=pl;p.rb=0;p.rcd=Math.round(p.st.rollCd);p.rollStart=tk;if(p.st.shadowstep){p.invis=Math.max(p.invis||0,60);p.amb=1}
+  const p=pl,hd=(held.R?1:0)-(held.L?1:0);if(hd)p.face=hd;/* you roll the way you hold, even out of a swing or a stagger facing the other way */p.rb=p.ab=0;p.rcd=Math.round(p.st.rollCd);p.rollStart=tk;if(p.st.shadowstep){p.invis=Math.max(p.invis||0,60);p.amb=1}
   if(p.st.blink){const d=p.face;let n=0;burst(p.x+5,p.y+13,'#ff9a4a',18,{sp:1.6,glow:1,life:24,g:-.02});
     for(;n<16;n++){p.x+=d*4;const tx=Math.floor((d>0?p.x+p.w:p.x)/TS);let hit=false;for(let ty=Math.floor(p.y/TS);ty<=Math.floor((p.y+p.h-1)/TS);ty++)if(solid(tx,ty))hit=true;if(hit){p.x-=d*4;break}
       if(n%2===0)ghosts.push({x:p.x,y:p.y,face:p.face,P:heroPose(p,0),life:14,c:'rgba(255,150,70,1)'})}
@@ -43,7 +43,11 @@ function startSpecial(){
 function updatePlayer(){
   const p=pl,s=p.st;
   if(p.invis===1){p.amb=0;sfx('unseen')}
-  for(const k of['jb','ab','rb','fb','sb','pb','pcd','rip','rush','invis','inv','rcd','scd','drop','land','jsq','pogoT'])if(p[k]>0)p[k]--;
+  /* a press made while you can't act on it yet waits for the moment you can (it used to run out first and do nothing): nearly anything
+     while you reel from a blow, an attack during a swing, roll or parry, a flask during a swing or roll */
+  {const st=p.state,hurt=st==='hurt',atk=st==='atk',wait=k=>hurt?p[k]>5&&k!=='pb':k==='ab'?st==='roll'||st==='parry'||atk&&(fam(p)==='pyro'||atkPhase(p)!=='rec'):k==='fb'&&(st==='roll'||atk);
+  for(const k of['jb','ab','rb','fb','sb','pb'])if(p[k]>0&&!wait(k))p[k]--}
+  for(const k of['pcd','rip','rush','invis','inv','rcd','scd','drop','land','jsq','pogoT'])if(p[k]>0)p[k]--;
   p.t++;p.runP=p.run;
   if(p.state==='dead'){p.vx*=.92;p.vy=Math.min(p.vy+.3,6);moveEnt(p);if(p.t===80)endRun(false);capeTick();return}
   if(p.state==='won'){p.vx*=.8;p.vy=Math.min(p.vy+.3,6);moveEnt(p);capeTick();return}
@@ -51,7 +55,7 @@ function updatePlayer(){
   if(p.state==='hurt'&&p.t>=FEEL.hurtStun)p.state='normal';
   if(p.state==='parry'){p.vx*=.8;if(p.t>=(p.parried?FEEL.parryHoldHit:FEEL.parryHold)){p.state='normal';if(!p.parried)p.pcd=FEEL.parryCd}}
   if(p.pb&&fam(p)==='knight'&&!p.pcd&&(p.state==='normal'||p.state==='atk'&&p.t>4||p.state==='spin'&&p.t>20))startParry();
-  else if(p.pb===5&&fam(p)!=='knight'&&parryHint++<2)toast('Only the Knight can parry');
+  else if(p.pb===5&&fam(p)!=='knight'&&parryHint++<2)toast('Only the Knight and the Paladin can parry');
   if(p.state==='roll'&&p.ab&&p.t>=FEEL.rollLen-FEEL.rollAtkCancel){p.state='normal';p.vx=p.face*FEEL.rollExit}
   if(p.state==='roll'){p.vx=p.face*FEEL.rollSpd*(p.t<FEEL.rollFast?1:FEEL.rollSlow);if(p.t%3===0)ghosts.push({x:p.x,y:p.y,face:p.face,P:heroPose(p,0),life:rollIF(p)?14:7,c:rollIF(p)?'rgba(170,225,255,1)':'rgba(70,70,86,1)'});if(p.t>=FEEL.rollLen){p.state='normal';p.vx=p.face*FEEL.rollExit}}
   if(p.state==='drink'){p.vx*=.8;if(p.t===14){sfx('drink');const h=Math.round(p.max*.45*(p.st.flaskX||1));p.hp=Math.min(p.max,p.hp+h);num(p.x+5,p.y-4,'+'+h,'#7dff8a',1.1);burst(p.x+5,p.y+8,'#7dff8a',22,{sp:1.2,g:-.06,up:.5,glow:1,life:40})}if(p.t>=26)p.state='normal'}
@@ -73,18 +77,19 @@ function updatePlayer(){
   if(p.rb&&p.rcd===0&&canRoll(p))startRoll();
   if(p.sb&&p.scd===0&&(p.state==='normal'||p.state==='atk'))startSpecial();
   else if(p.sb===5&&p.scd>0)toast(CLS[p.cls].special+' recharging');
+  if(p.state==='atk'&&p.fb&&p.pot>0&&p.hp<p.max&&atkPhase(p)==='rec')p.state='normal';/* a flask cuts the end of a swing short */
   if(p.state==='normal'){
     if(dir)p.face=dir;
     if(dir)p.vx=appr(p.vx,dir*s.spd*(p.rush>0?1.4:1),p.onGround?.34:.22);else p.vx=appr(p.vx,0,p.onGround?.42:.1);
-    if(p.ab&&!p.onGround&&held.D)startDstab(p);
+    if(p.fb&&p.pot>0&&p.hp<p.max){p.pot--;if(RS){RS.flasks++;if(boss&&boss.aggro&&!boss.dead)RS.bossFlask=1}p.state='drink';p.t=0;p.fb=0;stsCleanse()}
+    else if(p.ab&&!p.onGround&&held.D)startDstab(p);
     else if(p.ab)startAttack(0);
-    else if(p.fb&&p.pot>0&&p.hp<p.max){p.pot--;if(RS){RS.flasks++;if(boss&&boss.aggro&&!boss.dead)RS.bossFlask=1}p.state='drink';p.t=0;p.fb=0;stsCleanse()}
     else if(p.fb===3)toast(p.pot?'Already at full health':'No flasks left');
   }
   if(p.onGround){p.coy=FEEL.coyote;p.jumps=1;p.airDodge=1;p.airHops=0;if(p.state!=='roll')p.airRoll=0}else if(p.coy>0&&p.state!=='roll')p.coy--;
   const canJump=p.state==='normal'||p.state==='spin'||p.state==='charge'||p.state==='flame'||(p.state==='atk'&&atkPhase(p)!=='active')||(p.state==='roll'&&p.t>=FEEL.rollJumpCancel&&!p.st.blink);
   if(p.jb&&canJump){
-    const onPlank=p.onGround&&tAt(Math.floor((p.x+5)/TS),Math.floor((p.y+p.h+1)/TS))===2;
+    const fy=Math.floor((p.y+p.h+1)/TS),ft=[p.x,p.x+5,p.x+p.w-.01].map(x=>tAt(Math.floor(x/TS),fy)),onPlank=p.onGround&&ft.includes(2)&&!ft.some(t=>t===1||t===4||t===5);/* either foot on the plank is enough, so its ends work too */
     if(held.D&&onPlank){p.drop=10;p.jb=0;p.y+=1}
     else if(p.coy>0){sfx('jump');p.vy=-FEEL.jumpV;p.coy=0;p.jb=0;p.jsq=7;p.jumped=1;if(p.state==='atk'||p.state==='roll')p.state='normal';burst(p.x+5,p.y+p.h,'#6b6478',6,{sp:1.2,up:.3,g:.04,life:16})}
     else if(p.jumps>0){sfx('jump2');p.jumps--;p.vy=-FEEL.jump2V;p.jb=0;p.jsq=7;p.jumped=1;if(p.state==='atk'||p.state==='roll')p.state='normal';burst(p.x+5,p.y+p.h,'#9ad8ff',12,{sp:1.6,up:-.5,g:0,glow:1,life:16})}
@@ -96,7 +101,8 @@ function updatePlayer(){
   
   const fallV=p.vy,wasG=p.onGround;
   moveEnt(p);
-  if(!wasG&&p.onGround&&p.state==='atk'&&p.atkAir){p.state='normal';p.land=Math.max(p.land,4)}
+  /* landing cuts an air attack's recovery short, never the blow itself (one started just above the ground used to vanish) */
+  if(p.onGround&&p.state==='atk'&&p.atkAir){if(atkPhase(p)==='rec'){p.state='normal';p.land=Math.max(p.land,4)}else if(fam(p)==='ranger'||fam(p)==='pyro')p.atkAir=false}
   if(!wasG&&p.onGround&&fallV>2.5){p.land=7;sfx('land');burst(p.x+5,p.y+p.h,'#6b6478',fallV>5?12:6,{sp:1.4,up:.4,g:.05,life:16})}
   if(p.onGround)p.run+=Math.abs(p.vx)*.2;
   {const sn=Math.floor((p.run-1.57)/Math.PI);if(sn!==p.stepN){p.stepN=sn;if(p.onGround&&Math.abs(p.vx)>.6&&p.state==='normal'){sfx('step');burst(p.x+5-p.face*3,p.y+p.h,'#5b5566',3,{sp:.5,up:.25,g:-.005,life:20,fric:.9})}}}
@@ -147,7 +153,7 @@ function attackTick(p,dir){
     else if(p.t<sw.w+sw.a){
       if(p.t===sw.w){sfx(sw.big?'swingBig':'swing');burst(p.x+5+p.face*6,p.y+p.h,'#6b6478',3,{sp:.8,up:.2,g:.02,life:14});p.vx=p.onGround?p.face*sw.lunge:p.vx*.5}
       const reach=sw.reach+(sw.big&&s.cleave?10:0)+p.wep,aa=p.aimA||0,rw=reach*(1-.3*Math.abs(Math.sin(aa)));
-      const hb={x:p.face>0?p.x+p.w-4:p.x-rw+4,y:p.y-8-(sw.air?8:0)+Math.sin(aa)*reach*.7,w:rw,h:p.h+12+(sw.air?16:0)};
+      const hb={x:p.face>0?p.x+p.w-4:p.x-rw+4,y:p.y-8-(sw.air?8:0)+Math.sin(aa)*reach*.7,w:rw,h:p.h+12+(sw.air?16:0)+Math.max(0,-Math.sin(aa)*reach*.7)};/* aimed up, a swing still catches a rat at your feet */
       for(const e of enemies)if(!e.dead&&!p.hitSet.has(e.id)&&ov(hb,e)){p.hitSet.add(e.id);const cr=Math.random()<s.crit||p.rip>0;if(p.rip>0){p.rip=0;num(e.x+e.w/2,e.y-12,'Riposte','#ffd890',1)}
         damageEnemy(e,Math.round(baseDmg()*sw.d*(sw.big&&s.cleave?1.4:1)*(cr?1.7:1)*rf(.9,1.1)),p.face,sw.kb*(sw.big?FEEL.finKb:1),{big:sw.big,fin:sw.big,crit:cr,ang:p.face>0?(aa||0):Math.PI-(aa||0)})}
       for(const c of chests)if(!c.open&&ov(hb,c))openChest(c);
@@ -170,7 +176,7 @@ function attackTick(p,dir){
           d:Math.round(baseDmg()*(1+1.3*q)*(AWp==='short'?.8:AWp==='xbow'?.8:1)*(cr?1.7:1)*rf(.9,1.1)),crit:cr,pierce:s.pierce+(full?FEEL.fullPierce:0)+(AWp==='xbow'?2:0),hit:new Set(),life:120,pow:q,tgt:p.lock});
         sfx(full?'bowFull':'bow');burst(p.x+5+p.face*10,p.y+9,full?'#ffd890':'#fff3c0',full?12:4,{sp:full?2:1,glow:1,life:10,g:0,streak:full?1:0});muzzle(p.x+5+p.face*11,p.y+9+Math.sin(a)*6,p.face>0?a:Math.PI-a,full?'255,210,130':'255,240,200',full);
         p.vx-=p.face*(.6+1.6*q);if(full)doShake(2.5);if(!p.onGround&&(p.airHops||0)<2){p.vy=Math.min(p.vy,-FEEL.airShotHop);p.airHops=(p.airHops||0)+1}
-        p.shot=true;p.relT=p.t;
+        if(p.t>14)p.ab=0;/* that press was the draw, not another shot */p.shot=true;p.relT=p.t;
       }
     }else if(p.t-p.relT>=(p.alt==='xbow'?22:p.alt==='short'?4:9))p.state='normal';
   }

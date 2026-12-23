@@ -116,7 +116,7 @@ addEventListener('beforeunload',e=>{try{if(runSave()){e.stopImmediatePropagation
   for(const k of['knight','paladin'])if(ALTW[k]&&!ALTW[k].some(w=>w.id==='shield'))ALTW[k].push({...S});AW.shield={...S,cls:'knight'};
   save.altU=save.altU||{};save.altU.shield=1}
 {const _a=applyAlt;applyAlt=function(p){const r=_a.apply(this,arguments);if(p&&p.alt==='shield')for(const s of KSW)s.d*=.9;return r}}
-{const _hp=hurtPlayer;hurtPlayer=function(d,fromX,trap){const p=pl;if(p&&p.alt==='shield'&&!trap&&typeof d==='number'&&!redNow&&p.state!=='atk'&&p.state!=='roll'&&fromX!=null&&Math.sign(fromX-(p.x+5))===p.face){
+{const _hp=hurtPlayer;hurtPlayer=function(d,fromX,trap){const p=pl;if(p&&p.alt==='shield'&&!trap&&!(p.inv>0)&&p.state!=='dead'&&typeof d==='number'&&!redNow&&p.state!=='atk'&&p.state!=='roll'&&fromX!=null&&Math.sign(fromX-(p.x+5))===p.face){
   d=Math.max(1,Math.round(d*.5));burst(p.x+5+p.face*7,p.y+11,'#d8d0b8',6,{sp:1.4,life:12});sfx('clang',p.x)}return _hp.call(this,d,fromX,trap)}}
 {const _dp=drawPl;drawPl=function(g,al){const r=_dp.apply(this,arguments);try{if(pl&&pl.alt==='shield'&&pl.state!=='dead'){const f=pl.face,x=r[0]+f*5,y=r[1]-15,up=pl.state==='atk'?2:0;
   g.save();g.translate(x,y-up);g.scale(f,1);g.fillStyle='#5a4028';g.beginPath();g.moveTo(-1,-6);g.lineTo(5,-6);g.lineTo(5,1);g.quadraticCurveTo(5,6,2,8);g.quadraticCurveTo(-1,6,-1,1);g.closePath();g.fill();
