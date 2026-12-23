@@ -72,4 +72,4 @@ function proShow(v,n){if(introOn)introOn.votes=[v,n]}
   if(it.voted)return;it.voted=1;save.introSeen=1;saveGame();sfx('pick');
   if(NET.role==='host')proVote(0);else netSend(netHostLink(),{t:'pv'})}}
 {const _ri=renderIntro;renderIntro=function(){_ri();if(!introOn||!introOn.mp)return;const it=introOn,S=K;X.setTransform(1,0,0,1,0,0);X.textAlign='right';X.font=`600 ${6.5*S}px Rubik,sans-serif`;X.fillStyle='rgba(235,227,212,.85)';
-  const v=it.votes||[0,Math.floor(((LOBBY&&LOBBY.players.length)||2)/2)+1];X.fillText((it.voted?'Waiting for the others · ':kpress('P')+' to vote to skip · ')+'skip votes '+v[0]+'/'+v[1],(VW-8)*S,(VH-8)*S)}}
+  const v=it.votes||[0,Math.floor(((LOBBY&&LOBBY.players.length)||2)/2)+1];X.fillText((it.voted?'Waiting for the others, ':kpress('P')+' to vote to skip, ')+'skip votes '+v[0]+'/'+v[1],(VW-8)*S,(VH-8)*S)}}

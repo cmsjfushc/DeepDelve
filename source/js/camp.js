@@ -16,7 +16,7 @@ const altMine=c=>!save.lock||c===save.lock.cls;
 /* shards already spent on another hero's weapon come back, once */
 function altRefund(){if(!save.lock||!save.altU)return;let n=0;for(const c in ALTW)if(!altMine(c))for(const w of ALTW[c].slice(1))if(w.id!=='shield'&&save.altU[w.id]){delete save.altU[w.id];n+=4}
   if(n){save.shards=(save.shards||0)+n;saveGame();setTimeout(()=>toast(n+' Ember Shards returned','The Blacksmith no longer sells weapons your hero can\'t use'),400)}}
-const metaHas=id=>!!(save&&save.meta&&save.meta[id]);
+const metaHas=id=>{const s=ownSave();return!!(s&&s.meta&&s.meta[id])};
 function upList(F){return F.ups().map(u=>({...u,has:u.has||(()=>metaHas(u.id)),buy:u.buy||(()=>{(save.meta||(save.meta={}))[u.id]=1})}))}
 /* ---------- shards in runs ---------- */
 function dropShards(x,y,n){for(let i=0;i<n;i++)pickups.push({x:x-5+rf(-6,6),y:y-6,w:10,h:10,vy:-rf(2.6,4),vx:rf(-1,1),k:'shard',t:0})}

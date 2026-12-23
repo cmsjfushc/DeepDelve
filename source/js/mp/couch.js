@@ -36,10 +36,10 @@ function teamHud(){
   const spots=[[8*S,H-36*S],[W-98*S,H-36*S],[W-98*S,30*S]];let si=0;
   for(const p of PLAYERS){if(p===me)continue;const sp=spots[si++];if(!sp)break;const[x,y]=sp,w=90*S,h=28*S;
     X.globalAlpha=p.gone?.45:1;X.fillStyle='rgba(12,10,9,.78)';X.fillRect(x,y,w,h);X.fillStyle=p.col;X.fillRect(x,y,2.4*S,h);
-    X.font=`600 ${6.4*S}px Rubik,sans-serif`;X.textAlign='left';X.fillStyle='#ebe3d4';X.fillText(p.name+' · '+CLS[p.cls].name,x+6*S,y+8.5*S);
+    X.font=`600 ${6.4*S}px Rubik,sans-serif`;X.textAlign='left';X.fillStyle='#ebe3d4';X.fillText(p.name+', '+CLS[p.cls].name,x+6*S,y+8.5*S);
     const f=p.gone?0:clamp(p.hp/p.max,0,1);X.fillStyle='#2a1a18';X.fillRect(x+6*S,y+12*S,w-12*S,5*S);X.fillStyle=p.down?'#8a6a3a':'#a8323a';X.fillRect(x+6*S,y+12*S,(w-12*S)*f,5*S);
     X.font=`500 ${5.4*S}px Rubik,sans-serif`;X.fillStyle='#a69b8b';
-    const st=p.gone?'Disconnected':p.down?'Down! Revive them':p.state==='dead'?'Fallen':('Flask '+p.pot+'/'+p.potMax+(p.scd>0?'':' · Special ready'));
+    const st=p.gone?'Disconnected':p.lag?'Weak connection':p.down?'Down! Revive them':p.state==='dead'?'Fallen':('Flask '+p.pot+'/'+p.potMax+(p.scd>0?'':', special ready'));
     X.fillText(st,x+6*S,y+24*S);X.globalAlpha=1}
   // arrows at the screen edge pointing at teammates who are off screen
   for(const p of PLAYERS){if(p===me||p.gone)continue;const sx=p.x+5-cam.x,sy=p.y+12-cam.y;if(sx>4&&sx<VW-4&&sy>4&&sy<VH-4)continue;

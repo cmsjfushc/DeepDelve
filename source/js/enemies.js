@@ -79,7 +79,7 @@ function nextInLine(a){const s=Math.sign(a.vx),x=a.x+a.w/2,y=a.y+a.h/2;let b=0,b
 function updProj(){
   for(const a of proj){
     if(a.dead)continue;a.life--;
-    if(a.k==='bone'||a.k==='hook'){const _o=pl,_t=a.tp!=null&&PLAYERS[a.tp];if(_t)pl=_t;try{updBossProj(a)}finally{pl=_o}if(a.life<=0)a.dead=1;continue}
+    if(a.k==='bone'||a.k==='hook'){const _o=pl,_t=heroOf(a.tp);if(_t)pl=_t;try{updBossProj(a)}finally{pl=_o}if(a.life<=0)a.dead=1;continue}
     if(a.k==='arrow'||a.k==='parrow'){let near=null;
       if(a.stuck){if(a.life<=0)a.dead=1;continue}
       if(a.tgt&&a.own){const e=enemies.find(q=>q.id===a.tgt&&!q.dead);if(e){const dx=e.x+e.w/2-(a.x+a.w/2),dy=e.y+e.h/2-(a.y+a.h/2);if(dx*Math.sign(a.vx)>0){const sp=Math.hypot(a.vx,a.vy),cu=Math.atan2(a.vy,a.vx);let d=Math.atan2(dy,dx)-cu;d=Math.atan2(Math.sin(d),Math.cos(d));const na=cu+clamp(d,-.07*aimMul(),.07*aimMul());a.vx=Math.cos(na)*sp;a.vy=Math.sin(na)*sp}}}

@@ -67,7 +67,7 @@ if(typeof merStock==='function'){const _ms=merStock;merStock=function(){const L=
   const _dw=drawWare;drawWare=function(g,it){if(it.k==='relic'){g.setTransform(6,0,0,6,0,0);drawRelicIcon(g,RELIC[it.rid]||{c:'#e0c070',ic:'coin'},16);return}return _dw(g,it)}}
 /* Pilgrim's Bell regen and Phoenix Feather */
 {const _t=tick;tick=function(){const r=_t();if(!pl||mode!=='play'||paused||titleOn)return r;
-  if(hasRelic('bell')&&tk%45===0&&pl.hp>0&&pl.hp<pl.max&&!enemies.some(e=>!e.dead&&!e.hide&&Math.abs(e.x-pl.x)<170)){pl.hp=Math.min(pl.max,pl.hp+1);hudKey=''}
+  if(tk%45===0)eachP(()=>{if(hasRelic('bell')&&pl.hp>0&&pl.hp<pl.max&&!enemies.some(e=>!e.dead&&!e.hide&&Math.abs(e.x-pl.x)<170)){pl.hp=Math.min(pl.max,pl.hp+1);hudKey=''}});
   return r}}
 function featherRise(){pl.phx=1;pl.hp=Math.ceil(pl.max/2);pl.state=pl.state==='dead'?'normal':pl.state;if(mode==='dead')mode='play';pl.inv=90;
     pl.rel.splice(pl.rel.indexOf('feather'),1);relKey='';hudKey='';sfx('legend');flashW=10;burst(pl.x+5,pl.y+8,'#ff9a3a',50,{sp:3.4,glow:1,g:-.05,life:50});rings.push({x:pl.x+5,y:pl.y+8,r:70,t:0,c:'255,150,60'});toast('Phoenix Feather','You rise again')}
