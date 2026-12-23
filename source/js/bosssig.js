@@ -52,7 +52,7 @@ const SIG_MV={};
     if(o.air){o.vy+=.26;o.y+=o.vy;if(o.y>=fy()){o.y=fy();o.air=0}}if(o.x<ARN.l-4||o.x>ARN.r+4){o.dead=1;return}
     if(struck(o.x,o.y-9,8)){o.dead=1;sfx('thunk',o.x);burst(o.x,o.y-9,'#7a1a14',14,{sp:2.2});return}box(o,o.x-11,o.y-17,22,15,o.x-o.s*12)};
   SIG_MV.houndmaster.draw=(g,o)=>{if(o.wt>0){if(o.wt<34)add(g,()=>{dGlow(g,o.x+o.s*8,o.y-12,18,o.c,.5+.4*S(tk*.5))});return}g.translate(o.x,o.y);g.scale(o.s,1);if(o.air)g.rotate(clamp(o.vy*.08,-.35,.35));const r=S(o.t*.7)*6;
-    for(const[a,d]of[[-7,r],[-5,-r],[6,-r],[8,r]])ln(g,a,-8,a+(o.air?(a>0?6:-6):d),o.air?-3:0,'#1c100a',2.4);el2(g,0,-10,12,5,'#3a2216');el2(g,-1,-12,10,2.4,'#5e3a24');ln(g,-11,-12,-19,-17+S(o.t*.5)*2,'#3a2216',2.2);el2(g,12,-14,5.4,4,'#3a2216');dPoly(g,[14,-15,22,-13.6,14,-11],'#2a160e');dPoly(g,[9,-17,8,-23,13,-17],'#2a160e');el2(g,14,-15,1.2,1.2,'#ffb050');el2(g,2,-11,3,4.6,'#8a8a92');dPoly(g,[16,-12.6,17,-10.6,18,-12.6],'#f4ece0')};
+    for(const[a,d]of[[-7,r],[-5,-r],[6,-r],[8,r]])ln(g,a,-8,a+(o.air?(a>0?6:-6):d),o.air?-3:0,'#3a2216',2.4);el2(g,0,-10,12,5,'#70442a');el2(g,-1,-12,10,2.4,'#9c683e');ln(g,-11,-12,-19,-17+S(o.t*.5)*2,'#70442a',2.2);el2(g,12,-14,5.4,4,'#70442a');dPoly(g,[14,-15,22,-13.6,14,-11],'#4c2c1c');dPoly(g,[9,-17,8,-23,13,-17],'#4c2c1c');el2(g,14,-15,1.2,1.2,'#ffb050');el2(g,2,-11,3,4.6,'#8a8a92');dPoly(g,[16,-12.6,17,-10.6,18,-12.6],'#f4ece0')};
 
   /* 20 · walls of water, open at the bottom or higher up */
   def('tideglass','High Tide','Each wave has one gap. Stay down for a low one, jump through a high one.',{w:34,len:50,p:'cast'});
@@ -116,7 +116,7 @@ const SIG_MV={};
   SIG_MV.bellringer.up=o=>{if(o.r===0){const u=o.t%46;if(u===22){const n=Math.floor(o.t/46);sfx('bell',o.x);doShake(5);const hi=(n+o.a)%2;for(const s of[-1,1])put('bellringer',{x:o.x,y:o.y,r:1,s,hi,d:o.d})}if(o.t>=o.mx*46)o.dead=1;return}
     o.x+=o.s*3.5;if(o.x<ARN.l||o.x>ARN.r){o.dead=1;return}if(o.hi)box(o,o.x-5,cy0(),10,o.y-33-cy0(),o.x-o.s*20);else box(o,o.x-5,o.y-17,10,17,o.x-o.s*20)};
   SIG_MV.bellringer.draw=(g,o)=>{if(o.r===0){const u=o.t%46,a=S(o.t*.137)*.5;g.save();g.translate(o.x,cy0()-4);g.rotate(a);ln(g,0,-10,0,8,'#6a5a3a',3);g.fillStyle='#8a7a4a';g.beginPath();g.moveTo(-7,8);g.quadraticCurveTo(-11,30,-20,38);g.lineTo(20,38);g.quadraticCurveTo(11,30,7,8);g.fill();g.fillStyle='#d8c888';g.fillRect(-18,34,36,3);el2(g,C(o.t*.137)*7,41,4,4,'#4a3a20');g.restore();if(u>=22&&u<34)dGlow(g,o.x,cy0()+30,50,o.c,1-(u-22)/12);return}
-    const t0=o.hi?cy0():o.y-17,b=o.hi?o.y-33:o.y;add(g,()=>{const gr=g.createLinearGradient(o.x-o.s*18,0,o.x+o.s*6,0);gr.addColorStop(0,rgba(o,0));gr.addColorStop(.85,rgba(o,.75));gr.addColorStop(1,'#fff');g.fillStyle=gr;g.fillRect(o.s>0?o.x-18:o.x-6,t0,24,b-t0);el2(g,o.x+o.s*4,o.hi?b:t0,6,2,'#fff')})};
+    const t0=o.hi?cy0():o.y-17,b=o.hi?o.y-33:o.y;g.fillStyle='rgba(24,20,60,.62)';g.fillRect(o.x-(o.s>0?13:7),t0,20,b-t0);/* the hall is full of pale fog: a dark core keeps the ring readable */add(g,()=>{const gr=g.createLinearGradient(o.x-o.s*18,0,o.x+o.s*6,0);gr.addColorStop(0,rgba(o,0));gr.addColorStop(.85,rgba(o,.75));gr.addColorStop(1,'#fff');g.fillStyle=gr;g.fillRect(o.s>0?o.x-18:o.x-6,t0,24,b-t0);el2(g,o.x+o.s*4,o.hi?b:t0,6,2,'#fff')})};
 
   /* 27 · it breathes in: run from the mouth */
   def('stareater','Devour the Sky','It is breathing in. Run away from its mouth and mind the stars it pulls.',{w:34,len:170,p:'cast',lock:1});

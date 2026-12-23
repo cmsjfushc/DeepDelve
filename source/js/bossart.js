@@ -49,17 +49,17 @@ const BA={};
 
   /* 19 THE HOUNDMASTER: a huntsman in a long coat, three hounds on chains straining ahead of him */
   reg('houndmaster',(g,w,h,k)=>{const t=k.t,wk=k.mv?S(t*.3):0,lx=k.L*4;
-    poly(g,[-w*.22,0,-w*.05,0,-w*.08+wk*2,-h*.4,-w*.28,-h*.4],'#2a1a10');poly(g,[w*.04,0,w*.2,0,w*.22,-h*.4,w*.02-wk*2,-h*.4],'#2a1a10');
-    poly(g,[-w*.34,-h*.12,w*.3,-h*.12,w*.26,-h*.72,-w*.2+lx,-h*.78],'#6a3a26');poly(g,[-w*.34,-h*.12+S(t*.1)*1.5,-w*.5,-h*.02,-w*.3,-h*.02],'#5a2e1e');
+    poly(g,[-w*.22,0,-w*.05,0,-w*.08+wk*2,-h*.4,-w*.28,-h*.4],'#463020');poly(g,[w*.04,0,w*.2,0,w*.22,-h*.4,w*.02-wk*2,-h*.4],'#463020');
+    poly(g,[-w*.34,-h*.12,w*.3,-h*.12,w*.26,-h*.72,-w*.2+lx,-h*.78],'#8e4c30');poly(g,[-w*.34,-h*.12+S(t*.1)*1.5,-w*.5,-h*.02,-w*.3,-h*.02],'#74402a');
     line(g,-w*.1,-h*.7,w*.18,-h*.2,'#a06a3a',1.5,0);ell(g,0,-h*.45,w*.1,h*.02,'#a06a3a',0,0);
-    poly(g,[-w*.32+lx,-h*.9,w*.05+lx,-h*.98,w*.2+lx,-h*.82,-w*.06+lx,-h*.72],'#3a2014');ell(g,w*.08+lx,-h*.83,w*.1,h*.05,'#d8b890');eye(g,w*.12+lx,-h*.84,1.2,'255,140,60');
-    poly(g,[-w*.4+lx,-h*.9,w*.3+lx,-h*.9,w*.2+lx,-h*.96,-w*.2+lx,-h*.96],'#2a1810');poly(g,[-w*.1+lx,-h*.96,w*.1+lx,-h*.96,w*.04+lx,-h*1.12],'#2a1810');
+    poly(g,[-w*.32+lx,-h*.9,w*.05+lx,-h*.98,w*.2+lx,-h*.82,-w*.06+lx,-h*.72],'#58321f');ell(g,w*.08+lx,-h*.83,w*.1,h*.05,'#d8b890');eye(g,w*.12+lx,-h*.84,1.2,'255,140,60');
+    poly(g,[-w*.4+lx,-h*.9,w*.3+lx,-h*.9,w*.2+lx,-h*.96,-w*.2+lx,-h*.96],'#4c2c1c');poly(g,[-w*.1+lx,-h*.96,w*.1+lx,-h*.96,w*.04+lx,-h*1.12],'#4c2c1c');
     ell(g,-w*.28,-h*.35,w*.08,h*.12,'#8a6a3a',.4);line(g,-w*.28,-h*.45,-w*.1,-h*.6,'#d8c890',1.3,0);
     const reach=k.q>0?-.35*k.q:k.x>0?k.x:0.1*S(t*.1);
     for(let i=0;i<3;i++){const bx=w*(.5+i*.1+reach*.75+(i===1?.0:0)),by=-h*(.62-i*.17)+S(t*.2+i*2)*2*(k.mv+1)-(k.q>0?i*0:0),aim=reach>.5?1:0;
-      line(g,w*.15,-h*(.6-i*.1),bx-w*.1,by+2,'#8a8a90',.9,0);g.save();g.translate(bx,by);g.rotate((i-1)*.15-aim*.2);ell(g,-w*.05,0,w*.2,h*.07,'#3a2418');
-      const jw=.3+Math.max(0,reach)*.5+S(t*.5+i)*.12;poly(g,[w*.08,-1.5,w*.28,-jw*4-1,w*.28,-1],'#4a3020');poly(g,[w*.08,1,w*.28,jw*5+1,w*.26,1],'#4a3020');
-      poly(g,[w*.0,-3,w*.07,-7,w*.1,-3],'#4a3020');eye(g,w*.1,-2,.9,'255,90,40');ell(g,-w*.22,0,w*.07,h*.025,'#4a3020',S(t*.4+i)*.5,0);g.restore()}});
+      line(g,w*.15,-h*(.6-i*.1),bx-w*.1,by+2,'#8a8a90',.9,0);g.save();g.translate(bx,by);g.rotate((i-1)*.15-aim*.2);ell(g,-w*.05,0,w*.2,h*.07,'#64402a');
+      const jw=.3+Math.max(0,reach)*.5+S(t*.5+i)*.12;poly(g,[w*.08,-1.5,w*.28,-jw*4-1,w*.28,-1],'#80563a');poly(g,[w*.08,1,w*.28,jw*5+1,w*.26,1],'#80563a');
+      poly(g,[w*.0,-3,w*.07,-7,w*.1,-3],'#80563a');eye(g,w*.1,-2,.9,'255,90,40');ell(g,-w*.22,0,w*.07,h*.025,'#80563a',S(t*.4+i)*.5,0);g.restore()}});
 
   /* 20 THE TIDEGLASS: a wave of green glass frozen mid-break, its crest curling over, shards hanging in it */
   reg('tideglass',(g,W,H,k)=>{const w=W/1.3,h=H/1.12,t=k.t,cy=-h*.42+S(t*.07)*2,rise=k.q*h*.35-k.x*h*.1,cu=1+k.q*.35-k.x*.4;g.save();g.translate(0,cy);
@@ -73,16 +73,16 @@ const BA={};
 
   /* 21 THE BROKER: a stooped bone-buyer under a huge sack of bones, a hooked cane, a purse of coins swinging */
   reg('broker',(g,w,h,k)=>{const t=k.t,stoop=.12+k.L*.1,wk=k.mv?S(t*.3):0;
-    poly(g,[-w*.22,0,-w*.02,0,-w*.04+wk*2,-h*.34,-w*.2,-h*.34],'#1a1218');poly(g,[w*.04,0,w*.26,0,w*.22,-h*.34,w*.04-wk*2,-h*.34],'#1a1218');
+    poly(g,[-w*.22,0,-w*.02,0,-w*.04+wk*2,-h*.34,-w*.2,-h*.34],'#3c2a3c');poly(g,[w*.04,0,w*.26,0,w*.22,-h*.34,w*.04-wk*2,-h*.34],'#3c2a3c');
     g.save();g.translate(-w*.1,-h*.4);g.rotate(stoop);
     crv(g,[-w*.9,-h*.1,-w*1.1,-h*.5,-w*.7,-h*.78,-w*.2,-h*.62,-w*.1,-h*.2],'#6a5a40');line(g,-w*.8,-h*.74,-w*.62,-h*.84,'#3a2a1a',1.2);
     for(let i=0;i<5;i++){const bx=-w*(.9-i*.17),by=-h*(.8+S(i*2)*.03);line(g,bx,by,bx+(i%2?3:-3),by-h*.1-i%2*3,'#e8e0cc',1.8,0);ell(g,bx+(i%2?3:-3),by-h*.1-i%2*3,1.6,1.6,'#e8e0cc',0,0)}
-    crv(g,[-w*.25,0,-w*.3,-h*.4,-w*.1,-h*.6,w*.2,-h*.58,w*.34,-h*.3,w*.3,0],'#3a2a40');poly(g,[-w*.04,0,w*.04,0,w*.03,-h*.58,-w*.03,-h*.58],'#d8b050',0);
+    crv(g,[-w*.25,0,-w*.3,-h*.4,-w*.1,-h*.6,w*.2,-h*.58,w*.34,-h*.3,w*.3,0],'#6e4c7c');poly(g,[-w*.04,0,w*.04,0,w*.03,-h*.58,-w*.03,-h*.58],'#d8b050',0);
     for(let i=0;i<3;i++)ell(g,-w*.15+i*w*.15,-h*.18,2,2,'#e0c060',0,0);
     ell(g,w*.1,-h*.74,w*.13,h*.09,'#c8b090');poly(g,[w*.2,-h*.76,w*.34,-h*.7,w*.2,-h*.68],'#c8b090');eye(g,w*.15,-h*.76,1.1,'255,220,120');
-    ell(g,w*.02,-h*.82,w*.36,h*.03,'#1e1420');ell(g,w*.02,-h*.88,w*.17,h*.07,'#1e1420');
-    const ar=k.q>0?-1.2*k.q-.2:k.x>0?.4+k.x*.3:.4+S(t*.05)*.05;g.save();g.translate(w*.15,-h*.5);g.rotate(ar);line(g,0,0,0,h*.3,'#3a2a40',w*.22);g.translate(0,h*.3);
-    g.rotate(-ar*.6+(k.x>0?1.4*k.x-.9:-.2));line(g,0,0,0,h*.42,'#4a3a2a',1.4);g.strokeStyle=F('#4a3a2a');g.lineWidth=1.4;g.beginPath();g.arc(-w*.12,h*.42,w*.12,0,PI);g.stroke();
+    ell(g,w*.02,-h*.82,w*.36,h*.03,'#4c3054');ell(g,w*.02,-h*.88,w*.17,h*.07,'#4c3054');
+    const ar=k.q>0?-1.2*k.q-.2:k.x>0?.4-1.6*k.x:.4+S(t*.05)*.05;g.save();g.translate(w*.15,-h*.5);g.rotate(ar);line(g,0,0,0,h*.3,'#6e4c7c',w*.22);g.translate(0,h*.3);
+    g.rotate(k.x>0?-.44+.1*k.x:-ar*.6-.2);line(g,0,0,0,h*.42,'#c09a58',2);g.strokeStyle=F('#c09a58');g.lineWidth=2;g.beginPath();g.arc(-w*.12,h*.42,w*.12,0,PI);g.stroke();
     ell(g,0,h*.02,w*.07,w*.07,'#c8b090');g.restore();
     g.save();g.translate(w*.3,-h*.2);g.rotate(S(t*.07)*.3+k.mv*.2);line(g,0,0,0,h*.12,'#8a6a2a',.7,0);ell(g,0,h*.14,w*.1,w*.1,'#e0c060');g.restore();g.restore()});
 
@@ -130,17 +130,17 @@ const BA={};
 
   /* 25 THE BRIAR QUEEN: a woman woven from thorned vines, her skirt a hedge, her crown spikes pointing inward */
   reg('briar',(g,w,h,k)=>{const t=k.t,sw=S(t*.05);
-    for(let i=0;i<14;i++){const a=(i/13-.5)*2,x0=a*w*.18,x1=a*w*.52+S(t*.04+i)*2,m=i%2?'#4a1a2a':'#2a0a14';qc(g,x0,-h*.46,x0*1.5+S(i)*4,-h*.2,x1,0,m,2.1);
-      if(i%3===0){const ty=-h*(.1+((i*7)%5)*.07),tx=x1*(1-(ty/-h)*.3);poly(g,[tx,ty,tx+4,ty-2,tx+1,ty+2],'#7a2a3a',0)}}
-    poly(g,[-w*.2,-h*.45,w*.2,-h*.45,w*.12,-h*.1,-w*.12,-h*.1],'#3a0f1c',0);
-    crv(g,[-w*.14,-h*.45,-w*.12,-h*.62,-w*.1,-h*.72,w*.1,-h*.72,w*.12,-h*.62,w*.14,-h*.45],'#5a1a2c');for(let i=0;i<4;i++)qc(g,-w*.12,-h*.5-i*h*.06,0,-h*.45-i*h*.06+S(i+t*.03)*2,w*.12,-h*.52-i*h*.06,'#2a0a14',1.4);
+    for(let i=0;i<14;i++){const a=(i/13-.5)*2,x0=a*w*.18,x1=a*w*.52+S(t*.04+i)*2,m=i%2?'#94344c':'#5e1c34';qc(g,x0,-h*.46,x0*1.5+S(i)*4,-h*.2,x1,0,m,2.1);
+      if(i%3===0){const ty=-h*(.1+((i*7)%5)*.07),tx=x1*(1-(ty/-h)*.3);poly(g,[tx,ty,tx+4,ty-2,tx+1,ty+2],'#f0c8a8',0)}}
+    poly(g,[-w*.2,-h*.45,w*.2,-h*.45,w*.12,-h*.1,-w*.12,-h*.1],'#6a2038',0);
+    crv(g,[-w*.14,-h*.45,-w*.12,-h*.62,-w*.1,-h*.72,w*.1,-h*.72,w*.12,-h*.62,w*.14,-h*.45],'#a83c56');for(let i=0;i<4;i++)qc(g,-w*.12,-h*.5-i*h*.06,0,-h*.45-i*h*.06+S(i+t*.03)*2,w*.12,-h*.52-i*h*.06,'#5e1c34',1.4);
     for(const[rx,ry]of[[-w*.14,-h*.7],[w*.16,-h*.5],[-w*.1,-h*.34]]){ell(g,rx,ry,w*.07,w*.07,'#c83048');ell(g,rx,ry,w*.04,w*.04,'#8a1a2c',0,0);ell(g,rx,ry,w*.015,w*.015,'#e06070',0,0)}
     const hx=w*.04+k.L*3,hy=-h*.84;ell(g,hx,hy,w*.12,h*.08,'#e8d4d0');eye(g,hx+w*.06,hy,w*.025,'255,90,120');
     for(let i=0;i<9;i++){const a=i/8*PI*1.3+PI*.85,rx=w*.2,ry=h*.1;const cx=hx+C(a)*rx,cy=hy-h*.02+S(a)*ry*.85;poly(g,[cx-1.5,cy-1.5,cx+1.5,cy+1.5,hx+C(a)*rx*.55,hy-h*.02+S(a)*ry*.5],'#d8a040',0)}
-    g.strokeStyle=F('#6a1a2a');g.lineWidth=1.4;g.beginPath();g.ellipse(hx,hy-h*.02,w*.2,h*.1,0,PI*.85,PI*2.15);g.stroke();
+    g.strokeStyle=F('#b04258');g.lineWidth=1.4;g.beginPath();g.ellipse(hx,hy-h*.02,w*.2,h*.1,0,PI*.85,PI*2.15);g.stroke();
     for(let s=-1;s<=1;s+=2){let ex,ey;const sx=s*w*.12,sy=-h*.7;if(s>0&&k.q>0){ex=-w*.2;ey=-h*(1.0+k.q*.15)}else if(s>0&&k.x>0){ex=w*(.7+k.x*.4);ey=-h*.5+(1-k.x)*h*.2}else{ex=sx+s*w*.3+sw*3*s;ey=-h*.35+S(t*.07+s)*4+(s>0?-4:0)}
-      g.strokeStyle=OUT;g.lineWidth=3;g.lineCap='round';g.beginPath();g.moveTo(sx,sy);g.quadraticCurveTo((sx+ex)/2+(s>0?w*.1:-w*.1),(sy+ey)/2-8+(s>0&&k.x>0?10:0),ex,ey);g.stroke();qc(g,sx,sy,(sx+ex)/2+(s>0?w*.1:-w*.1),(sy+ey)/2-8+(s>0&&k.x>0?10:0),ex,ey,'#4a1a2a',1.6);
-      poly(g,[ex-2,ey-2,ex+5,ey,ex-2,ey+3],'#a8344a',0)}});
+      g.strokeStyle=OUT;g.lineWidth=4.6;g.lineCap='round';g.beginPath();g.moveTo(sx,sy);g.quadraticCurveTo((sx+ex)/2+(s>0?w*.1:-w*.1),(sy+ey)/2-8+(s>0&&k.x>0?10:0),ex,ey);g.stroke();qc(g,sx,sy,(sx+ex)/2+(s>0?w*.1:-w*.1),(sy+ey)/2-8+(s>0&&k.x>0?10:0),ex,ey,'#a83c56',3);
+      poly(g,[ex-2,ey-2,ex+5,ey,ex-2,ey+3],'#f0c8a8',0)}});
 
   /* 26 THE BELLRINGER: a great bronze bell that walks on two thin legs, the thing inside hanging from the mouth */
   reg('bellringer',(g,w,h,k)=>{const t=k.t,sw=S(t*.07)*.05+k.L*.4,wk=k.mv?S(t*.3):0;
@@ -213,7 +213,7 @@ const BA={};
     ell(g,w*.08,-h*.84,w*.14,h*.1,'#3a2a26');ell(g,w*.14,-h*.84,w*.09,h*.06,'#1a1010',0,0);eye(g,w*.17,-h*.84,w*.035,'255,150,70');poly(g,[w*.0,-h*.93,w*.2,-h*.92,w*.18,-h*.97,w*.02,-h*.97],'#6a4a3a');
     ell(g,-w*.46,-h*.5,w*.1,h*.2*br,'#6a3a2a');
     g.save();g.translate(-w*.42,-h*.68);g.rotate(.15+S(t*.05)*.03);line(g,0,0,0,h*.35,'#4a3a38',w*.15);poly(g,[-w*.1,h*.33,w*.1,h*.33,w*.12,h*.5,-w*.12,h*.5],'#6a6a72');g.restore();
-    const ra=k.q>0?-2.5*k.q+.3:k.x>0?1.0-(1-k.x)*.6:.5+S(t*.05)*.04;g.save();g.translate(w*.42,-h*.7);g.rotate(ra);line(g,0,0,0,h*.4,'#5a2a1a',w*.16);g.translate(0,h*.4);
+    const ra=k.q>0?-2.5*k.q+.3:k.x>0?.25-1.25*k.x:.25+S(t*.05)*.04;g.save();g.translate(w*.42,-h*.7);g.rotate(ra);line(g,0,0,0,h*.4,'#5a2a1a',w*.16);g.translate(0,h*.4);g.rotate(-1.35*(1-Math.max(k.q,k.x)));
     line(g,0,0,0,h*.4,'#3a2a1a',w*.05);poly(g,[-w*.14,h*.36,w*.14,h*.36,w*.14,h*.54,-w*.14,h*.54],'#8a8a90');poly(g,[-w*.14,h*.36,w*.14,h*.36,w*.1,h*.4,-w*.1,h*.4],'#b0b0b8',0);g.restore();
     if(k.x>.4)for(let i=0;i<6;i++){const a=i*1.1;ell(g,w*.85+C(a)*(1-k.x)*40*(i%3+1)*.4,-h*.05-S(a)*(1-k.x)*30,1.2,1.2,'#ffd070',0,0)}});
 
@@ -224,8 +224,8 @@ const BA={};
     crv(g,[-w*.3,-h*.15,-w*.18,-h*.52,-w*.05+lean*.4,-h*.72,w*.14+lean*.4,-h*.72,w*.26,-h*.5,w*.34,-h*.15],'#c8d4c8');poly(g,[-w*.04,-h*.2,w*.1,-h*.2,w*.1,-h*.5,-w*.04,-h*.5],'#7a8a6a');
     const hx=w*.04+lean,hy=-h*.86;for(let i=0;i<7;i++){const a=i*.9;ell(g,hx+C(a)*w*.18,hy+S(a)*h*.06,w*.14,h*.045,i%2?'#3a6a3a':'#2e5a2e')}ell(g,hx,hy,w*.2,h*.08,'#4a7a4a');
     ell(g,hx+w*.06,hy+1,w*.11,h*.06,'#e8ece4');eye(g,hx+w*.09,hy,.9,'30,40,30');eye(g,hx+w*.03,hy,.9,'30,40,30');line(g,hx+w*.04,hy+h*.035,hx+w*.12,hy+h*.03,'#2a3a2a',.7,0);
-    const sa=k.q>0?-2.1*k.q+.3:k.x>0?.5+k.x*.2:-.15+S(t*.04)*.06,open=k.q>0?.75*k.q+.2:k.x>0?.05+(1-k.x)*.3:.3+S(t*.1)*.08;
-    g.save();g.translate(w*.2+lean*.5,-h*.52);g.rotate(sa);line(g,0,0,0,h*.2,'#c8d4c8',w*.16);g.translate(0,h*.22);g.rotate(PI/2-.3);
+    const sa=k.q>0?-.15-1.25*k.q:k.x>0?-.15-.95*k.x:-.15+S(t*.04)*.06,open=k.q>0?.75*k.q+.2:k.x>0?.05+(1-k.x)*.3:.3+S(t*.1)*.08;
+    g.save();g.translate(w*.2+lean*.5,-h*.52);g.rotate(sa);line(g,0,0,0,h*.2,'#c8d4c8',w*.16);g.translate(0,h*.22);g.rotate(-1.1+.3*k.q+.75*k.x);
     for(const sg of[-1,1]){g.save();g.rotate(sg*open*.5);poly(g,[-2.6,0,2.2,0,.6,h*.78,0,h*.86],'#c0c8cc');ell(g,0,-h*.1,w*.1,h*.05,'#7a8a8a',0,1);g.restore()}ell(g,0,0,1.8,1.8,'#4a4a50');g.restore()});
 
   /* 32 THE THUNDER PRINCE: a gold-armoured prince riding a storm cloud, a jagged lightning spear, a crown of bolts */
@@ -481,3 +481,11 @@ const BA={};
 
 /* v5.1: three bosses read bigger at a glance (drawn larger around their feet; hitboxes unchanged) */
 for(const[k,sc]of[['gardener',1.4],['glassmonk',1.4],['laststep',1.3]]){const f=DRAW[k];if(typeof f==='function')DRAW[k]=function(g,e,al){g.save();g.scale(sc,sc);try{f(g,e,al)}finally{g.restore()}}}
+/* the reach of a blow, drawn in the boss's colour exactly over the box it hits (blow() in abyss.js): nobody is struck by an
+   arm that is plainly too short */
+{const SW={cleave:[80,42,4,14,0],slam:[62,52,0,12,0],thrust:[56,20,14,18,0],blink:[48,30,6,22,8]};// reach, height, top, frames, first frame
+ for(const k in BA){const f=DRAW[k];DRAW[k]=function(g,e,al){f(g,e,al);const W=SW[e.st];if(!W||e.dead||TINT||!DB[k])return;const t=e.t+(al||0)-W[4];if(t<0||t>W[3])return;
+  const[R,H,top]=W,y=-e.h+Math.max(top,e.h-H-16)+H/2,q=Math.min(1,(t+1.5)/4),a=t<W[3]*.5?1:1-.75*(t/W[3]-.5)*2,c=DB[k].col;g.save();g.scale(e.face||1,1);g.globalAlpha*=a;
+  if(e.st==='thrust'){const gr=g.createLinearGradient(0,0,R,0);gr.addColorStop(0,`rgba(${c},0)`);gr.addColorStop(1,`rgba(${c},.85)`);g.fillStyle=gr;g.beginPath();g.moveTo(4,y-H*.32);g.lineTo(R*.8*q,y-H*.42);g.lineTo(R*q,y);g.lineTo(R*.8*q,y+H*.42);g.lineTo(4,y+H*.32);g.fill();g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=1;g.beginPath();g.moveTo(R*.3,y);g.lineTo(R*q,y);g.stroke()}
+  else{const a0=-2,a1=lerp(-1.4,1.25,q),gr=g.createLinearGradient(0,0,R,0);gr.addColorStop(0,`rgba(${c},.1)`);gr.addColorStop(1,`rgba(${c},.8)`);g.fillStyle=gr;g.beginPath();g.ellipse(0,y,R,H/2,0,a0,a1);g.ellipse(-R*.12,y,R*.8,H*.4,0,a1,a0,true);g.fill();g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=1.1;g.beginPath();g.ellipse(0,y,R,H/2,0,Math.max(a0,a1-1.6),a1);g.stroke()}
+  g.restore()}}}
