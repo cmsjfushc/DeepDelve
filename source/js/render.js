@@ -154,10 +154,10 @@ function render(al){
   const glow=(x,y,rad,c,a)=>{const gr=X.createRadialGradient(x,y,0,x,y,rad);gr.addColorStop(0,`rgba(${c},${a})`);gr.addColorStop(1,`rgba(${c},0)`);X.fillStyle=gr;X.fillRect(x-rad,y-rad,rad*2,rad*2)};
   for(const[x,y,fl]of lights)glow(x,y,60*fl,depth>5&&bio().torch||'255,120,50',.2);
   glow(px-ox,py-oy-12,70,'255,170,100',.07);
-  if(fam(pl)==='pyro')glow(px-ox+pl.face*8,py-oy-16,40,'255,130,50',.12);
+  if(fam(pl)==='pyro')glow(px-ox+pl.face*8,py-oy-16,40,pl.cls==='necro'?'60,230,120':'255,130,50',.12);
   if(door)glow(door.x-ox+16,door.y-oy+22,48,'110,200,255',.18);
   for(const it of pickups)glow(it.x+5-ox,it.y+5-oy,26,it.k==='amulet'?'255,79,163':'255,220,120',.3);
-  for(const a of proj)if((a.k==='wave'&&!a.dust)||a.k==='bolt')glow(a.x+5-ox,a.y+5-oy,30,'255,130,50',.35);
+  for(const a of proj)if((a.k==='wave'&&!a.dust)||a.k==='bolt')glow(a.x+5-ox,a.y+5-oy,30,a.soul?'60,230,120':'255,130,50',.35);
   for(const a of proj)if(a.k==='bone')glow(a.x+3-ox,a.y+3-oy,16,'90,240,130',.3);
   if(ARN)for(const c of ARN.candles)if(c.lit)glow(c.x-ox,ARN.fy*TS-14-oy,34,'90,240,130',.22);
   if(boss&&!boss.dead&&boss.k==='abbot'&&(boss.alpha??1)>.3)glow(boss.x+boss.w/2-ox,boss.y+8-oy,40,'90,240,130',.16);
