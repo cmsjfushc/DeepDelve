@@ -83,7 +83,7 @@ h2,h3,h4{font-weight:500}
 #relbar{display:flex;flex-wrap:wrap;gap:3px;pointer-events:auto;max-width:100%}#relbar canvas{width:22px;height:22px;filter:drop-shadow(0 1px 1px #000);cursor:help}#relbar canvas.cur{filter:drop-shadow(0 0 3px #a03020)}
 #toast{position:absolute;left:50%;top:15%;transform:translateX(-50%);font:400 clamp(20px,3.4vw,36px)/1.1 var(--disp);color:var(--ink);text-shadow:0 2px 0 #000,0 0 14px #000;pointer-events:none;opacity:0;white-space:nowrap;text-align:center}
 #toast small{display:block;font:500 clamp(12px,1.5vw,15px) var(--ui);color:var(--mute)}
-#toast.on{animation:toast 2.6s ease-out}#toast.low{top:64%}
+#toast.on{animation:toast 2.6s ease-out}#toast.low{top:64%}#toast:not(.menu){box-sizing:border-box;width:max-content;max-width:62%}#toast:not(.menu) small{white-space:normal}@media(orientation:landscape){#toast:not(.menu):not(.low){left:61%}#stage:has(#achpop.on) #toast:not(.menu){left:50%;top:64%}}/* right of the HUD, and not under the achievement box */
 #toast.menu{position:fixed;top:64px;z-index:30;box-sizing:border-box;width:max-content;max-width:min(460px,92%);padding:11px 16px;white-space:normal;font-size:20px;background:var(--bg);border:1px solid var(--acc);border-radius:4px;box-shadow:0 6px 24px rgba(0,0,0,.6);text-shadow:none}
 #toast.menu.on{animation-duration:6s}#toast.menu small{margin-top:5px;font-size:14px;line-height:1.35;color:var(--ink)}
 @keyframes toast{0%{opacity:0;transform:translate(-50%,8px)}12%,75%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
@@ -107,7 +107,7 @@ h2,h3,h4{font-weight:500}
 @keyframes bbHit{25%{transform:translate(-3px,1px);filter:brightness(1.8)}60%{transform:translate(2px,-1px)}}
 #bossbar.dead{animation:bbOut 1.2s forwards}
 @keyframes bbOut{15%{filter:brightness(3)}100%{opacity:0;transform:translate(-50%,14px)}}
-#bossbar.p2 #bbTitle::after{content:" · enraged";color:#ff7a5a}
+#bossbar.p2 #bbTitle::after{content:", enraged";color:#ff7a5a}
 .bbp{position:relative;height:3px;margin:4px 8% 0;background:rgba(8,6,5,.9)}.bbp i{position:absolute;inset:0 auto 0 0;background:var(--gold);transition:width .15s}.bbp.broken i{background:#fff0c0;animation:pulse .3s infinite alternate}
 /* ---------- camp / result screen (#ov) ---------- */
 #ov h2{font:400 clamp(34px,5.4vw,60px)/1 var(--disp);margin:0;color:var(--ink)}
@@ -705,7 +705,7 @@ button.go.descend{font:400 23px/1 var(--disp);border:1px solid #2a1e08;border-ra
   background:radial-gradient(circle,#3a2a0c 0 1.4px,transparent 2px) left 8px center/8px 8px no-repeat,radial-gradient(circle,#3a2a0c 0 1.4px,transparent 2px) right 8px center/8px 8px no-repeat,linear-gradient(#f4dc98,#d0a650 45%,#a77a2a 55%,#7e5a1a);
   box-shadow:inset 0 1px 0 rgba(255,250,220,.8),inset 0 -3px 0 rgba(60,40,8,.45),0 0 0 2px var(--iron),0 0 0 3px var(--brassD),0 4px 0 #2a1e08,0 10px 18px rgba(0,0,0,.55)}
 /* the HUD: a portrait, a thick framed health bar, bottles and a coin */
-body:not(.mplay) #hud{padding:9px 12px 10px 84px;min-height:84px;gap:6px;width:min(46%,380px)}
+body:not(.mplay) #hud{padding:9px 12px 10px 84px;min-height:84px;gap:6px;width:min(50%,398px)}
 .pbox{padding-top:22px}
 #hpor{position:absolute;left:10px;top:10px;width:62px;height:62px}
 #hpor canvas{width:62px;height:62px;border-radius:50%;display:block;box-shadow:0 0 0 2px var(--iron),0 0 0 4px #b48a3a,0 0 0 5px var(--iron),0 4px 10px rgba(0,0,0,.6)}
@@ -737,6 +737,7 @@ body:not(.mplay) #hud #lvlT{display:none}
 #bossFill{background:linear-gradient(#e45252,#a11a1e 55%,#5a0a10)!important}
 #bbName{font:400 30px/1 var(--disp)!important;color:var(--ink);text-shadow:0 2px 0 #000,0 0 14px rgba(0,0,0,.9)}
 #bbTitle{text-shadow:0 1px 0 #000}
+@media(max-width:600px){#bbName{font-size:19px!important}#bbTitle{font-size:11px}.bbn div{flex-direction:column;gap:3px}body.mplay .stage:has(#bossbar:not([hidden])) #toast{top:34%}}
 /* boon cards: framed like a reliquary card, with a rarity gem on top */
 #pick .mcard{border:2px solid var(--iron)!important;border-radius:6px!important;padding-top:30px!important;
   background:linear-gradient(180deg,#2a303d,#1a1e27)!important;
