@@ -33,6 +33,9 @@ function mpPreHero(p){if(!duelOn()||MP.kind==='client')return;duelAct=1;let back
   // lag compensation: put the other heroes back where this player's screen showed them (the snapshot it was drawing), capped
   if(DUEL.lc&&p.inp&&p.inp.src==='net'){const vt=ONL.sTk&&viewTk(p.inp.v);if(vt!=null)back=Math.min(Math.round(MPF.lagCompMax/(1000/60)),Math.max(0,tk-vt))}
   syncProxies(back)}
+/* what a hero leaves behind (holy ground, snares, smites, skeletons, orbiting boons) is that hero acting too: it must never hit its own side */
+{const _ao=asOwner,_ep=eachP,mine=f=>{const a=duelAct;duelAct=1;try{return f()}finally{duelAct=a}};
+ asOwner=function(a,f){return duelOn()?mine(()=>_ao(a,f)):_ao(a,f)};eachP=function(f){return duelOn()?mine(()=>_ep(f)):_ep(f)}}
 function mpPostHeroes(){if(!duelOn()||MP.kind==='client')return;duelAct=0;syncProxies(0)}
 // projectiles: each side's shots fly against the other sides only
 {const _up=updProj;updProj=function(){if(!duelOn()||MP.kind==='client')return _up();
@@ -106,7 +109,7 @@ function duelStart(){
   for(const p of PLAYERS){fixedLoadout(p);p.dDealt=p.dPar=p.dPd=p.dLc=p.dTaken=0}
   genDuel(DUEL.arena);duelTeams();duelRound(true);
   toastAll(ARENAS[DUEL.arena].n,(team==='2v2'?'2 against 2':team==='1v1'?'1 against 1':'Free for all')+' · first to '+DUEL.first)}
-function duelTeams(){const D=DUEL,fight=D.team==='1v1'?D.q.slice(0,2):D.q.slice();
+function duelTeams(){const D=DUEL;D.q=D.q.filter(pid=>PLAYERS[pid]&&!PLAYERS[pid].gone);const fight=D.team==='1v1'?D.q.slice(0,2):D.q.slice();
   PLAYERS.forEach(p=>{p.spec=fight.includes(p.pid)?0:1});
   fight.forEach((pid,i)=>{const p=PLAYERS[pid];p.team=D.team==='2v2'?i%2:i});
   enemies=enemies.filter(e=>e.k!=='duelist');for(const p of PLAYERS)if(!p.spec)mkProxy(p)}
@@ -115,13 +118,19 @@ function duelSpawns(){const D=DUEL,F=PLAYERS.filter(p=>!p.spec),xs=F.length<=2?[
     p.x=tx*TS;p.y=gnd[tx]*TS-p.h;p.face=tx<LW/2?1:-1})}
 function duelRound(first){const D=DUEL;D.st='count';D.t=0;DZ=[];
   for(const n of['proj','kproj','hproj','wproj','bolts','globs','booms','mbp','mbz','cinders']){const v=gv(n);if(Array.isArray(v))gsv(n,[])}
+  allies=[];H3.smites=[];H3.zones=[];H3.snares=[];for(const e of enemies)e.sts=null;// nothing from the last round carries over
   duelSpawns();
-  for(const p of PLAYERS){p.vx=p.vy=0;p.px=p.x;p.py=p.y;p.sts={};p.dot=null;p.invis=0;p.cbN=0;p.rTaken=0;
+  for(const p of PLAYERS){p.vx=p.vy=0;p.px=p.x;p.py=p.y;p.sts={};p.dot=null;p.invis=0;p.mk=0;p.faith=0;p.cbN=0;p.rTaken=0;
     if(p.spec){p.state='cine';p.x=-80;p.y=TS*4;continue}
     p.state='cine';p.t=0;p.hp=p.max;p.pot=p.potMax;p.inv=0;p.scd=Math.round((p.st&&p.st.spCd||600)*.5);p.rcd=0;
     if(typeof mkChain==='function'){p.cape=mkChain(7,p.x,p.y+6,3.1);p.plume=mkChain(4,p.x,p.y-2,2.3)}}
   syncProxies(0);HIST.length=0;if(!first)sfx('door')}
-function teamsAlive(){return[...new Set(PLAYERS.filter(p=>!p.spec&&p.state!=='dead').map(teamOf))]}
+/* the draft: boons about slaying, floors, gold and chests do nothing in a duel, so they are not offered; and each round rolls new ones */
+const DUELDUD=/\b(slay|slain|kills?|killing|chests?|gold|coins?|floors?|boss(es)?|elites?|mini-boss|shards?|Peddler|shops?|wares?|traps?|hirelings?|skill points?|XP|experience|raise|friends?|allies|ally|weapon you find|relics?)\b/i;
+function duelPool(f){const all=CARDS.slice();CARDS.length=0;for(const c of all)if(!DUELDUD.test(c.d||''))CARDS.push(c);try{return f()}finally{CARDS.length=0;CARDS.push(...all)}}
+{const _of=offerFor;offerFor=function(p){if(!duelOn())return _of(p);const o=pl;pl=p;try{return duelPool(()=>seeded('duel'+DUEL.round+'|'+(DUEL.mn||0)+'|'+p.pid,drawCardOffer))}finally{pl=o}}}
+{const _rr=MPH.rer;MPH.rer=(L,m)=>duelOn()?duelPool(()=>_rr(L,m)):_rr(L,m)}
+function teamsAlive(){return[...new Set(PLAYERS.filter(p=>!p.spec&&!p.gone&&p.state!=='dead').map(teamOf))]}
 function teamName(T){return PLAYERS.filter(p=>!p.spec&&teamOf(p)===T).map(p=>p.name).join(' & ')||'Nobody'}
 function duelTick(){const D=DUEL;D.t++;duelRecord();
   for(const p of PLAYERS)if(p.spec){p.x=-80;p.y=TS*4;p.vx=p.vy=0;p.state='cine';p.inv=9999}
@@ -131,7 +140,8 @@ function duelTick(){const D=DUEL;D.t++;duelRecord();
   else if(D.st==='fight'){duelHaz();const al=teamsAlive();
     if(al.length<=1){D.st='rend';D.t=0;D.rw=al.length?al[0]:-1;if(D.rw>=0){D.sc[D.rw]++;for(const p of PLAYERS)if(!p.spec&&teamOf(p)===D.rw&&!p.rTaken)grantTo(p,'duel_flawless')}
       if(fxOn.slow())slowT=MPF.roundEndSlow;sfx('vanq');doShake(6)}}
-  else if(D.st==='rend'){if(D.t===150){const best=Math.max(...D.sc);
+  else if(D.st==='rend'){if(D.t===150){const here=[...new Set(PLAYERS.filter(p=>!p.spec&&!p.gone).map(teamOf))];if(here.length===1)D.sc[here[0]]=Math.max(D.first,D.sc[here[0]]);// nobody left to fight: the match is theirs
+      const best=Math.max(...D.sc);
       if(best>=D.first){D.st='match';D.t=0;D.mw=D.sc.indexOf(best);duelMatchEnd()}
       else{D.round++;if(D.draft&&!CPICK){D.st='draft';showCards(()=>{if(DUEL&&DUEL.st==='draft')duelRound(false)})}else duelRound(false)}}}}
 {const _t=tick;tick=function(){const r=_t();if(duelOn()&&MP.kind!=='client'&&mode!=='title')duelTick();return r}}
@@ -193,7 +203,7 @@ ACH.push(
  {id:'duel_all',n:'Master of Arms',d:'Win a duel with every class.',i:'✠'});
 function duelEl(){let el=$('duelend');if(el)return el;el=document.createElement('div');el.id='duelend';el.className='over';el.hidden=true;$('ov').parentElement.append(el);return el}
 let duelEndKey='';
-function duelEndShow(){const D=DUEL,el=duelEl(),key=D.mw+'|'+D.sc.join()+'|'+(D.votes||[]).join()+'|'+D.round;if(!el.hidden&&key===duelEndKey)return;duelEndKey=key;
+function duelEndShow(){const D=DUEL,el=duelEl(),key=D.mw+'|'+D.sc.join()+'|'+(D.votes||[]).join()+'|'+D.round+'|'+(LOBBY?LOBBY.players.length:0);if(!el.hidden&&key===duelEndKey)return;duelEndKey=key;
   el.innerHTML='';const box=cEl('div','pbox duelbox');const W=D.mw;
   box.append(cEl('h2','',W>=0?teamName(W)+' wins the duel':'A draw'),cEl('p','psub',D.sc.filter((s,i)=>PLAYERS.some(p=>!p.spec&&teamOf(p)===i)).join(' – ')+' · '+ARENAS[D.arena].n));
   const tb=cEl('div','dstats'),hd=cEl('div','drow dhead');for(const h of['','Damage','Parries','Perfect dodges','Best combo'])hd.append(cEl('span','',h));tb.append(hd);
@@ -204,12 +214,16 @@ function duelEndShow(){const D=DUEL,el=duelEl(),key=D.mw+'|'+D.sc.join()+'|'+(D.
   const foot=cEl('div','crow2'),need=MP.kind==='local'?1:LOBBY.players.length,v=(D.votes||[]).length;
   const rm=cEl('button','go descend',MP.kind==='local'?'Rematch':'Rematch ('+v+'/'+need+')');rm.onclick=duelRematchVote;
   const bk=cEl('button','go alt',MP.kind==='local'?'Back to camp':'Back to the lobby');bk.onclick=duelBack;
-  foot.append(bk,rm);box.append(foot);el.append(box);el.hidden=false;rm.focus()}
+  const alone=MP.kind!=='local'&&need<2;if(alone)box.append(cEl('p','psub','Everyone else has left. Go back to the lobby to wait for them: the room code still works.'));
+  foot.append(...(alone?[bk]:[bk,rm]));box.append(foot);el.append(box);el.hidden=false;(alone?bk:rm).focus()}
 function duelRematchVote(){if(MP.kind==='client'){netSend(netHostLink(),{t:'drm'});return}duelVote(myPid())}
 MPH.drm=(L,m)=>{if(MP.kind!=='host'||!duelOn())return;const p=PLAYERS.find(q=>q.lid===L.id);if(p)duelVote(p.pid)};
 function duelVote(pid){const D=DUEL;if(!D||D.st!=='match')return;D.votes=D.votes||[];if(!D.votes.includes(pid))D.votes.push(pid);
   const need=MP.kind==='local'?1:LOBBY.players.length;if(D.votes.length>=need)duelRematch()}
-function duelRematch(){const D=DUEL;D.votes=[];D.sc=[0,0,0,0];D.round=1;D.mw=-1;D.rw=-1;
+/* someone who leaves no longer counts: their round is lost, and a rematch doesn't wait for their vote */
+{const _rl=mpRunLeft;mpRunLeft=function(rp,why){const r=_rl(rp,why);if(duelOn()&&DUEL.votes)DUEL.votes=DUEL.votes.filter(v=>v!==rp.pid);
+  setTimeout(()=>{if(duelOn()&&DUEL.st==='match'&&LOBBY&&LOBBY.players.length>1&&DUEL.votes.length>=LOBBY.players.length)duelRematch()},0);return r}}
+function duelRematch(){const D=DUEL;if(MP.kind!=='local'&&PLAYERS.filter(p=>!p.gone).length<2)return;D.votes=[];D.mn=(D.mn||0)+1;D.sc=[0,0,0,0];D.round=1;D.mw=-1;D.rw=-1;
   // winner stays on: the losers step out and the next ones in line step in
   if(D.wso&&PLAYERS.some(p=>p.spec)){const W=PLAYERS.filter(p=>!p.spec&&teamOf(p)===D.lastW).map(p=>p.pid),L=PLAYERS.filter(p=>!p.spec&&teamOf(p)!==D.lastW).map(p=>p.pid),S=D.q.filter(pid=>PLAYERS[pid].spec);D.q=[...W,...S,...L]}
   else if(PLAYERS.some(p=>p.spec))D.q=[...D.q.slice(2),...D.q.slice(0,2)];

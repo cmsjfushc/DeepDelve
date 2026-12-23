@@ -9,14 +9,14 @@ function botStep(p,o,I,rng){
   for(const k of['L','R','A','O','J','S','B','F','D'])I.held[k]=false;
   if(I.jt>0){I.held.J=true;I.jt--}if(I.cool>0)I.cool--;// hold jump for a full-height jump
   if(p.state==='dead'||p.state==='cine'||o.state==='dead')return;
-  const dx=(o.x+5)-(p.x+5),ad=Math.abs(dx),dir=Math.sign(dx)||1,dy=o.y-p.y,want=RANGE[p.cls],ranged=want>50;
-  const press=k=>{I.pressed.add(k);I.held[k]=true;if(k==='J')I.jt=14};
+  const dx=(o.x+5)-(p.x+5),ad=Math.abs(dx),dir=Math.sign(dx)||1,dy=o.y-p.y,k=fam(p),want=RANGE[k],ranged=want>50;// the newer heroes fight like the hero they are built on
+  const press=q=>{I.pressed.add(q);I.held[q]=true;if(q==='J')I.jt=14};
   if(p.hp<p.max*.35&&p.pot>0&&rng()<.05)press('F');
   // incoming danger: the opponent swinging at us, or one of its shots closing in
   const swing=o.state==='atk'&&ad<46&&Math.sign(-dx)===o.face;
   let shot=false;for(const a of proj)if(a.own&&a.pid===o.pid&&Math.abs(a.x-(p.x+5))<36&&Math.abs(a.y-(p.y+12))<24&&Math.sign((p.x+5)-a.x)===Math.sign(a.vx||1))shot=true;
   if((swing||shot)&&rng()<.5){
-    if(p.cls==='knight'&&swing&&rng()<.45){p.face=dir;press('B');return}
+    if(k==='knight'&&swing&&rng()<.45){p.face=dir;press('B');return}
     if(p.rcd<=0){I.held[dir>0?'L':'R']=true;press('O');return}
     if(shot&&p.onGround){press('J');return}}
   if(Math.abs(dy)>40&&p.onGround&&dy<0&&rng()<.04)press('J');
@@ -29,7 +29,7 @@ function botStep(p,o,I,rng){
     else if(ad<want-35&&nearWall&&p.rcd<=0&&rng()<.2){I.held[dir>0?'R':'L']=true;press('O')}
     else if(ad>want+45)I.held[dir>0?'R':'L']=true;
     else{p.face=dir;// tap to shoot (a long hold would be the flamethrower or a charged shot); the Ranger sometimes charges
-      if(I.chg>0){I.held.A=true;I.chg--}else if(p.state!=='atk'&&!(I.cool>0)){press('A');I.cool=10+Math.floor(rng()*10);if(p.cls==='ranger'&&rng()<.25)I.chg=40;if(p.cls==='pyro'&&ad<40&&rng()<.5)I.chg=30}}}
+      if(I.chg>0){I.held.A=true;I.chg--}else if(p.state!=='atk'&&!(I.cool>0)){press('A');I.cool=10+Math.floor(rng()*10);if(k==='ranger'&&rng()<.25)I.chg=40;if(k==='pyro'&&ad<40&&rng()<.5)I.chg=30}}}
   else{
     if(I.chg>0){I.held.A=true;I.chg--;p.face=dir}else if(ad>want+6)I.held[dir>0?'R':'L']=true;else{p.face=dir;if(!(I.cool>0)){press('A');I.cool=6+Math.floor(rng()*7);if(rng()<.12)I.chg=34}}}
   if(p.scd<=0&&ad<(ranged?150:44)&&rng()<.05){p.face=dir;press('S')}
