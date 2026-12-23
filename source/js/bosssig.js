@@ -31,7 +31,7 @@ const SIG_MV={};
   /* 17 · a slow line of ghosts with room to roll between them */
   def('mourner','Procession of Souls','Roll through each mourner as they pass.',{w:36,len:70,p:'raise'},
     null,null);
-  SIG_MV.mourner.on=(e,x)=>{sfx('bell',e.x);const s=x.px>(x.L+x.R)/2?-1:1;for(let i=0;i<(e.ph2?4:3);i++)put('mourner',{x:(s>0?x.L:x.R)-s*i*234,y:x.fy,vx:s*2,d:x.d(.55),i})};
+  SIG_MV.mourner.on=(e,x)=>{sfx('bell',e.x);let s=x.px>(x.L+x.R)/2?-1:1;if(Math.min(x.px-x.L,x.R-x.px)<(e.ph2?250:200))s=-s;/* never out of the wall right beside you */for(let i=0;i<(e.ph2?4:3);i++)put('mourner',{x:(s>0?x.L:x.R)-s*i*234,y:x.fy,vx:s*2,d:x.d(.55),i})};
   SIG_MV.mourner.up=o=>{o.x+=o.vx;if(o.vx>0?o.x>ARN.r:o.x<ARN.l)o.dead=1;if(o.x>ARN.l&&o.x<ARN.r)box(o,o.x-7,o.y-76,14,76,o.x-o.vx*6)};
   SIG_MV.mourner.draw=(g,o)=>{if(o.x<ARN.l-6||o.x>ARN.r+6)return;const f=Math.sign(o.vx)||1,b=S(o.t*.09+o.i)*3;g.translate(o.x,o.y-4+b);g.scale(f,1);dGlow(g,0,-34,46,o.c,.3);
     g.globalAlpha=.8;g.fillStyle='#8ea8d4';g.beginPath();g.moveTo(-14,0);g.quadraticCurveTo(-9,-40,-7,-60);g.quadraticCurveTo(0,-76,8,-60);g.quadraticCurveTo(11,-36,8,0);for(let i=0;i<4;i++)g.lineTo(8-5.5*i-2,i%2?0:-7+S(o.t*.2+i)*2);g.fill();
@@ -81,14 +81,14 @@ const SIG_MV={};
     else add(g,()=>{const a=1-(o.t-134)/18;dGlow(g,x,y-40,110,'255,255,235',a);g.fillStyle=rgba(o,.5*a);g.fillRect(x-74,y-100,148,100)})};
 
   /* 23 · organ pipes blow in time; the quiet pair moves one step along with every note */
-  def('cantor','The Great Organ','The dark pipe is safe. It moves one step with every note, so walk with it.',{w:36,len:200,p:'over'});
+  def('cantor','The Great Organ','The dark pipe is safe. After each note it moves one step, the way the arrow points.',{w:36,len:200,p:'over'});
   SIG_MV.cantor.on=(e,x)=>{const s=x.px<(x.L+x.R)/2?1:-1,W=(x.R-x.L)/11,i0=Math.floor((x.px-x.L)/W);put('cantor',{x:x.L,y:x.fy,w:W,s,i0:((i0%3)+3)%3,b:0,d:x.d(.6)})};
-  SIG_MV.cantor.up=o=>{const P=50,b=Math.floor(o.t/P),u=o.t%P,safe=(((o.i0+o.s*b)%3)+3)%3;o.b=b;o.u=u;o.sf=safe;if(b>=6){o.dead=1;return}if(u===36){doShake(4);sfx('bell');sfx('flameUp')}
-    if(u>=36&&u<46)eachP(q=>{if(!live(q))return;const i=Math.floor((q.x+5-o.x)/o.w);if(((i%3)+3)%3!==safe){const was=o.x;o.x=q.x+5;smite(o,q);o.x=was}})};
+  SIG_MV.cantor.up=o=>{const P=54,b=Math.floor(o.t/P),u=o.t%P,safe=(((o.i0+o.s*b)%3)+3)%3;o.b=b;o.u=u;o.sf=safe;if(b>=6){o.dead=1;return}if(u===40){doShake(4);sfx('bell');sfx('flameUp')}
+    if(u>=40&&u<50)eachP(q=>{if(!live(q))return;const i=Math.floor((q.x+5-o.x)/o.w);if(((i%3)+3)%3!==safe){const was=o.x;o.x=q.x+5;smite(o,q);o.x=was}})};
   SIG_MV.cantor.draw=(g,o)=>{if(o.u===undefined)return;const top=cy0(),f=o.y;for(let i=0;i<11;i++){const x=o.x+i*o.w,on=i%3!==o.sf;g.fillStyle='rgba(20,30,24,.75)';g.fillRect(x+o.w*.32,f-9,o.w*.36,9);g.fillStyle='#b8a050';g.fillRect(x+o.w*.28,f-11,o.w*.44,3);
-      if(!on){g.fillStyle='rgba(255,255,255,.08)';g.fillRect(x+2,top,o.w-4,f-top);continue}
-      if(o.u<36){add(g,()=>{const q=o.u/36;g.fillStyle=rgba(o,.05+.15*q);g.fillRect(x+2,top,o.w-4,f-top);g.fillStyle=rgba(o,.5*q);g.fillRect(x+2,f-3,o.w-4,3)})}
-      else add(g,()=>{const a=o.u<46?1:Math.max(0,1-(o.u-46)/4);const gr=g.createLinearGradient(x,0,x+o.w,0);gr.addColorStop(0,rgba(o,0));gr.addColorStop(.5,`rgba(235,255,235,${.85*a})`);gr.addColorStop(1,rgba(o,0));g.fillStyle=gr;g.fillRect(x,top,o.w,f-top);g.fillStyle=rgba(o,.4*a);g.fillRect(x+3,top,o.w-6,f-top)})}};
+      if(!on){g.fillStyle='rgba(255,255,255,.08)';g.fillRect(x+2,top,o.w-4,f-top);if(o.b<5){const cx=x+o.w/2+o.s*S(o.u*.2)*2,s=o.s;for(const[d,c]of[[1.6,'#0a1410'],[0,'#f4fff0']])dPoly(g,[cx-s*(9+d),f-19-d*.6,cx+s*1,f-19-d*.6,cx+s*1,f-23-d*1.5,cx+s*(10+d*1.5),f-17,cx+s*1,f-11+d*1.5,cx+s*1,f-15+d*.6,cx-s*(9+d),f-15+d*.6],c)}continue}
+      if(o.u<40){add(g,()=>{const q=o.u/40;g.fillStyle=rgba(o,.05+.15*q);g.fillRect(x+2,top,o.w-4,f-top);g.fillStyle=rgba(o,.5*q);g.fillRect(x+2,f-3,o.w-4,3)})}
+      else add(g,()=>{const a=o.u<50?1:Math.max(0,1-(o.u-50)/4);const gr=g.createLinearGradient(x,0,x+o.w,0);gr.addColorStop(0,rgba(o,0));gr.addColorStop(.5,`rgba(235,255,235,${.85*a})`);gr.addColorStop(1,rgba(o,0));g.fillStyle=gr;g.fillRect(x,top,o.w,f-top);g.fillStyle=rgba(o,.4*a);g.fillRect(x+3,top,o.w-6,f-top)})}};
 
   /* 24 · a stone hand follows overhead, stops, and comes down */
   def('giant','The Waking Hand','The hand follows you. Keep moving, then roll when it stops.',{w:36,len:70,p:'over'});
@@ -155,16 +155,17 @@ const SIG_MV={};
   SIG_MV.gardener.draw=(g,o)=>{const q=o.u<42?1:o.u<48?1-(o.u-42)/6:0,a=(.32+.75*Math.min(1,o.u/18))*q+(o.u>14&&o.u<42?S(tk*.9)*.02:0);if(o.u<48)add(g,()=>{g.fillStyle=rgba(o,.05+.12*Math.min(1,o.u/48));g.fillRect(o.s>0?o.x+4:o.x-204,o.y-56,200,58)});g.translate(o.x,o.y-2);g.scale(o.s,1);
     for(const[r,c1,c2]of[[0,'#8a9a90','#e8f4ea'],[-a,'#a8b8ae','#ffffff']]){g.save();g.rotate(r);dPoly(g,[-4,-4,30,-9,204,-1,30,4,-4,4],'#1c241e');dPoly(g,[0,-3,30,-7,198,-1,30,2,0,3],c1);dPoly(g,[6,-3,30,-7,198,-1.4],c2);ln(g,-4,0,-34,r?-10:8,'#5a3a24',5);g.restore()}el2(g,0,0,6,6,'#3a4a3e');el2(g,0,0,3,3,'#d8c070')};
 
-  /* 32 · bolts land where you were a moment ago: never stop, never double back */
-  def('thunderprince','Hunted by Thunder','Bolts strike where you were. Keep running and do not turn back.',{w:28,len:60,p:'raise'});
-  SIG_MV.thunderprince.on=(e,x)=>{put('thunderprince',{x:x.px,y:x.fy,r:0,mx:e.ph2?18:13,d:x.d(.55)})};
-  SIG_MV.thunderprince.up=o=>{if(o.r){if(o.t===26){sfx('zap',o.x);doShake(4)}if(o.t>=26&&o.t<32&&!o.h&&box(o,o.x-11,cy0()-20,22,o.y-cy0()+20))o.h=1;if(o.t>38)o.dead=1;return}const p=nearP(o.x,o.y);if(live(p))o.x=p.x+5;if(o.t%12===1)put('thunderprince',{x:o.x,y:o.y,r:1,d:o.d});if(o.t>o.mx*12)o.dead=1};
+  /* 32 · bolts land where you were a moment ago: never stop, never double back. The chase is no longer than the run from
+     the middle of the hall to a wall, so nobody is forced to turn round into it */
+  def('thunderprince','Hunted by Thunder','Bolts strike where you were. Run for the far wall and do not turn back.',{w:28,len:60,p:'raise'});
+  SIG_MV.thunderprince.on=(e,x)=>{put('thunderprince',{x:x.px,y:x.fy,r:0,mx:e.ph2?15:12,d:x.d(.55)})};
+  SIG_MV.thunderprince.up=o=>{if(o.r){if(o.t===26){sfx('zap',o.x);doShake(4)}if(o.t>=26&&o.t<32&&!o.h&&box(o,o.x-11,cy0()-20,22,o.y-cy0()+20))o.h=1;if(o.t>38)o.dead=1;return}const p=nearP(o.x,o.y);if(live(p))o.x=p.x+5;if(o.t%12===1&&o.t>1)put('thunderprince',{x:o.x,y:o.y,r:1,d:o.d});if(o.t>o.mx*12)o.dead=1};
   SIG_MV.thunderprince.draw=(g,o)=>{if(!o.r){const p=pl;const y=(p?p.y:o.y-26)-12,x=p?p.x+5:o.x;add(g,()=>dGlow(g,x,y,16,o.c,.6));dPoly(g,[x-7,y+3,x-8,y-4,x-4,y-1,x,y-7,x+4,y-1,x+8,y-4,x+7,y+3],'#ffe070');return}if(o.t<26)mark(g,o,o.x,13,o.t/26);else{const q=1-(o.t-26)/12;dZig(g,o.x+rf(-6,6),cy0()-20,o.x,o.y,`rgba(${o.c},${q})`,4,tk>>1);dGlow(g,o.x,o.y-4,34,o.c,.9*q)}};
 
   /* 33 · your own past, walking after you */
   const HX=new Map();
-  def('twin','Echo of Yourself','Your echo walks your own path. Do not stand still or cross your own trail.',{w:30,len:60,p:'thrust'});
-  SIG_MV.twin.on=(e,x)=>{sfx('blink',e.x);HX.clear();const L=e.ph2?[56,76]:[56];eachP(q=>{for(const lag of L)put('twin',{x:q.x+5,y:foot(q),f:q.face,pid:q.pid||0,lag,cl:fam(q),on:0,d:x.d(.55)})})};
+  def('twin','Echo of Yourself','Your echo walks where you walked. Keep moving, and roll through it when you turn back.',{w:30,len:60,p:'thrust'});
+  SIG_MV.twin.on=(e,x)=>{sfx('blink',e.x);HX.clear();const L=e.ph2?[56,64]:[56]/* close enough together that one roll passes both */;eachP(q=>{for(const lag of L)put('twin',{x:q.x+5,y:foot(q),f:q.face,pid:q.pid||0,lag,cl:fam(q),on:0,d:x.d(.55)})})};
   SIG_MV.twin.up=o=>{const key=o.pid+'|'+o.lag;let H=HX.get(key);if(!H)HX.set(key,H=[]);let me=null;eachP(q=>{if((q.pid||0)===o.pid)me=q});if(!me||!live(me)){o.dead=1;return}H.push([me.x+5,foot(me),me.face,A(me.vx)>.4?1:0]);if(o.t>=o.lag){const s=H.shift();if(!o.on){o.on=1;sfx('blink',s[0]);sparks(s[0],s[1]-12,o.c,16)}o.x=s[0];o.y=s[1];o.f=s[2];o.mv=s[3];if(o.t>o.lag+12)box(o,o.x-5,o.y-24,10,22)}if(o.t>340){o.dead=1;sparks(o.x,o.y-12,o.c,16);HX.delete(key)}};
   SIG_MV.twin.draw=(g,o)=>{if(!o.on){mark(g,o,o.x,12,1);return}dGlow(g,o.x,o.y-12,30,o.c,.55);g.translate(o.x,o.y);g.scale(o.f||1,1);const P=basePose(true,o.mv?1.8:0,0,o.t*.2,o.t,1.8);P.wpn=1.6;const T0=TINT;TINT='#4a2a86';try{mirrorFig(g,o.cl||'knight',P,.85)}finally{TINT=T0}el2(g,2,-20.5,1,1,'#fff')};
 
