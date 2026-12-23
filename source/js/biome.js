@@ -1,8 +1,8 @@
 /* Deepdelve: biome identity. Each floor gets its own backdrop, colour grade, props, ambient life, music and an arrival card. */
 const BIO=[null,
- {n:'The Gatehouse',tag:'Where the first gate fell',col:'190,200,215',tint:'rgba(70,100,150,.10)',stone:'rgba(60,80,110,.06)'},
- {n:'The Cellars',tag:'Damp stone, and something breeding in it',col:'150,180,120',tint:'rgba(60,110,80,.16)',stone:'rgba(40,80,50,.14)'},
- {n:'The Ossuary',tag:'The dead are stacked to the ceiling',col:'190,170,220',tint:'rgba(120,100,160,.14)',stone:'rgba(150,130,110,.10)'},
+ {n:'The Gatehouse',tag:'Where the first gate fell',col:'190,200,215',tint:'rgba(70,100,150,.10)',stone:'rgba(60,80,110,.06)',dark:.28},
+ {n:'The Cellars',tag:'Damp stone, and something breeding in it',col:'150,180,120',tint:'rgba(60,110,80,.16)',stone:'rgba(40,80,50,.14)',dark:.27},
+ {n:'The Ossuary',tag:'The dead are stacked to the ceiling',col:'190,170,220',tint:'rgba(120,100,160,.14)',stone:'rgba(150,130,110,.10)',dark:.3},
  {n:'The Ember Vault',tag:'The fire never sleeps here',col:'255,140,70',tint:'rgba(190,80,30,.17)',stone:'rgba(120,40,20,.13)'}];
 const bio=()=>BIO[Math.min(depth||1,BIO.length-1)]||BIO[1];
 /* ---------- painted backdrops ---------- */
@@ -13,28 +13,30 @@ function bgDrop(d){for(const k in BG)if(+k!==d&&BG[k]){for(const q of['sky','far
 function bgFor(d){
   if(d<=1)return{sky,far,mid};if(BG[d])return BG[d];bgDrop(d);
   if(d===2)BG[2]={
-    sky:mk(VW,VH,g=>{bricks(g,VW,VH,'#090c0a','14,20,16','120,160,130',21);
+    sky:mk(VW,VH,g=>{bricks(g,VW,VH,'#141b16','26,37,30','130,175,140',21);
       for(let i=0;i<26;i++){const x=rf(0,VW),l=rf(30,140),gr=g.createLinearGradient(0,0,0,l);gr.addColorStop(0,'rgba(20,40,26,.5)');gr.addColorStop(1,'rgba(20,40,26,0)');g.fillStyle=gr;g.fillRect(x,0,rf(2,6),l)}
       for(let i=0;i<14;i++){g.fillStyle='rgba(40,70,40,.18)';g.beginPath();g.ellipse(rf(0,VW),rf(0,VH),rf(10,30),rf(4,10),0,0,6.283);g.fill()}
       const v=g.createLinearGradient(0,0,0,VH);v.addColorStop(0,'rgba(0,0,0,.6)');v.addColorStop(.5,'rgba(0,0,0,.1)');v.addColorStop(1,'rgba(0,0,0,.5)');g.fillStyle=v;g.fillRect(0,0,VW,VH)}),
-    far:mk(640,VH,g=>{g.fillStyle='#060807';for(let x=0;x<640;x+=80){g.beginPath();g.moveTo(x,VH);g.lineTo(x,90);g.quadraticCurveTo(x+40,40,x+80,90);g.lineTo(x+80,VH);g.lineTo(x+70,VH);g.lineTo(x+70,96);g.quadraticCurveTo(x+40,58,x+10,96);g.lineTo(x+10,VH);g.fill();
-        g.fillStyle='#030403';g.fillRect(x+10,96,60,VH);g.fillStyle='#060807'}
+    far:mk(640,VH,g=>{g.fillStyle='#18211b';for(let x=0;x<640;x+=80){g.beginPath();g.moveTo(x,VH);g.lineTo(x,90);g.quadraticCurveTo(x+40,40,x+80,90);g.lineTo(x+80,VH);g.lineTo(x+70,VH);g.lineTo(x+70,96);g.quadraticCurveTo(x+40,58,x+10,96);g.lineTo(x+10,VH);g.fill();
+        g.fillStyle='#0c110e';g.fillRect(x+10,96,60,VH);g.fillStyle='#18211b'}
       g.fillRect(0,40,640,12)}),
     mid:mk(384,VH,g=>{for(let x=0;x<384;x+=192){
-        g.fillStyle='#0b0d0b';g.fillRect(x+20,120,96,6);g.fillRect(x+20,172,96,6);g.fillRect(x+22,120,4,VH);g.fillRect(x+110,120,4,VH);
-        for(const ry of[100,152,204])for(let i=0;i<4;i++){const bx=x+32+i*20,by=ry+10;g.fillStyle='#120f0c';g.beginPath();g.ellipse(bx,by,9,9,0,0,6.283);g.fill();g.strokeStyle='#1e1812';g.lineWidth=1.2;g.beginPath();g.ellipse(bx,by,6.5,6.5,0,0,6.283);g.stroke();g.fillStyle='#2a2216';g.fillRect(bx-.8,by-.8,1.6,1.6)}
-        g.strokeStyle='#121614';g.lineWidth=5;g.beginPath();g.moveTo(x,64);g.lineTo(x+192,64);g.stroke();g.strokeStyle='#1e2420';g.lineWidth=1;g.beginPath();g.moveTo(x,62.5);g.lineTo(x+192,62.5);g.stroke();
-        g.fillStyle='#141a16';g.fillRect(x+150,60,8,9);g.fillRect(x+60,60,8,9)}})};
+        g.fillStyle='#221c13';g.fillRect(x+20,120,96,6);g.fillRect(x+20,172,96,6);g.fillRect(x+22,120,4,VH);g.fillRect(x+110,120,4,VH);
+        for(const ry of[100,152,204])for(let i=0;i<4;i++){const bx=x+32+i*20,by=ry+10;g.fillStyle='#34261a';g.beginPath();g.ellipse(bx,by,9,9,0,0,6.283);g.fill();g.strokeStyle='#523c26';g.lineWidth=1.2;g.beginPath();g.ellipse(bx,by,6.5,6.5,0,0,6.283);g.stroke();g.fillStyle='#7a5c34';g.fillRect(bx-.8,by-.8,1.6,1.6)}
+        g.strokeStyle='#1c2521';g.lineWidth=5;g.beginPath();g.moveTo(x,64);g.lineTo(x+192,64);g.stroke();g.strokeStyle='#36463d';g.lineWidth=1;g.beginPath();g.moveTo(x,62.5);g.lineTo(x+192,62.5);g.stroke();
+        g.fillStyle='#26312a';g.fillRect(x+150,60,8,9);g.fillRect(x+60,60,8,9);
+        /* a lantern on the pipe */const lx=x+154,ly=100,lg=g.createRadialGradient(lx,ly,1,lx,ly,37);lg.addColorStop(0,'rgba(255,190,90,.42)');lg.addColorStop(.35,'rgba(230,150,60,.15)');lg.addColorStop(1,'rgba(200,120,40,0)');g.fillStyle=lg;g.fillRect(x+117,63,75,75);
+        g.fillStyle='#2c2a20';g.fillRect(lx-.5,69,1,24);g.fillRect(lx-4,93,8,2);g.fillRect(lx-4,105,8,2);g.fillStyle='#e8b45c';g.fillRect(lx-3,95,6,10);g.fillStyle='#2c2a20';g.fillRect(lx-.4,95,.8,10)}})};
   if(d===3)BG[3]={
-    sky:mk(VW,VH,g=>{g.fillStyle='#0c0a0f';g.fillRect(0,0,VW,VH);
-      for(let y=14;y<VH;y+=18)for(let x=(y/18%2)*10;x<VW;x+=20){const v=hr(x,y,31);if(v<.25)continue;g.fillStyle=`rgba(150,138,118,${.07+v*.09})`;g.beginPath();g.ellipse(x,y,4.2,3.8,0,0,6.283);g.fill();g.fillStyle='rgba(8,6,10,.7)';g.fillRect(x-2.2,y-1,1.6,1.6);g.fillRect(x+.6,y-1,1.6,1.6);g.fillRect(x-.4,y+1.4,.8,1.2)}
+    sky:mk(VW,VH,g=>{g.fillStyle='#131019';g.fillRect(0,0,VW,VH);
+      for(let y=14;y<VH;y+=18)for(let x=(y/18%2)*10;x<VW;x+=20){const v=hr(x,y,31);if(v<.25)continue;g.fillStyle=`rgba(160,148,128,${.11+v*.12})`;g.beginPath();g.ellipse(x,y,4.2,3.8,0,0,6.283);g.fill();g.fillStyle='rgba(8,6,10,.7)';g.fillRect(x-2.2,y-1,1.6,1.6);g.fillRect(x+.6,y-1,1.6,1.6);g.fillRect(x-.4,y+1.4,.8,1.2)}
       const v=g.createLinearGradient(0,0,0,VH);v.addColorStop(0,'rgba(0,0,0,.65)');v.addColorStop(.6,'rgba(10,6,16,.2)');v.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=v;g.fillRect(0,0,VW,VH)}),
     far:mk(640,VH,g=>{g.fillStyle='#08070a';for(let x=0;x<640;x+=110){g.beginPath();g.moveTo(x,VH);g.lineTo(x,120);g.quadraticCurveTo(x+4,60,x+55,30);g.quadraticCurveTo(x+106,60,x+110,120);g.lineTo(x+110,VH);g.lineTo(x+96,VH);g.lineTo(x+96,124);g.quadraticCurveTo(x+92,74,x+55,50);g.quadraticCurveTo(x+18,74,x+14,124);g.lineTo(x+14,VH);g.fill();
         for(let y=130;y<VH;y+=6){g.fillStyle='rgba(120,108,92,.12)';g.fillRect(x+2,y,10,3);g.fillRect(x+98,y,10,3)}}}),
     mid:mk(384,VH,g=>{for(let x=0;x<384;x+=128){g.fillStyle='#0e0c11';g.fillRect(x+4,40,18,VH);g.fillRect(x,40,128,10);
         for(let i=0;i<9;i++){g.fillStyle='rgba(170,156,130,.18)';g.beginPath();g.ellipse(x+8+i*14,45,3,2.6,0,0,6.283);g.fill()}
         g.strokeStyle='#121016';g.lineWidth=1;g.beginPath();g.moveTo(x+70,50);g.lineTo(x+70,92);g.stroke();
-        g.fillStyle='#121016';g.fillRect(x+56,92,28,2);for(const cx of[x+58,x+70,x+82]){g.fillRect(cx-1,86,2,6);g.fillStyle='rgba(120,220,150,.35)';g.fillRect(cx-.6,83,1.2,3);g.fillStyle='#121016'}}})};
+        g.fillStyle='#121016';g.fillRect(x+56,92,28,2);for(const cx of[x+58,x+70,x+82]){g.fillRect(cx-1,86,2,6);g.fillStyle='rgba(120,220,150,.05)';for(const q of[7,4]){g.beginPath();g.arc(cx,84,q,0,6.283);g.fill()}g.fillStyle='rgba(140,240,170,.6)';g.fillRect(cx-.6,83,1.2,3);g.fillStyle='#121016'}}})};
   if(d===4)BG[4]={
     sky:mk(VW,VH,g=>{const gr=g.createLinearGradient(0,0,0,VH);gr.addColorStop(0,'#0a0505');gr.addColorStop(.6,'#1a0806');gr.addColorStop(1,'#3a1206');g.fillStyle=gr;g.fillRect(0,0,VW,VH);
       for(let i=0;i<8;i++){const x=rf(0,VW),gw=g.createRadialGradient(x,VH,0,x,VH,rf(60,120));gw.addColorStop(0,'rgba(255,110,30,.22)');gw.addColorStop(1,'rgba(255,80,20,0)');g.fillStyle=gw;g.fillRect(0,0,VW,VH)}}),
@@ -47,8 +49,19 @@ function bgFor(d){
         g.fillStyle='#0f0807';g.fillRect(x+140,150,44,4);for(let i=0;i<5;i++){g.fillStyle='rgba(200,160,60,.25)';g.beginPath();g.ellipse(x+146+i*8,148,3,2,0,0,6.283);g.fill()}}})};
   return BG[d];
 }
+/* floor 1: moonlight behind the towers, and a moon that slides from window to window as you walk */
+let moonG=null;
+function moonSky(ox){X.setTransform(1,0,0,1,0,0);for(const x of[0,240])X.drawImage(sky,0,0,240*K,VH*K,x*K,0,240*K,VH*K);X.setTransform(K,0,0,K,0,0);
+  if(!moonG){moonG=X.createLinearGradient(0,56,0,200);moonG.addColorStop(0,'rgba(20,32,46,0)');moonG.addColorStop(.3,'#1a2939');moonG.addColorStop(1,'#46617f')}X.fillStyle=moonG;X.fillRect(0,56,VW,VH-56);
+  const mx=((330-ox*.09)%620+620)%620-70,my=130,h=X.createRadialGradient(mx,my,8,mx,my,80);h.addColorStop(0,'rgba(196,214,226,.5)');h.addColorStop(1,'rgba(150,180,210,0)');X.fillStyle=h;X.fillRect(mx-80,my-80,160,160);
+  X.fillStyle='#d6dcd8';X.beginPath();X.arc(mx,my,17,0,6.283);X.fill();X.fillStyle='rgba(120,145,165,.4)';for(const[a,b,r]of[[-6,-5,3.5],[6,6,2.8],[4,-8,1.9],[-5,8,1.7]]){X.beginPath();X.arc(mx+a,my+b,r,0,6.283);X.fill()}
+  X.fillStyle='rgba(58,82,108,.75)';for(let i=0;i<4;i++){const x=((i*170-ox*.12-tk*.03)%680+680)%680-100;X.beginPath();X.ellipse(x,118+i*11,60+i*9,2.6+i%2,0,0,6.283);X.fill()}}
+/* floor 2: something is breeding in the dark arches. Eyes open and blink there, and shut when you come close */
+function cellarEyes(ox,oy){if(!pl)return;X.setTransform(K,0,0,K,0,0);const n0=Math.floor(ox*.15/80),hx=pl.x-ox;
+  for(let n=n0;n<n0+8;n++){const v=hr(n,7,91);if(v<.45)continue;const t=(tk+v*4000)%520;if(t>330||t%97<5)continue;const x=n*80+22+hr(n,3,91)*34-ox*.15,y=-oy*.08+118+hr(n,5,91)*34;if(Math.abs(x-hx)<56)continue;
+    X.fillStyle=`rgba(196,222,110,${Math.min(1,t/30,(330-t)/30)*.7})`;const s=1+v*.5;for(const e of[-2.4*s,2.4*s]){X.beginPath();X.ellipse(x+e,y,1.1*s,.8*s,0,0,6.283);X.fill()}}}
 drawBack=function(ox,oy){
-  const d=Math.min(depth||1,4),b=bgFor(d);X.setTransform(1,0,0,1,0,0);X.drawImage(b.sky,0,0);drawPar(b.far,ox*.15,-oy*.08+10);drawPar(b.mid,ox*.45,-oy*.25+30);
+  const d=Math.min(depth||1,4),b=bgFor(d);if(d===1)moonSky(ox);else{X.setTransform(1,0,0,1,0,0);X.drawImage(b.sky,0,0)}drawPar(b.far,ox*.15,-oy*.08+10);if(d===2)cellarEyes(ox,oy);drawPar(b.mid,ox*.45,-oy*.25+30);
   X.globalCompositeOperation='lighter';
   if(d===1||d===3){const c=d===1?'140,190,230':'170,150,220';for(let i=0;i<4;i++){const bx=(((i*150-ox*.45)%600)+600)%600-80;X.fillStyle=`rgba(${c},${(d===1?.035:.025)+Math.sin(tk/90+i)*.012})`;X.beginPath();X.moveTo(bx*K,0);X.lineTo((bx+40)*K,0);X.lineTo((bx+150)*K,VH*K);X.lineTo((bx+90)*K,VH*K);X.fill()}}
   if(d===4){for(let i=0;i<3;i++){const bx=(((i*210-ox*.3)%630)+630)%630-60,a=.05+Math.sin(tk/50+i*2)*.02,gr=X.createLinearGradient(0,VH*K,0,0);gr.addColorStop(0,`rgba(255,110,40,${a*2})`);gr.addColorStop(1,'rgba(255,110,40,0)');X.fillStyle=gr;X.fillRect(bx*K,0,60*K,VH*K)}}

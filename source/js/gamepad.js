@@ -145,7 +145,7 @@ function pollPad(){
     const hit=bs.findIndex((b,i)=>b&&!padBtn[i]);padBtn=bs;if(hit<0)return;
     const a=padBind;padBind=null;if(PADFREE.includes(hit))setPadBind(a,hit);else if(hit!==9)toast(padName(hit)+' is reserved','Pick another button');
     buildSettings();$('settings').querySelector('[data-set=pad'+a+']')?.focus();padHush.add(hit);return}
-  const menu=padMenu(),now={},ctx=menu?'menu:'+menu.id:(typeof bi!=='undefined'&&bi)?'cine':'play';
+  const menu=padMenu(),now={},ctx=menu?'menu:'+menu.id:cineNow()?'cine':'play';
   // a button still held when the screen changes (e.g. Options that started the run) is ignored until released
   if(ctx!==padCtx){bs.forEach((b,i)=>{if(b)padHush.add(i)});padCtx=ctx}
   for(const i of padHush)if(!bs[i]){padHush.delete(i);padBtn[i]=false}else bs[i]=false;
@@ -165,7 +165,7 @@ function pollPad(){
     else if(edge(8)||edge(17))padPress('T');
     else if(edge(9)){if(menu.id==='ov'){if(!(typeof choosing!=='undefined'&&choosing))padPress('En')}else if(menu.id!=='title'&&menu.id!=='lobby')padBack(menu)}
     else if(menu.id==='ov'&&(edge(4)||edge(5)))padShoulder(edge(5)?1:-1);
-  }else if(typeof bi!=='undefined'&&bi){
+  }else if(cineNow()){
     if(edge(0)||edge(9))padPress('En');
   }else{
     for(const i in PADB)if(bs[+i])now[PADB[i]]=1;

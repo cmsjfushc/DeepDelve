@@ -36,6 +36,7 @@ const RUNKEEP=['hp','gold','pot','potMax','kills','cards','rel','relics','wpns',
    the whole floor, later additions included, so everyone gets the same. SEC is cleared first: the old floor's secret
    rooms used to push new foes about. Wraps genLevel last of all, once every script has loaded. */
 let FLS=0,FLH=0,FLNEXT=0,FL0=null,FLT=0;
+const flNext=F=>{FLNEXT=F&&F.s||0;FLSIG=F&&F.sg!=null?F.sg:-1};// the next floor is this saved one
 document.addEventListener('DOMContentLoaded',()=>{const _gl=genLevel;genLevel=function(){
   if(runOther(false)||(typeof duelOn==='function'&&duelOn())||(typeof XM!=='undefined'&&XM&&XM.active)){FLS=0;return _gl.apply(this,arguments)}
   SEC=[];SHRINES=[];if(daily){FLS=0;return seeded('floorAll'+depth,()=>_gl.apply(this,arguments))}
@@ -45,7 +46,7 @@ const flPlain=L=>L.filter(o=>!o.got&&!o.dead).map(o=>{const q={};for(const k in 
 /* what has happened on this floor so far */
 function flSnap(){if(!FLS||!FL0||!pl||!boss)return null;const busy=boss.aggro&&!boss.dead||(HOL&&(HOL.on||HOL.intro))||(MINI&&MINI.on),won=boss.dead?(vq&&vq.t<70?1:2):0,df=[];
   if(!(HOL&&HOL.on)&&!(MINI&&MINI.on))for(let i=0;i<tl.length&&df.length<1200;i++)if(tl[i]!==FL0[i]&&FL0[i]!==5&&(won||!ARN||i%LW!==ARN.gx))df.push(i,tl[i]);
-  return{s:FLS,h:FLH,w:won,b:boss.max,x:busy||!pl.safe?0:Math.round(pl.safe.x),y:busy||!pl.safe?0:Math.floor(pl.safe.y),t:df,
+  return{s:FLS,sg:SIGB,h:FLH,w:won,b:boss.max,x:busy||!pl.safe?0:Math.round(pl.safe.x),y:busy||!pl.safe?0:Math.floor(pl.safe.y),t:df,
     e:enemies.filter(e=>!e.dead&&e!==boss&&e.fi!=null).map(e=>e.fi),c:chests.filter(c=>c.fi!=null&&!c.open).map(c=>c.fi),o:chests.filter(c=>c.fi!=null&&c.open).map(c=>c.fi),cx:flPlain(chests.filter(c=>c.fi==null&&!c.wall)),
     r:SEC.map(S=>S.open?1:0),v:EVS.map(E=>E.done?1:0),sh:flPlain(SHRINES),m:MER?MER.stock.map(i=>i.sold?1:0):0,k:RACK?RACK.w||0:0,hl:HOL&&HOL.done?(HOL.reward>0?1:2):0,mn:MINI&&MINI.done?1:0,
     p:flPlain(pickups),n:flPlain(coins),g:typeof GR!=='undefined'?GR.map(g=>({k:g.k,name:g.name,id:g.cr?g.cr.id:0,x:g.x,y:g.y})):[]}}
@@ -95,7 +96,7 @@ function runContinue(){const R=save.run;if(!R)return;const h=save.heat,d=save.di
   if(R.RS&&RS)Object.assign(RS,R.RS);if(R.heat&&typeof RUNHEAT!=='undefined')RUNHEAT=R.heat.slice();
   if(R.xm&&typeof XM!=='undefined'&&XM)Object.assign(XM,R.xm);if(R.snow&&typeof XM!=='undefined'&&XM){XM.snow=true;XM.done=true}
   /* the floor again, now that the hero has their own boons (foes' health depends on them) */
-  FLNEXT=R.fl&&R.fl.s||0;mode='trans';try{genLevel();cardOnFloor()}finally{FLNEXT=0;mode='play'}try{flApply(R.fl)}catch(e){}pl.swUsed=!!R.pl.swUsed;
+  flNext(R.fl);mode='trans';try{genLevel();cardOnFloor()}finally{flNext();mode='play'}try{flApply(R.fl)}catch(e){}pl.swUsed=!!R.pl.swUsed;
   if(R.crew){crewDone=true;comOrder=ORDERS[R.ord]?R.ord:'follow';for(const c of R.crew)try{const m=c.id&&(save.crew||[]).find(m=>m.id===c.id);if(c.id&&!m)continue;const a=m?spawnCrew(m,allySpot(),pl.y-20):newAlly(c.k,allySpot(),pl.y-20);if(!m&&c.name)a.name=c.name;a.hp=clamp(c.hp||a.max,1,a.max)}catch(e){}}
   else if(!(save.crewSel||[]).length)for(const k of R.hire||[])try{newAlly(k,pl.x-14,pl.y-20)}catch(e){}
   restat();pl.hp=Math.min(pl.max,Math.max(1,R.pl.hp||pl.max));save.run=R;// kept until the next save, in case the game closes now

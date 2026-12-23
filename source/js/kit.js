@@ -39,9 +39,9 @@ function lungeTick(p){const q=p.chQ||0;
   if(p.t===1){sfx('lunge');p.lungeHit=0}
   if(p.t<FEEL.lungeLen&&!p.lungeHit){p.vx=p.face*FEEL.lungeSpd*(.7+.3*q);if(p.t%2===0)ghosts.push({x:p.x,y:p.y,face:p.face,P:heroPose(p,0),life:10,c:'rgba(200,170,255,1)'});
     const hb={x:p.face>0?p.x+p.w-2:p.x-16,y:p.y,w:18,h:p.h};
-    for(const e of enemies)if(!e.dead&&!e.hide&&ov(hb,e)){const back=e.face===p.face&&!ET[e.k].fly,cr=true;
+    for(const e of enemies)if(!e.dead&&!e.hide&&ov(hb,e)){const back=e.face===p.face,cr=true;
       damageEnemy(e,Math.round(baseDmg()*FEEL.lungeDmg*(.6+.4*q)*(back?(p.st.back||1.75):1)),p.face,3.2,{big:1,heavy:1,fin:1,crit:cr,back,ang:p.face>0?0:Math.PI});
-      if(back)num(e.x+e.w/2,e.y-12,'Backstab','#c9a2ff',1);p.lungeHit=1;p.vx=-p.face*1.5;break}}
+      if(back)num(e.x+e.w/2,e.y-34,'Backstab','#c9a2ff',1);p.lungeHit=1;p.vx=-p.face*1.5;break}}
   else p.vx*=.75;
   if(p.t>=FEEL.lungeLen+10)p.state='normal'}
 /* Pyromancer: hold to pour fire */
@@ -55,7 +55,7 @@ function flameTick(p){p.vx=appr(p.vx,0,.3);
   if(!held.A||p.t>=FEEL.flameMax){p.state='normal';p.chCd=FEEL.flameCd;sfx('flameOff')}}
 /* close-range answers for the ranged heroes */
 {const _sa=startAttack;startAttack=function(i){const p=pl;
-  if(i===0&&p.onGround&&!(p.closeCd>0)&&(fam(p)==='ranger'||fam(p)==='pyro')){const e=foeInFront(p,FEEL.closeRange);if(e){p.state=fam(p)==='ranger'?'kick':'fburst';p.t=0;p.ab=0;p.hitSet=new Set();p.closeCd=FEEL.closeCd;return}}
+  if(i===0&&p.onGround&&!(p.closeCd>0)&&(fam(p)==='ranger'||fam(p)==='pyro')){aimFor(p);/* turn to the cursor first, as every other attack does */const e=foeInFront(p,FEEL.closeRange);if(e){p.state=fam(p)==='ranger'?'kick':'fburst';p.t=0;p.ab=0;p.hitSet=new Set();p.closeCd=FEEL.closeCd;return}}
   _sa(i)}}
 function kickTick(p){p.vx*=.8;
   if(p.t===4){sfx('kick');const hb={x:p.face>0?p.x+p.w-2:p.x-16,y:p.y+8,w:18,h:p.h-8};

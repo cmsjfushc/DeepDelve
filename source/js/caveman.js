@@ -50,7 +50,9 @@ function caveQuake(p){const by=p.y+p.h;
 function hurlTick(p){p.vx*=.8;
   if(p.t===CAVE.rockWind){const q=p.chQ||0,ma=aimFor(p),s=4.2+q*1.4,x=p.x+5+p.face*6,y=p.y-4;sfx('heave');p.vx=-p.face*.8;
     // aimed by hand, or lobbed to land on the nearest foe ahead
-    let vx=s,vy=-1.9;if(ma!==null){const a=clamp(ma,-1.1,.9);vx=Math.cos(a)*s;vy=Math.sin(a)*s-1.2}
+    let vx=s,vy=-1.9;if(ma!==null){const a=clamp(ma,-1.1,.9);vx=Math.cos(a)*s;vy=Math.sin(a)*s-1.2;
+      // with a mouse the throw is worked out so the boulder comes down on the cursor (it fell short of anything far away)
+      if(!padAim&&mouseAiming()){const dx=Math.max(24,(mouse.sx+cam.x-x)*p.face);vx=clamp(dx/34,s*.8,s*1.1);const T=dx/vx;vy=clamp((mouse.sy+cam.y-y)/T-.085*T,-6,4)}}
     else if(aimMul()){let bd=60+q*150;for(const e of enemies){if(e.dead||e.hide)continue;const dx=(e.x+e.w/2-x)*p.face,dy=e.y+e.h*.5-y;if(dx<6||dx>bd||Math.abs(dy)>80)continue;bd=dx;const T=Math.max(6,(dx+(e.vx||0)*p.face*dx/s)/s);vy=clamp(dy/T-.085*T,-5,3)}}
     wproj.push({k:'rock',pid:p.pid,x,y,vx:vx*p.face,vy,d:baseDmg()*CAVE.rockDmg*(.6+.4*q)*(p.st.boulder?1.4:1),r:CAVE.rockR*(p.st.boulder?1.5:1),life:150,rot:0})}
   if(p.t>=CAVE.rockRec)p.state='normal'}
@@ -83,7 +85,8 @@ function bellowTick(p){p.vx*=.8;
     for(const e of enemies){if(e.dead||e.hide)continue;const dx=e.x+e.w/2-x,dy=e.y+e.h/2-y;if(Math.hypot(dx,dy)>R+e.w/2)continue;
       const dir=Math.sign(dx)||p.face,r=damageEnemy(e,Math.round(baseDmg()*CAVE.roarDmg*p.st.spDmg),dir,5,{big:1,ang:dir>0?0:Math.PI});if(r==='blocked'||r===false)continue;n++;
       if(e.dead||e.k==='duelist')continue;const B=ET[e.k].isBoss||e.mini;if(!B&&!e.nostun)e.stun=Math.max(e.stun||0,CAVE.roarStun);
-      initPoise(e);if(!(e.stag>0)){e.poise-=e.pmax*(B?.14:.5);e.pT=0;if(e.poise<=0)breakPoise(e,dir)}}
+      initPoise(e);if(!(e.stag>0)){e.poise-=e.pmax*(B?.14:.5);e.pT=0;if(e.poise<=0)breakPoise(e,dir)}
+      if(!B&&!e.nostun)e.vx=dir*Math.min(9,5*FEEL.kbBurst*wtOf(e)*(1-(ET[e.k].res||0)))/* breaking its poise used to pin the foe on the spot instead of throwing it back */}
     rageUp(p,3);if(p.st.feast&&n&&p.hp>0){const h=Math.max(1,Math.round(p.max*.04*Math.min(n,4)));p.hp=Math.min(p.max,p.hp+h);num(x,p.y-28,'+'+h,'#7dff8a',1)}
     if(p.st.meteor)for(let i=0;i<3;i++){const mx=x+p.face*(26+i*30),c=Math.floor(mx/TS);let r=Math.floor(p.y/TS);while(r>1&&!solid(c,r-1)&&p.y-r*TS<190)r--;
       if(!solid(c,r))wproj.push({k:'rock',pid:p.pid,hot:1,x:mx,y:r*TS+8,vx:p.face*.4,vy:1+i*.4,d:baseDmg()*1.3,r:CAVE.rockR*(p.st.boulder?1.5:1),life:170,rot:i})}}

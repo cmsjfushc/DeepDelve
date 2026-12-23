@@ -229,7 +229,7 @@ function heroPose(p,al){
   if(c==='rogue')roguePose(P,p,st,t);
   if(c==='pyro'&&st==='atk'){const th=(p.aimA||0)*clamp((t-9)/4,0,1)*(1-clamp((t-16)/8,0,1));P.au1-=th;P.al1-=th;P.wpn-=th;P.head+=th*.4}
   if(st==='spin'){P.au1=1.57;P.al1=1.57;P.wpn=1.57;P.au2=-1.4;P.al2=-1.5;P.lean=0;P.lt1=.4;P.ls1=.2;P.lt2=-.4;P.ls2=-.2}
-  if(st==='volley'){const q=clamp(t/10,0,1);P.aim=2.2;P.au1=2.25;P.al1=2.25;P.au2=1.9;P.al2=3;P.pull=t<10?eOut(q)*2.8:Math.max(0,2.8-(t-10)*1.4);P.lean=-.12;P.lt1=.5;P.ls1=.3;P.lt2=-.3;P.ls2=-.3}
+  if(st==='volley'){const q=clamp(t/10,0,1);{const th=p.aimA||0;P.aim=1.57-th;P.au1=1.6-th;P.al1=1.57-th;P.au2=1.3-th;P.al2=2.5-th;P.head=th*.5}P.pull=t<10?eOut(q)*2.8:Math.max(0,2.8-(t-10)*1.4);P.lean=-.12;P.lt1=.5;P.ls1=.3;P.lt2=-.3;P.ls2=-.3}
   if(st==='nova'){if(t<14){const q=ease(t/14);P.au1=lerp(.45,.2,q);P.al1=lerp(1,.4,q);P.au2=-.2;P.lean=.2*q;P.lt1=.8*q;P.ls1=-.5*q;P.lt2=-.5*q;P.ls2=-.9*q;P.wpn=2.95}
     else{const q=eOut(clamp((t-14)/5,0,1));P.au1=lerp(.2,3,q);P.al1=lerp(.4,3.1,q);P.au2=lerp(-.2,-2.8,q);P.al2=lerp(.1,-3,q);P.wpn=3.1;P.lean=-.1;P.cast=1}}
   if(st==='parry'){const q=eOut(clamp(t/4,0,1)),rq=p.parried?clamp((t-8)/8,0,1):clamp((t-14)/10,0,1),k=q*(1-rq);P.au1=lerp(P.au1,1.25,k);P.al1=lerp(P.al1,2.55,k);P.wpn=lerp(P.wpn,3.05,k);P.au2=lerp(P.au2,1,k);P.al2=lerp(P.al2,1.9,k);P.lean=-.12*k;P.head=-.1*k;if(p.onGround){P.lt1=.45*k;P.ls1=.2*k;P.lt2=-.5*k;P.ls2=-.2*k}}

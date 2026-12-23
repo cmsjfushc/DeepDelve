@@ -1,5 +1,6 @@
 /* Deepdelve: Enemy AI, projectiles, coins and particles. */
 /* =========================== enemies =========================== */
+const LOSES=/^(wind|lunge|draw|smash|swoop|pounceW?|diveW?|bashW?|aimW|hexW|slash|screamW|throwW|slamW?|castW|eelW|eelS)$/;// attacks that need to see you
 function updEnemy(e){
   if(e.dead){e.dt++;return}
   if(e.sleep)return;
@@ -9,12 +10,13 @@ function updEnemy(e){
   if(e.dot){e.dot.t++;if(e.dot.t%10===0)burst(e.x+rf(0,e.w),e.y+rf(0,e.h),e.dot.c,1,{sp:.4,g:-.05,up:.3,glow:1,life:24});if(e.dot.t%30===0){damageEnemy(e,e.dot.d,0,0,{dot:1,c:e.dot.c});if(--e.dot.n<=0)e.dot=null;if(e.dead)return}}
   const T=ET[e.k],dx=(pl.x+5)-(e.x+e.w/2),dy=(pl.y+pl.h)-(e.y+e.h),adx=Math.abs(dx),alive=pl.state!=='dead'&&!(pl.invis>0&&!T.isBoss);
   if(!e.aggro&&alive&&!T.isBoss&&adx<T.range&&Math.abs(dy)<80){e.aggro=true;e.alert=36}
-  if(!alive)e.aggro=false;
+  if(!alive){e.aggro=false;/* a foe that loses you lets its attack go: it used to hold the blow back and land it, without a new warning, the moment you were seen */
+    if(pl.invis>0&&LOSES.test(e.st)){e.st='walk';e.t=0;e.tok=false;e.cd=Math.max(e.cd||0,30)}}
   if(e.stun>0){e.stun--;e.vx*=FEEL.kbFric;phys(e);return}
   AI[e.k](e,dx,dy,adx);teleTick(e);
   phys(e);
 }
-function phys(e){if(ET[e.k].fly){e.x+=e.vx;e.y+=e.vy;e.vx*=.97;e.vy*=.97}else{e.vy=Math.min(e.vy+.36,6.5);moveEnt(e);if(e.y>LH*TS+40){e.dead=true;e.dt=99}}}
+function phys(e){if(ET[e.k].fly){e.x+=e.vx;e.y+=e.vy;e.vx*=.97;e.vy*=.97}else{e.vy=Math.min(e.vy+.36,6.5);moveEnt(e);if(e.y>LH*TS+40){/* a foe you hurt and knocked into a pit is your kill: its gold flies up to you */if(e.hp<e.max&&!e.dead&&!ET[e.k].isBoss&&pl.state!=='dead'){const n=coins.length;killEnemy(e);for(let i=n;i<coins.length;i++)coins[i].free=1}e.dead=true;e.dt=99}}}
 function walk(e,dir,spd){e.face=dir;if(blocked(e,dir)){e.vx=appr(e.vx,0,.3);return false}e.vx=appr(e.vx,dir*spd,.15);return true}
 function patrol(e,spd){if((e.t+e.ph)%200<130){if(!walk(e,e.pdir,spd*.5))e.pdir*=-1}else e.vx=appr(e.vx,0,.2)}
 /* step up to you and stop at arm's length: a foe between blows used to run back and forth through you */
@@ -72,17 +74,21 @@ const AI={
   else{e.vx=appr(e.vx,0,.25);if(e.t>=(rage?28:44)){e.st='walk';e.t=0}}}
 };
 
+/* an arrow that goes through its foe bends on to the next one in the line, instead of running into the floor behind the first */
+function nextInLine(a){const s=Math.sign(a.vx),x=a.x+a.w/2,y=a.y+a.h/2;let b=0,bd=220;for(const e of enemies){if(e.dead||e.hide||a.hit.has(e.id))continue;const dx=(e.x+e.w/2-x)*s,dy=e.y+e.h/2-y;if(dx>4&&dx<bd&&Math.abs(dy)<12+dx*.4&&clearShot(x,y,e.x+e.w/2,e.y+e.h/2)){bd=dx;b=e.id}}return b}
 function updProj(){
   for(const a of proj){
     if(a.dead)continue;a.life--;
     if(a.k==='bone'||a.k==='hook'){const _o=pl,_t=a.tp!=null&&PLAYERS[a.tp];if(_t)pl=_t;try{updBossProj(a)}finally{pl=_o}if(a.life<=0)a.dead=1;continue}
-    if(a.k==='arrow'||a.k==='parrow'){
+    if(a.k==='arrow'||a.k==='parrow'){let near=null;
       if(a.stuck){if(a.life<=0)a.dead=1;continue}
       if(a.tgt&&a.own){const e=enemies.find(q=>q.id===a.tgt&&!q.dead);if(e){const dx=e.x+e.w/2-(a.x+a.w/2),dy=e.y+e.h/2-(a.y+a.h/2);if(dx*Math.sign(a.vx)>0){const sp=Math.hypot(a.vx,a.vy),cu=Math.atan2(a.vy,a.vx);let d=Math.atan2(dy,dx)-cu;d=Math.atan2(Math.sin(d),Math.cos(d));const na=cu+clamp(d,-.07*aimMul(),.07*aimMul());a.vx=Math.cos(na)*sp;a.vy=Math.sin(na)*sp}}}
       a.vy+=a.g||0;a.x+=a.vx;a.y+=a.vy;if(a.own&&tk%2===0)parts.push({x:a.x+(a.vx>0?0:a.w),y:a.y+a.h/2,vx:0,vy:0,g:0,life:a.pow>=1?16:9,max:16,c:a.pow>=1?'#ffd890':'#9a958c',s:a.pow>=1?1:.6,glow:1,fric:1});
-      if(solid(Math.floor((a.x+(a.vx>0?a.w:0))/TS),Math.floor((a.y+a.h/2)/TS))){a.stuck=1;a.life=50;sfx('thunk',a.x);burst(a.x,a.y,'#9a7040',3,{sp:1,life:10});continue}
-      if(a.own){const _o=pl,_w=ownerOf(a);if(_w)pl=_w;for(const e of enemies)if(!e.dead&&!e.hide&&!a.hit.has(e.id)&&ov(a,e)){a.hit.add(e.id);if(damageEnemy(e,a.d,Math.sign(a.vx),1.2+2.4*(a.pow||0),{crit:a.crit,small:!(a.pow>=1),big:a.pow>=1,heavy:a.pow>=1,ranged:1})==='blocked'){a.dead=1;break}if(pl.st.poison&&!e.dead)addStatus(e,'poison',1);if(--a.pierce<0){a.dead=1;break}}
-        for(const c of chests)if(!c.open&&ov(a,c)){openChest(c);a.dead=1}pl=_o}
+      if(a.nx!=null){const x0=Math.min(a.nx-2,a.x),y0=Math.min(a.y,a.ny-28);near={x:x0,y:y0,w:Math.max(a.nx+2,a.x+a.w)-x0,h:Math.max(a.ny,a.y+a.h)-y0};delete a.nx;delete a.ny}
+      const wall=solid(Math.floor((a.x+(a.vx>0?a.w:0))/TS),Math.floor((a.y+a.h/2)/TS));
+      if(wall&&!near){a.stuck=1;a.life=50;sfx('thunk',a.x);burst(a.x,a.y,'#9a7040',3,{sp:1,life:10});continue}
+      if(a.own){const _o=pl,_w=ownerOf(a);if(_w)pl=_w;for(const e of enemies)if(!e.dead&&!e.hide&&!a.hit.has(e.id)&&ov(near||a,e)){a.hit.add(e.id);if(damageEnemy(e,a.d,Math.sign(a.vx),1.2+2.4*(a.pow||0),{crit:a.crit,small:!(a.pow>=1),big:a.pow>=1,heavy:a.pow>=1,ranged:1})==='blocked'){a.dead=1;break}if(pl.st.poison&&!e.dead)addStatus(e,'poison',1);if(--a.pierce<0){a.dead=1;break}if(a.tgt===e.id)a.tgt=nextInLine(a)}
+        for(const c of chests)if(!c.open&&ov(a,c)){openChest(c);a.dead=1}pl=_o;if(wall&&!a.dead){a.stuck=1;a.life=50}}
       else eachP(q=>{if(!a.dead&&ov(a,q)&&hurtPlayer(a.d,a.x))a.dead=1});
     }else if(a.k==='bolt'){
       a.x+=a.vx;a.y+=a.vy||0;if(tk%1===0)burst(a.x+3,a.y+3,pick(a.soul?['#7dff9a','#2aff6a','#e0ffe8']:['#ffb04a','#ff7a2a','#ffe9a0']),2,{sp:.6,g:-.04,up:.2,glow:1,life:16});

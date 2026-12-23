@@ -35,7 +35,7 @@ function dstabTick(p,dir){
 }
 /* one air dodge per jump: refreshed on landing or a pogo */
 {const _sr=startRoll;startRoll=function(){const p=pl;
-  if(!p.onGround){if(!p.airDodge){p.rb=0;return}p.airDodge=0;p.airRoll=1;_sr();p.vy=Math.min(p.vy,-FEEL.airRollLift);return}
+  if(!p.onGround){if(!p.airDodge){p.rb=0;if(!(p.airMsg>tk)){p.airMsg=tk+40;num(p.x+5,p.y-14,'One roll per jump','#bfe8ff',.8);sfx('noRoll')}return}p.airDodge=0;p.airRoll=1;_sr();p.vy=Math.min(p.vy,-FEEL.airRollLift);return}
   p.airRoll=0;_sr()}}
 
 /* poses for the new moves */

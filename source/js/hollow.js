@@ -15,7 +15,8 @@ const noSpecial=()=>(typeof training!=='undefined'&&training)||(typeof RUSH!=='u
 ACH.push({id:'sigils',n:'Ashen Seeker',d:'Find all three Ashen Sigils.',i:'✧'},{id:'hollow',n:'Lightbringer',d:'Slay the Hungering Light.',i:'☀'},{id:'hollow_clean',n:'Moth to the Flame',d:'Slay the Hungering Light without drinking a flask.',i:'❂'});
 LORE.push({id:'l17',t:'The Keeper\'s Confession',x:'It was never a jewel. It is a cage the size of a jewel. We built the keep around the cage, and the warden around the keep, and still it is hungry.'});
 /* ---------- the sigil walls ---------- */
-function placeSigil(){if(depth>3||sigHave(depth)||noSpecial())return;const arena=LW-50;
+let FLSIG=-1,SIGB=0;// a saved floor remembers whether its sigil had been taken before it was built (SIGB): FLSIG 0 or 1 builds it that way again
+function placeSigil(){SIGB=FLSIG>=0?FLSIG:sigHave(depth)?1:0;if(depth>3||SIGB||noSpecial())return;const arena=LW-50;
   const clear=(a,m)=>!(SEC.some(s=>Math.abs(s.a-a)<14*m)||(MINI&&a+9>MINI.a-12*m&&a-1<MINI.a+12*m)||(MER&&Math.abs(MER.a-a-4)<12*m)||EVS.some(E=>Math.abs(E.a-a-4)<10*m)||(RACK&&Math.abs(RACK.a-a-4)<8*m)||(typeof HOL!=='undefined'&&HOL&&Math.abs(HOL.a-a-4)<22));
   for(let tries=0;tries<900;tries++){const m=tries<600?1:.7,a=ri(24,arena-14);if(!clear(a,m))continue;
     if(tries>=350){// no flat spot found: level a short stretch of floor for it (filling any gap)

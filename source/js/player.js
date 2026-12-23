@@ -44,10 +44,10 @@ function updatePlayer(){
   const p=pl,s=p.st;
   if(p.invis===1){p.amb=0;sfx('unseen')}
   /* a press made while you can't act on it yet waits for the moment you can (it used to run out first and do nothing): nearly anything
-     while you reel from a blow, an attack during a swing, roll or parry, a flask during a swing or roll */
-  {const st=p.state,hurt=st==='hurt',atk=st==='atk',wait=k=>hurt?p[k]>5&&k!=='pb':k==='ab'?st==='roll'||st==='parry'||atk&&(fam(p)==='pyro'||atkPhase(p)!=='rec'):k==='fb'&&(st==='roll'||atk);
+     while you reel from a blow, an attack during a swing, roll or parry, a flask during a swing or roll, a roll during a move you can't break off (Roar, Boulder, Nova...) */
+  {const st=p.state,hurt=st==='hurt',atk=st==='atk',wait=k=>hurt?p[k]>5&&k!=='pb':k==='ab'?st==='roll'||st==='parry'||atk&&(fam(p)==='pyro'||atkPhase(p)!=='rec'):k==='fb'?st==='roll'||atk:k==='rb'&&p.rcd<=p.rb&&!canRoll(p)&&!/^(roll|dstab|dead|won|cine)$/.test(st);
   for(const k of['jb','ab','rb','fb','sb','pb'])if(p[k]>0&&!wait(k))p[k]--}
-  for(const k of['pcd','rip','rush','invis','inv','rcd','scd','drop','land','jsq','pogoT'])if(p[k]>0)p[k]--;
+  for(const k of['rno','pcd','rip','rush','invis','inv','rcd','scd','drop','land','jsq','pogoT'])if(p[k]>0)p[k]--;
   p.t++;p.runP=p.run;
   if(p.state==='dead'){p.vx*=.92;p.vy=Math.min(p.vy+.3,6);moveEnt(p);if(p.t===80)endRun(false);capeTick();return}
   if(p.state==='won'){p.vx*=.8;p.vy=Math.min(p.vy+.3,6);moveEnt(p);capeTick();return}
@@ -68,12 +68,12 @@ function updatePlayer(){
     if(s.cyclone)for(const e of enemies)if(!e.dead&&(ET[e.k].res||0)<1){const dx=p.x+5-(e.x+e.w/2);if(Math.abs(dx)<90&&Math.abs(dx)>14)e.vx+=Math.sign(dx)*.22}
     if(p.t%4===0)burst(p.x+5,p.y+14,'#e8eef5',3,{sp:2.6,g:0,up:0,glow:1,life:10,streak:1});
     if(p.t>=dur)p.state='normal'}
-  if(p.state==='volley'){p.vx*=.8;if(p.t===10){sfx('bow');setTimeout(()=>sfx('bow'),60);const n=3+s.arrows;for(let i=0;i<n;i++){const a=-.62+.6*i/Math.max(1,n-1),sp=6.4;
-      proj.push({k:'parrow',own:1,x:p.x+5+p.face*6,y:p.y+8,w:10,h:2,vx:Math.cos(a)*sp*p.face,vy:Math.sin(a)*sp,g:.11,d:Math.round(baseDmg()*1.15*s.spDmg),pierce:s.pierce,hit:new Set(),life:160})}
-      burst(p.x+5+p.face*8,p.y+8,'#fff3c0',8,{sp:1.6,glow:1,life:12,g:0})}
+  if(p.state==='volley'){p.vx*=.8;if(p.t<=10)volleyAim(p);if(p.t===10){sfx('bow');setTimeout(()=>sfx('bow'),60);const n=3+s.arrows,sp=6.4,wd=Math.min(.6,.1*(n-1));for(let i=0;i<n;i++){const a=(p.aimA||0)-wd/2+wd*i/Math.max(1,n-1);
+      proj.push({k:'parrow',own:1,nx:p.x+5,ny:p.y+p.h,x:p.x+5+p.face*6-(p.face<0?10:0),y:p.y+8,w:10,h:2,vx:Math.cos(a)*sp*p.face,vy:Math.sin(a)*sp,g:.11,d:Math.round(baseDmg()*1.15*s.spDmg),pierce:s.pierce,hit:new Set(),life:160})}
+      burst(p.x+5+p.face*Math.cos(p.aimA||0)*8,p.y+8+Math.sin(p.aimA||0)*8,'#fff3c0',8,{sp:1.6,glow:1,life:12,g:0})}
     if(p.t>=24)p.state='normal'}
   if(p.state==='nova'){p.vx*=.8;if(p.t===14){const R=62*s.radius;explode(p.x+5,p.y+14,R,Math.round(baseDmg()*2.4*s.spDmg),3.6,true);if(s.phoenix){const h=Math.round(p.max*.12);p.hp=Math.min(p.max,p.hp+h);num(p.x+5,p.y-6,'+'+h,'#7dff8a',1)}}if(p.t>=30)p.state='normal'}
-  if(p.rb===5&&p.rcd>0){const el=$('rl');el.classList.remove('ping');void el.offsetWidth;el.classList.add('ping')}
+  if(p.rb===5&&p.rcd>=5&&isMine(p)&&!ONL.replay){/* too early to be remembered: say so, at the hero's feet and on the Roll plate */p.rno=36;sfx('noRoll');padRumble(.15,40);const el=$('rl');el.classList.remove('ping');void el.offsetWidth;el.classList.add('ping')}
   if(p.rb&&p.rcd===0&&canRoll(p))startRoll();
   if(p.sb&&p.scd===0&&(p.state==='normal'||p.state==='atk'))startSpecial();
   else if(p.sb===5&&p.scd>0)toast(CLS[p.cls].special+' recharging');
@@ -140,12 +140,20 @@ function canRoll(p){const st=p.state,t=p.t;return st==='normal'||st==='atk'&&atk
 const CHG=FEEL.bowCharge;// frames to fully draw the bow
 // angle (radians, + is down) to the nearest living foe ahead within reach; 0 if none
 // strongest-match foe near the aim line, for bow lock-on
-function lockOn(p,a,range,cone){const sx=p.x+5,sy=p.y+9;let best=null,bs=1e9;for(const e of enemies){if(e.dead||e.hide)continue;const dx=(e.x+e.w/2-sx)*p.face;if(dx<4||dx>range)continue;const ea=Math.atan2(e.y+e.h*.5-sy,dx),df=Math.abs(ea-a);if(df>cone)continue;const sc=df*120+dx*.15;if(sc<bs){bs=sc;best={e,ea}}}return best}
-function autoAim(p,range){
+/* no stone between two points: aim help never picks a foe behind a wall or under the floor */
+function clearShot(x0,y0,x1,y1){const n=Math.ceil(Math.hypot(x1-x0,y1-y0)/8);for(let i=1;i<n;i++)if(solid(Math.floor((x0+(x1-x0)*i/n)/TS),Math.floor((y0+(y1-y0)*i/n)/TS)))return false;return true}
+function lockOn(p,a,range,cone){const sx=p.x+5,sy=p.y+9;let best=null,bs=1e9;for(const e of enemies){if(e.dead||e.hide)continue;const dx=(e.x+e.w/2-sx)*p.face;if(dx<4||dx>range)continue;const ea=Math.atan2(e.y+e.h*.5-sy,dx),df=Math.abs(ea-a);if(df>cone)continue;const sc=df*120+dx*.15;if(sc<bs&&clearShot(sx,sy,e.x+e.w/2,e.y+e.h*.5)){bs=sc;best={e,ea}}}return best}
+/* the arc that drops a Volley on what you aim at: the cursor, the stick's direction, or else the nearest foe ahead (with neither, a high arc) */
+function volleyAim(p){const ma=aimFor(p);let dx=0,dy=0;
+  if(ma!==null){if(padAim){p.aimA=clamp(ma-.12,-1.45,1.45);return}dx=Math.max(8,(mouse.sx+cam.x-p.x-5)*p.face);dy=mouse.sy+cam.y-p.y-8}
+  const lk=aimMul()?lockOn(p,ma!==null?ma:autoAim(p,360,1.25),360,ma!==null?.38:1.25):null;
+  if(lk){dx=Math.max(4,(lk.e.x+lk.e.w/2-p.x-5)*p.face);dy=lk.e.y+lk.e.h*.4-p.y-8}else if(ma===null){p.aimA=-.32;return}
+  const V=41,G=.11,k=V*V-G*(G*dx*dx-2*dy*V);p.aimA=clamp(k>0?-Math.atan((V-Math.sqrt(k))/(G*dx)):-.75,-1.45,1.45)}
+function autoAim(p,range,max=.8){
   const am=aimMul();if(!am)return 0;range*=am<1?.6:1;const sx=p.x+5,sy=p.y+9;let best=0,bd=1e9;
   for(const e of enemies){if(e.dead||e.hide)continue;const dx=(e.x+e.w/2-sx)*p.face;if(dx<6||dx>range)continue;
-    const dy=e.y+e.h*.55-sy,a=Math.atan2(dy,dx);if(Math.abs(a)>.8)continue;const d=dx+Math.abs(dy)*1.6;if(d<bd){bd=d;best=a}}
-  return clamp(best,-.8,.8);
+    const dy=e.y+e.h*.55-sy,a=Math.atan2(dy,dx);if(Math.abs(a)>max)continue;const d=dx+Math.abs(dy)*1.6;if(d<bd&&clearShot(sx,sy,e.x+e.w/2,e.y+e.h*.55)){bd=d;best=a}}
+  return clamp(best,-max,max);
 }
 function attackTick(p,dir){
   const s=p.st;if(fam(p)==='rogue')return rogueAttack(p,dir);if(fam(p)==='cave')return caveAttack(p);
@@ -167,20 +175,22 @@ function attackTick(p,dir){
     // tap to loose a quick arrow, hold to draw a charged shot; arrows aim at the nearest foe ahead, low or high
     if(!p.shot){
       p.vx=p.onGround?appr(p.vx,dir*s.spd*.35,.3):p.vx*.97;
-      {const ma=aimFor(p);if(ma!==null)p.aimA=ma;else{if(dir)p.face=dir;p.aimA=lerp(p.aimA||0,autoAim(p,360),.35)}
+      {const ma=aimFor(p);if(ma!==null)p.aimA=ma;else{if(dir)p.face=dir;p.aimA=lerp(p.aimA||0,autoAim(p,360,1.25),.35)}
        const lk=aimMul()?lockOn(p,p.aimA,380*aimMul(),(ma!==null?.38:.9)*aimMul()):null;p.lock=lk?lk.e.id:0;if(lk)p.aimA=lerp(p.aimA,lk.ea,(ma!==null?.75:1)*aimMul())}
       if(p.t===3)sfx('draw');
       if(p.t===CHG){sfx('ready');burst(p.x+5+p.face*9,p.y+9,'#ffe6a8',10,{sp:1.4,glow:1,life:14,g:0})}
       const AWp=altAs(p),mt=AWp==='xbow'?20:AWp==='short'?3:7;
-      if(p.t>=mt&&(AWp==='xbow'||!held.A||p.t>=120)){
+      if(p.t>=mt&&(AWp==='xbow'||AWp==='short'||!held.A||p.t>=120)){
         const q=AWp==='xbow'?1:AWp==='short'?0:clamp((p.t-7)/(CHG-7),0,1),full=q>=1,a=p.aimA,sp=AWp==='short'?8.5:7+3.5*q,cr=!!p.pdCrit||Math.random()<s.crit+(full?.15:0);p.pdCrit=0;
-        proj.push({k:'parrow',own:1,x:p.x+5+p.face*8-5,y:p.y+9-3+Math.sin(a)*6,w:10,h:6,vx:Math.cos(a)*sp*p.face,vy:Math.sin(a)*sp,g:0,
+        const tx=p.x+5+p.face*Math.cos(a)*13;/* the tip starts on the line from the hero to the cursor; nx is where the bow is, so a foe pressed up against you is hit too (first step in updProj) */
+        proj.push({k:'parrow',own:1,nx:p.x+5,ny:a>-.5?p.y+p.h:p.y+16,x:p.face>0?tx-10:tx,y:p.y+6+Math.sin(a)*13,w:10,h:6,vx:Math.cos(a)*sp*p.face,vy:Math.sin(a)*sp,g:0,
           d:Math.round(baseDmg()*(1+1.3*q)*(AWp==='short'?.8:1)*(cr?1.7:1)*rf(.9,1.1)),crit:cr,pierce:s.pierce+(full?FEEL.fullPierce:0)+(AWp==='xbow'?2:0),hit:new Set(),life:120,pow:q,tgt:p.lock,wp:p.alt==='hjav'?1:p.alt==='hsling'?2:0});
-        sfx(full?'bowFull':'bow');burst(p.x+5+p.face*10,p.y+9,full?'#ffd890':'#fff3c0',full?12:4,{sp:full?2:1,glow:1,life:10,g:0,streak:full?1:0});muzzle(p.x+5+p.face*11,p.y+9+Math.sin(a)*6,p.face>0?a:Math.PI-a,full?'255,210,130':'255,240,200',full);
+        sfx(full?'bowFull':'bow');burst(p.x+5+p.face*Math.cos(a)*10,p.y+9+Math.sin(a)*10,full?'#ffd890':'#fff3c0',full?12:4,{sp:full?2:1,glow:1,life:10,g:0,streak:full?1:0});muzzle(p.x+5+p.face*Math.cos(a)*11,p.y+9+Math.sin(a)*11,p.face>0?a:Math.PI-a,full?'255,210,130':'255,240,200',full);
         p.vx-=p.face*(.6+1.6*q);if(full)doShake(2.5);if(!p.onGround&&(p.airHops||0)<2){p.vy=Math.min(p.vy,-FEEL.airShotHop);p.airHops=(p.airHops||0)+1}
         if(p.t>14)p.ab=0;/* that press was the draw, not another shot */p.shot=true;p.relT=p.t;
       }
-    }else if(p.t-p.relT>=(altAs(p)==='xbow'?22:altAs(p)==='short'?4:9))p.state='normal';
+    }else{const w=altAs(p),qk=w==='xbow'||w==='short';/* these have nothing to draw, so holding attack keeps shooting (quick taps with the light ones are still faster) */
+      if(p.t-p.relT>=(w==='xbow'?22:w==='short'?held.A&&p.t-p.relT<9&&!p.ab?99:4:9)){p.state='normal';if(qk&&held.A&&!p.ab)p.ab=2}}
   }
   if(fam(p)==='pyro'){
     p.vx*=p.onGround?.8:.97;

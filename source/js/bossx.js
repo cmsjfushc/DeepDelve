@@ -63,7 +63,7 @@ for(const k of ['boss','gaoler','vermin','abbot']){const f=AI[k];AI[k]=function(
   rings.push({x:cx,y:cy,r:60,t:0,c:'255,236,190'});burst(cx,cy,'#fff3c0',30,{sp:3.4,glow:1,life:24,streak:1});num(cx,e.y-18,'BROKEN','#ffd890',1.6);sfx('bossBreak',cx);e.restMin=0;
   if(e.st!=='phase'&&!isNewMove(e.st)){e.st='rest';e.t=0}}}
 {const _ue=updEnemy;updEnemy=function(e){_ue(e);if(!e.dead&&ET[e.k].isBoss&&e.stag>0){e.sq=Math.max(e.sq||0,.3);e.sqd=0;if(tk%6===0)burst(e.x+e.w/2+rf(-8,8),e.y+rf(0,6),'#fff3c0',1,{sp:.5,g:.05,glow:1,life:18})}}}
-{const _bd=bossDefeated;bossDefeated=function(e){_bd(e);globs=[];bwarn=[];if(fxOn.slow())slowT=Math.max(slowT,FEEL.bossKillSlow);doShake(16);
+{const _bd=bossDefeated;bossDefeated=function(e){_bd(e);globs=[];bwarn=[];kproj=[];wispOrbs=[];fx2=fx2.filter(a=>a.own||a.k==='keg');if(fxOn.slow())slowT=Math.max(slowT,FEEL.bossKillSlow);doShake(16);
   const cx=e.x+e.w/2,cy=e.y+e.h/2;burst(cx,cy,'#ffffff',60,{sp:5,glow:1,life:40,streak:1});burst(cx,cy,ET[e.k].blood,60,{sp:4,life:60});$('bossbar').classList.remove('p2')}}
 {const _sr=startRun;startRun=function(...a){globs=[];bwarn=[];return _sr(...a)}}
 Object.assign(SFX,{

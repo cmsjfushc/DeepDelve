@@ -52,7 +52,7 @@ function perfWatch(now){const dt=now-(perfWatch.l||now);perfWatch.l=now;if(dt>0&
 let backN=0;
 function drawGame(al){const back=!titleOn&&!introOn&&(paused||treeOpen||atCamp());if(!back)backN=0;else if(backN++%4)return;render(back?1:al)}
 function loop(now){
-  requestAnimationFrame(loop);
+  requestAnimationFrame(loop);if(typeof titleOn==='undefined'){last=now;return}/* on a slow connection the scripts after this one are still on their way */
   try{
     acc+=Math.min(250,now-last)*(slowT>0&&fxOn.slow()?.38:1);last=now;
     let n_=0;while(acc>=STEP&&n_<4){tick();acc-=STEP;n_++}if(acc>STEP*4)acc=STEP;/* a slow computer drops to slow motion instead of running a pile of catch-up steps per frame */
