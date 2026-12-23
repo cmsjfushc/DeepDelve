@@ -32,7 +32,7 @@ const SIG={
 const UNL={sw:['Second Wind','Once per floor, a killing blow leaves you at 1 health.',s=>{s.sw=1}],
  cleave:['Cleave','Your combo finisher hits wider and deals 40% more damage.',s=>{s.cleave=1}],
  cyclone:['Cyclone','Whirlwind lasts longer and drags foes in.',s=>{s.cyclone=1}],
- poison:['Venom Tips','Your arrows poison foes.',s=>{s.poison=1}],
+ poison:['Venom Tips','Every arrow leaves a double dose of poison.',s=>{s.poison=1}],
  burn:['Searing','All your fire sets foes burning.',s=>{s.burn=1}],
  blink:['Blink','Your roll becomes a long teleport.',s=>{s.blink=1}],
  phoenix:['Phoenix','Flame Nova heals you for 12% of your health.',s=>{s.phoenix=1}],
