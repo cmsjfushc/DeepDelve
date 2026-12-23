@@ -55,12 +55,12 @@ function rogueAttack(p,dir){
     const aa=p.aimA||0,reach=sw.reach+p.wep*.6,rw=reach*(1-.3*Math.abs(Math.sin(aa)));
     const hb={x:p.face>0?p.x+p.w-4:p.x-rw+4,y:p.y-4+Math.sin(aa)*reach*.7,w:rw,h:p.h+6+Math.max(0,-Math.sin(aa)*reach*.7)};
     for(const e of enemies)if(!e.dead&&!p.hitSet.has(e.id)&&ov(hb,e)){p.hitSet.add(e.id);
-      const back=e.face===p.face&&!ET[e.k].fly,amb=p.amb>0,cr=amb||Math.random()<s.crit;
+      const back=e.face===p.face,amb=p.amb>0,cr=amb||Math.random()<s.crit;
       let m=sw.d*(back?s.back||1.75:1)*(cr?1.7:1);
       const r=damageEnemy(e,Math.round(baseDmg()*m*rf(.9,1.1)),p.face,sw.kb,{big:sw.big,fin:sw.big,crit:cr||back,back,ang:p.face>0?aa:Math.PI-aa});
       if(r!=='blocked'){
-        if(back){num(e.x+e.w/2,e.y-12,'Backstab','#c9a2ff',1);burst(e.x+e.w/2,e.y+e.h/2,'#c9a2ff',6,{sp:2,glow:1,life:12,streak:1})}
-        if(amb)num(e.x+e.w/2,e.y-20,'Ambush','#e6d6ff',1.1);
+        if(back){num(e.x+e.w/2,e.y-24,'Backstab','#c9a2ff',1);burst(e.x+e.w/2,e.y+e.h/2,'#c9a2ff',6,{sp:2,glow:1,life:12,streak:1})}
+        if(amb)num(e.x+e.w/2,e.y-34,'Ambush','#e6d6ff',1.1);
         if(s.bleed&&!e.dead)addStatus(e,'bleed',1);if(hasCard('gtoxin')&&!e.dead)addStatus(e,'poison',1)}}
     if(p.amb>0&&p.t===sw.w+sw.a-1)p.amb=0;
     for(const c of chests)if(!c.open&&ov(hb,c))openChest(c);
