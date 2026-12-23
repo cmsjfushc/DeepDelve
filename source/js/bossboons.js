@@ -8,7 +8,7 @@ const BB=(boss,id,n,d,o)=>({id,n,d,t:'boon',r:'b',boss,...o});
 const BOSSBOONS=[
  // 1 Gorrak, the Gaoler
  BB('GORRAK','bb_shackle','Gaoler\'s Shackles','Your hits have a 30% chance to chill foes, slowing them.',{hit:['chill',.3,1]}),
- BB('GORRAK','bb_collar','Iron Collar','+4 armor and +15 maximum health.',{st:s=>{s.armor+=4;s.hp+=15}}),
+ BB('GORRAK','bb_collar','Iron Collar','+4 armour and +15 maximum health.',{st:s=>{s.armor+=4;s.hp+=15}}),
  BB('GORRAK','bb_turnkey','Turnkey\'s Haul','Foes drop 40% more gold, and every kill heals 2.',{st:s=>{s.goldX*=1.4;s.life+=2}}),
  // 2 Mother Vermin
  BB('MOTHER VERMIN','bb_plague','Plague Mother','Your hits have a 35% chance to poison foes.',{hit:['poison',.35,1]}),
@@ -16,7 +16,7 @@ const BOSSBOONS=[
  BB('MOTHER VERMIN','bb_scurry','Scurry','+25% run speed.',{st:s=>{s.spd*=1.25}}),
  // 3 The Bone Abbot
  BB('THE BONE ABBOT','bb_rite','Ossuary Rite','Your special recharges 25% faster and deals 25% more damage.',{st:s=>{s.spCd*=.75;s.spDmg+=.25}}),
- BB('THE BONE ABBOT','bb_boneward','Bone Ward','+3 armor, and foes that strike you take damage back.',{st:s=>{s.armor+=3;s.thorns=1}}),
+ BB('THE BONE ABBOT','bb_boneward','Bone Ward','+3 armour, and foes that strike you take damage back.',{st:s=>{s.armor+=3;s.thorns=1}}),
  BB('THE BONE ABBOT','bb_lastrites','Last Rites','+60% damage to foes under 30% health, and +5% critical chance.',{st:s=>{s.exec=1;s.crit+=.05}}),
  // 4 The Ember Warden
  BB('THE EMBER WARDEN','bb_wflame','Warden\'s Flame','Your hits have a 35% chance to set foes burning, and burning hurts 25% more.',{st:s=>{s.burnD=1.25},hit:['burn',.35,1]}),
@@ -27,7 +27,7 @@ const BOSSBOONS=[
  BB('THE DROWNED KING','bb_breath','Drowned Breath','+30 maximum health.',{st:s=>{s.hp+=30}}),
  BB('THE DROWNED KING','bb_tide','Tidal Crown','Every kill heals 3, and +10% critical chance.',{st:s=>{s.life+=3;s.crit+=.1}}),
  // 6 Rimehold
- BB('RIMEHOLD','bb_mantle','Rime Mantle','+5 armor. −5% run speed.',{st:s=>{s.armor+=5;s.spd*=.95}}),
+ BB('RIMEHOLD','bb_mantle','Rime Mantle','+5 armour. −5% run speed.',{st:s=>{s.armor+=5;s.spd*=.95}}),
  BB('RIMEHOLD','bb_frostbite','Frostbite','Your hits have a 50% chance to chill foes.',{hit:['chill',.5,1]}),
  BB('RIMEHOLD','bb_shatter','Shatter','Your hits have a 20% chance to chill foes. +40% damage to chilled or frozen foes.',{shatter:1,hit:['chill',.2,1]}),
  // 7 Mother Mycel
@@ -41,7 +41,7 @@ const BOSSBOONS=[
  // 9 Old Grinder
  BB('OLD GRINDER','bb_gears','Grinding Gears','+25% damage. −5% run speed.',{st:s=>{s.dmg+=.25;s.spd*=.95}}),
  BB('OLD GRINDER','bb_steam','Steam Valve','Foes that strike you take damage back and catch fire.',{st:s=>{s.thorns=1},steam:1}),
- BB('OLD GRINDER','bb_scrap','Scrap Plating','+6 armor.',{st:s=>{s.armor+=6}}),
+ BB('OLD GRINDER','bb_scrap','Scrap Plating','+6 armour.',{st:s=>{s.armor+=6}}),
  // 10 The Crimson Cardinal
  BB('THE CRIMSON CARDINAL','bb_communion','Communion','Your hits have a 40% chance to make foes bleed.',{hit:['bleed',.4,1]}),
  BB('THE CRIMSON CARDINAL','bb_tithe','Blood Tithe','Every kill heals 6.',{st:s=>{s.life+=6}}),
@@ -49,7 +49,7 @@ const BOSSBOONS=[
  // 11 The Prism Wyrm
  BB('THE PRISM WYRM','bb_prism','Prism Edge','+20% critical chance, and critical hits make foes bleed.',{st:s=>{s.crit+=.2;s.critBleed=1}}),
  BB('THE PRISM WYRM','bb_refract','Refraction','Every kill blasts the foes around it with light.',{refract:1}),
- BB('THE PRISM WYRM','bb_scales','Crystal Scales','+4 armor and +20 maximum health.',{st:s=>{s.armor+=4;s.hp+=20}}),
+ BB('THE PRISM WYRM','bb_scales','Crystal Scales','+4 armour and +20 maximum health.',{st:s=>{s.armor+=4;s.hp+=20}}),
  // 12 The Storm Marshal
  BB('THE STORM MARSHAL','bb_chain','Chain Lightning','Your hits have a 25% chance to strike another foe nearby with lightning.',{chain:1}),
  BB('THE STORM MARSHAL','bb_haste','Marshal\'s Haste','+25% run speed, and your special recharges 20% faster.',{st:s=>{s.spd*=1.25;s.spCd*=.8}}),
@@ -59,11 +59,11 @@ const BOSSBOONS=[
  BB('THE SCARAB PHARAOH','bb_swarm','Scarab Swarm','Your hits have a 30% chance to poison and a 30% chance to make foes bleed.',{hit:['poison',.3,1],hit2:['bleed',.3,1]}),
  BB('THE SCARAB PHARAOH','bb_embalm','Embalmed','+40 maximum health. −5% run speed.',{st:s=>{s.hp+=40;s.spd*=.95}}),
  // 14 Your Reflection
- BB('YOUR REFLECTION','bb_mirror','Mirror Image','+2 armor, and foes that strike you take damage back.',{st:s=>{s.armor+=2;s.thorns=1}}),
+ BB('YOUR REFLECTION','bb_mirror','Mirror Image','+2 armour, and foes that strike you take damage back.',{st:s=>{s.armor+=2;s.thorns=1}}),
  BB('YOUR REFLECTION','bb_learned','Learned Everything','+20% damage and +10% critical chance.',{st:s=>{s.dmg+=.2;s.crit+=.1}}),
  BB('YOUR REFLECTION','bb_self','Second Self','Once per floor, a killing blow leaves you at 1 health. You take 10% less damage.',{st:s=>{s.sw=Math.max(s.sw||0,1);s.taken*=.9}}),
  // 15 The First King
- BB('THE FIRST KING','bb_crown','Crown of Ages','+20% damage, +20 maximum health and +2 armor.',{st:s=>{s.dmg+=.2;s.hp+=20;s.armor+=2}}),
+ BB('THE FIRST KING','bb_crown','Crown of Ages','+20% damage, +20 maximum health and +2 armour.',{st:s=>{s.dmg+=.2;s.hp+=20;s.armor+=2}}),
  BB('THE FIRST KING','bb_decree','Royal Decree','+60% damage to foes under 30% health, and every kill heals 3.',{st:s=>{s.exec=1;s.life+=3}}),
  BB('THE FIRST KING','bb_kingfire','King\'s Fire','Your hits have a 30% chance to set foes burning, and burn stacks one higher.',{st:s=>{s.burnX=1},hit:['burn',.3,1]})];
 for(const c of BOSSBOONS)CARD[c.id]=c;

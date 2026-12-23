@@ -268,7 +268,7 @@ Object.assign(AI,{
 BLOCK.burrower=e=>e.hide?-1:undefined;
 BLOCK.banshee=(e,d)=>{if((e.alpha??.32)<.7){if(!(e.phT>tk)){e.phT=tk+20;num(e.x+e.w/2,e.y-4,'Phased','#a8c0c8',.8)}return -1}};
 BLOCK.golem=(e,d,dir,o)=>{if(o.dot)return;if(e.open){burst(e.x+e.w/2,e.y+10,'#ffd890',8,{sp:2,glow:1,life:14});return Math.round(d*2.2)}
-  if(!(e.armT>tk)){e.armT=tk+20;sfx('clang',e.x);num(e.x+e.w/2,e.y-4,'Armored','#b8c0cc',.8)}return Math.max(1,Math.round(d*.25))};
+  if(!(e.armT>tk)){e.armT=tk+20;sfx('clang',e.x);num(e.x+e.w/2,e.y-4,'Armoured','#b8c0cc',.8)}return Math.max(1,Math.round(d*.25))};
 ONKILL.revenant=e=>{if(e.pile)return true;e.pile=1;e.st='pile';e.t=0;e.hp=Math.round(e.max*.4);e.nostun=1;e.vx=0;e.stun=0;sfx('collapse',e.x);
   burst(e.x+e.w/2,e.y+e.h-8,'#cfc6ae',16,{sp:2,life:26});num(e.x+e.w/2,e.y-6,'Collapsed','#cfc6ae',.9);return false};
 ONKILL.bloat=e=>{const cx=e.x+e.w/2,cy=e.y+e.h/2;sfx('pop',cx);doShake(5);burst(cx,cy,'#8a9a2a',30,{sp:3,life:36});splat(cx,e.y+e.h-2,'#5a6a1a',8);

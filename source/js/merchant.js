@@ -49,7 +49,7 @@ let shopAt=0;
 function openShop(){if(!MER||shopOpen)return;shopOpen=true;shopAt=performance.now();
   if(!mpOn())for(const it of MER.stock)if(!it.sold&&(it.k==='relic'?!relFits(it.rid):it.card&&pl.cards.includes(it.card.id))&&!freshWare(it))it.sold=1;pl.vx=0;merLine('greet');buildShop()}
 function closeShop(){if(!shopOpen)return;shopOpen=false;$('pick').hidden=true;merLine('bye')}
-const WTAG={whet:'Weapon',relic:'Relic',x_plate:'Armor',x_flask:'Flask',x_lens:'Trinket',x_boots:'Boots',x_leech:'Trinket',x_map:'Map'};
+const WTAG={whet:'Weapon',relic:'Relic',x_plate:'Armour',x_flask:'Flask',x_lens:'Trinket',x_boots:'Boots',x_leech:'Trinket',x_map:'Map'};
 function buildShop(){
   const el=$('pick'),box=document.createElement('div'),at=[...el.querySelectorAll('.ware')].indexOf(document.activeElement);box.className='pbox mshop';
   const h=document.createElement('h2');h.textContent='The Peddler';const sub=document.createElement('p');sub.className='psub';sub.textContent=merSay?'"'+merSay.t+'"':'';

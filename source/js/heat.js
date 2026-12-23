@@ -7,7 +7,7 @@ const CURSES=[
  {id:'hunger',n:'Hollow Hunger',pen:'Flasks heal 35% less.',rew:'Every chest has a much better chance to hold a relic.',st:s=>{s.flaskX=(s.flaskX||1)*.65},flag:'relicLuck'},
  {id:'leaden',n:'Leaden Feet',pen:'−12% run speed.',rew:'A random relic, now.',st:s=>{s.spd*=.88},now:()=>{const id=randRelic(false);if(id)giveRelic(id,pl.x+5,pl.y-10)}},
  {id:'bloodmoon',n:'Blood Moon',pen:'Foes have 20% more health.',rew:'A legendary boon, now.',st:s=>{s.foeHp*=1.2},now:()=>giveCard('l')},
- {id:'shatter',n:'Shattered Ward',pen:'−2 armor.',rew:'150 gold now, and elites always drop a relic.',st:s=>{s.armor-=2},now:()=>{pl.gold+=150},flag:'eliteRelic'},
+ {id:'shatter',n:'Shattered Ward',pen:'−2 armour.',rew:'150 gold now, and elites always drop a relic.',st:s=>{s.armor-=2},now:()=>{pl.gold+=150},flag:'eliteRelic'},
  {id:'doom',n:'Doom',pen:'Foes hit 15% harder.',rew:'+1 skill point now and +25% gold.',st:s=>{s.goldX*=1.25;s.foeDmg=(s.foeDmg||1)*1.15},now:()=>{pl.pts++;if(typeof syncPl==='function')syncPl()}}];
 const CURSE=Object.fromEntries(CURSES.map(c=>[c.id,c]));
 {const _s=stats;stats=function(p){const s=_s(p);for(const id of p.curses||[])CURSE[id]?.st?.(s);return s}}

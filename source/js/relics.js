@@ -7,7 +7,7 @@ const RELICS=[
  {id:'vcrown',n:'Vermin Crown',d:'+25 maximum health.',ic:'crown',c:'#9ab05a',boss:1,st:s=>{s.hp+=25}},
  {id:'censer',n:"Abbot's Censer",d:'Your special recharges 30% faster.',ic:'bell',c:'#7ae08c',boss:1,st:s=>{s.spCd*=.7}},
  {id:'fang',n:'Whetted Fang',d:'+8% critical chance.',ic:'tooth',c:'#e8e0c8',st:s=>{s.crit+=.08}},
- {id:'buckle',n:'Iron Buckle',d:'+2 armor, and you take 5% less damage.',ic:'buckle',c:'#8a8e96',st:s=>{s.armor+=2;s.taken*=.95}},
+ {id:'buckle',n:'Iron Buckle',d:'+2 armour, and you take 5% less damage.',ic:'buckle',c:'#8a8e96',st:s=>{s.armor+=2;s.taken*=.95}},
  {id:'hare',n:"Hare's Foot",d:'+10% run speed.',ic:'foot',c:'#c8b090',st:s=>{s.spd*=1.1}},
  {id:'sand',n:'Hourglass Sand',d:'Your dodge roll recharges 20% faster.',ic:'glass',c:'#e0c070',st:s=>{s.rollCd*=.8}},
  {id:'leech',n:'Leech Tooth',d:'Every kill heals 2.',ic:'tooth',c:'#c05050',st:s=>{s.life+=2}},

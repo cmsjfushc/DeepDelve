@@ -59,7 +59,7 @@ function buildHub(){
   if(!ARM[save.armor]||!c.weps[r.wep])return;/* the first draws come before the Forge's later levels are loaded; the camp is drawn again after */
   const nw=r.wep+1,na=save.armor+1,all=save.lock?'':' All heroes.',A0=ARM[save.armor],A1=ARM[na],items=[
     nw<c.weps.length?{t:'Weapon',n:c.weps[nw],d:`Damage ${c.dmg+WDMG[r.wep]} to ${c.dmg+WDMG[nw]}. Now: ${c.weps[r.wep]}.`,p:WPRICE[nw],buy:()=>{r.wep=nw}}:{t:'Weapon',n:c.weps[r.wep],d:'The finest weapon there is.'},
-    na<ARM.length?{t:'Armor',n:ARM[na].n,d:`Armor ${A0.a} to ${A1.a}, health +${A0.hp} to +${A1.hp}.${all}`,p:ARM[na].c,buy:()=>{save.armor=na}}:{t:'Armor',n:ARM[save.armor].n,d:'The best armor there is.'},
+    na<ARM.length?{t:'Armour',n:ARM[na].n,d:`Armour ${A0.a} to ${A1.a}, health +${A0.hp} to +${A1.hp}.${all}`,p:ARM[na].c,buy:()=>{save.armor=na}}:{t:'Armour',n:ARM[save.armor].n,d:'The best armour there is.'},
     save.belt<BELT.length?{t:'Flask belt',n:`${flaskMax()+1} flasks`,d:`Carry one more healing flask.${all}`,p:BELT[save.belt],buy:()=>{save.belt++}}:{t:'Flask belt',n:`${flaskMax()} flasks`,d:'Your belt is full.'}];
   const shop=document.createElement('div');shop.className='shop';
   for(const it of items){const d=document.createElement('div');d.className='ware';

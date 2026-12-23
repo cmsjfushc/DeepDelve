@@ -5,7 +5,7 @@
    Damage taken, the special's and the roll's recharge have a floor so a fully maxed hero is strong but not untouchable. */
 const T3SPEC={dmg:{p:v=>`+${Math.round(v*100)}% damage`,f:(s,v,r)=>{s.dmg+=v*r}},
   crit:{p:v=>`+${+(v*100).toFixed(1)}% critical chance`,f:(s,v,r)=>{s.crit+=v*r}},
-  armor:{p:v=>`+${v} armor`,f:(s,v,r)=>{s.armor+=v*r}},
+  armor:{p:v=>`+${v} armour`,f:(s,v,r)=>{s.armor+=v*r}},
   hp:{p:v=>`+${v} maximum health`,f:(s,v,r)=>{s.hp+=v*r}},
   life:{p:v=>`every kill heals ${v}`,f:(s,v,r)=>{s.life+=v*r}},
   spd:{p:v=>`+${+(v*100).toFixed(1)}% run speed`,f:(s,v,r)=>{s.spd*=1+v*r}},
@@ -24,7 +24,7 @@ const TREE3={
          ['Warlord','#c8a050',[['Battle Rhythm',5,'spCd:.03'],['Plunder',4,'goldX:.05'],['Field Rations',4,'flaskX:.05'],['Crusader\'s March',3,'spd:.025'],['Conqueror',2,'spDmg:.08,life:1']]]],
  ranger:[['Hunter','#c0504d',[['Fletcher\'s Craft',5,'dmg:.03'],['Steady Aim',4,'crit:.02'],['Deadeye',4,'dmg:.02,crit:.015'],['Hawk\'s Focus',3,'spDmg:.06'],['Master Archer',2,'dmg:.05,crit:.03']]],
          ['Wilds','#7fd08a',[['Light Step',5,'spd:.025'],['Quick Roll',4,'rollCd:.04'],['Thick Cloak',4,'taken:.02'],['Herbalist',3,'flaskX:.06'],['Wild Vigor',2,'hp:10,life:1']]],
-         ['Pathfinder','#d8b060',[['Rapid Nock',5,'spCd:.03'],['Treasure Sense',4,'goldX:.05'],['Bark Armor',4,'armor:1'],['Wind Runner',3,'spd:.02,rollCd:.03'],['Legend of the Wild',2,'spDmg:.08,dmg:.03']]]],
+         ['Pathfinder','#d8b060',[['Rapid Nock',5,'spCd:.03'],['Treasure Sense',4,'goldX:.05'],['Bark Armour',4,'armor:1'],['Wind Runner',3,'spd:.02,rollCd:.03'],['Legend of the Wild',2,'spDmg:.08,dmg:.03']]]],
  pyro:[['Pyre','#ff8a3a',[['Fanned Flames',5,'dmg:.03'],['Hot Streak',4,'crit:.02'],['White Fire',4,'dmg:.02,crit:.015'],['Firestorm',3,'spDmg:.06'],['Archmage',2,'dmg:.05,crit:.03']]],
        ['Smolder','#9ad8ff',[['Cinder Skin',5,'armor:1'],['Ember Blood',4,'hp:8'],['Heat Haze',4,'taken:.02'],['Flicker',3,'rollCd:.04'],['Living Flame',2,'armor:2,hp:10']]],
        ['Phoenix','#e8c060',[['Quick Kindling',5,'spCd:.03'],['Gold Leaf',4,'goldX:.05'],['Warm Brew',4,'flaskX:.05'],['Wildfire',3,'spd:.025'],['Rebirth',2,'spDmg:.08,life:1']]]],

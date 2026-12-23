@@ -17,7 +17,7 @@ const fam=p=>{const c=p&&CLS[p.cls];return c&&c.base||p&&p.cls};
 const TREE={
  knight:[
   {n:'Blade',c:'#9e2a36',s:[{id:'k_edge',n:'Keen Edge',d:'+15% damage per rank.',m:3},{id:'k_cleave',n:'Cleave',d:'Combo finisher hits wider and deals +40% damage.',m:1},{id:'k_blood',n:'Bloodlust',d:'Heal 3 health per kill, per rank.',m:2}]},
-  {n:'Bulwark',c:'#9aa8bd',s:[{id:'k_iron',n:'Iron Skin',d:'+2 armor per rank.',m:3},{id:'k_vit',n:'Vitality',d:'+15 maximum health per rank.',m:3},{id:'k_wind',n:'Second Wind',d:'Once per floor, a killing blow leaves you at 1 health.',m:1}]},
+  {n:'Bulwark',c:'#9aa8bd',s:[{id:'k_iron',n:'Iron Skin',d:'+2 armour per rank.',m:3},{id:'k_vit',n:'Vitality',d:'+15 maximum health per rank.',m:3},{id:'k_wind',n:'Second Wind',d:'Once per floor, a killing blow leaves you at 1 health.',m:1}]},
   {n:'Whirlwind',c:'#a8843e',s:[{id:'k_ww',n:'Tempest',d:'+25% Whirlwind damage per rank.',m:3},{id:'k_wwcd',n:'Momentum',d:'Whirlwind recharges 20% faster per rank.',m:2},{id:'k_cyc',n:'Cyclone',d:'Whirlwind lasts longer and drags foes in.',m:1}]}],
  ranger:[
   {n:'Marksman',c:'#9e2a36',s:[{id:'r_eye',n:'Eagle Eye',d:'+15% damage per rank.',m:3},{id:'r_pierce',n:'Piercing Shot',d:'Arrows pass through one more foe per rank.',m:2},{id:'r_head',n:'Headhunter',d:'+8% critical chance per rank.',m:3}]},
@@ -25,7 +25,7 @@ const TREE={
   {n:'Volley',c:'#a8843e',s:[{id:'r_more',n:'Barrage',d:'Volley fires 2 more arrows per rank.',m:2},{id:'r_quick',n:'Quickdraw',d:'Volley recharges 20% faster per rank.',m:2},{id:'r_poison',n:'Venom Tips',d:'All arrows poison foes over time.',m:1}]}],
  pyro:[
   {n:'Flame',c:'#ff8a3a',s:[{id:'p_kind',n:'Kindling',d:'+15% damage per rank.',m:3},{id:'p_comb',n:'Combustion',d:'Firebolt blasts are 30% wider per rank.',m:2},{id:'p_burn',n:'Immolate',d:'Your fire sets foes burning.',m:1}]},
-  {n:'Ward',c:'#9ad8ff',s:[{id:'p_ward',n:'Ember Ward',d:'+2 armor per rank.',m:3},{id:'p_vit',n:'Vitality',d:'+12 maximum health per rank.',m:3},{id:'p_blink',n:'Blink',d:'Your roll becomes a long teleport.',m:1}]},
+  {n:'Ward',c:'#9ad8ff',s:[{id:'p_ward',n:'Ember Ward',d:'+2 armour per rank.',m:3},{id:'p_vit',n:'Vitality',d:'+12 maximum health per rank.',m:3},{id:'p_blink',n:'Blink',d:'Your roll becomes a long teleport.',m:1}]},
   {n:'Nova',c:'#a8843e',s:[{id:'p_inf',n:'Inferno',d:'+25% Flame Nova damage per rank.',m:3},{id:'p_qn',n:'Quickening',d:'Flame Nova recharges 20% faster per rank.',m:2},{id:'p_phx',n:'Phoenix',d:'Flame Nova heals you for 12% of your health.',m:1}]}],
  rogue:[
   {n:'Knives',c:'#9e2a36',s:[{id:'g_edge',n:'Whetstone',d:'+15% damage per rank.',m:3},{id:'g_flurry',n:'Flurry',d:'Your combo gains a fourth quick stab.',m:1},{id:'g_bleed',n:'Serrated',d:'Your stabs make foes bleed.',m:1}]},
@@ -33,7 +33,7 @@ const TREE={
   {n:'Smoke',c:'#8a8a90',s:[{id:'g_cloud',n:'Thick Smoke',d:'You stay hidden 1 second longer per rank.',m:2},{id:'g_qs',n:'Quick Hands',d:'Smoke Bomb recharges 20% faster per rank.',m:2},{id:'g_choke',n:'Choking Smoke',d:'The smoke poisons foes caught in it.',m:1}]}],
  cave:[
   {n:'Club',c:'#a8743a',s:[{id:'c_might',n:'Big Muscle',d:'+15% damage per rank.',m:3},{id:'c_luck',n:'Lucky Bonk',d:'+8% critical chance per rank.',m:2},{id:'c_quake',n:'Ground Shaker',d:'Your overhead smash runs on along the floor.',m:1}]},
-  {n:'Hide',c:'#9aa8bd',s:[{id:'c_hide',n:'Thick Hide',d:'+2 armor per rank.',m:3},{id:'c_vit',n:'Big Belly',d:'+15 maximum health per rank.',m:3},{id:'c_skull',n:'Thick Skull',d:'Being hit no longer stops your overhead smash.',m:1}]},
+  {n:'Hide',c:'#9aa8bd',s:[{id:'c_hide',n:'Thick Hide',d:'+2 armour per rank.',m:3},{id:'c_vit',n:'Big Belly',d:'+15 maximum health per rank.',m:3},{id:'c_skull',n:'Thick Skull',d:'Being hit no longer stops your overhead smash.',m:1}]},
   {n:'Rage',c:'#ff7a4a',s:[{id:'c_rage',n:'Short Temper',d:'Each point of Rage gives +1% more damage per rank.',m:3},{id:'c_lungs',n:'Big Lungs',d:'Primal Roar recharges 20% faster per rank.',m:2},{id:'c_feast',n:'Loud Lunch',d:'Primal Roar heals you for each foe it hits.',m:1}]}]
 };
 function stats(p){

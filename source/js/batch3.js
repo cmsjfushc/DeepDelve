@@ -127,7 +127,7 @@ addEventListener('beforeunload',e=>{try{if(runSave()){e.stopImmediatePropagation
 
 /* ---------- more boons ---------- */
 const B3CARDS=[
- {id:'b3_iron',n:'Thick Hide',t:'boon',r:'c',d:'+2 armor and +10 maximum health.',st:s=>{s.armor+=2;s.hp+=10}},
+ {id:'b3_iron',n:'Thick Hide',t:'boon',r:'c',d:'+2 armour and +10 maximum health.',st:s=>{s.armor+=2;s.hp+=10}},
  {id:'b3_keen',n:'Honed Edge',t:'boon',r:'c',d:'+10% damage.',st:s=>{s.dmg+=.1}},
  {id:'b3_quick',n:'Light Feet',t:'boon',r:'c',d:'+8% run speed, and your roll recharges 10% faster.',st:s=>{s.spd*=1.08;s.rollCd*=.9}},
  {id:'b3_greed',n:'Magpie',t:'boon',r:'c',d:'Foes drop 25% more gold.',st:s=>{s.goldX*=1.25}},
@@ -138,14 +138,14 @@ const B3CARDS=[
  {id:'b3_focus',n:'Deep Focus',t:'boon',r:'r',d:'Your special recharges 20% faster and hits 15% harder.',st:s=>{s.spCd*=.8;s.spDmg+=.15}},
  {id:'b3_giant',n:'Giant\'s Heart',t:'boon',r:'r',d:'+40 maximum health, and you take 5% less damage.',st:s=>{s.hp+=40;s.taken*=.95}},
  {id:'b3_reaper',n:'The Reaper',t:'boon',r:'l',d:'+60% damage to foes under 30% health, +12% critical chance, and every kill heals 4.',st:s=>{s.exec=1;s.crit+=.12;s.life+=4}},
- {id:'b3_titan',n:'Titan\'s Blood',t:'boon',r:'l',d:'+25% damage, +40 maximum health and +3 armor.',st:s=>{s.dmg+=.25;s.hp+=40;s.armor+=3}}];
+ {id:'b3_titan',n:'Titan\'s Blood',t:'boon',r:'l',d:'+25% damage, +40 maximum health and +3 armour.',st:s=>{s.dmg+=.25;s.hp+=40;s.armor+=3}}];
 CARDS.push(...B3CARDS);for(const c of B3CARDS)CARD[c.id]=c;
 /* status-on-hit for every boon but the boss boons (their own handler does those) */
 {const _de=damageEnemy;damageEnemy=function(e,d,dir,kb,o){const r=_de.apply(this,arguments);try{if(pl&&e&&!e.dead&&!(o&&(o.dot||o.trap))&&pl.cards){for(const id of pl.cards){const c=CARD[id];if(c&&c.hit&&c.r!=='b'&&Math.random()<c.hit[1])addStatus(e,c.hit[0],c.hit[2])}}}catch(err){}return r}}
 /* ---------- more relics ---------- */
 const B3RELICS=[
  {id:'r3_horn',n:'Drinking Horn',d:'Flasks heal 25% more.',ic:'flask',c:'#c89050',st:s=>{s.flaskX=(s.flaskX||1)*1.25}},
- {id:'r3_gauntlet',n:'Steel Gauntlet',d:'+10% damage and +1 armor.',ic:'buckle',c:'#a0a8b4',st:s=>{s.dmg+=.1;s.armor+=1}},
+ {id:'r3_gauntlet',n:'Steel Gauntlet',d:'+10% damage and +1 armour.',ic:'buckle',c:'#a0a8b4',st:s=>{s.dmg+=.1;s.armor+=1}},
  {id:'r3_feather',n:'Owl Feather',d:'+8% run speed and +5% critical chance.',ic:'feather',c:'#d8d0c0',st:s=>{s.spd*=1.08;s.crit+=.05}},
  {id:'r3_heart',n:'Stone Heart',d:'+35 maximum health.',ic:'heart',c:'#8a8278',st:s=>{s.hp+=35}},
  {id:'r3_purse',n:'Bottomless Purse',d:'Foes drop 30% more gold.',ic:'coin',c:'#e0c060',st:s=>{s.goldX*=1.3}},
@@ -156,7 +156,7 @@ for(const R of B3RELICS){RELICS.push(R);RELIC[R.id]=R}
 
 /* ---------- two more skills in every branch ---------- */
 const TREE5=[[{n:'Mastery',d:'+6% damage per rank.',m:3,ap:(s,r)=>{s.dmg+=.06*r}},{n:'Killer Instinct',d:'+4% critical chance per rank.',m:3,ap:(s,r)=>{s.crit+=.04*r}}],
-             [{n:'Fortitude',d:'+12 maximum health and +1 armor per rank.',m:3,ap:(s,r)=>{s.hp+=12*r;s.armor+=r}},{n:'Scavenger',d:'Every kill heals 1 per rank.',m:3,ap:(s,r)=>{s.life+=r}}],
+             [{n:'Fortitude',d:'+12 maximum health and +1 armour per rank.',m:3,ap:(s,r)=>{s.hp+=12*r;s.armor+=r}},{n:'Scavenger',d:'Every kill heals 1 per rank.',m:3,ap:(s,r)=>{s.life+=r}}],
              [{n:'Focus',d:'Your special recharges 6% faster and hits 6% harder per rank.',m:3,ap:(s,r)=>{s.spCd*=1-.06*r;s.spDmg+=.06*r}},{n:'Fleet',d:'+4% run speed and a 5% quicker roll per rank.',m:2,ap:(s,r)=>{s.spd*=1+.04*r;s.rollCd*=1-.05*r}}]];
 const TREE5AP={};
 for(const c in TREE){const T=TREE[c];if(!Array.isArray(T))continue;T.forEach((br,i)=>{if(!br||!br.s)return;const L=TREE5[i%3];L.forEach((n,j)=>{const id=`t5_${c}_${i}_${j}`;if(br.s.some(x=>x.id===id))return;br.s.push({id,n:n.n,d:n.d,m:n.m});TREE5AP[id]=n.ap})})}
@@ -165,7 +165,7 @@ for(const c in TREE){const T=TREE[c];if(!Array.isArray(T))continue;T.forEach((br
 
 /* ---------- the Peddler's extra wares: two of these each visit ---------- */
 const WARES3=[
- {k:'x_plate',n:'Iron Plates',d:'+3 armor, and you take 4% less damage for the rest of this run.',b:80,go:()=>{(pl.rx=pl.rx||{}).armor=(pl.rx.armor||0)+3;pl.rx.taken=(pl.rx.taken||0)+.04}},
+ {k:'x_plate',n:'Iron Plates',d:'+3 armour, and you take 4% less damage for the rest of this run.',b:80,go:()=>{(pl.rx=pl.rx||{}).armor=(pl.rx.armor||0)+3;pl.rx.taken=(pl.rx.taken||0)+.04}},
  {k:'x_vigor',n:'Troll Broth',d:'+25 maximum health for the rest of this run.',b:85,go:()=>{(pl.rx=pl.rx||{}).hp=(pl.rx.hp||0)+25;pl.hp+=25}},
  {k:'x_flask',n:'Spare Flask',d:'Carry one more flask, and it comes full.',b:95,go:()=>{pl.potMax++;pl.pot++}},
  {k:'x_lens',n:'Hunter\'s Lens',d:'+10% critical chance for the rest of this run.',b:80,go:()=>{(pl.rx=pl.rx||{}).crit=(pl.rx.crit||0)+.1}},

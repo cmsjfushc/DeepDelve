@@ -52,7 +52,7 @@ function revive(p,by){p.down=0;p.rev=0;p.state='normal';p.t=0;p.hp=Math.max(1,Ma
   return r}}
 // picking something up says who got it
 {const _g=grab;grab=function(it){const r=_g.apply(this,arguments);if(coopOn()&&pl&&(it.k==='relic'||it.k==='weapon'||it.k==='heart'||it.k==='armor')){it.claim=pl.pid;
-  const nm=it.k==='relic'&&typeof RELIC!=='undefined'&&RELIC[it.rid]?RELIC[it.rid].n:it.k==='heart'?'a Heart of Oak':it.k==='armor'?'armor':'a weapon';
+  const nm=it.k==='relic'&&typeof RELIC!=='undefined'&&RELIC[it.rid]?RELIC[it.rid].n:it.k==='heart'?'a Heart of Oak':it.k==='armor'?'armour':'a weapon';
   toastAll(pl.name+' claimed '+nm);burst(pl.x+5,pl.y+6,pl.col||'#fff',14,{sp:1.6,g:-.05,glow:1,life:26})}return r}}
 
 /* ---------- remote heroes: racks and weapon swaps (menus like the merchant stay with this screen's heroes) ---------- */

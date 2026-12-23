@@ -35,7 +35,7 @@ const E4=[ // id, three names, text(m,strength 0-2), effect(p,m,strength)
  ['gold',['Purse','Hoard','Vault'],m=>`gain ${R4(8*m)} gold, more on deeper floors`,(p,m)=>{const g=R4((6+depth*2)*m);p.gold+=g;g4say(p,'+'+g+' gold','#ffd27a')}],
  ['haste',['Gust','Gale','Tempest'],m=>`+${R4(SC(12*m,50))}% run speed for 4 seconds`,(p,m)=>g4buff(p,'spd',SC(12*m,50)/100,240)],
  ['might',['Whetstone','Warhorn','Warcry'],m=>`+${Math.min(60,R4(10*m))}% damage for 5 seconds`,(p,m)=>g4buff(p,'dmg',Math.min(.6,.1*m),300)],
- ['ward',['Buckler','Bulwark','Bastion'],m=>`+${Math.min(8,R4(1+1.2*m))} armor for 6 seconds`,(p,m)=>g4buff(p,'armor',Math.min(8,R4(1+1.2*m)),360)],
+ ['ward',['Buckler','Bulwark','Bastion'],m=>`+${Math.min(8,R4(1+1.2*m))} armour for 6 seconds`,(p,m)=>g4buff(p,'armor',Math.min(8,R4(1+1.2*m)),360)],
  ['barrier',['Veil','Mantle','Shroud'],m=>`gain a barrier that blocks damage worth ${Math.max(2,R4(4*m))}% of your health`,(p,m)=>{p.bar=Math.round(Math.min(p.max*.6,(p.bar||0)+Math.max(1,p.max*.04*m)));g4say(p,'Barrier '+R4(p.bar),'#a0c8ff');rings.push({x:p.x+5,y:p.y+12,r:20,t:0,c:'160,200,255'})}],
  ['nova',['Pulse','Burst','Cataclysm'],m=>`a shockwave hits nearby foes for ${R4(60*m)}% of your damage`,(p,m)=>g4hurt(p,70,Math.round(baseDmg()*.6*m),'255,235,180')],
  ['chain',['Spark','Arc','Stormchain'],m=>`lightning strikes up to ${m>3?4:m>1.6?3:2} foes for ${R4(50*m)}% of your damage`,(p,m)=>g4chain(p,m>3?4:m>1.6?3:2,Math.round(baseDmg()*.5*m))],
@@ -49,14 +49,14 @@ const E4=[ // id, three names, text(m,strength 0-2), effect(p,m,strength)
  ['ghost',['Mist','Wraith','Phantom'],m=>`nothing can hurt you for ${(SC(16*m,80)/60).toFixed(1)} seconds`,(p,m)=>{p.inv=Math.max(p.inv||0,R4(SC(16*m,80)));g4say(p,'Untouchable','#e8e4ff');burst(p.x+5,p.y+12,'#d8d8f0',10,{sp:1.2,glow:1,g:-.03,life:22})}],
  ['keen',['Eye','Sight','Oracle'],m=>`+${R4(SC(15*m,60))}% critical chance for 5 seconds`,(p,m)=>g4buff(p,'crit',SC(15*m,60)/100,300)],
  ['magnet',['Lodestone','Siren','Lodestar'],m=>`every coin on the floor flies to you, and you gain ${R4(4*m)} gold`,(p,m)=>{for(const c of coins)c.free=1;const g=R4(4*m);p.gold+=g;g4say(p,'+'+g+' gold','#ffd27a')}],
- ['thorns',['Thorn','Briar','Bramble'],m=>`a ring of thorns hits foes close by for ${R4(40*m)}% of your damage, and more with armor`,(p,m)=>g4hurt(p,46,Math.round(baseDmg()*.4*m+p.st.armor*2),'200,230,150')],
+ ['thorns',['Thorn','Briar','Bramble'],m=>`a ring of thorns hits foes close by for ${R4(40*m)}% of your damage, and more with armour`,(p,m)=>g4hurt(p,46,Math.round(baseDmg()*.4*m+p.st.armor*2),'200,230,150')],
  ['restock',['Stopper','Draught','Cask'],m=>`${Math.min(90,R4(14*m))}% chance to refill a flask`,(p,m)=>{if(p.pot>=p.potMax||Math.random()>=Math.min(.9,.14*m))return 0;p.pot++;g4say(p,'+1 flask','#9ae4ff');hudKey=''}],
  ['siphon',['Leech','Drain','Ghoul'],m=>`drain 2 health from each foe within reach (up to ${Math.max(2,R4(3*m))} health)`,(p,m)=>{const n=nearFoes(p.x+5,p.y+12,90).length;if(!n)return 0;const h=Math.min(Math.max(2,R4(3*m)),n*2);p.hp=Math.min(p.max,p.hp+h);g4say(p,'+'+h,'#c08aff');hudKey=''}],
  ['surge',['Insight','Lesson','Epiphany'],m=>`gain ${R4(13*m)} experience, more on deeper floors`,(p,m)=>{const x=R4((10+depth*3)*m);gainXp(x);g4say(p,'+'+x+' XP','#9ae4ff')}],
  ['shards',['Ember','Coal','Hearth'],m=>`${Math.min(60,R4(9*m))}% chance of an Ember Shard`,(p,m)=>{if(daily||Math.random()>=Math.min(.6,.09*m))return 0;p.shards=(p.shards||0)+1;g4say(p,'+1 shard','#ffb070')}],
  ['smite',['Lance','Javelin','Judgement'],m=>`a bolt strikes the toughest foe nearby for ${R4(120*m)}% of your damage`,(p,m)=>{let b=null;for(const e of nearFoes(p.x+5,p.y+12,150))if(!b||e.hp>b.hp)b=e;if(!b)return 0;damageEnemy(b,Math.round(baseDmg()*1.2*m),Math.sign(b.x-p.x)||1,1,{small:1,gx:1});bolts.push({x1:b.x+b.w/2,y1:b.y-60,x2:b.x+b.w/2,y2:b.y+b.h/2,t:12,seed:Math.random()*99});burst(b.x+b.w/2,b.y+b.h/2,'#fff3c0',10,{sp:2,glow:1,life:18})}]];
 /* a timed boost: says so when it starts (or grows), not each time it is renewed */
-const G4B={spd:['speed','#9ae8b0'],dmg:['damage','#ffb070'],armor:['armor','#b8c8e0'],crit:['critical','#ffcf5a']};
+const G4B={spd:['speed','#9ae8b0'],dmg:['damage','#ffb070'],armor:['armour','#b8c8e0'],crit:['critical','#ffcf5a']};
 function g4buff(p,k,v,t){p.gb=p.gb||[];const b=p.gb.find(x=>x.k===k),B=G4B[k];if(!b||v>b.v+.001){g4say(p,'+'+(k==='armor'?v:R4(v*100)+'%')+' '+B[0],B[1]);burst(p.x+5,p.y+p.h-2,B[1],8,{sp:1.2,glow:1,g:-.05,life:20})}
   if(b){b.v=Math.max(b.v,v);b.t=Math.max(b.t,t)}else p.gb.push({k,v,t});restat()}
 function g4hurt(p,R,d,col){for(const e of nearFoes(p.x+5,p.y+12,R))damageEnemy(e,Math.max(1,d),Math.sign(e.x-p.x)||1,1.2,{small:1,gx:1});rings.push({x:p.x+5,y:p.y+12,r:R*.7,t:0,c:col});sfx('cleave',p.x)}
@@ -76,7 +76,7 @@ const C4=[['full',['Hale','Vigorous'],'while your health is nearly full',p=>p.hp
  ['still',['Poised','Grounded'],'while you stand still',p=>(p.stillT||0)>30],['move',['Restless','Swift-footed'],'while you are running',p=>Math.abs(p.vx)>1.2&&p.onGround],
  ['air',['Airborne','Weightless'],'while you are in the air',p=>!p.onGround],['fight',['Embattled','Cornered'],'while a foe is within reach',p=>enemies.some(e=>!e.dead&&!e.hide&&!e.sleep&&Math.abs(e.x-p.x)<64&&Math.abs(e.y-p.y)<50)],
  ['alone',['Solitary','Wandering'],'while no foe is near',p=>!enemies.some(e=>!e.dead&&!e.hide&&!e.sleep&&Math.abs(e.x-p.x)<170&&Math.abs(e.y-p.y)<80)],['flask',['Stocked','Provisioned'],'while your flasks are full',p=>p.pot>=p.potMax]];
-const S4=[['dmg','Edge','+12% damage',s=>{s.dmg+=.12}],['crit','Fortune','+12% critical chance',s=>{s.crit+=.12}],['armor','Hide','+3 armor',s=>{s.armor+=3}],['spd','Stride','+16% run speed',s=>{s.spd*=1.16}],
+const S4=[['dmg','Edge','+12% damage',s=>{s.dmg+=.12}],['crit','Fortune','+12% critical chance',s=>{s.crit+=.12}],['armor','Hide','+3 armour',s=>{s.armor+=3}],['spd','Stride','+16% run speed',s=>{s.spd*=1.16}],
  ['roll','Tumble','your roll recharges 25% faster',s=>{s.rollCd*=.75}],['sp','Focus','your special recharges 25% faster',null],['life','Thirst','every kill heals 3 more',s=>{s.life+=3}],['gold','Greed','foes drop 25% more gold',s=>{s.goldX*=1.25}],['guard','Resolve','you take 12% less damage',s=>{s.taken*=.88}]];
 C4.forEach((C,ci)=>S4.forEach(S=>{G4.stance.push({id:`g4s_${C[0]}_${S[0]}`,n:`${C[1][0]} ${S[1]}`,t:'boon',r:'r',g:1,cond:ci,sf:S[3],sp:S[0]==='sp',d:`${C[2][0].toUpperCase()+C[2].slice(1)}: ${S[2]}.`})}));
 
@@ -135,7 +135,7 @@ RUNKEEP.push('g4d','bar');// a continued run doesn't greet the same floor twice
    - The choices differ: no two with the same moment or the same effect.
    - One choice often leans to what you carry (g4tag: burning, crits, rolls, gold...), so a build can come together.
      The lean only picks another boon of the same rarity, so how often each rarity comes does not change. */
-const TAG4=[/burn|fire|alight/i,/chill|freez/i,/poison/i,/bleed/i,/gold|coin/i,/critical/i,/special/i,/armor|barrier|less damage|hurt you/i,/heal|drain/i,/\broll/i,/speed/i,/when you slay|each kill|slain/i,/(in|from) the air/i,/stand still/i,/run(ning)?\b/i,/flask/i];
+const TAG4=[/burn|fire|alight/i,/chill|freez/i,/poison/i,/bleed/i,/gold|coin/i,/critical/i,/special/i,/armou?r|barrier|less damage|hurt you/i,/heal|drain/i,/\broll/i,/speed/i,/when you slay|each kill|slain/i,/(in|from) the air/i,/stand still/i,/run(ning)?\b/i,/flask/i];
 const g4tag=c=>c.tg||(c.tg=TAG4.map((x,i)=>x.test(c.d)?i:-1).filter(i=>i>=0));
 const G4SEEN=new WeakMap();
 {const _dco=drawCardOffer;drawCardOffer=function(){const base=_dco.apply(this,arguments);

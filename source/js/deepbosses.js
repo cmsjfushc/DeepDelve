@@ -122,7 +122,7 @@ const dropAt=(c,x,warn,o)=>dShot({k:'drop',x:spot(c,x),y:3*TS+2,warn,wm:warn,w:9
 
 /* ---------- 6 · RIMEHOLD ---------- */
 deepBoss({k:'rime',chase:'icefall',name:'RIMEHOLD',title:'The Glacier That Walks',col:'150,215,255',w:34,h:54,hp:3200,dmg:34,poise:270,blood:'#9adcff',spd:.55,nr:86,wp:.5,sts:['chill',.5],rise:'rise',
-  relic:{n:'Heart of Rimehold',d:'+20 maximum health, +1 armor, and your melee hits chill foes.',ic:'shard',c:'#9adcff',st:s=>{s.hp+=20;s.armor+=1;s.rime=1}},
+  relic:{n:'Heart of Rimehold',d:'+20 maximum health, +1 armour, and your melee hits chill foes.',ic:'shard',c:'#9adcff',st:s=>{s.hp+=20;s.armor+=1;s.rime=1}},
   page:'Lord of the Frozen Halls. A glacier given fists.',tip:'Jump the ice waves from his slam, and run past him when he breathes: he turns slowly.',say:['The cold deepens','Rimehold splits the floor'],
   near:['smash','smash','breath'],far:['icefall','breath','smash'],p2:['glacier'],moves:{
     smash:{w:36,len:16,c:'r',p:'over',on(e,c){doShake(13);sfx('smash',e.x);burst(c.cx+e.face*34,c.fy,'#dff4ff',36,{sp:3.4,up:1.6,life:34});rings.push({x:c.cx+e.face*30,y:c.fy,r:46,t:0,c:'180,225,255'});floorWave(e,c,'ice',e.ph2?3:2.5,20,.65)},act(e){strike(e,front(e,66,56,0),e.dmg)}},

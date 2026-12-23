@@ -96,7 +96,7 @@ function whip(g,wt){const t=WHIPT[Math.min(5,wt)],ex=wt>5?wt-5:0,sw=Math.sin(tk*
 {const T2=(id,n,d,m,ap)=>({id,n,d,m,ap});
  TREE.tamer=[
   {n:'Whip',c:'#e0b060',s:[T2('ta_lash','Sharp Lash','+15% damage per rank.',3,(s,r)=>{s.dmg+=.15*r}),T2('ta_crit','Crack','+8% critical chance per rank.',2,(s,r)=>{s.crit+=.08*r})]},
-  {n:'Pelt',c:'#a8c080',s:[T2('ta_hide','Thick Pelt','+2 armor per rank.',3,(s,r)=>{s.armor+=2*r}),T2('ta_vit','Hardy','+12 maximum health per rank.',3,(s,r)=>{s.hp+=12*r})]},
+  {n:'Pelt',c:'#a8c080',s:[T2('ta_hide','Thick Pelt','+2 armour per rank.',3,(s,r)=>{s.armor+=2*r}),T2('ta_vit','Hardy','+12 maximum health per rank.',3,(s,r)=>{s.hp+=12*r})]},
   {n:'Bond',c:'#ffd070',s:[T2('ta_fang','Fang and Claw','Your beast deals +20% damage per rank.',3,(s,r)=>{s.fangX=(s.fangX||1)+.2*r}),T2('ta_bond','Pack Bond','Bond fills 20% faster per rank.',3,(s,r)=>{s.bondX=(s.bondX||1)+.2*r}),T2('ta_frenzy','Long Frenzy','Frenzy lasts 2 seconds longer per rank.',2,(s,r)=>{s.frenzyT=(s.frenzyT||8)+2*r})]}];
  for(const br of TREE.tamer)for(const n of br.s)T2AP[n.id]=n.ap}
 /* boons of its own: one Rare and one Legendary */

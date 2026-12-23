@@ -253,7 +253,7 @@ function grab(it){sfx('pickup');
   const p=pl;
   if(it.k==='flask'){if(p.pot<p.potMax){p.pot++;toast('Flask refilled')}else{p.potMax++;p.pot++;toast('A new flask','You can carry '+p.potMax)}}
   if(it.k==='weapon'){p.wep++;toast(CLS[p.cls].weps[p.wep],'Damage '+Math.round(baseDmg()))}
-  if(it.k==='armor'){p.bArmor+=2;restat();toast('Armor reinforced','Armor '+p.st.armor)}
+  if(it.k==='armor'){p.bArmor+=2;restat();toast('Armour reinforced','Armour '+p.st.armor)}
   if(it.k==='heart'){p.bHp+=15;restat();toast('Heart of Oak','+15 maximum health')}
   if(it.k==='amulet'){endRun(true);return}
   if(it.k==='relic'){const R=BOSSES[it.rel].relic;R.ap(p);restat();p.relics=(p.relics||[]).concat(R.n);toast(R.n,R.d);sfx('level');rings.push({x:it.x+5,y:it.y+5,r:40,t:0,c:BOSSES[it.rel].col})}
