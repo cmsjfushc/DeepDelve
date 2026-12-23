@@ -33,7 +33,7 @@ function genLevel(){
   for(const m of RM_MARK.e){if(m.x<20||Math.random()>Math.min(1,(depth===1?.82:.66+.018*deepN())*DIF.dens))continue;sp1(pick(pool),m.x,m.y);if(Math.random()<(depth>1?.22+.02*deepN():.08)*DIF.dens)sp1(pick(pool),m.x+1,m.y)}
   // every floor ends in a sealed arena with its own boss, asleep until the intro
   const bk=BOSSES[depth-1].k,bx=(LW-14)*TS;spawn(bk,bx,ag*TS-ET[bk].h);boss=enemies[enemies.length-1];boss.sleep=true;boss.onGround=true;boss.face=-1;door=null;
-  ARN={gx:arena+2,l:(arena+3)*TS,r:(LW-2)*TS,fy:ag,trig:(arena+6)*TS,gate:0,candles:depth===3?[-70,-38,38,70].map(d=>({x:bx+ET[bk].w/2+d,lit:0})):[]};
+  ARN={gx:arena+2,l:(arena+3)*TS,r:(LW-1)*TS,fy:ag,trig:(arena+6)*TS,gate:0,candles:depth===3?[-70,-38,38,70].map(d=>({x:bx+ET[bk].w/2+d,lit:0})):[]};
   pl.x=4*TS;pl.y=gnd[4]*TS-pl.h;pl.vx=pl.vy=0;pl.safe={x:pl.x,y:pl.y};pl.state='normal';pl.inv=40;pl.swUsed=false;
   pl.cape=mkChain(7,pl.x,pl.y+6,3.1);pl.plume=mkChain(4,pl.x,pl.y-2,2.3);
   cam.x=cam.px=clamp(pl.x-VW/2,0,LW*TS-VW);cam.y=cam.py=clamp(pl.y-VH*.55,0,LH*TS-VH);
@@ -163,7 +163,20 @@ const mid=mk(384,VH,g=>{
     g.strokeStyle='rgba(120,160,190,.25)';g.lineWidth=.6;g.beginPath();g.arc(x+64,112,34,Math.PI,0);g.stroke()}
   g.fillStyle='#0d1115';g.fillRect(0,30,384,12);for(let x=0;x<384;x+=12)g.fillRect(x,22,8,8)});
 const vig=mk(VW,VH,g=>{const gr=g.createRadialGradient(VW/2,VH/2,VH*.38,VW/2,VH/2,VW*.62);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.6,'rgba(1,2,4,.22)');gr.addColorStop(1,'rgba(0,0,0,.8)');g.fillStyle=gr;g.fillRect(0,0,VW,VH)});
-const grain=document.createElement('canvas');grain.width=grain.height=256;{const g=grain.getContext('2d'),d=g.createImageData(256,256);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}g.putImageData(d,0,0)}
+const grain=document.createElement('canvas');grain.width=grain.height=256;{const g=grain.getContext('2d'),d=g.createImageData(256,256);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}g.putImageData(d,0,0);grain.px=d.data}
 /* gritty colour grade: drain saturation, cool the shadows, add film grain */
-function grade(){X.setTransform(1,0,0,1,0,0);X.globalCompositeOperation='saturation';X.fillStyle=`rgba(128,128,128,${depth>5?bio().sat:.34})`;X.fillRect(0,0,cv.width,cv.height);X.globalCompositeOperation='multiply';X.fillStyle='rgb(226,226,228)';X.fillRect(0,0,cv.width,cv.height);X.globalCompositeOperation='overlay';X.globalAlpha=.07;const gx=-ri(0,255),gy=-ri(0,255);for(let y=gy;y<cv.height;y+=256)for(let x=gx;x<cv.width;x+=256)X.drawImage(grain,x,y);X.globalAlpha=1;X.globalCompositeOperation='source-over'}
-const fog=mk(512,80,g=>{for(let i=0;i<14;i++){const x=rf(0,512),y=rf(20,60),r=rf(30,70),gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(130,170,200,.10)');gr.addColorStop(1,'rgba(130,170,200,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2);g.fillRect(x-r-512,y-r,r*2,r*2);g.fillRect(x-r+512,y-r,r*2,r*2)}});
+/* the film look. Every blend mode here makes the graphics chip copy the whole picture first, so the fewer passes the better:
+   the dimming is a plain see-through black, and in a run the grain and the floor's tint are one tile laid down once (biome.js) */
+function gradeBase(){X.setTransform(1,0,0,1,0,0);X.globalCompositeOperation='saturation';X.fillStyle=`rgba(128,128,128,${depth>5?bio().sat:.34})`;X.fillRect(0,0,cv.width,cv.height);X.globalCompositeOperation='source-over';X.fillStyle='rgba(8,8,8,.11)';X.fillRect(0,0,cv.width,cv.height)}
+function layTile(tile){const gx=ri(0,255),gy=ri(0,255);X.fillStyle=X.createPattern(tile,'repeat');X.setTransform(1,0,0,1,-gx,-gy);X.fillRect(gx,gy,cv.width,cv.height);X.setTransform(1,0,0,1,0,0)}
+function grade(){gradeBase();X.globalCompositeOperation='overlay';X.globalAlpha=.07;layTile(grain);X.globalAlpha=1;X.globalCompositeOperation='source-over'}
+/* the grain (overlay, 7%) and a floor's tint (soft light) worked out as one soft-light tile, matched at the usual brightness of a room */
+let tintTile={k:'',c:null};
+function grainTint(tint){if(tintTile.k===tint)return tintTile.c;
+  const c=tintTile.c||document.createElement('canvas'),g=c.getContext('2d'),N=grain.width,m=tint.match(/[\d.]+/g).map(Number),A=m[3]??1,B=.25,lo=B*(1-B),hi=.25;/* hi: soft light's stronger pull above mid grey at brightness B */
+  if(c.width!==N)c.width=c.height=N;const src=grain.px,d=g.createImageData(N,N),D=d.data;
+  const T=[0,1,2].map(i=>{const t=m[i]/255,q=A*(2*t-1)*(t<=.5?lo:hi);return Uint8ClampedArray.from({length:256},(_,v)=>{const w=q+.07*(2*v/255-1)*B;return 255*(.5+w/(2*(w<0?lo:hi)))})});
+  for(let i=0;i<D.length;i+=4){D[i]=T[0][src[i]];D[i+1]=T[1][src[i]];D[i+2]=T[2][src[i]];D[i+3]=255}
+  g.putImageData(d,0,0);tintTile={k:tint,c};return c}
+const fog=mk(512,80,g=>{for(let i=0;i<14;i++){const x=rf(0,512),y=rf(20,60),r=rf(30,70),gr=g.createRadialGradient(0,0,0,0,0,r);gr.addColorStop(0,'rgba(130,170,200,.10)');gr.addColorStop(1,'rgba(130,170,200,0)');g.fillStyle=gr;for(const o of[-512,0,512]){g.save();g.translate(x+o,y);g.fillRect(-r,-r,r*2,r*2);g.restore()}}/* the same picture side by side joins up; its top and bottom fade out, or puffs end in a straight line */
+  const f=g.createLinearGradient(0,0,0,80);f.addColorStop(0,'rgba(0,0,0,0)');f.addColorStop(.3,'#000');f.addColorStop(.65,'#000');f.addColorStop(1,'rgba(0,0,0,0)');g.globalCompositeOperation='destination-in';g.fillStyle=f;g.fillRect(0,0,512,80)});

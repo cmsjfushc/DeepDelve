@@ -38,7 +38,7 @@ const NEWHEROES_T={
   // steel turns tanned leather, red cloth turns forest green, browns and golds stay
   pal:palRule('tam',(h,s,l)=>s<.18?[30,.32,Math.min(.8,l*.78+.04)]:(h>=335||h<20)?[108,Math.min(.5,s*.7),l*.85]:[h,s,l]),
   cape:['#4a3a22','#22180c',6,3],tough:d=>.92-.012*d,
-  moves:['Tap attack: three-lash whip combo','Hold attack: a heavy overhead crack','Your beast fights beside you. Hitting what it bites builds Bond; full Bond sends it into a frenzy','{S}: Call of the Wild (lashes all round and sends the beast in; brings it back if it fell)','H: change beast'],
+  moves:['Tap attack: three-lash whip combo','Hold attack: a heavy overhead crack','Your beast fights beside you. Hitting what it bites builds Bond; full Bond sends it into a frenzy','{S}: Call of the Wild (lashes all round and sends the beast in; brings it back if it fell)','{H}: change beast'],
   alts:[{id:'tspear',as:'spear',n:'Hunting Spear',d:'Fast, long thrusts with a big lunge. Keep them at arm\'s length.'},
         {id:'tnet',as:'great',n:'Weighted Net',d:'Slow, wide throws: +40% damage, longer reach, foes knocked flying.'}]}};
 Object.assign(NEWHEROES,NEWHEROES_T);
@@ -90,7 +90,7 @@ function whip(g,wt){const t=WHIPT[Math.min(5,wt)],ex=wt>5?wt-5:0,sw=Math.sin(tk*
   const nm=document.createElement('b');nm.textContent=c.name;const ds=document.createElement('span');ds.textContent=c.desc;const sm=document.createElement('small');sm.textContent=`Health ${c.hp} · Special: ${c.special}`;
   b.dataset.k=k;b.append(cvs,nm,ds,sm);b.onclick=()=>{selCls=k;buildHub()};$('cards').append(b);
   prev.push({k,g:cvs.getContext('2d'),pe:{cls:k,x:0,y:0,face:1,state:'normal',t:0,onGround:true,vx:0,vy:0,run:0,runP:0,land:0,jsq:0,cape:mkChain(7,0,-18,3.1),plume:mkChain(4,0,-30,2.3)}})}
-{const _dp=drawPreviews;drawPreviews=function(){_dp();const p=prev.find(q=>q.k==='tamer');if(!p||!p.g)return;try{const g=p.g,b=tsave().beast;g.setTransform(1,0,0,1,0,0);drawBeastAt(g,b,236,TB_K[b].fly?196+Math.sin(tk*.05)*5:252,3.6,-1,{t:tk,ph:tk*.5});
+{const _dp=drawPreviews;drawPreviews=function(){_dp();const p=prev.find(q=>q.k==='tamer');if(!p||!p.g||p.g.canvas.parentNode.hidden||$('ov').classList.contains('result'))return;try{const g=p.g,b=tsave().beast;g.setTransform(1,0,0,1,0,0);drawBeastAt(g,b,236,TB_K[b].fly?196+Math.sin(tk*.05)*5:252,3.6,-1,{t:tk,ph:tk*.5});
   if(selCls==='tamer'){const c=document.querySelector('#ov.camp .cbig');if(c){const g2=c.getContext('2d');g2.clearRect(0,0,300,300);g2.drawImage(g.canvas,0,0,300,300)}}}catch(e){}}}
 /* a few skills in the old tree (the Web shows instead, but ranks and saves expect a tree) */
 {const T2=(id,n,d,m,ap)=>({id,n,d,m,ap});
@@ -107,14 +107,17 @@ function whip(g,wt){const t=WHIPT[Math.min(5,wt)],ex=wt>5?wt-5:0,sw=Math.sin(tk*
 /* ---------- the beast ---------- */
 const beastDead=a=>!a||a.state==='dead';
 const bpow=a=>{const K=TB_K[a.kind];return(8+5*depth+WDMG[pl.wep]*.5)*K.pow*(tst('fangX')||1)*(TMB.frenzy>0?1.6:1)};
+/* its health grows with the floor and with your skills and boons, for a beast that has lived since floor 1 too */
+const beastMax=k=>Math.round((TB_K[k].hp+TB_K[k].hpf*(depth-1))*(tst('beastHp')||1));
 function mkBeast(kind,x,y){const K=TB_K[kind];
   const a={beast:1,kind,x,y,px:x,py:y,w:K.w,h:K.h,vx:0,vy:0,face:pl?pl.face:1,onGround:false,state:'normal',t:0,run:0,runP:0,land:0,jsq:0,cd:30,inv:40,id:++uid,lost:0,wait:0,stuck:0,leap:0,near:1e9,ign:0,drop:1,fl:0,sicN:0,sicT:0,busy:0,hit:null,ch:0,hv:0};
-  a.max=a.hp=Math.round((K.hp+K.hpf*(depth-1))*(tst('beastHp')||1));if(K.fly){a.vx=0;a.vy=0}
+  a.max=a.hp=beastMax(kind);if(K.fly){a.vx=0;a.vy=0}
   burst(x+a.w/2,y+a.h/2,'#ffe9a0',18,{sp:2.2,glow:1,g:-.03,life:26});rings.push({x:x+a.w/2,y:y+a.h/2,r:26,t:0,c:'255,230,160'});return a}
 function beastSpot(){const x=typeof allySpot==='function'?allySpot():pl.x;return x}
 function spawnBeast(frac=1){const a=mkBeast(pl.bk,beastSpot(),pl.y-4);a.hp=Math.max(1,Math.round(a.max*frac));TMB.a=a;a.px=a.x;a.py=a.y;sfx('bell')}
 function bondAdd(n){const p=pl;if(!p||TMB.frenzy>0||beastDead(TMB.a))return;p.bond=Math.min(100,(p.bond||0)+n*(tst('bondX')||1));TMB.last=tk;
-  if(p.bond>=(tst('alpha')?70:100))startFrenzy()}
+  if(p.bond>=(tst('alpha')?70:100))startFrenzy();
+  else if(p.bond>12&&isMine(p)&&!tsave().bt){const s=tsave();s.bt=1;saveGame();toast('Your Bond is growing','Hit the foe your '+TB_K[TMB.a.kind].n.toLowerCase()+' is fighting to fill it. When it is full, your beast goes into a Frenzy: '+(tst('frenzyT')||8)+' seconds of faster, harder hits')}}
 function startFrenzy(){const p=pl;TMB.fmax=TMB.frenzy=Math.round(60*(tst('frenzyT')||8));p.bond=100;sfx('roar',TMB.a.x);flashW=6;doShake(5);
   const a=TMB.a;burst(a.x+a.w/2,a.y+a.h/2,'#ff7a4a',34,{sp:3.2,glow:1,g:-.04,life:34});rings.push({x:a.x+a.w/2,y:a.y+a.h/2,r:56,t:0,c:'255,120,70'});num(a.x+a.w/2,a.y-14,'Frenzy','#ff9a5a',1.3);toast('Frenzy!','Your '+TB_K[a.kind].n.toLowerCase()+' is wild with the bond')}
 function hurtBeast(a,d,fromX){if(a.inv>0||beastDead(a))return false;d=Math.max(1,Math.round(d));a.hp-=d;a.inv=36;a.fl=6;num(a.x+a.w/2,a.y-4,d,'#ffb070',.9);burst(a.x+a.w/2,a.y+a.h/2,'#6a0e16',8,{sp:2});sfx('hit',a.x);
@@ -134,7 +137,7 @@ function beastStrike(a,e,mult,kb,o){const sic=a.sicN>0;let m=mult*(sic?1.8:1);co
   if(r!=='blocked'){if(tst('bloodbond')&&pl.hp<pl.max&&tk%2===0){pl.hp=Math.min(pl.max,pl.hp+1);hudKey=''}}return r}
 function beastTarget(a){const ax=a.x+a.w/2,ay=a.y+a.h/2,K=TB_K[a.kind],sic=a.sicT>tk;let best=null,bd=1e9;
   for(const e of enemies){if(e.dead||e.sleep||e.hide||(e.alpha??1)<.4||e.k==='dummy'||e.k==='spar')continue;const dx=e.x+e.w/2-ax,dy=e.y+e.h/2-ay;
-    if(Math.abs(dx)>(sic?440:K.fly?330:250)||Math.abs(dy)>(K.fly?240:sic?130:90))continue;if(!sic&&!e.aggro&&Math.abs(e.x-pl.x)>180)continue;
+    if(Math.abs(dx)>(sic?440:K.fly?330:250)||Math.abs(dy)>(K.fly?240:sic?130:90)||!K.fly&&Math.abs(e.y+e.h-a.y-a.h)>=44)continue;/* no standing under a foe it can't reach */if(!sic&&!e.aggro&&Math.abs(e.x-pl.x)>180)continue;
     const d=Math.abs(dx)+Math.abs(dy)*1.5;if(d<bd){bd=d;best=e}}return best}
 function beastWarp(a){burst(a.x+a.w/2,a.y+a.h/2,'#ffe9a0',12,{sp:1.6,glow:1,life:20});a.x=beastSpot();a.y=pl.y-4;a.vx=a.vy=0;a.lost=0;a.wait=0;a.stuck=0;a.ign=0;a.near=1e9;a.inv=Math.max(a.inv,40);a.state='normal';a.t=0;a.px=a.x;a.py=a.y;
   burst(a.x+a.w/2,a.y+a.h/2,'#ffe9a0',14,{sp:2,glow:1,life:22});sfx('blink',a.x)}
@@ -142,6 +145,7 @@ const bFree=(x,y)=>!solid(Math.floor(x/TS),Math.floor(y/TS));
 /* ground beasts and the hawk think in different ways */
 function updBeast(a){
   a.px=a.x;a.py=a.y;a.t++;a.runP=a.run;for(const k of['inv','cd','land','jsq','fl'])if(a[k]>0)a[k]--;
+  if(a.state!=='dead'){const m=beastMax(a.kind);if(m!==a.max){a.hp=Math.max(1,Math.round(a.hp*m/a.max));a.max=m}}
   const K=TB_K[a.kind],fr=TMB.frenzy>0,idle=bi||(typeof HOL!=='undefined'&&HOL&&HOL.intro)||pl.state==='dead'||mode!=='play';
   if(a.sicT<=tk&&a.sicN)a.sicN=0;
   const dxp=Math.abs(pl.x-a.x),dyp=Math.abs((pl.y+pl.h)-(a.y+a.h));
@@ -153,12 +157,12 @@ function updBeast(a){
   // lost: out of a pit, from far behind
   {const tx=Math.floor((a.x+a.w/2)/TS),ty=Math.floor((a.y+a.h-4)/TS),pit=a.y>LH*TS||tAt(tx,ty)===3||a.y+a.h>=(LH-2)*TS,inWall=solid(tx,Math.floor((a.y+a.h/2)/TS));
     a.lost=pit||inWall||dxp>340||dyp>150?(a.lost||0)+1:0;if(a.wait>0)a.wait--;if(a.ign>0)a.ign--;
-    const apart=dxp>56||dyp>44;if(!apart||a.state!=='normal'||a.busy){a.stuck=0;a.near=1e9}else{const d=dxp+dyp;if(d<a.near-5){a.near=d;a.stuck=0}else a.stuck=(a.stuck||0)+1}
+    const apart=dxp>56||dyp>44;if(!apart||a.state!=='normal'||a.busy){a.stuck=0;a.near=1e9}else{const d=dxp+dyp;if(d<a.near-5){a.near=d;a.stuck=0}else if(!(a.vx*(pl.x-a.x)>0&&Math.abs(a.vx)>1))a.stuck=(a.stuck||0)+1}
     if(pl.onGround&&pl.state!=='dead'&&(pit&&a.lost>12||dxp>540||a.lost>60||a.wait>40&&apart&&!a.busy||a.stuck>55)){beastWarp(a)}}
-  const T=idle||a.ign>0?null:beastTarget(a);a.busy=T?1:0;
+  let T=idle||a.ign>0?null:beastTarget(a);a.far=a.sicT<=tk&&(dxp>230||a.far&&dxp>120);if(T&&a.sicT<=tk&&(a.far||dxp>170&&Math.abs(T.x-pl.x)>dxp-40))T=null;/* you have gone on: it runs after you */a.busy=T?1:0;
   if(T&&a.wait>30){a.ign=150;a.wait=0}
   if(a.state==='normal'){
-    if(!T){if(idle)a.vx=appr(a.vx,0,.3);else{const tx=pl.x-pl.face*(a.kind==='bear'?26:34),dx=tx-a.x,close=dxp<50&&dyp<30;if(Math.abs(dx)>12){allyGo(a,Math.sign(dx),Math.min(K.spd*spdM,.9+Math.abs(dx)*.025),close);if(close)a.wait=0}else{a.vx=appr(a.vx,0,.3);a.face=pl.face}}}
+    if(!T){if(idle)a.vx=appr(a.vx,0,.3);else{const tx=pl.x-pl.face*(a.kind==='bear'?26:34),dx=tx-a.x,close=dxp<50&&dyp<30;if(Math.abs(dx)>12){allyGo(a,Math.sign(dx),Math.min(Math.max(K.spd*spdM,pl.st.spd*1.15),.9+Math.abs(dx)*.025),close);if(close)a.wait=0}else{a.vx=appr(a.vx,0,.3);a.face=pl.face}}}
     else{const dx=T.x+T.w/2-(a.x+a.w/2),ad=Math.abs(dx),dir=Math.sign(dx)||a.face,vgap=Math.abs(T.y+T.h-(a.y+a.h));
       if(a.kind==='boar'&&a.cd<=0&&ad>46&&ad<260&&vgap<40&&a.onGround){a.state='charge';a.t=0;a.face=dir;a.hit=new Set();sfx('roar',a.x)}
       else if(ad>T.w/2+K.reach*.6){allyGo(a,dir,K.spd*spdM)}
@@ -185,10 +189,10 @@ function updHawk(a,K,fr,idle,spdM,dxp,dyp){
   if(a.state==='normal'||a.state==='hurt'){
     a.vx=appr(a.vx,clamp((hx-cx)*.06,-sp,sp),.25);a.vy=appr(a.vy,clamp((hy-cy)*.06,-sp,sp),.25);if(Math.abs(a.vx)>.3)a.face=Math.sign(a.vx);mv(a.vx,a.vy);
     if(a.state==='hurt'&&a.t>=10){a.state='normal';a.t=0}
-    if(T&&a.state==='normal'&&a.cd<=0){a.state='dive';a.t=0;a.hit=new Set();a.tx=T.x+T.w/2;a.ty=T.y+T.h*.45;a.face=Math.sign(a.tx-cx)||a.face;sfx('swoop',a.x)}}
+    if(T&&a.state==='normal'&&a.cd<=0){a.state='dive';a.t=0;a.hit=new Set();a.tid=T.id;a.tx=T.x+T.w/2;a.ty=T.y+T.h*.45;a.face=Math.sign(a.tx-cx)||a.face;sfx('swoop',a.x)}}
   else if(a.state==='dive'){
     if(a.t<12){a.vx=appr(a.vx,-a.face*1.2,.3);a.vy=appr(a.vy,-1.6,.3);mv(a.vx,a.vy)}
-    else{const T2=enemies.find(q=>!q.dead&&q.x+q.w/2===a.tx);const tx=T2?T2.x+T2.w/2:a.tx,ty=T2?T2.y+T2.h*.45:a.ty,dx=tx-cx,dy=ty-cy,d=Math.hypot(dx,dy)||1,v=5.8*(fr?1.2:1);a.vx=dx/d*v;a.vy=dy/d*v;a.face=Math.sign(dx)||a.face;mv(a.vx,a.vy);
+    else{const T2=enemies.find(q=>!q.dead&&q.id===a.tid);const tx=T2?T2.x+T2.w/2:a.tx,ty=T2?T2.y+T2.h*.45:a.ty,dx=tx-cx,dy=ty-cy,d=Math.hypot(dx,dy)||1,v=5.8*(fr?1.2:1);a.vx=dx/d*v;a.vy=dy/d*v;a.face=Math.sign(dx)||a.face;mv(a.vx,a.vy);
       if(a.t%2===0)burst(cx,cy,'#e8d8b0',1,{sp:.6,g:0,life:10});
       const hb={x:a.x-3,y:a.y-3,w:a.w+6,h:a.h+6};let hit=0;
       for(const e of enemies)if(!e.dead&&!e.sleep&&!e.hide&&!a.hit.has(e)&&ov(hb,e)){a.hit.add(e);const r=beastStrike(a,e,1.5,1.2,{});if(r!=='blocked'){hit=1;bondAdd(2.5);burst(e.x+e.w/2,e.y+e.h/2,'#e8d8b0',8,{sp:2,glow:1,life:14});if(a.sicN>0)a.sicN--}}
@@ -225,16 +229,32 @@ function quad(g,K,P){const L=K.L,H=K.H,bodyY=-H*.8-(P.bob||0),mv=P.mv;
   g.fillStyle=f&&!TINT?'#ff4a2a':C(K.eye);g.fillRect(K.hr*.32,-K.hr*.28,1.5,1.2);
   if(f&&!TINT){g.save();g.globalCompositeOperation='lighter';const gr=g.createRadialGradient(K.hr*.4,-K.hr*.2,0,K.hr*.4,-K.hr*.2,5);gr.addColorStop(0,'rgba(255,90,40,.7)');gr.addColorStop(1,'rgba(255,90,40,0)');g.fillStyle=gr;g.fillRect(-5,-8,12,12);g.restore()}
   g.restore()}
-function hawkArt(g,P){const fl=P.dive?.9:Math.sin(P.ph*.9),wa=P.dive?-.2:.2+fl*.9,c='#8a5e38',dk='#4a301c',lt='#e8d8b0';
-  const wing=(far)=>{g.save();g.translate(-1.5,-1);g.rotate(far?wa*.6-.2:wa);g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(-4,-8,-1,-13);g.lineTo(2,-12);g.lineTo(3.4,-9);g.lineTo(5,-10.4);g.lineTo(4.6,-5);g.quadraticCurveTo(3.2,-1.4,1.6,0);g.closePath();shape(g,lg(g,0,0,0,-13,far?dk:c,far?'#2e1c0e':dk),.8);
-    g.strokeStyle=C(lt);g.lineWidth=.3;g.beginPath();g.moveTo(0,-2);g.lineTo(-1.6,-10);g.moveTo(1.4,-2);g.lineTo(2.6,-9);g.stroke();g.restore()};
-  wing(1);
-  g.beginPath();g.moveTo(-3,-1.4);g.lineTo(-9,.2+(P.dive?-1.6:0));g.lineTo(-8,2.6+(P.dive?-1.6:0));g.lineTo(-3,1.6);g.closePath();shape(g,lg(g,-9,0,-3,0,dk,c),.7);
-  bE(g,0,0,5,2.8,P.dive?.5:0);shape(g,lg(g,0,-3,0,3,c,lt),.9);
-  g.save();g.translate(4.2,-1.6+(P.dive?1.4:0));bE(g,0,0,2.1,2);shape(g,lg(g,0,-2,0,2,lt,c),.7);g.beginPath();g.moveTo(1.6,-.4);g.lineTo(4.4,.5);g.lineTo(1.6,1.2);g.closePath();shape(g,'#e8b040',.5);
-  g.fillStyle=P.fr&&!TINT?'#ff4a2a':'#120d0a';g.fillRect(.7,-1,.9,.9);g.restore();
-  g.strokeStyle=C('#e8b040');g.lineWidth=.6;g.beginPath();g.moveTo(-.5,2.4);g.lineTo(-1,4);g.moveTo(1,2.4);g.lineTo(1.4,4);g.stroke();
-  wing(0)}
+/* the whip's trail in render.js: a thin leather lash as long as the blow really reaches, and a crack at its end */
+const whipOut=p=>p.cls==='tamer'&&!AW[p.alt];
+function lashTrail(g,cx,cy,R,a0,a1,q,al){const gl=pl.wep>5?WHIPG[Math.min(3,pl.wep-6)]:'240,206,150';g.save();
+  const P=(a,r)=>[cx+Math.sin(a)*r,cy+Math.cos(a)*r],n=14;
+  for(const[r,w,c,o]of[[R-4,5,'214,170,110',.16],[R-1,2.4,'60,36,18',.75],[R-1,1.4,gl,1]]){g.lineCap=w>4?'butt':'round';for(let i=0;i<n;i++){const f=(i+1)/n,A=P(lerp(a0,a1,i/n),r-(1-f)*6),B=P(lerp(a0,a1,f),r-(1-f-1/n)*6);g.strokeStyle=`rgba(${c},${o*f*al})`;g.lineWidth=w*(.3+.7*f);g.beginPath();g.moveTo(...A);g.lineTo(...B);g.stroke()}}
+  if(q>.55){const[x,y]=P(a1,R-1),k=(1-al*.4)*5.5;g.globalCompositeOperation='lighter';g.strokeStyle=`rgba(255,240,200,${.9*al})`;g.lineWidth=.9;g.beginPath();for(let i=0;i<5;i++){const a=i*1.257+.4;g.moveTo(x+Math.cos(a)*1.4,y+Math.sin(a)*1.4);g.lineTo(x+Math.cos(a)*k,y+Math.sin(a)*k)}g.stroke()}
+  g.restore()}
+function lashRing(g,t){g.lineCap='round';for(const[c,w]of[['60,36,18',2.6],['226,184,122',1.5]])for(let i=0;i<2;i++)for(let j=0;j<8;j++){const a=t*.5+i*3.14+j*.3;g.strokeStyle=`rgba(${c},${.12+.1*j})`;g.lineWidth=w*(.4+.075*j);g.beginPath();g.ellipse(0,Math.sin(a+t*.2)*1.5,33,11,0,a,a+.32);g.stroke()}}
+/* the hawk: a fan of long feathers at the tip of each wing, a row of covers over them, a barred tail and a hooked beak */
+function hawkArt(g,P){const fl=P.dive?0:Math.sin(P.ph*.9),up=P.dive?.35:fl*.95,c='#9a6a42',md='#74492a',dk='#452b18',lt='#efe0bc',gold='#e8b040';
+  // a wing: long feathers fan from the wrist, short ones run back along the arm. `up` 1 is raised, -1 pressed down (the same wing, squashed and turned over)
+  const wing=far=>{const v=P.dive?.8:up<0?up*.6-.22:.22+up*.78;g.save();g.translate(far?1.2:-.4,-1.4);g.scale(1,v*(far?.86:1));const wx=P.dive?-2:1,wy=-5;
+    const fe=(x,y,a,l,w,col)=>{g.save();g.translate(x,y);g.rotate(a);g.beginPath();g.moveTo(0,-w*.5);g.quadraticCurveTo(l*.7,-w*.75,l,0);g.quadraticCurveTo(l*.6,w*.8,0,w*.5);g.closePath();shape(g,col,.45);g.restore()};
+    const a0=P.dive?-2.95:-2.6,a1=P.dive?-2.6:far?-1.6:-1.42;
+    for(let i=0;i<4;i++){const f=i/4;fe(wx*f-.6,wy*f,lerp(a0,a1,f*.5),5.4+f*1.4,2.3,far?dk:md)}
+    for(let i=0;i<6;i++){const f=i/5;fe(wx,wy,lerp(a0,a1,f),7.2+f*2.6,1.9,far?'#33200f':i%2?dk:'#573721')}
+    g.beginPath();g.moveTo(1.8,.4);g.quadraticCurveTo(wx+1.4,wy*.5,wx+1.2,wy-.6);g.quadraticCurveTo(wx-1.6,wy+.4,-2.6,.8);g.closePath();shape(g,far?md:lg(g,0,wy,0,1,c,md),.6);
+    if(!far){g.strokeStyle=C(lt);g.lineWidth=.35;g.globalAlpha*=.7;g.beginPath();g.moveTo(-1.6,.1);g.lineTo(wx-.6,wy+.6);g.stroke()}
+    g.restore()};
+  const tilt=P.dive?.55:.1;g.save();g.rotate(tilt*.4);wing(1);g.save();g.rotate(tilt*.6);
+  for(const r of[-.22,.2,0]){g.save();g.translate(-3.6,.2);g.rotate(r+(P.dive?0:fl*.08));g.beginPath();g.moveTo(0,-1);g.lineTo(-7,-1.3);g.lineTo(-7.6,0);g.lineTo(-7,1.3);g.lineTo(0,1);g.closePath();shape(g,r?dk:md,.5);g.fillStyle=C(lt);g.globalAlpha*=.55;g.fillRect(-6.2,-1.1,.7,2.2);g.fillRect(-4.4,-1,.6,2);g.restore()}
+  bE(g,.3,.1,5,2.7);shape(g,lg(g,0,-2.8,0,2.8,c,lt),.8);g.strokeStyle=C(md);g.lineWidth=.45;g.beginPath();for(const[x,y]of[[0,1],[1.7,1.3],[3,.7],[1,1.9],[-1.4,1.4]]){g.moveTo(x-.5,y);g.lineTo(x,y+.6);g.lineTo(x+.5,y)}g.stroke();
+  g.strokeStyle=C(gold);g.lineWidth=.8;g.beginPath();for(const x of[-.8,.8]){if(P.dive){g.moveTo(x+1,2.2);g.lineTo(x+3,4);g.lineTo(x+4.3,3.6);g.moveTo(x+3,4);g.lineTo(x+3.6,5)}else{g.moveTo(x,2.4);g.lineTo(x-.8,3.8);g.lineTo(x-2,3.7)}}g.stroke();
+  g.save();g.translate(4.6,-1.7);g.rotate(-tilt*.6);bE(g,0,0,2.3,2.1);shape(g,lg(g,0,-2,0,2,c,lt),.7);g.beginPath();g.moveTo(1.7,-1);g.quadraticCurveTo(4.3,-.9,4,1.7);g.quadraticCurveTo(3,.7,1.8,.8);g.closePath();shape(g,gold,.5);
+  g.strokeStyle=C(dk);g.lineWidth=.6;g.beginPath();g.moveTo(-.2,-1.2);g.lineTo(2,-.7);g.stroke();g.fillStyle=P.fr&&!TINT?'#ff4a2a':C('#ffd860');g.fillRect(.5,-.8,1.1,1);g.fillStyle=C('#120d0a');g.fillRect(.95,-.7,.55,.8);g.restore();
+  g.restore();wing(0);g.restore()}
 /* one beast at (x,y) (feet, or the centre for the hawk): used in the world, at camp and in the hero card */
 function drawBeastAt(g,kind,x,y,s,face,o={}){const K=TB_K[kind];if(!K)return;const t=o.t||0;
   g.save();g.translate(x,y);g.scale(s*face,s);
@@ -304,13 +324,18 @@ function tamerTick(){
   // bond runs down in a frenzy and fades when nothing is fought
   if(TMB.frenzy>0){TMB.frenzy--;pl.bond=Math.max(0,100*TMB.frenzy/(TMB.fmax||1));if(TMB.frenzy===0){pl.bond=0;toast('Frenzy over')}}
   else if(pl.bond>0&&tk-TMB.last>360)pl.bond=Math.max(0,pl.bond-.06);
-  pl.fz=TMB.frenzy>0?1:0;if(TMB.a){TMB.a.fz=pl.fz;beasts.push(TMB.a)}}
+  pl.fz=Math.ceil(TMB.frenzy/60);pl.fq=TMB.frenzy>0?Math.round(20*TMB.frenzy/(TMB.fmax||1))/20:0;pl.bdn=beastDead(TMB.a)?Math.max(0,Math.ceil((TMB.down-tk)/60)):0;// for the guest's own screen
+  if(TMB.a){TMB.a.fz=pl.fz;beasts.push(TMB.a)}}
 {const _t=tick;tick=function(){const r=_t.apply(this,arguments);if(!isClient()&&!paused&&stop<=0){beasts=[];eachP(tamerTick)}return r}}
+/* the beast's lines in the corner list (company.js): [words, how full, colour] */
+function beastRows(){if(!pl||pl.cls!=='tamer'||duelOn())return[];const on=PLAYERS.length>0,a=on?beasts.find(q=>q.pid===pl.pid):TMB.a,K=TB_K[a?a.kind:pl.bk];if(!K)return[];
+  if(beastDead(a)){const s=pl.bdn||0,t=18/(tst('recallX')||1);return[[s?`${K.n} comes back in ${s} s`:`${K.n} is on its way`,1-s/t,'#8a8478']]}
+  const f=pl.fz>0,q=(pl.bond||0)/(tst('alpha')?70:100);return[[K.n,a.hp/a.max,a.hp<a.max*.3?'#e06060':'#e8b060'],[f?`Frenzy, ${pl.fz} s`:`Bond, ${Math.min(100,Math.floor(q*100))}%`,f?pl.fq:q,f?'#ff7a3c':'#c9a24a']]}
 {const _f=drawIntroFx;drawIntroFx=function(g){const r=_f(g);if(mode==='camp')return r;if(PLAYERS.length)for(const a of beasts)drawBeast(g,a,0);
   if(!pl||pl.cls!=='tamer'||duelOn())return r;const a=PLAYERS.length?null:TMB.a;if(a)drawBeast(g,a,0);
   // the Bond bar over the hero's head, and the hawk's marks over foes
   const p=pl;if(p.state!=='dead'&&mode==='play'){const b=p.bond||0,w=26,x=p.x+5-w/2,y=p.y-11;
-    const fz=p.fz>0;if(b>0.5||fz){g.save();g.fillStyle='rgba(7,5,10,.75)';g.fillRect(x-.8,y-.8,w+1.6,3.6);g.fillStyle=fz?`rgb(255,${110+Math.sin(tk*.4)*40|0},60)`:'#e8b060';g.fillRect(x,y,w*Math.min(1,b/100),2);
+    const fz=p.fz>0;if(b>0.5||fz){g.save();g.fillStyle='rgba(7,5,10,.75)';g.fillRect(x-.8,y-.8,w+1.6,3.6);g.font='600 5.4px "Alegreya Sans",sans-serif';g.textAlign='center';g.lineWidth=1.8;g.strokeStyle='rgba(7,5,10,.85)';{const t=fz?'Frenzy':'Bond';g.strokeText(t,p.x+5,y-2.4);g.fillStyle='#ffe0a8';g.fillText(t,p.x+5,y-2.4)}g.fillStyle=fz?`rgb(255,${110+Math.sin(tk*.4)*40|0},60)`:'#e8b060';g.fillRect(x,y,w*Math.min(1,b/100),2);
       if(fz){g.globalCompositeOperation='lighter';g.fillStyle='rgba(255,120,60,.25)';g.fillRect(x-2,y-2,w+4,6)}g.restore()}}
   for(const e of enemies){if(e.dead||!(e.hawk>tk)||e.hide||e.sleep)continue;const x=e.x+e.w/2,y=e.y-9+Math.sin(tk*.12)*1.2;g.save();g.fillStyle='#ff6a5a';g.beginPath();g.moveTo(x,y+2.6);g.lineTo(x-2.4,y);g.lineTo(x,y-2.6);g.lineTo(x+2.4,y);g.closePath();g.fill();g.restore()}
   return r}}

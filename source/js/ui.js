@@ -93,7 +93,8 @@ for(const[i,k]of Object.keys(CLS).entries()){
 }
 buildHub();
 function drawPreviews(){
-  for(const p of prev){
+  const ov=$('ov');if(ov.classList.contains('result'))return;/* no hero cards on the results screen */
+  for(const p of prev){if(p.g.canvas.parentNode.hidden)continue;/* a save has one hero: the other cards are hidden */
     const g=p.g,pe=p.pe;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,300,300);
     const gr=g.createRadialGradient(150,170,10,150,170,150);gr.addColorStop(0,'rgba(255,140,70,.08)');gr.addColorStop(1,'rgba(255,160,80,0)');g.fillStyle=gr;g.fillRect(0,0,300,300);
     g.fillStyle='rgba(0,0,0,.5)';g.beginPath();g.ellipse(150,250,44,7,0,0,6.283);g.fill();

@@ -46,6 +46,7 @@ function updSwift(){for(const e of enemies){if(e.cd&&(e.cd<0||e.cd%1))e.cd=Math.
 {const _t=tick;tick=function(){const r=_t();if(pl&&mode==='play'&&!paused&&!titleOn&&stop<=0){updBooms();updSwift()}return r}}
 /* look: a coloured outline, a soft aura and a name plate */
 {const _de=drawEnemy;drawEnemy=function(g,e,al){
+  if(e.el&&(e.x+e.w<cam.x-90||e.x>cam.x+VW+90))return;/* late floors hold 100 of them: no auras or names for the ones out of sight */
   if(e.el&&!e.dead&&!e.hide){const x=lerp(e.px,e.x,al)+e.w/2,y=lerp(e.py,e.y,al)+e.h;
     g.save();g.globalCompositeOperation='lighter';const r=Math.max(e.w,e.h)*.9,gr=g.createRadialGradient(x,y-e.h/2,0,x,y-e.h/2,r);const c=hexRgb(e.elC);gr.addColorStop(0,`rgba(${c},${.22+Math.sin(tk*.12)*.06})`);gr.addColorStop(1,`rgba(${c},0)`);g.fillStyle=gr;g.fillRect(x-r,y-e.h/2-r,r*2,r*2);g.restore();
     e._tint=e.elC;const sx=e.px,sy=e.py,ex=e.x,ey=e.y;g.globalAlpha=.9;

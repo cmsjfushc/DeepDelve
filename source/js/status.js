@@ -92,10 +92,16 @@ function pDot(d,c,cause){const p=pl;if(p.state==='dead'||p.state==='won')return;
 /* a flask cleanses you */
 function stsCleanse(){if(pl)pl.sts={}}
 /* drawing */
+/* a frozen foe stands in a rough block of ice (w is half its width) */
+function iceBlock(g,x,y,w,h,id,a){const r=i=>hr(id,i)-.5,P=[[-w-1,0],[-w+r(1)*2,-h*.45],[-w*.78+r(2)*2,-h*.82],[-w*.25,-h+r(3)*2],[w*.4+r(4)*2,-h*.97],[w*.85,-h*.72+r(5)*3],[w+r(6)*2,-h*.35],[w+1,0]];
+  const path=()=>{g.beginPath();P.forEach(([px,py],i)=>i?g.lineTo(x+px,y+py):g.moveTo(x+px,y+py));g.closePath()};
+  g.save();g.globalAlpha*=a;path();const gr=g.createLinearGradient(x-w,y-h,x+w,y);gr.addColorStop(0,'rgba(225,245,255,.62)');gr.addColorStop(.5,'rgba(140,205,250,.34)');gr.addColorStop(1,'rgba(90,160,225,.6)');g.fillStyle=gr;g.fill();
+  g.strokeStyle='#e6f6ff';g.lineWidth=.7;g.lineJoin='round';g.stroke();g.strokeStyle='rgba(235,250,255,.55)';g.lineWidth=.5;g.beginPath();g.moveTo(x+P[3][0],y+P[3][1]);g.lineTo(x-w*.35,y-h*.55);g.lineTo(x+P[1][0],y+P[1][1]);g.moveTo(x-w*.35,y-h*.55);g.lineTo(x+w*.2,y-h*.2);g.lineTo(x+P[6][0],y+P[6][1]);g.moveTo(x+w*.2,y-h*.2);g.lineTo(x-w*.4,y);g.stroke();
+  g.fillStyle='rgba(255,255,255,.75)';g.beginPath();g.moveTo(x-w*.7,y-h*.74);g.lineTo(x-w*.42,y-h*.84);g.lineTo(x-w*.62,y-h*.52);g.fill();g.restore()}
 function drawStatus(g,e,x,y){if(e.dead)return;
-  if(e.frz>0){g.save();g.globalAlpha=.45;g.fillStyle='#bfe6ff';g.fillRect(e.x-1,e.y-1,e.w+2,e.h+2);g.globalAlpha=.8;g.strokeStyle='#e6f6ff';g.lineWidth=.6;g.strokeRect(e.x-1,e.y-1,e.w+2,e.h+2);g.restore()}
+  if(e.frz>0){iceBlock(g,x,y,e.w/2+3.5,e.h+4,e.id,Math.min(1,e.frz/12));}
   const S=e.sts;if(!S)return;const ks=Object.keys(S);if(!ks.length)return;
-  if(S.chill){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.18;g.fillStyle='#8fd0ff';g.fillRect(e.x,e.y,e.w,e.h);g.restore()}
+  if(S.chill){g.save();g.fillStyle='rgba(190,230,255,.85)';for(let i=-2;i<=2;i++){const h=(2.4+hr(e.id,i)*3.4)*Math.min(1,.45+S.chill.n*.3),bx=x+i*e.w*.24;g.beginPath();g.moveTo(bx-1.3,y);g.lineTo(bx+(hr(i,e.id)-.5)*1.6,y-h);g.lineTo(bx+1.3,y);g.fill()}g.restore()}/* frost at its feet */
   let ix=x-(ks.length-1)*4,iy=y-e.h-(e.alert>0?16:7);
   for(const k of ks){const s=S[k],blink=s.t<40&&(tk>>2)%2;if(!blink){g.fillStyle='#07050a';g.beginPath();g.arc(ix,iy,2.6,0,6.283);g.fill();g.fillStyle=STS[k].c;g.beginPath();
       if(k==='burn'){g.moveTo(ix,iy-2.2);g.quadraticCurveTo(ix+2,iy,ix,iy+1.8);g.quadraticCurveTo(ix-2,iy,ix,iy-2.2)}
