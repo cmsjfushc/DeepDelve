@@ -27,7 +27,9 @@ function grant(id){
   if(save.ach[id])return;const a=ACH.find(a=>a.id===id);if(!a)return;
   save.ach[id]=Date.now();saveGame();achQ.push(a);if(!achBusy)achNext();
 }
+let achWait=0;
 function achNext(){
+  if(achQ.length&&achWait<10&&mode==='play'&&floorCard&&floorCard.t<200&&innerWidth>innerHeight&&onTouch()){achWait++;achBusy=true;setTimeout(achNext,500);return}achWait=0;/* on a phone held sideways it would cover the floor's name */
   const a=achQ.shift();if(!a){achBusy=false;return}achBusy=true;sfx('ach');
   const el=$('achpop');el.replaceChildren();const ic=document.createElement('span');ic.className='ai';ic.textContent=a.i;
   const tx=document.createElement('div');const sm=document.createElement('small');sm.textContent='Achievement unlocked';const b=document.createElement('b');b.textContent=a.n;const d=document.createElement('i');d.textContent=a.d;tx.append(sm,b,d);
