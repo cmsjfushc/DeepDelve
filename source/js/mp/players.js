@@ -75,7 +75,7 @@ function mpAfterTick(){
 }}
 /* ---------- enemies pick a hero to hunt ---------- */
 function targetOf(e){
-  let t=e.tgtP!=null?PLAYERS[e.tgtP]:null;
+  let t=heroOf(e.tgtP);
   const ok=p=>p&&!p.gone&&p.state!=='dead'&&!p.down;
   if(!ok(t)||!(e.tgtT>tk)){let b=null,bd=1e9;const cx=e.x+e.w/2,cy=e.y+e.h/2;
     for(const p of PLAYERS){if(!ok(p))continue;let d=Math.abs(p.x+5-cx)+Math.abs(p.y+p.h/2-cy)*.7;if(p===t)d*=.8;// a little loyal to the current target

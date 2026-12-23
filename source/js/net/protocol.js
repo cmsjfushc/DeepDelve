@@ -20,7 +20,7 @@ function packInput(seq,held,pressed,aim){let pb=0;for(let i=0;i<NKEYS.length;i++
 function unpackInput(a){const pr=new Set();for(let i=0;i<NKEYS.length;i++)if(a[2]&(1<<i))pr.add(NKEYS[i]);return{seq:a[0],held:unpackKeys(a[1]),pressed:pr,aim:a.length>3?{x:a[3]/100,y:a[4]/100}:null}}
 /* ---------- generic state flattening ---------- */
 // numbers are rounded to 2 decimals; strings, booleans and null pass; short number arrays pass; everything else is skipped
-const NSKIP=new Set(['hit','hitSet','cape','plume','px','py','inp','P','tgtT','tgtP','rig','pose','trail','pe','buf','hits','seen','lastHit']);
+const NSKIP=new Set(['hit','hitSet','cape','plume','px','py','inp','P','tgtT','tgtP','rig','pose','trail','pe','buf','hits','seen','lastHit','st0','own','tmb','ranks','safe','bld']);
 // a small plain object: a few fields, all of them numbers, strings or booleans (entity references are skipped)
 function smallObj(x){if(!x||typeof x!=='object'||Array.isArray(x)||Object.getPrototypeOf(x)!==Object.prototype)return false;let n=0;for(const k in x){const t=typeof x[k];if(++n>14||!(t==='number'||t==='string'||t==='boolean'||x[k]===null))return false}return true}
 function flat(o,keep){const r={};for(const k in o){if(NSKIP.has(k)&&!(keep&&keep.has(k)))continue;const v=o[k],t=typeof v;

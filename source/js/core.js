@@ -22,7 +22,9 @@ function*nearEach(list){const o=pl;try{for(const a of list){pl=PLAYERS.length?ne
 function eachP(fn){if(!PLAYERS.length)return fn(pl);const o=pl;try{for(const p of PLAYERS){if(p.gone)continue;pl=p;fn(p)}}finally{pl=o}}
 function anyP(fn){if(!PLAYERS.length)return!!fn(pl);return PLAYERS.some(p=>!p.gone&&fn(p))}
 function nearP(x,y){if(!PLAYERS.length)return pl;let b=null,bd=1e9;for(const p of PLAYERS){if(p.gone||p.state==='dead'||p.down)continue;const d=Math.abs(p.x+5-x)+Math.abs(p.y+p.h/2-y)*.6;if(d<bd){bd=d;b=p}}return b||PLAYERS.find(p=>!p.gone)||pl}
-const ownerOf=a=>a&&a.pid!=null&&PLAYERS[a.pid]||null;
+const ownSave=()=>pl&&pl.own||save;// whose Forge and camp upgrades count right now: an online guest brings their own (online.js), everyone else uses this computer's save
+const heroOf=id=>id!=null&&PLAYERS.find(p=>p.pid===id)||null;// by player number: PLAYERS has gaps when someone left the lobby
+const ownerOf=a=>a?heroOf(a.pid):null;
 function hr(x,y,s=0){let h=(x*374761393+y*668265263+s*982451653)|0;h=Math.imul(h^(h>>>13),1274126177);h^=h>>>16;return(h>>>0)/4294967296}
 
 /* ---------- input: held keys + edge-triggered presses (key repeat ignored) ---------- */

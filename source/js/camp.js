@@ -10,7 +10,7 @@ const FOLK=[
   ups:()=>[{id:'lb1',n:'Study of foes',d:'+6% damage against elites, mini-bosses and bosses.',cost:3},{id:'lb2',n:'Mason\'s notes',d:'Cracked walls hiding secrets glow more clearly.',cost:2},{id:'lb3',n:'Gilded margins',d:'Lore pages also grant 15 gold when found.',cost:2}]},
  {k:'cart',n:'Pell the Cartographer',role:'Cartographer',col:'220,200,130',lines:['"I map what I survive. Which is not much of the keep."','"Down is easy. Back up is the hard part."','"Take this. You\'ll start ahead. Mostly."'],
   ups:()=>[{id:'ct1',n:'Scout\'s purse',d:'Start each run with 40 gold.',cost:2},{id:'ct2',n:'Prepared',d:'Start each run with a random common boon.',cost:5},{id:'ct3',n:'Old reliquary map',d:'Start each run with a random relic.',cost:8,req:'ct2'}]}];
-const metaHas=id=>!!(save&&save.meta&&save.meta[id]);
+const metaHas=id=>{const s=ownSave();return!!(s&&s.meta&&s.meta[id])};
 function upList(F){return F.ups().map(u=>({...u,has:u.has||(()=>metaHas(u.id)),buy:u.buy||(()=>{(save.meta||(save.meta={}))[u.id]=1})}))}
 /* ---------- shards in runs ---------- */
 function dropShards(x,y,n){for(let i=0;i<n;i++)pickups.push({x:x-5+rf(-6,6),y:y-6,w:10,h:10,vy:-rf(2.6,4),vx:rf(-1,1),k:'shard',t:0})}

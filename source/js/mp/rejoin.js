@@ -23,8 +23,8 @@ function mpRejoin(L,pid){
   const a=PLAYERS.find(p=>p!==h&&!p.gone&&p.state!=='dead'&&!p.down)||pl;
   h.x=a.x;h.y=a.y;h.px=h.x;h.py=h.y;h.vx=h.vy=0;h.inv=Math.max(h.inv||0,90);
   if(typeof mkChain==='function')h.cape=mkChain(7,h.x,h.y+6,3.1);
-  L.ackSnap=null;L.lastInp=0;L.lastKey=0;
-  netSend(L,{t:'go',seed:RUNSEED,set:LOBBY.set,kind:LOBBY.kind,rj:1,fl:depth,ro:LOBBY.players.map(p=>({pid:p.pid,name:p.name,cls:p.cls,cos:p.cos}))});
+  L.ackSnap=null;L.lastInp=0;L.lastKey=0;L.bld='';
+  netSend(L,{t:'go',seed:RUNSEED,id:ONL.run,set:LOBBY.set,kind:LOBBY.kind,rj:1,fl:depth,ro:LOBBY.players.map(p=>({pid:p.pid,name:p.name,cls:p.cls,cos:p.cos}))});
   netSend(L,mpLevelMsg());
   burst(h.x+5,h.y+12,h.col||'#fff',18,{sp:2,glow:1,life:24});
   if(typeof toastAll==='function')toastAll(h.name+' is back');else toast(h.name+' is back');
