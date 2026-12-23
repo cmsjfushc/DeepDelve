@@ -196,7 +196,7 @@ function drawPl(g,al){
     if(fam(pl)==='rogue'&&pl.state==='atk'){const sw=curRSW(pl),t=pl.t+al;if(t>=sw.w&&t<sw.w+sw.a+3){const q=clamp((t-sw.w)/sw.a,0,1),fq=t>sw.w+sw.a?1-(t-sw.w-sw.a)/3:1,th=pl.aimA||0,L=(sw.reach+pl.wep*.6)*(.55+.45*eOut(q));g.save();g.scale(pl.face,1);g.globalCompositeOperation='lighter';
       for(const yo of sw.big?[-3,2]:[sw.hand?-1:-2]){const y0=-14+yo,x1=3+L*Math.cos(th),y1=y0+L*Math.sin(th);const gr=g.createLinearGradient(3,y0,x1,y1);gr.addColorStop(0,'rgba(220,225,240,0)');gr.addColorStop(1,"rgba(240,244,255,"+(.8*fq)+")");g.fillStyle=gr;g.beginPath();g.moveTo(3,y0-.4);g.lineTo(x1,y1-(sw.big?1.6:1));g.lineTo(x1+2*Math.cos(th),y1+2*Math.sin(th));g.lineTo(x1,y1+(sw.big?1.6:1));g.lineTo(3,y0+.4);g.closePath();g.fill()}g.restore()}}
     // charge meter around the bow hand
-    if(fam(pl)==='ranger'&&pl.state==='atk'&&!pl.shot&&pl.t>7){const q=clamp((pl.t+al-7)/(CHG-7),0,1),hx=J.hF[0],hy=J.hF[1];g.save();g.scale(pl.face,1);g.globalCompositeOperation='lighter';
+    if(fam(pl)==='ranger'&&pl.state==='atk'&&!pl.shot&&pl.t>7){const q=clamp((pl.t+al-7)/((altAs(pl)==='xbow'?20:CHG)-7),0,1),hx=J.hF[0],hy=J.hF[1];g.save();g.scale(pl.face,1);g.globalCompositeOperation='lighter';
       g.strokeStyle=q>=1?'rgba(255,215,140,.95)':'rgba(190,180,160,.55)';g.lineWidth=q>=1?1.2:.8;g.beginPath();g.arc(hx,hy,7,-Math.PI/2,-Math.PI/2+q*6.283);g.stroke();
       if(q>=1){const gr=g.createRadialGradient(hx,hy,0,hx,hy,9);gr.addColorStop(0,'rgba(255,225,150,.55)');gr.addColorStop(1,'rgba(255,225,150,0)');g.fillStyle=gr;g.fillRect(hx-9,hy-9,18,18)}g.restore()}
     g.restore();TINT=null;
@@ -216,7 +216,7 @@ function drawReticle(){
   const show=mode==='play'&&pl&&fam(pl)!=='knight'&&mouse.on&&!paused&&!treeOpen,cs=show?'none':'';
   if(cs!==curStyle){cv.style.cursor=cs;curStyle=cs}
   if(!show)return;
-  const x=mouse.sx*K,y=mouse.sy*K,r=6*K,ch=fam(pl)==='ranger'&&pl.state==='atk'&&!pl.shot,q=ch?clamp((pl.t-7)/(CHG-7),0,1):0,full=ch&&q>=1;
+  const x=mouse.sx*K,y=mouse.sy*K,r=6*K,ch=fam(pl)==='ranger'&&pl.state==='atk'&&!pl.shot,q=ch?clamp((pl.t-7)/((altAs(pl)==='xbow'?20:CHG)-7),0,1):0,full=ch&&q>=1;
   X.setTransform(1,0,0,1,0,0);X.lineCap='round';
   X.strokeStyle='rgba(0,0,0,.6)';X.lineWidth=K*1.6;X.beginPath();X.arc(x,y,r,0,6.283);X.stroke();
   X.strokeStyle=full?'#ffd890':'rgba(230,222,205,.85)';X.lineWidth=K*.6;X.beginPath();X.arc(x,y,r,0,6.283);X.stroke();

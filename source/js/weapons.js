@@ -4,8 +4,8 @@
 const ALTW={
  knight:[{id:'great',n:'Greatsword',d:'Slow, enormous swings: +40% damage, longer reach, foes knocked flying.'},
          {id:'spear',n:'War Spear',d:'Fast, long thrusts with a big lunge. Keep them at arm\'s length.'}],
- ranger:[{id:'xbow',n:'Crossbow',d:'Every shot is a full-power bolt that pierces 2 foes. Slow to reload.'},
-         {id:'short',n:'Shortbow',d:'Rapid light arrows. No charging, no waiting.'}],
+ ranger:[{id:'xbow',n:'Crossbow',d:'Every shot is a full-power bolt that goes through every foe in its way. Slow to reload. Hold attack to keep shooting.'},
+         {id:'short',n:'Shortbow',d:'Rapid light arrows with no charging. Tap fast, or hold attack to keep shooting.'}],
  pyro:[{id:'frost',n:'Frost Staff',d:'Ice shards that chill. Three chills freeze a foe solid.'},
        {id:'storm',n:'Storm Staff',d:'Lightning that leaps between up to 4 foes.'}],
  rogue:[{id:'claws',n:'Iron Claws',d:'Quicker slashes, and every hit makes foes bleed.'},
