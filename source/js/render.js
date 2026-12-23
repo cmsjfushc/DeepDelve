@@ -193,7 +193,7 @@ function drawPl(g,al){
     if((fam(pl)==='knight'||fam(pl)==='cave')&&pl.state==='atk'){const s=(fam(pl)==='cave'?CSW:KSW)[pl.ci],t=pl.t+al;if(t>=s.w&&t<s.w+s.a+5){const q=clamp((t-s.w)/s.a,0,1),fadeQ=t>s.w+s.a?1-(t-s.w-s.a)/5:1;
       g.scale(pl.face,1);const cur=lerp(s.A[2],s.B[2],eOut(q));const th=pl.aimA||0;crescent(g,J.sF[0],J.sF[1],15+(s.big?3:0)+pl.wep*.5,lerp(s.A[2],cur,.15)-th,cur-th,s.big?7:5,.85*fadeQ)}}
     // dagger smear for the rogue
-    if(fam(pl)==='rogue'&&pl.state==='atk'){const sw=curRSW(pl),t=pl.t+al;if(t>=sw.w&&t<sw.w+sw.a+3){const q=clamp((t-sw.w)/sw.a,0,1),fq=t>sw.w+sw.a?1-(t-sw.w-sw.a)/3:1,th=pl.aimA||0,L=(sw.reach+pl.wep*.6)*(.55+.45*eOut(q));g.save();g.scale(pl.face,1);g.globalCompositeOperation='lighter';
+    if(fam(pl)==='rogue'&&pl.state==='atk'&&pl.alt!=='knives'){const sw=curRSW(pl),t=pl.t+al;if(t>=sw.w&&t<sw.w+sw.a+3){const q=clamp((t-sw.w)/sw.a,0,1),fq=t>sw.w+sw.a?1-(t-sw.w-sw.a)/3:1,th=pl.aimA||0,L=(sw.reach+pl.wep*.6)*(.55+.45*eOut(q));g.save();g.scale(pl.face,1);g.globalCompositeOperation='lighter';
       for(const yo of sw.big?[-3,2]:[sw.hand?-1:-2]){const y0=-14+yo,x1=3+L*Math.cos(th),y1=y0+L*Math.sin(th);const gr=g.createLinearGradient(3,y0,x1,y1);gr.addColorStop(0,'rgba(220,225,240,0)');gr.addColorStop(1,"rgba(240,244,255,"+(.8*fq)+")");g.fillStyle=gr;g.beginPath();g.moveTo(3,y0-.4);g.lineTo(x1,y1-(sw.big?1.6:1));g.lineTo(x1+2*Math.cos(th),y1+2*Math.sin(th));g.lineTo(x1,y1+(sw.big?1.6:1));g.lineTo(3,y0+.4);g.closePath();g.fill()}g.restore()}}
     // charge meter around the bow hand
     if(fam(pl)==='ranger'&&pl.state==='atk'&&!pl.shot&&pl.t>7){const q=clamp((pl.t+al-7)/(CHG-7),0,1),hx=J.hF[0],hy=J.hF[1];g.save();g.scale(pl.face,1);g.globalCompositeOperation='lighter';

@@ -24,7 +24,7 @@ function dagger(g,st){
   g.beginPath();g.moveTo(-2.2,.4);g.lineTo(2.2,.4);g.lineTo(1.8,1.3);g.lineTo(-1.8,1.3);g.closePath();shape(g,C(st.gd),.6);
 }
 RIG.rogue={th:6.2,sh:6.3,tor:8.4,hr:3.1,hsc:.82,ua:4.5,la:4.5,lw:2.5,aw:2.1,legF:'#2e2830',legB:'#1e1a22',armF:'#3a3240',armB:'#26202c',boot:'#1a1418',
- handB(g,J,P){inW(g,J.hB,P.wpn2??2.2,()=>dagger(g,DWT[WT]||DWT[0]))},
+ handB(g,J,P){inW(g,J.hB,P.wpn2??2.2,()=>ALTD==='claws'||ALTD==='knives'?altArt(g,ALTD,P):dagger(g,DWT[WT]||DWT[0]))},
  torso(g,J){inT(g,J,()=>{
    g.beginPath();g.moveTo(-3.6,1.6);g.lineTo(-4,-7.6);g.quadraticCurveTo(0,-9.2,4,-7.6);g.lineTo(3.6,1.6);g.quadraticCurveTo(0,2.6,-3.6,1.6);shape(g,lg(g,-4,0,4,0,'#1e1a22','#3a3240','#26202c'));
    g.strokeStyle=C('#4a3a2a');g.lineWidth=1;g.beginPath();g.moveTo(3.2,-7.2);g.lineTo(-3,-.8);g.moveTo(-3.2,-7.2);g.lineTo(3,-.8);g.stroke();
