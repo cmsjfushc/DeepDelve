@@ -45,7 +45,9 @@ function placeEvents(){EVS=[];EV=null;evOpen=false;if(typeof training!=='undefin
   for(let n=0;n<want;n++){let ok=null;for(let t=0;t<300&&!ok;t++){const a=ri(24,arena-10),g=gnd[a];if(g<6)continue;let f=true;
       for(let c=a-3;c<=a+3&&f;c++)if(gnd[c]!==g||g-ceil[c]<5)f=false;if(!f)continue;
       if(typeof MER!=='undefined'&&MER&&Math.abs(MER.a-a)<20)continue;if(typeof MINI!=='undefined'&&MINI&&Math.abs(MINI.a-a)<22)continue;
-      if(typeof SEC!=='undefined'&&SEC.some(s=>Math.abs(s.a+4-a)<12))continue;if(EVS.some(e=>Math.abs(e.a-a)<30))continue;if(typeof RACK!=='undefined'&&RACK&&Math.abs(RACK.x/TS-a)<10)continue;ok={a,g}}
+      if(typeof SEC!=='undefined'&&SEC.some(s=>Math.abs(s.a+4-a)<12))continue;if(EVS.some(e=>Math.abs(e.a-a)<40))continue;
+      /* keep clear of chests, shrines, the exit door and the shop so nothing stacks on top of an event */
+      if(Array.isArray(chests)&&chests.some(c=>!c.wall&&Math.abs((c.x+c.w/2)/TS-a)<7))continue;if(typeof SHRINES!=='undefined'&&SHRINES.some(s=>Math.abs(s.x/TS-a)<8))continue;if(typeof door!=='undefined'&&door&&Math.abs(door.x/TS-a)<9)continue;if(typeof RACK!=='undefined'&&RACK&&Math.abs(RACK.x/TS-a)<10)continue;ok={a,g}}
     if(!ok)continue;let k;do{k=pick(EVK)}while(EVS.some(e=>e.k===k)||used.has(k));used.add(k);
     const E={k,a:ok.a,g:ok.g,x:ok.a*TS+8,y:ok.g*TS,done:false,t:0};EVS.push(E);
     const L=(ok.a-5)*TS,R=(ok.a+5)*TS;enemies=enemies.filter(e=>e===boss||e.mini||e.x+e.w<L||e.x>R);hazards=hazards.filter(h=>h.x<(ok.a-6)*TS||h.x>(ok.a+6)*TS);

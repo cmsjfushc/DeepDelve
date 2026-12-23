@@ -62,7 +62,7 @@ const BA={};
       poly(g,[w*.0,-3,w*.07,-7,w*.1,-3],'#4a3020');eye(g,w*.1,-2,.9,'255,90,40');ell(g,-w*.22,0,w*.07,h*.025,'#4a3020',S(t*.4+i)*.5,0);g.restore()}});
 
   /* 20 THE TIDEGLASS: a wave of green glass frozen mid-break, its crest curling over, shards hanging in it */
-  reg('tideglass',(g,w,h,k)=>{const t=k.t,cy=-h*.42+S(t*.07)*2,rise=k.q*h*.35-k.x*h*.1,cu=1+k.q*.35-k.x*.4;g.save();g.translate(0,cy);
+  reg('tideglass',(g,W,H,k)=>{const w=W/1.3,h=H/1.12,t=k.t,cy=-h*.42+S(t*.07)*2,rise=k.q*h*.35-k.x*h*.1,cu=1+k.q*.35-k.x*.4;g.save();g.translate(0,cy);
     const fo=[-w*.55,h*.4,-w*.35,h*.05,-w*.1,-h*.3-rise*.5,w*.15,-h*.55-rise,w*.45*cu,-h*.7-rise*.7,w*.7*cu,-h*.55-rise*.3,w*.62*cu,-h*.3,w*.4,-h*.28,w*.3,-h*.12,w*.5,h*.1,w*.25,h*.4];
     g.globalAlpha*=.88;crv(g,fo,'#2a9a9a');g.globalAlpha/=.88;
     crv(g,[-w*.2,h*.3,-w*.05,0,w*.12,-h*.3-rise*.5,w*.4*cu,-h*.5-rise*.7,w*.2,-h*.1,w*.1,h*.28],'#5ad8c8',0);
