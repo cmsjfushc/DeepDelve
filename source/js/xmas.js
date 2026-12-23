@@ -69,7 +69,7 @@ function xmasBuild(){XM.active=true;XM.depth=depth;XM.old=BOSSES[depth-1];BOSSES
   for(let y=0;y<LH;y++){set(0,y,1);set(LW-1,y,1)}
   /* no torches or banners: the hall is lit by the tree and the strings of lights (see xmasDecor) */
   spawn('santa',(LW-14)*TS,15*TS-ET.santa.h);boss=enemies[enemies.length-1];boss.sleep=true;boss.onGround=true;boss.face=-1;
-  ARN={gx:3,l:4*TS,r:(LW-2)*TS,fy:15,trig:12*TS,gate:0,candles:[]};
+  ARN={gx:3,l:4*TS,r:(LW-1)*TS,fy:15,trig:12*TS,gate:0,candles:[]};
   pl.x=6*TS;pl.y=15*TS-pl.h;pl.vx=pl.vy=0;pl.safe={x:pl.x,y:pl.y};pl.state='normal';pl.inv=40;
   pl.cape=mkChain(7,pl.x,pl.y+6,3.1);pl.plume=mkChain(4,pl.x,pl.y-2,2.3);
   for(const a of allies){a.x=pl.x-20;a.y=pl.y;a.px=a.x;a.py=a.y}
