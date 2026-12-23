@@ -67,7 +67,7 @@ function drawCardOffer(){
 function showCards(done){
   const offer=seeded('cards'+depth,drawCardOffer);if(!offer.length){done();return}
   picking={offer,done};const el=$('pick'),box=document.createElement('div');box.className='pbox cpick';
-  const h=document.createElement('h2');h.textContent='Choose a boon';const sub=document.createElement('p');sub.className='psub';sub.textContent=`Before floor ${depth}, ${FLOORS[depth-1]}. Your hero keeps it for later runs.`;
+  const h=document.createElement('h2');h.textContent='Choose a boon';const sub=document.createElement('p');sub.className='psub';sub.textContent=`Before floor ${depth}, ${FLOORS[depth-1]}. ${offer.some(c=>c.t==='pact')?'Your hero keeps boons for later runs; a pact ends with this run.':'Your hero keeps it for later runs.'}`;
   const row=document.createElement('div');row.className='crow';
   offer.forEach((c,i)=>{const b=document.createElement('button');b.className='mcard '+c.t;b.style.setProperty('--d',i*.08+'s');
     const tag=document.createElement('span');tag.className='ctag';tag.textContent=c.t==='class'?CLS[c.c].name:c.t==='pact'?'Pact':'Boon';
@@ -83,7 +83,7 @@ function takeCard(i){
   pl.cards.push(c.id);c.once?.(pl);restat();sfx('level');$('pick').hidden=true;
   done();setTimeout(()=>toast(c.n,c.d),400);
 }
-addEventListener('keydown',e=>{if(!picking||setOpen)return;const i=['1','2','3'].indexOf(e.key);if(i>=0&&i<picking.offer.length){e.preventDefault();e.stopImmediatePropagation();takeCard(i)}},true);
+addEventListener('keydown',e=>{if(!picking||setOpen)return;const i=['1','2','3'].indexOf(e.key);if(i>=0&&i<picking.offer.length){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat&&!pickHush())takeCard(i)}},true);
 
 /* ---------- chosen cards on the pause screen ---------- */
 function pauseExtras(){
