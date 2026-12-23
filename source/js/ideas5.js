@@ -44,7 +44,7 @@ if(DRAW.scribe){const ps=DRAW.scribe;DRAW.scribe=function(g,e,al){if(e.k!=='scri
 {const _gl=genLevel;genLevel=function(){const r=_gl.apply(this,arguments);try{if(depth>1&&!(typeof training!=='undefined'&&training)&&!(typeof RUSH!=='undefined'&&RUSH)&&!(typeof DUEL!=='undefined'&&DUEL&&DUEL.on)){seeded('xblades'+depth,addBlades);if(typeof fixChests==='function')fixChests()}}catch(e){}return r}}
 function addBlades(){const arena=(typeof ARN!=='undefined'&&ARN&&ARN.l)?Math.floor(ARN.l/TS)-6:LW-50,want=1+(Math.random()<.5?1:0);let n=0;
   for(let tries=0;tries<300&&n<want;tries++){const x=ri(34,Math.max(35,arena-8));
-    if(gnd[x]<0||gnd[x]-ceil[x]<8)continue;let flat=true;for(let i=-3;i<=3;i++)if(gnd[x+i]!==gnd[x])flat=false;if(!flat)continue;if(!bladeFree(x))continue;
+    if(gnd[x]<0||gnd[x]-ceil[x]<8||MINI&&Math.abs(x-MINI.a)<13)continue;let flat=true;for(let i=-3;i<=3;i++)if(gnd[x+i]!==gnd[x])flat=false;if(!flat)continue;if(!bladeFree(x))continue;
     if(hazards.some(h=>Math.abs(h.x-x*TS)<14*TS))continue;if(chests.some(c=>Math.abs(c.x-x*TS)<5*TS))continue;
     if(typeof MER!=='undefined'&&MER&&Math.abs(MER.x-x*TS)<8*TS)continue;if(typeof SEC!=='undefined'&&SEC.some(S=>x>=S.a-3&&x<=S.a+10))continue;
     if(door&&Math.abs(door.x-x*TS)<10*TS)continue;if(typeof EVS!=='undefined'&&EVS.some(E=>Math.abs(E.x-x*TS)<7*TS))continue;if(typeof RACK!=='undefined'&&RACK&&Math.abs(RACK.x-x*TS)<6*TS)continue;
