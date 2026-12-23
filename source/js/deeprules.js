@@ -25,7 +25,7 @@ const deepPool=()=>DEEPPOOL[depth]||DEEPPOOL[Math.min(depth,RUNLEN)];
 /* ---------- traps ---------- */
 /* icicle: hangs, shakes when you walk under it, drops · press: slams from the ceiling on a beat
    col: a ring on the floor, then a column · spur: points that burst from the floor */
-Object.assign(floorCause,{icicle:'Crushed by falling ice',lamp:'Crushed by a falling chandelier',glass:'Cut apart by falling glass',press:'Flattened by a steam press',spore:'Choked by a spore burst',bolt:'Struck by lightning',light:'Burned away by the mirror light',gold:'Burned by the king\'s fire',tide:'Thrown about by a water jet',crystal:'Run through by crystal',spear:'Run through by hidden spears'});
+Object.assign(floorCause,{icicle:'Crushed by falling ice',lamp:'Crushed by a falling chandelier',glass:'Cut apart by falling glass',press:'Flattened by a steam press',spore:'Choked by a spore burst',bolt:'Struck by lightning',light:'Burned away by the mirror light',gold:'Burned by the king\'s fire',tide:'Thrown about by a water jet',crystal:'Run through by crystal',hook:'Skewered by a butcher\'s hook',cleaver:'Split by a falling cleaver',spear:'Run through by hidden spears'});
 const tideOn=()=>depth===5&&!(typeof training!=='undefined'&&training); // the Sunken Crypt's water jets (tides.js) run on the deep-trap code
 const DEEPTRAP={
  6:[['icicle',9,'icicle']],7:[['col',7,'spore']],8:[['crumble',4],['icicle',7,'lamp']],9:[['press',7]],10:[['blade',3],['spur',4,'spear']],
@@ -71,6 +71,9 @@ const COLC={spore:'#8affb0',bolt:'#d8e8ff',light:'#f0f4ff',gold:'#ffd070',tide:'
 function drawDeepHaz(g,h,al){const t=tk+al;
   if(h.k==='icicle'){if(h.st===3)return;const j=h.st===1?Math.sin(t*2.3)*1.1:0,y=h.y+h.dy;g.save();g.translate(h.x+j,y);
     if(h.s==='icicle'){dPoly(g,[-6,0,6,0,2,14,0,24,-2,13],'#bfe6f8');dPoly(g,[-2,0,2,0,.4,20,-1,12],'#f4fcff');g.strokeStyle='rgba(50,110,150,.7)';g.lineWidth=.5;g.beginPath();g.moveTo(-6,0);g.lineTo(-2,13);g.lineTo(0,24);g.lineTo(2,14);g.lineTo(6,0);g.stroke()}
+    else if(h.s==='hook'||h.s==='cleaver'){g.strokeStyle='#5a4a3c';g.lineWidth=1;g.setLineDash([2,1.5]);g.beginPath();g.moveTo(0,-h.dy-2);g.lineTo(0,2);g.stroke();g.setLineDash([]);
+      if(h.s==='hook'){g.strokeStyle='#8a8478';g.lineWidth=1.8;g.lineCap='round';g.beginPath();g.moveTo(0,0);g.lineTo(0,10);g.arc(-4,10,4,0,Math.PI*.95);g.lineTo(-8,6);g.stroke();dPoly(g,[-9.5,8,-6.5,8,-8,3],'#cfc9b8')}
+      else{g.fillStyle='#4a2a18';g.fillRect(-1.6,0,3.2,8);dPoly(g,[-7,8,7,8,7,22,-7,18],'#9a9a96');dPoly(g,[-7,18,7,22,7,22.6,-7,18.6],'#f2f2ec');g.fillStyle='#3a1a14';g.beginPath();g.arc(0,12,1.4,0,6.283);g.fill();g.fillStyle='rgba(150,20,28,.7)';g.fillRect(-4,14,2,5)}}
     else if(h.s==='lamp'){g.strokeStyle='#6a4a22';g.lineWidth=1;g.beginPath();g.moveTo(0,-2);g.lineTo(0,10);g.stroke();g.strokeStyle='#d8a44a';g.lineWidth=1.6;g.beginPath();g.ellipse(0,15,9,3,0,0,6.283);g.stroke();g.beginPath();g.moveTo(-9,15);g.lineTo(0,8);g.lineTo(9,15);g.stroke();for(const a of[-8,-3,3,8]){g.fillStyle='#f4e8c8';g.fillRect(a-1,9,2,5);flame(g,a,9,2,4.5,Math.sin(t*.3+a)*.5,'#ffd070')}dGlow(g,0,12,20,'255,200,110',.35)}
     else{dPoly(g,[-5,0,4,-2,7,10,1,25,-3,14],'#8a98c8');dPoly(g,[-2,0,4,-2,3,14,1,25],'#f4f8ff');g.strokeStyle='#fff';g.lineWidth=.5;g.stroke()}g.restore()}
   if(h.k==='press'){const c=(tk+h.ph)%h.per,j=c>=96&&c<126?Math.sin(t*2)*.8:0,x=h.x+j,b=h.y+h.h,cx=x+h.w/2;const gr=g.createLinearGradient(cx-5,0,cx+5,0);gr.addColorStop(0,'#4a2a10');gr.addColorStop(.4,'#e8b868');gr.addColorStop(1,'#3a200c');g.fillStyle=gr;g.fillRect(cx-4.5,h.y-2,9,Math.max(0,h.h-10));

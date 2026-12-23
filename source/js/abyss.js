@@ -28,7 +28,7 @@ const ABY=[
  FL('The Ember Orchard','Fruit of fire hangs heavy on black trees',10,25,1.1,1,['spark',4],['imp','imp','hound','golem','shaman','revenant','ogre'],[['col',5,'gold'],['spur',4,'spear']],'ember'),
  FL('The Hall of Hounds','They still remember the scent of the living',9,-12,.9,.95,['spark',6],['hound','hound','hound','skeleton','xbow','shield','ogre'],[['press',5],['crumble',3]],'haste'),
  FL('The Glass Sea','A frozen tide that sings when you walk on it',14,45,1,1.05,['shard',7],['wisp','wisp','golem','drowned','banshee','xbow','revenant'],[['icicle',6,'glass'],['spur',4,'crystal']],'glass'),
- FL('The Bone Market','Everything here was someone. Everything is for sale',13,-25,.8,1,['sand',2],['skeleton','skeleton','revenant','shield','xbow','burrower','golem'],[['spur',6,'spear'],['press',3],['crumble',3]],'gold'),
+ FL('The Bone Market','Everything here was someone. Everything is for sale',13,-25,.8,1,['mote',3],['skeleton','skeleton','revenant','shield','xbow','burrower','golem'],[['spur',2,'spear'],['icicle',4,'hook'],['icicle',3,'cleaver'],['press',2],['crumble',3]],'gold'),
  FL('The Moth Chapel','A thousand wings around one candle',11,60,.9,.9,['mote',5],['wisp','wisp','banshee','imp','shaman','wraith','revenant'],[['col',5,'light'],['icicle',4,'lamp']],'dark'),
  FL('The Rusted Choir','The machines learned to sing hymns',9,140,.8,.95,['spark',5],['golem','golem','shield','xbow','imp','ogre','hound'],[['press',6],['blade',2]],'rock'),
  FL('The Sleeping Giant','You are walking on his back',15,-30,.85,.95,['gold',5],['golem','golem','ogre','ogre','drowned','revenant','shield'],[['crumble',4],['spur',4,'spear']],'quake'),
@@ -108,9 +108,11 @@ let windT=0,windDir=1;
 {const _up=updatePlayer;updatePlayer=function(){const p=pl,R=ruleNow();if(!p||!R||p.state==='dead')return _up();const vx0=p.vx;_up();
   if(R==='slip'&&p.onGround&&!held.L&&!held.R&&p.state==='normal'&&Math.abs(vx0)>Math.abs(p.vx))p.vx=vx0*.955;
   if(R==='lowgrav'&&!p.onGround&&p.state!=='roll')p.vy-=.12;
-  if(R==='wind'&&windT>0&&p.state!=='roll'){p.vx+=windDir*.09;p.vx=clamp(p.vx,-4,4)}}}
+  if(R==='wind'&&windT>0&&p.state!=='roll'&&p.state!=='dead'){windPush(p,windDir*(p.onGround?.8:.55))}}}
+/* a gust shoves the body sideways, stopped by stone */
+function windPush(e,dx){const ox=e.x;e.x+=dx;const t0=Math.floor(e.y/TS),t1=Math.floor((e.y+e.h-.01)/TS),tx=Math.floor((dx>0?e.x+e.w-.01:e.x)/TS);for(let ty=t0;ty<=t1;ty++)if(solid(tx,ty)){e.x=ox;return}}
 {const _uh=updHazards;updHazards=function(){_uh();const R=ruleNow();if(!R||mode!=='play'||!pl)return;
-  if(R==='wind'){if(windT>0){windT--;if(tk%2===0)parts.push({x:cam.x+(windDir>0?-4:VW+4),y:cam.y+rf(10,VH-20),vx:windDir*rf(5,8),vy:rf(-.2,.2),g:0,life:70,max:70,c:'rgba(220,230,240,.5)',s:1,fric:1});for(const e of enemies)if(!e.dead&&!ET[e.k].isBoss)e.vx+=windDir*.05}else if(tk%480===0){windT=200;windDir=Math.random()<.5?-1:1;sfx('hiss',pl.x);toast('A gust of wind',windDir>0?'blowing right':'blowing left')}}
+  if(R==='wind'){if(windT>0){windT--;if(tk%2===0)parts.push({x:cam.x+(windDir>0?-4:VW+4),y:cam.y+rf(10,VH-20),vx:windDir*rf(5,8),vy:rf(-.2,.2),g:0,life:70,max:70,c:'rgba(220,230,240,.5)',s:1,fric:1});for(const e of enemies)if(!e.dead&&!e.sleep&&!ET[e.k].isBoss&&(ET[e.k].res||0)<.5&&ET[e.k].w<=16)windPush(e,windDir*.4)}else if(tk%480===0){windT=200;windDir=Math.random()<.5?-1:1;sfx('hiss',pl.x);toast('A gust of wind',windDir>0?'blowing right':'blowing left')}}
   const K2=DEBK[R];if(K2&&!(bi)&&!(boss&&boss.aggro)){const every=R==='quake'?600:R==='star'?130:R==='hail'?70:110;
     if(R==='quake'){if(tk%every===0){doShake(9);sfx('rumble');for(let i=0;i<5;i++)debSpawn('rock',pl.x+5+rf(-150,150))}}
     else if(tk%every===0)debSpawn(R,pl.x+5+pl.vx*30+rf(-120,120))}
@@ -215,10 +217,13 @@ const RELICFX=[
  ['+12% damage.',s=>{s.dmg+=.12}],['+30 maximum health.',s=>{s.hp+=30}],['+3 armor.',s=>{s.armor+=3}],['+10% critical chance.',s=>{s.crit+=.1}],['Every kill heals 3.',s=>{s.life+=3}],
  ['Your special recharges 15% faster.',s=>{s.spCd*=.85}],['+8% run speed.',s=>{s.spd*=1.08}],['You take 10% less damage.',s=>{s.taken*=.9}]];
 const ABYSSHP=d=>14000+(d-RUNLEN)*900,ABYSSDMG=d=>72+(d-RUNLEN)*2;
+/* bosses whose drawn body is bigger than their old body: the hit box is made to cover the picture (bossart.js draws it smaller to match) */
+const BOXFIX={tideglass:[48,33]};
 ABOSS.forEach((B,i)=>{const d=ABYSS0+i,S=ET[B.src]||ET.first,col=B.col,shp=B.shp;const mv={};
   for(const m of new Set([...B.near,...B.far,...B.p2,B.chase]))mv[m]=MV[m](col,shp);
   const RF=RELICFX[i%RELICFX.length],w=Math.round(Math.min(64,S.w*B.sc)),h=Math.round(Math.min(96,S.h*B.sc));
-  deepBoss({k:B.k,chase:B.chase,name:B.name,title:B.title,col,w,h,hp:ABYSSHP(d),dmg:ABYSSDMG(d),poise:260+i*4,blood:'rgb('+col+')',spd:B.temper==='aggressive'?.9:B.temper==='patient'?.55:.72,nr:86,fly:B.fly?1:0,low:B.src==='pharaoh'?1:0,gap:B.temper==='aggressive'?36:B.temper==='patient'?52:44,third:d>=36?[B.name+' will not fall','It is everything now']:null,rise:'rise',
+  const HB=BOXFIX[B.k]||[w,h];
+  deepBoss({k:B.k,chase:B.chase,name:B.name,title:B.title,col,w:HB[0],h:HB[1],hp:ABYSSHP(d),dmg:ABYSSDMG(d),poise:260+i*4,blood:'rgb('+col+')',spd:B.temper==='aggressive'?.9:B.temper==='patient'?.55:.72,nr:86,fly:B.fly?1:0,low:B.src==='pharaoh'?1:0,gap:B.temper==='aggressive'?36:B.temper==='patient'?52:44,third:d>=36?[B.name+' will not fall','It is everything now']:null,rise:'rise',
     relic:{n:'Heart of '+B.name.toLowerCase().replace(/(^|\s)\S/g,m=>m.toUpperCase()).replace(/^The /,''),d:RF[0],ic:'heart',c:hsl2hx(...((h=>[h[0],h[1],h[2]])(hx2hsl('#'+col.split(',').map(v=>(+v).toString(16).padStart(2,'0')).join(''))))),st:RF[1]},
     page:'Lord of '+ABY[i].n+'. '+ABY[i].tag+'.',tip:B.fly?'It strikes from the air. Wait under it, roll its big attacks, and punish it when it comes down.':'Its wind-ups glow: white you can parry, red you must roll. Hit it while it rests after a big move.',
     say:[B.name.replace(/^THE /,'The ').toLowerCase().replace(/(^|\s)\S/g,m=>m.toUpperCase())+' grows desperate','It changes how it fights'],

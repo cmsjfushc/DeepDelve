@@ -7,7 +7,7 @@ function chestShaky(c){const fy=c.y+c.h,T=(x,y)=>tl[Math.floor(y/TS)*LW+Math.flo
   return false}
 function chestSweep(){if(!Array.isArray(chests)||!gnd)return;const gone=[];
   for(const c of chests){if(c.wall||c.open||!chestShaky(c))continue;const x0=c.x;let ok=false;
-    for(let d=1;d<=60&&!ok;d++)for(const s of[1,-1]){const x=x0+s*d*8,col=Math.floor((x+c.w/2)/TS);if(col<3||col>=LW-52||!(gnd[col]>0))continue;
+    for(let d=1;d<=60&&!ok;d++)for(const s of[1,-1]){const x=x0+s*d*8,col=Math.floor((x+c.w/2)/TS);if(col<3||col>=LW-52||!(gnd[col]>0))continue;if(typeof EVS!=='undefined'&&EVS.some(E=>Math.abs(E.x-(x+c.w/2))<56))continue;
       c.x=x;c.y=gnd[col]*TS-c.h;if(!chestShaky(c)&&chestFits(c)){ok=true;break}}
     if(!ok){c.x=x0;gone.push(c)}}
   if(gone.length)chests=chests.filter(c=>!gone.includes(c))}
