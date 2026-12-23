@@ -158,6 +158,13 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&touchSeen)
 // camp opens at the top (hero, difficulty), not scrolled down to the button that keyboard and controller players start on
 {const _g=goCamp;goCamp=function(){const r=_g.apply(this,arguments);if(onTouch()){const o=$('ov');if(o.contains(document.activeElement))document.activeElement.blur();o.scrollTop=0;const h=o.querySelector('.chero');if(h)h.scrollTop=0;scrollTo(0,0)}return r}}
 
+/* ---------- what a mouse shows on hover, a finger shows with a tap: kept boons in camp, relics, web skills ---------- */
+{const tip=document.createElement('div');let t=0;tip.id='ttip';tip.hidden=true;tip.setAttribute('role','status');document.body.append(tip);
+  document.addEventListener('click',e=>{tip.hidden=true;clearTimeout(t);if(!onTouch())return;const c=e.target.closest&&e.target.closest('[title]');if(!c||e.target.closest('button,a,input,select,.pchip'))return;// buttons do their own job, and .pchip already prints its text
+    tip.textContent=c.title;tip.hidden=false;const r=c.getBoundingClientRect(),h=tip.offsetHeight;tip.style.left=Math.max(12,Math.min(innerWidth-tip.offsetWidth-12,r.left))+'px';tip.style.top=(r.top-h-8>8?r.top-h-8:r.bottom+8)+'px';
+    t=setTimeout(()=>{tip.hidden=true},5000)});
+  addEventListener('scroll',()=>{tip.hidden=true},{capture:true,passive:true})}
+
 /* ---------- the controls hide while a menu is open (events, cards, shop, pause, skills, settings...) ---------- */
 const menuOpen=()=>!!document.querySelector('#frame .over:not([hidden]):not(#title):not(#ov)')||(typeof evOpen!=='undefined'&&evOpen)||(typeof paused!=='undefined'&&paused)||(typeof treeOpen!=='undefined'&&treeOpen);
 {const _s=tovSync;tovSync=function(force){_s(force);const mo=menuOpen();document.body.classList.toggle('menuup',mo);if(!TOV.hidden&&mo){TOV.hidden=true;tovShown=false;for(const k of['L','R','D','A','J','O','S'])held[k]=false}}}

@@ -450,6 +450,9 @@ button.tbtn:disabled{color:#5e584f;cursor:default}
 #tov .tb.top .tl{font-size:calc(11px*var(--ts))}
 #tov .tk-p .tl{display:none}
 #tov .tk-t{border-color:rgba(255,215,120,.85);color:#ffe2a0;opacity:1;animation:tUse 1s ease-in-out infinite alternate}
+/* tap a small tag (a kept boon, a relic, a skill) to read what it does: a mouse shows it on hover */
+#ttip{position:fixed;z-index:90;max-width:min(280px,calc(100vw - 24px));padding:9px 12px;background:var(--p1);border:1px solid var(--acc);border-radius:4px;box-shadow:0 8px 22px #000;color:var(--ink);font:500 15px/1.35 var(--ui);pointer-events:none}#ttip[hidden]{display:none}
+.tmode .kchip,.tmode .webp{padding:7px 10px;font-size:14px}
 /* touch screen: no key letters on cards, and the skill-point badge can be tapped */
 .tmode kbd:empty,.tmode .ckey:empty{display:none}
 .tmode #hud{z-index:25}.menuup.tmode #hud{visibility:hidden}html,body{touch-action:manipulation}.tmode #hud #pts{pointer-events:auto;cursor:pointer;padding:2px 6px;border:1px solid rgba(255,210,120,.5);border-radius:6px}
