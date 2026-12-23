@@ -18,6 +18,8 @@ function phys(e){if(ET[e.k].fly){e.x+=e.vx;e.y+=e.vy;e.vx*=.97;e.vy*=.97}else{e.
 function walk(e,dir,spd){e.face=dir;if(blocked(e,dir)){e.vx=appr(e.vx,0,.3);return false}e.vx=appr(e.vx,dir*spd,.15);return true}
 function patrol(e,spd){if((e.t+e.ph)%200<130){if(!walk(e,e.pdir,spd*.5))e.pdir*=-1}else e.vx=appr(e.vx,0,.2)}
 function strike(e,hb,d){if(!e.hit&&ov(hb,pl)){redNow=isRedAtk(e);if(hurtPlayer(d,e.x+e.w/2))e.hit=true;redNow=false}}
+/* is there open air between a foe's eyes and yours? Archers and casters step closer instead of shooting at stone */
+function seeP(e){const x=e.x+e.w/2,y=e.y+8,dx=pl.x+5-x,dy=pl.y+10-y,n=Math.ceil(Math.hypot(dx,dy)/7);for(let i=1;i<n;i++)if(solid(Math.floor((x+dx*i/n)/TS),Math.floor((y+dy*i/n)/TS)))return false;return true}
 const front=(e,reach,h,yo=0)=>({x:e.face>0?e.x+e.w/2:e.x+e.w/2-reach,y:e.y+yo,w:reach,h});
 const AI={
  rat(e,dx,dy,adx){if(!e.aggro)return patrol(e,1.5);walk(e,Math.sign(dx)||e.face,1.5);if(e.onGround&&Math.random()<.012)e.vy=-2.6;touch(e,e.dmg,45)},
@@ -30,10 +32,13 @@ const AI={
  skeleton(e,dx,dy,adx){
   if(!e.aggro)return patrol(e,.7);
   if(e.st==='walk'){
-    if(adx<72){walk(e,-Math.sign(dx)||1,.75);e.face=Math.sign(dx)||e.face}else if(adx>160)walk(e,Math.sign(dx),.7);else{e.vx=appr(e.vx,0,.2);e.face=Math.sign(dx)||e.face}
-    if(e.cd===0&&adx<230&&Math.abs(dy)<40){e.st='draw';e.t=0}}
+    const ready=e.cd===0&&e.onGround,sees=!ready||seeP(e);
+    if(!sees)walk(e,Math.sign(dx)||e.face,.7);else if(adx<72){walk(e,-Math.sign(dx)||1,.75);e.face=Math.sign(dx)||e.face}else if(adx>160)walk(e,Math.sign(dx),.7);else{e.vx=appr(e.vx,0,.2);e.face=Math.sign(dx)||e.face}
+    if(ready&&sees&&adx<230&&Math.abs(dy)<110){e.st='draw';e.t=0;e.aimA=0}}
   else if(e.st==='draw'){e.vx=appr(e.vx,0,.3);e.face=Math.sign(dx)||e.face;
-    if(e.t>=36){sfx('bow',e.x);proj.push({k:'arrow',x:e.x+e.w/2+e.face*6,y:e.y+9,w:9,h:3,vx:e.face*3.4,vy:0,d:e.dmg,life:200});e.st='walk';e.t=0;e.cd=ri(80,110)}}},
+    // level with you it shoots straight; above or below you it aims, and holds that aim for the last moments
+    if(e.t<26)e.aimA=Math.abs(dy)>22&&pl.onGround?clamp(Math.atan2(pl.y+12-(e.y+10),Math.max(20,adx)),-.8,.8):0;
+    if(e.t>=36){const a=e.aimA||0;sfx('bow',e.x);proj.push({k:'arrow',x:e.x+e.w/2+e.face*6,y:e.y+9,w:9,h:3,vx:Math.cos(a)*e.face*3.4,vy:Math.sin(a)*3.4,d:e.dmg,life:200});e.st='walk';e.t=0;e.cd=ri(80,110)}}},
  ogre(e,dx,dy,adx){
   if(!e.aggro)return patrol(e,.55);
   if(e.st==='walk'){walk(e,Math.sign(dx)||e.face,.55);if(adx<54&&Math.abs(dy)<30&&e.cd===0){e.st='wind';e.t=0}}

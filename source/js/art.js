@@ -250,7 +250,7 @@ function enemyPose(e,al){
   const k=e.k,s=e.st;
   if(k==='goblin'){P.wpn=1.3;if(s==='wind'){const q=clamp(t/26,0,1);P.au1=lerp(.4,2.7,eOut(q));P.al1=lerp(.9,2.3,eOut(q));P.wpn=lerp(1.3,2.9,q);P.lean=-.2;P.bob=1.2;P.lt1=.6;P.ls1=-.4;P.lt2=-.5;P.ls2=-.8}
     if(s==='lunge'){P.au1=1.6;P.al1=1.6;P.wpn=1.6;P.lean=.55;P.lt1=.8;P.ls1=.4;P.lt2=-.8;P.ls2=-.4}}
-  if(k==='skeleton'){P.aim=.8;if(s==='draw'){const q=clamp(t/30,0,1);P.aim=1.57;P.au1=1.5;P.al1=1.57;P.au2=1.3;P.al2=2.5;P.pull=eOut(q)*2.6}}
+  if(k==='skeleton'){P.aim=.8;if(s==='draw'){const q=clamp(t/30,0,1);const a=e.aimA||0;P.aim=1.57-a;P.au1=1.5-a;P.al1=1.57-a;P.au2=1.3-a;P.al2=2.5-a;P.head=a*.4;P.pull=eOut(q)*2.6}}
   if(k==='ogre'){P.wpn=.9;if(s==='wind'){const q=eOut(clamp(t/40,0,1));P.au1=lerp(.4,3.35,q);P.al1=lerp(.9,3.6,q);P.wpn=lerp(.9,3.9,q);P.lean=-.25*q}
     if(s==='smash'){const q=eOut(clamp(t/4,0,1));P.au1=lerp(3.35,1,q);P.al1=lerp(3.6,.7,q);P.wpn=lerp(3.9,.45,q);P.lean=.45*q;P.lt1=.5;P.ls1=.2;P.lt2=-.5;P.ls2=-.2}
     if(s==='rest'){P.au1=1;P.al1=.7;P.wpn=.45;P.lean=.3*(1-clamp(t/40,0,1))}}

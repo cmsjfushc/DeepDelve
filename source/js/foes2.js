@@ -186,8 +186,9 @@ Object.assign(AI,{
  xbow(e,dx,dy,adx){
   if(!e.aggro)return patrol(e,.8);
   const d=Math.sign(dx)||e.face;
-  if(e.st==='walk'){if(adx<90)walk(e,-d,.9);else if(adx>200)walk(e,d,.8);else e.vx=appr(e.vx,0,.2);e.face=d;
-    if(e.cd===0&&adx<260&&Math.abs(dy)<60){e.st='aimW';e.t=0;e.vx=0;sfx('xload',e.x)}}
+  const ready=e.cd===0&&e.onGround,sees=!ready||seeP(e);
+  if(e.st==='walk'){if(!sees)walk(e,d,.8);else if(adx<90)walk(e,-d,.9);else if(adx>200)walk(e,d,.8);else e.vx=appr(e.vx,0,.2);e.face=d;
+    if(ready&&sees&&adx<260&&Math.abs(dy)<60){e.st='aimW';e.t=0;e.vx=0;sfx('xload',e.x)}}
   else if(e.st==='aimW'){e.vx=appr(e.vx,0,.3);
     if(e.t<40){e.face=d;e.tx=pl.x+5;e.ty=pl.y+12}
     const sx=e.x+e.w/2+e.face*9,sy=e.y+9;e.aimA=clamp(Math.atan2(e.ty-sy,(e.tx-sx)*e.face),-.9,.9);
@@ -199,7 +200,7 @@ Object.assign(AI,{
   const d=Math.sign(dx)||e.face;
   if(e.st==='walk'){if(adx<80)walk(e,-d,1.1);else if(adx>170)walk(e,d,.9);else e.vx=appr(e.vx,0,.2);e.face=d;
     if(e.cd===0){const t=enemies.find(q=>q!==e&&!q.dead&&!q.sleep&&!q.hide&&!ET[q.k].isBoss&&q.hp<q.max&&Math.abs(q.x-e.x)<150&&Math.abs(q.y-e.y)<80);
-      if(t){e.st='heal';e.t=0;e.tgt=t.id;e.vx=0;sfx('healW',e.x)}else if(adx<220){e.st='hexW';e.t=0;e.vx=0}}}
+      if(t){e.st='heal';e.t=0;e.tgt=t.id;e.vx=0;sfx('healW',e.x)}else if(!seeP(e)){walk(e,d,.9);e.face=d}else if(adx<220){e.st='hexW';e.t=0;e.vx=0}}}
   else if(e.st==='heal'){e.vx=appr(e.vx,0,.3);const t=enemies.find(q=>q.id===e.tgt);
     if(!t||t.dead||e.t>=80){e.st='walk';e.t=0;e.cd=ri(70,100);return}
     e.face=Math.sign(t.x-e.x)||e.face;
