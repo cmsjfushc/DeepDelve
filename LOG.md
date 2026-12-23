@@ -9,6 +9,11 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-23 v4.9: risen servants move, risen bosses fight with their own moves (live once pushed)
+- Necromancer servants now animate: they lean back in a wind-up and swing forward, the archers draw and loose, they bob when walking, breathe when idle, squash on landing, flinch when hurt and topple when they fall. The risen boss uses the boss's own wind-up poses.
+- A risen boss (H after a boss dies) now uses up to three of that boss's moves (slam, cleave, charge, leap, bolt fan, soul nova, rain of fire), taken from the Abyss boss's own move list, or from its body type for the first fifteen bosses. Each has a visible wind-up and its name floats above it. `js/necro2.js`.
+- Checked by script on three bosses (all moves fired, foes took damage, no errors) and by screenshot; not played by hand.
+
 ## 2026-12-18 v4.8: re-send every player's best score once (live once pushed)
 - The database now has no deeper record than floor 15: runs past it were refused by the old score cap (fixed in the database), and the game treated a refused score as delivered (`ok=a!=='busy'`), so it never tried again. Each device now queues its best score once more (`LB.rs`) so floors past 14 appear after players open the game.
 
