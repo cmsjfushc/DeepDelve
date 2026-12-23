@@ -112,7 +112,8 @@ function mkBeast(kind,x,y){const K=TB_K[kind];
 function beastSpot(){const x=typeof allySpot==='function'?allySpot():pl.x;return x}
 function spawnBeast(frac=1){const a=mkBeast(pl.bk,beastSpot(),pl.y-4);a.hp=Math.max(1,Math.round(a.max*frac));TMB.a=a;a.px=a.x;a.py=a.y;sfx('bell')}
 function bondAdd(n){const p=pl;if(!p||TMB.frenzy>0||beastDead(TMB.a))return;p.bond=Math.min(100,(p.bond||0)+n*(tst('bondX')||1));TMB.last=tk;
-  if(p.bond>=(tst('alpha')?70:100))startFrenzy()}
+  if(p.bond>=(tst('alpha')?70:100))startFrenzy();
+  else if(p.bond>12&&!tsave().bt){const s=tsave();s.bt=1;saveGame();toast('Your Bond is growing','Hit the foe your '+TB_K[TMB.a.kind].n.toLowerCase()+' is fighting to fill it. When it is full, your beast goes into a Frenzy: '+(tst('frenzyT')||8)+' seconds of faster, harder hits')}}
 function startFrenzy(){const p=pl;TMB.fmax=TMB.frenzy=Math.round(60*(tst('frenzyT')||8));p.bond=100;sfx('roar',TMB.a.x);flashW=6;doShake(5);
   const a=TMB.a;burst(a.x+a.w/2,a.y+a.h/2,'#ff7a4a',34,{sp:3.2,glow:1,g:-.04,life:34});rings.push({x:a.x+a.w/2,y:a.y+a.h/2,r:56,t:0,c:'255,120,70'});num(a.x+a.w/2,a.y-14,'Frenzy','#ff9a5a',1.3);toast('Frenzy!','Your '+TB_K[a.kind].n.toLowerCase()+' is wild with the bond')}
 function hurtBeast(a,d,fromX){if(a.inv>0||beastDead(a))return false;d=Math.max(1,Math.round(d));a.hp-=d;a.inv=36;a.fl=6;num(a.x+a.w/2,a.y-4,d,'#ffb070',.9);burst(a.x+a.w/2,a.y+a.h/2,'#6a0e16',8,{sp:2});sfx('hit',a.x);
@@ -319,11 +320,15 @@ RUNKEEP.push('bk','bond');
   if(TMB.frenzy>0){TMB.frenzy--;pl.bond=Math.max(0,100*TMB.frenzy/(TMB.fmax||1));if(TMB.frenzy===0){pl.bond=0;toast('Frenzy over')}}
   else if(pl.bond>0&&tk-TMB.last>360)pl.bond=Math.max(0,pl.bond-.06);
   return r}}
+/* the beast's lines in the corner list (company.js): [words, how full, colour] */
+function beastRows(){if(!isTamer())return[];const a=TMB.a,K=TB_K[a?a.kind:pl.bk];if(!K)return[];
+  if(beastDead(a)){const s=Math.max(0,Math.ceil((TMB.down-tk)/60)),t=18/(tst('recallX')||1);return[[s?`${K.n} comes back in ${s} s`:`${K.n} is on its way`,1-s/t,'#8a8478']]}
+  const f=TMB.frenzy>0,q=(pl.bond||0)/(tst('alpha')?70:100);return[[K.n,a.hp/a.max,a.hp<a.max*.3?'#e06060':'#e8b060'],[f?`Frenzy, ${Math.ceil(TMB.frenzy/60)} s`:`Bond, ${Math.min(100,Math.floor(q*100))}%`,f?TMB.frenzy/(TMB.fmax||1):q,f?'#ff7a3c':'#c9a24a']]}
 {const _f=drawIntroFx;drawIntroFx=function(g){const r=_f(g);if(!isTamer()||mode==='camp')return r;
   const a=TMB.a;if(a)drawBeast(g,a,0);
   // the Bond bar over the hero's head, and the hawk's marks over foes
   const p=pl;if(p.state!=='dead'&&mode==='play'){const b=p.bond||0,w=26,x=p.x+5-w/2,y=p.y-11;
-    if(b>0.5||TMB.frenzy>0){g.save();g.fillStyle='rgba(7,5,10,.75)';g.fillRect(x-.8,y-.8,w+1.6,3.6);g.fillStyle=TMB.frenzy>0?`rgb(255,${110+Math.sin(tk*.4)*40|0},60)`:'#e8b060';g.fillRect(x,y,w*Math.min(1,b/100),2);
+    if(b>0.5||TMB.frenzy>0){g.save();g.fillStyle='rgba(7,5,10,.75)';g.fillRect(x-.8,y-.8,w+1.6,3.6);g.font='600 5.4px "Alegreya Sans",sans-serif';g.textAlign='center';g.lineWidth=1.8;g.strokeStyle='rgba(7,5,10,.85)';{const t=TMB.frenzy>0?'Frenzy':'Bond';g.strokeText(t,p.x+5,y-2.4);g.fillStyle='#ffe0a8';g.fillText(t,p.x+5,y-2.4)}g.fillStyle=TMB.frenzy>0?`rgb(255,${110+Math.sin(tk*.4)*40|0},60)`:'#e8b060';g.fillRect(x,y,w*Math.min(1,b/100),2);
       if(TMB.frenzy>0){g.globalCompositeOperation='lighter';g.fillStyle='rgba(255,120,60,.25)';g.fillRect(x-2,y-2,w+4,6)}g.restore()}}
   for(const e of enemies){if(e.dead||!(e.hawk>tk)||e.hide||e.sleep)continue;const x=e.x+e.w/2,y=e.y-9+Math.sin(tk*.12)*1.2;g.save();g.fillStyle='#ff6a5a';g.beginPath();g.moveTo(x,y+2.6);g.lineTo(x-2.4,y);g.lineTo(x,y-2.6);g.lineTo(x+2.4,y);g.closePath();g.fill();g.restore()}
   return r}}

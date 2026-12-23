@@ -85,9 +85,9 @@ ACTIONS.splice(ACTIONS.findIndex(a=>a[0]==='H')+1,0,['Y','Orders for your compan
 try{const i=WARES3.findIndex(w=>w.k==='x_merc');if(i>=0)WARES3.splice(i,1)}catch(e){}
 /* drawing: name and level over the health bar, what they say, an order mark, the banners */
 {const _d=drawAlly;drawAlly=function(g,a,al){_d.apply(this,arguments);if(!a.name||a.state==='dead')return;const x=lerp(a.px,a.x,al)+5,y=lerp(a.py,a.y,al)+a.h,hy=y-a.h-7;
-  g.save();g.textAlign='center';g.font='600 5.6px "Alegreya Sans",sans-serif';const lab=a.name+(a.cr?' L'+a.cr.lv:'');g.lineWidth=2;g.strokeStyle='rgba(7,5,10,.85)';g.strokeText(lab,x,hy-5);g.fillStyle=CC(a)?'#ffe28a':'#d8e2ff';g.fillText(lab,x,hy-5);
-  if(comOrder!=='follow'){g.fillStyle=comOrder==='hold'?'#8ab0e8':'#ff9a7a';g.font='600 5px "Alegreya Sans",sans-serif';g.strokeText(comOrder==='hold'?'HOLD':'CHARGE',x,hy+8.5);g.fillText(comOrder==='hold'?'HOLD':'CHARGE',x,hy+8.5)}
-  if(a.bk){const age=tk-a.bk.at,life=Math.min(230,100+a.bk.t.length*4);if(age>life)a.bk=null;else{g.globalAlpha=Math.min(1,age/8,(life-age)/18);g.font='600 6.4px "Alegreya Sans",sans-serif';const w=Math.min(150,g.measureText(a.bk.t).width+10),bx=x-w/2,by=hy-24;
+  g.save();g.textAlign='center';g.font='600 5.6px "Alegreya Sans",sans-serif';const lab=a.name+(a.cr?' L'+a.cr.lv:''),up=5+7*allies.filter(q=>q.id<a.id&&q.name&&q.state!=='dead'&&Math.abs(q.x-a.x)<44&&Math.abs(q.y-a.y)<12).length;/* two side by side: one name above the other */g.lineWidth=2;g.strokeStyle='rgba(7,5,10,.85)';g.strokeText(lab,x,hy-up);g.fillStyle=CC(a)?'#ffe28a':'#d8e2ff';g.fillText(lab,x,hy-up);
+  if(comOrder!=='follow'){g.fillStyle=comOrder==='hold'?'#8ab0e8':'#ff9a7a';g.font='600 5px "Alegreya Sans",sans-serif';g.strokeText(comOrder==='hold'?'Hold':'Charge',x,hy+8.5);g.fillText(comOrder==='hold'?'Hold':'Charge',x,hy+8.5)}
+  if(a.bk){const age=tk-a.bk.at,life=Math.min(230,100+a.bk.t.length*4);if(age>life)a.bk=null;else{g.globalAlpha=Math.min(1,age/8,(life-age)/18);g.font='600 6.4px "Alegreya Sans",sans-serif';const w=Math.min(150,g.measureText(a.bk.t).width+10),bx=x-w/2,by=hy-19-up;
     g.fillStyle='rgba(12,10,16,.88)';g.fillRect(bx,by,w,11);g.strokeStyle='rgba(216,176,96,.8)';g.lineWidth=.7;g.strokeRect(bx+.35,by+.35,w-.7,10.3);g.beginPath();g.moveTo(x-2.5,by+11);g.lineTo(x,by+14);g.lineTo(x+2.5,by+11);g.fill();
     g.fillStyle='#f2eadc';g.fillText(a.bk.t,x,by+7.8,w-6)}}
   g.restore()}}
@@ -100,10 +100,12 @@ try{const i=WARES3.findIndex(w=>w.k==='x_merc');if(i>=0)WARES3.splice(i,1)}catch
     g.restore()}}return r}}
 /* the company list in the corner */
 {const _r=render;render=function(al){_r(al);if(!pl||(typeof TOV!=='undefined'&&!TOV.hidden&&onTouch())||titleOn||introOn||(typeof atCamp==='function'&&atCamp())||mode!=='play'||$('hud').style.opacity==='0'||$('hud').hidden||(typeof DUEL!=='undefined'&&DUEL&&DUEL.on))return;
-  const live=allies.filter(a=>a.name&&a.state!=='dead'&&!a.snow&&!a.skel);if(!live.length)return;X.setTransform(1,0,0,1,0,0);X.textAlign='right';let y=(pl.shards?28:18)*K;
+  const live=allies.filter(a=>a.name&&a.state!=='dead'&&!a.snow&&!a.skel),bs=typeof beastRows==='function'?beastRows():[];if(!live.length&&!bs.length)return;X.setTransform(1,0,0,1,0,0);X.textAlign='right';let y=(pl.shards?28:18)*K;
+  const bar=(q,c)=>{const w=44*K,x0=cv.width-10*K-w;X.fillStyle='rgba(7,5,10,.8)';X.fillRect(x0-1,y+2*K-1,w+2,3.4*K+2);X.fillStyle=c;X.fillRect(x0,y+2*K,w*clamp(q,0,1),3.4*K);y+=11*K};
+  for(const b of bs){X.font=`600 ${6.2*K}px Rubik,sans-serif`;X.fillStyle='#ffe0a8';X.fillText(b[0],cv.width-10*K,y);bar(b[1],b[2])}if(!live.length)return;
   X.font=`600 ${6*K}px Rubik,sans-serif`;X.fillStyle='rgba(220,214,200,.78)';X.fillText(`Orders: ${ORDERS[comOrder].n}${kx(kp('Y'))}`,cv.width-10*K,y);y+=9*K;
   for(const a of live){X.font=`600 ${6.2*K}px Rubik,sans-serif`;X.fillStyle=CC(a)?'#ffe28a':'#d8e2ff';X.fillText(`${a.name}, ${a.cr?'level '+a.cr.lv+' '+cTitle(a.cr):CKIND[a.k].n}`,cv.width-10*K,y);
-    const w=44*K,x0=cv.width-10*K-w;X.fillStyle='rgba(7,5,10,.8)';X.fillRect(x0-1,y+2*K-1,w+2,3.4*K+2);X.fillStyle=a.hp<a.max*.3?'#e06060':'#6a90e0';X.fillRect(x0,y+2*K,w*Math.max(0,a.hp)/a.max,3.4*K);y+=11*K}}}
+    bar(a.hp/a.max,a.hp<a.max*.3?'#e06060':'#6a90e0')}}}
 /* ---------- the Barracks (camp tab) ---------- */
 CTABS.splice(2,0,['crew','Barracks']);
 const crewList=()=>save.crew=save.crew||[],crewSel=()=>save.crewSel=(save.crewSel||[]).filter(id=>crewList().some(m=>m.id===id));
