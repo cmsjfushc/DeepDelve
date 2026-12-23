@@ -12,7 +12,7 @@ const WEBM={dmg:.03,crit:.02,armor:1,hp:8,taken:.02,spd:.025,rollCd:.04,spCd:.03
    a hole); unlocks are offered one at a time on special steps. */
 const wpc=x=>Math.round(x*100)+'%',wsc=(v,cap)=>cap*(1-Math.exp(-v/cap)),wn=(v,a,b)=>v+' '+(v===1?a:b);
 const SIG={
- parry:{b:.1,p:v=>`your parry window is ${wpc(v)} longer`,f:(s,v)=>{s.parryX=(s.parryX||1)+wsc(v,1.5)}},
+ parry:{b:.1,p:v=>`your parry window is ${wpc(v)} longer`,f:(s,v)=>{s.parryX=Math.min(2,(s.parryX||1)+wsc(v,1.5))}},
  pierce:{b:1,int:1,p:v=>`arrows pierce ${wn(v,'more foe','more foes')}`,f:(s,v)=>{s.pierce+=Math.round(wsc(v,8))}},
  arrows:{b:2,int:1,p:v=>`special fires ${v} more arrows`,f:(s,v)=>{s.arrows=(s.arrows||0)+Math.round(wsc(v,20))}},
  radius:{b:.15,p:v=>`your blasts are ${wpc(v)} wider`,f:(s,v)=>{s.radius+=wsc(v,1.6)}},
@@ -25,10 +25,10 @@ const SIG={
  mark:{b:.08,p:v=>`your Hunter's Mark adds ${wpc(v)} more damage`,f:(s,v)=>{s.markX=(s.markX||.35)+wsc(v,1.2)}},
  snare:{b:1,int:1,p:v=>`you can lay ${v} more Snare${v>1?'s':''}`,f:(s,v)=>{s.snares=(s.snares||2)+Math.round(wsc(v,5))}},
  barb:{b:.2,p:v=>`Snares hit ${wpc(v)} harder`,f:(s,v)=>{s.barbs=(s.barbs||1)+wsc(v,3)}},
- thrill:{b:.08,p:v=>`killing your mark recharges your special ${wpc(v)} more`,f:(s,v)=>{s.thrill=(s.thrill||.3)+wsc(v,.9)}},
- legion:{b:1,int:1,p:v=>`raise ${v} more skeleton${v>1?'s':''} at a time`,f:(s,v)=>{s.legion=(s.legion||3)+Math.round(wsc(v,8))}},
- bone:{b:.15,p:v=>`skeletons have ${wpc(v)} more health`,f:(s,v)=>{s.boneHp=(s.boneHp||1)+wsc(v,3)}},
- time:{b:2,int:1,p:v=>`skeletons last ${v} seconds longer`,f:(s,v)=>{s.boneT=(s.boneT||14)+Math.round(wsc(v,20))}}};
+ thrill:{b:.08,p:v=>`killing your mark recharges your special ${wpc(v)} more`,f:(s,v)=>{s.thrill=Math.min(.9,(s.thrill||.3)+wsc(v,.9))}},
+ legion:{b:1,int:1,p:v=>`raise ${v} more servant${v>1?'s':''} at a time`,f:(s,v)=>{s.legion=(s.legion||3)+Math.round(wsc(v,8))}},
+ bone:{b:.15,p:v=>`servants have ${wpc(v)} more health`,f:(s,v)=>{s.boneHp=(s.boneHp||1)+wsc(v,3)}},
+ time:{b:2,int:1,p:v=>`servants last ${wn(v,'second','seconds')} longer`,f:(s,v)=>{s.boneT=(s.boneT||14)+Math.round(wsc(v,20))}}};
 const UNL={sw:['Second Wind','Once per floor, a killing blow leaves you at 1 health.',s=>{s.sw=1}],
  cleave:['Cleave','Your combo finisher hits wider and deals 40% more damage.',s=>{s.cleave=1}],
  cyclone:['Cyclone','Whirlwind lasts longer and drags foes in.',s=>{s.cyclone=1}],
@@ -36,7 +36,7 @@ const UNL={sw:['Second Wind','Once per floor, a killing blow leaves you at 1 hea
  burn:['Searing','All your fire sets foes burning.',s=>{s.burn=1}],
  blink:['Blink','Your roll becomes a long teleport.',s=>{s.blink=1}],
  phoenix:['Phoenix','Flame Nova heals you for 12% of your health.',s=>{s.phoenix=1}],
- bleed:['Barbed Knives','Thrown knives make foes bleed.',s=>{s.bleed=1}],
+ bleed:['Barbed Knives','Your stabs and thrown knives make foes bleed.',s=>{s.bleed=1}],
  flurry:['Flurry','Your combo gains a fourth, faster strike.',s=>{s.flurry=1}],
  vanish:['Vanish','Attacking no longer breaks your hiding.',s=>{s.vanish=1}],
  choke:['Choking Smoke','Your smoke cloud hurts the foes inside it.',s=>{s.choke=1}],
@@ -44,7 +44,7 @@ const UNL={sw:['Second Wind','Once per floor, a killing blow leaves you at 1 hea
  skull:['Thick Skull','Being hit no longer stops your overhead smash.',s=>{s.skull=1}],
  feast:['Loud Lunch','Primal Roar heals you for each foe it hits.',s=>{s.feast=1}],
  sanct:['Sanctuary','Consecrated Ground heals twice as much.',s=>{s.sanct=1}],
- dread:['Dread','Your skeletons hit 60% harder.',s=>{s.dread=1.6}]};
+ dread:['Dread','Your servants hit 60% harder.',s=>{s.dread=1.6}]};
 /* a hero: five themes [name, colour, its three stats, bonus for every 4 skills], name words, four keystones of its own */
 const WEBC={
  knight:{t:[['Vanguard','#e06a5a','dmg,crit,spDmg','dmg:.02,crit:.01'],['Bastion','#8aa8d8','armor,hp,taken','armor:1,hp:6'],['Warlord','#d8b060','spCd,goldX,flaskX','spCd:.02,goldX:.03'],['March','#7fd08a','spd,rollCd,life','spd:.015,rollCd:.02'],['Crusade','#e8d8a0','dmg,armor,life','dmg:.015,armor:1'],['Riposte','#ffd8a0','parry,spDmg,spCd','parry:.1,spDmg:.04']],
@@ -62,11 +62,11 @@ const WEBC={
  rogue:{t:[['Edges','#e06a5a','dmg,crit,spDmg','dmg:.02,crit:.01'],['Veil','#b090e8','spd,rollCd,taken','spd:.015,rollCd:.02'],['Fortune','#d8b060','goldX,crit,flaskX','goldX:.03,crit:.01'],['Shadow','#8a8aa8','spCd,rollCd,hp','spCd:.02,hp:6'],['Venom','#8affb0','spDmg,dmg,life','spDmg:.04,life:1'],['Backstab','#c0a0e8','back,cloud,crit','back:.2,cloud:1']],
   u:['bleed','flurry','vanish','choke'],
   a:['Quick','Hidden','Silent','Cunning','Wicked','Slippery'],n:['Dagger','Shadow','Purse','Trick','Cloak','Backstab'],
-  k:[['Knife in the Dark','+14% critical chance and +8% damage, but you take 12% more',s=>{s.crit+=.14;s.dmg+=.08;s.taken*=1.12}],['Ghost Step','Roll recharges 30% faster and +10% speed, but 12 less health',s=>{s.rollCd*=.7;s.spd*=1.1;s.hp-=12}],['Lucky Fence','Foes drop 70% more gold, but 10% less damage',s=>{s.goldX*=1.7;s.dmg-=.1}],['Poisoned Pride','Special hits 35% harder, but 8% less damage',s=>{s.spDmg+=.35;s.dmg-=.08}]]},
+  k:[['Knife in the Dark','+14% critical chance and +8% damage, but you take 12% more',s=>{s.crit+=.14;s.dmg+=.08;s.taken*=1.12}],['Ghost Step','Roll recharges 30% faster and +10% speed, but 12 less health',s=>{s.rollCd*=.7;s.spd*=1.1;s.hp-=12}],['Lucky Fence','Foes drop 70% more gold, but 10% less damage',s=>{s.goldX*=1.7;s.dmg-=.1}],['Poisoned Pride','Strikes from hiding hit 35% harder, but 8% less damage',s=>{s.spDmg+=.35;s.dmg-=.08}]]},
  cave:{t:[['Fury','#e06a5a','dmg,crit,spDmg','dmg:.02,crit:.01'],['Stone','#9aa8bd','armor,hp,taken','armor:1,hp:6'],['Tribe','#d8b060','spCd,goldX,flaskX','spCd:.02,goldX:.03'],['Hunt','#7fd08a','spd,rollCd,life','spd:.015,life:1'],['Feast','#e8a070','flaskX,life,hp','flaskX:.03,hp:6'],['Rage','#ff8a4a','rage,dmg,life','rage:.004,dmg:.02']],
   u:['quake','skull','feast'],
   a:['Savage','Thick-skinned','Hungry','Mighty','Fierce','Ancient'],n:['Club','Hide','Drum','Spear','Bone','Roar'],
-  k:[['Berserker','+40% damage, but you take 20% more damage',s=>{s.dmg+=.4;s.taken*=1.2}],['Mountain Heart','+30 health and +3 armor, but you run 10% slower',s=>{s.hp+=30;s.armor+=3;s.spd*=.9}],['Feast of Kings','Kills heal 5 and flasks heal 25% more, but 12% less damage',s=>{s.life+=5;s.flaskX*=1.25;s.dmg-=.12}],['Roar of Ages','Special hits 45% harder, but recharges 20% slower',s=>{s.spDmg+=.45;s.spCd*=1.2}]]},
+  k:[['Berserker','+40% damage, but you take 20% more damage',s=>{s.dmg+=.4;s.taken*=1.2}],['Mountain Heart','+30 health and +3 armor, but you run 10% slower',s=>{s.hp+=30;s.armor+=3;s.spd*=.9}],['Feast of Kings','Kills heal 5 and flasks heal 25% more, but 12% less damage',s=>{s.life+=5;s.flaskX*=1.25;s.dmg-=.12}],['Roar of Ages','Special hits 45% harder, but the special recharges 20% slower',s=>{s.spDmg+=.45;s.spCd*=1.2}]]},
  paladin:{t:[['Zeal','#e8c060','dmg,crit,spDmg','dmg:.02,crit:.01'],['Devotion','#8ab0e8','armor,hp,taken','armor:1,hp:6'],['Glory','#e8d8a0','spCd,goldX,flaskX','spCd:.02,flaskX:.03'],['Smite','#ffe08a','spDmg,dmg,rollCd','spDmg:.04,rollCd:.02'],['Mercy','#a0e0b0','life,hp,flaskX','life:1,hp:6'],['Faith','#fff0b0','faith,smite,ground','smite:.15,faith:1']],
   u:['sanct'],
   a:['Radiant','Blessed','Righteous','Holy','Devout','Unyielding'],n:['Hammer','Halo','Vow','Aegis','Psalm','Smite'],
@@ -83,30 +83,47 @@ const WEBC={
 const WEBK=[['Glass Soul','+35% damage, but you take 15% more damage',s=>{s.dmg+=.35;s.taken*=1.15}],
   ['Iron Pact','You take 18% less damage, but run 8% slower',s=>{s.taken*=.82;s.spd*=.92}],
   ['Hasty Hand','Special and roll recharge 20% faster, but 10% less damage',s=>{s.spCd*=.8;s.rollCd*=.8;s.dmg-=.1}],
-  ['Stormcaller','Special hits 40% harder, but recharges 15% slower',s=>{s.spDmg+=.4;s.spCd*=1.15}]];
+  ['Stormcaller','Special hits 40% harder, but the special recharges 15% slower',s=>{s.spDmg+=.4;s.spCd*=1.15}]];
 const webKeys=cls=>WEBK.concat((WEBC[cls]||WEBC.knight).k);
 const webRng=seed=>{let a=seed>>>0;const f=()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};for(let i=0;i<4;i++)f();return f};
 const webSeed=(cls,step,o)=>{let h=2166136261;for(const ch of cls+':'+step+':'+o){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}h^=h>>>16;h=Math.imul(h,2246822507);h^=h>>>13;h=Math.imul(h,3266489909);h^=h>>>16;return h>>>0};
 const wsp=cls=>((CLS[cls]&&CLS[cls].special)||'special');
-const webDesc=(spec,cls)=>{const t=t3parse(spec).map(([k,v])=>SIG[k]?SIG[k].p(v):T3SPEC[k].p(v)).join(', ').replace(/\bspecial\b/g,wsp(cls));return t.charAt(0).toUpperCase()+t.slice(1)+'.'};
+const webDesc=(spec,cls,raw)=>{const t=t3parse(spec).map(([k,v])=>SIG[k]?SIG[k].p(v):k==='spDmg'&&fam({cls})==='rogue'?`strikes from hiding hit ${Math.round(v*100)}% harder`:T3SPEC[k].p(v)).join(', ').replace(/\bspecial\b/g,wsp(cls));return raw?t:t.charAt(0).toUpperCase()+t.slice(1)+'.'};
 /* apply skill specs: normal stats at once, signature stats added up first so their fading returns work on the total */
-const WEBAP=(sp,s,r,acc)=>{for(const[k,v]of t3parse(sp)){if(SIG[k])acc[k]=(acc[k]||0)+v*r;else T3SPEC[k].f(s,v,r)}};
+const WEBAP=(sp,s,r,acc)=>{for(const[k,v]of t3parse(sp)){if(SIG[k]||k==='goldX'||k==='flaskX')acc[k]=(acc[k]||0)+v*r;else T3SPEC[k].f(s,v,r)}};
+/* the totals: signature skills fade, gold and flask skills add up (they used to multiply each other: 55 times the gold after 200 skills) */
+const WEBEND=(s,acc)=>{for(const k in acc)if(SIG[k])SIG[k].f(s,acc[k]);else s[k]=(s[k]||1)*(1+acc[k])};
+/* what the web alone has done so far (G.s the stats, G.acc the sums), kept so a skill can tell when it would do nothing */
+const webG=cls=>{const c=CLS[cls]||CLS.knight;return{s:{dmg:1,armor:c.armor,hp:c.hp,crit:.1,spd:c.spd,rollCd:c.rollCd,spCd:c.spCd,spDmg:1,life:0,taken:1,goldX:1,flaskX:1},acc:{}}};
+const FLASKFULL=1/.45;// a flask heals 45% of your health, so this much more is all of it
+const WFULL={crit:s=>s.crit>=1,spCd:(s,c)=>s.spCd<=c.spCd*.32,rollCd:(s,c)=>s.rollCd<=c.rollCd*.36,taken:s=>s.taken<=.4,spd:(s,c)=>s.spd>=c.spd*1.6,flaskX:(s,c,a)=>s.flaskX*(1+(a.flaskX||0))>=FLASKFULL};
+const sigSum=(k,v)=>{const o={pierce:0,arrows:0,radius:1};SIG[k].f(o,v);return Object.values(o).reduce((a,b)=>a+b,0)},sigGain=(k,a,v)=>+Math.abs(sigSum(k,a+v)-sigSum(k,a)).toFixed(4);
+/* what v more of stat k would really give now: [nominal, real], or null if the stat is as good as full */
+function webReal(k,v,G,c){if(!G)return[v,v];if(!SIG[k])return WFULL[k]&&WFULL[k](G.s,c,G.acc)?null:[v,v];
+  const a=G.acc[k]||0;if(!SIG[k].int){const g=sigGain(k,a,v);return g<v*.2?null:[v,g]}
+  for(let i=0;i<3;i++){const g=sigGain(k,a,v+i);if(g>=1)return[v+i,g]}return null}
 /* the skill offered as choice o (0-2) at a step; "owned" holds the keystones (numbers) and unlocks ('u:key') already taken */
-function webNode(cls,step,o,owned){
+function webNode(cls,step,o,owned,G){
   const H=WEBC[cls]||WEBC.knight,R=webRng(webSeed(cls,step,o)),pick=a=>a[Math.floor(R()*a.length)];let kind=step%10===0?'key':step%5===0?'notable':'minor';
   const n6=H.t.length,ord=[...Array(n6).keys()],R0=webRng(webSeed(cls,step,'t'));for(let i=n6-1;i>0;i--){const j=Math.floor(R0()*(i+1));[ord[i],ord[j]]=[ord[j],ord[i]]}
   const T=H.t[ord[o]];
   if(kind==='key'){const K=webKeys(cls),free=K.map((k,i)=>i).filter(i=>!owned.has(i));
-    if(free.length){for(let q=free.length-1;q>0;q--){const j=Math.floor(R0()*(q+1));[free[q],free[j]]=[free[j],free[q]]}const i=free[o%free.length];return{kind,theme:'Keystone',key:i,n:K[i][0],d:K[i][1],col:'#f0d090'}}kind='notable'}
+    if(free.length){for(let q=free.length-1;q>0;q--){const j=Math.floor(R0()*(q+1));[free[q],free[j]]=[free[j],free[q]]}const i=free[o%free.length];return{kind,theme:'Keystone',key:i,n:K[i][0],d:K[i][1].replace('Special hits',fam({cls})==='rogue'?'Strikes from hiding hit':'Special hits').replace(/\b(the )?special\b/gi,wsp(cls)),col:'#f0d090'}}kind='notable'}
   if(kind==='notable'&&step%10===5&&o===1){const u=(H.u||[]).find(x=>!owned.has('u:'+x));if(u)return{kind:'unlock',theme:'Signature',u,n:UNL[u][0],d:UNL[u][1],col:'#ffe8a0'}}
   const st=T[2].split(','),nm=kind==='minor'?2:3,mul=(kind==='minor'?1:1.7)*(1+Math.min(step,200)*.012),pool=st.slice(),mods=[];
   while(mods.length<nm&&pool.length)mods.push(pool.splice(Math.floor(R()*pool.length),1)[0]);
   const v=k=>{const b=SIG[k]?SIG[k].b:WEBM[k],x=b*mul;return SIG[k]?(SIG[k].int?Math.max(1,Math.round(x)):+x.toFixed(4)):k==='armor'||k==='life'?Math.max(1,Math.round(x)):k==='hp'?Math.round(x):+x.toFixed(3)};
-  const spec=mods.map(k=>k+':'+v(k)).join(',');
-  return{kind,theme:T[0],spec,n:(kind==='notable'?'Greater ':'')+pick(H.a)+' '+H.n[ord[o]],d:webDesc(spec,cls),col:T[1]}}
-function webState(cls,R){let step=1,owned=new Set();const th={},picks=[];
-  while(R['wb'+step]){const o=R['wb'+step]-1,n=webNode(cls,step,o,owned);if(n.kind==='key'&&n.key!=null)owned.add(n.key);if(n.kind==='unlock')owned.add('u:'+n.u);th[n.theme]=(th[n.theme]||0)+1;picks.push(n);step++;if(step>5000)break}
-  return{step,owned,th,picks}}
+  /* a stat that is full makes way for the theme's other one, then for health, damage or armor: no skill does nothing */
+  const use=[],c=CLS[cls]||CLS.knight;for(const k of[...mods,...pool,'hp','dmg','armor']){if(use.length>=nm)break;if(use.some(u=>u[0]===k))continue;const r=webReal(k,v(k),G,c);if(r)use.push([k,...r])}
+  const spec=use.map(u=>u[0]+':'+u[1]).join(',');
+  return{kind,theme:T[0],spec,n:(kind==='notable'?'Greater ':'')+pick(H.a)+' '+H.n[ord[o]],d:webDesc(use.map(u=>u[0]+':'+u[2]).join(','),cls),col:T[1]}}
+const WEBMEMO=new WeakMap();
+function webState(cls,R){let key=cls;for(let i=1;R['wb'+i]&&i<=5000;i++)key+=R['wb'+i];const m=WEBMEMO.get(R);if(m&&m.key===key)return m;
+  let step=1,owned=new Set();const th={},picks=[],G=webG(cls),H=WEBC[cls]||WEBC.knight,K=webKeys(cls);
+  while(R['wb'+step]){const o=R['wb'+step]-1,n=webNode(cls,step,o,owned,G);
+    if(n.kind==='key'){owned.add(n.key);K[n.key][2](G.s)}else if(n.kind==='unlock')owned.add('u:'+n.u);else WEBAP(n.spec,G.s,1,G.acc);
+    th[n.theme]=(th[n.theme]||0)+1;if(th[n.theme]%4===0){const T=H.t.find(t=>t[0]===n.theme);if(T)WEBAP(T[3],G.s,1,G.acc)}picks.push(n);step++;if(step>5000)break}
+  const W={key,step,owned,th,picks,G};WEBMEMO.set(R,W);return W}
 /* the old skill tree is gone: refund every point spent in it, once */
 function webMig(R,h){if(!R||R.wbm)return;let n=0;for(const k of Object.keys(R)){if(/^wb\d+$/.test(k))continue;n+=Math.max(0,+R[k]||0);delete R[k]}R.wbm=1;h.pts=(h.pts||0)+n;
   if(typeof pl!=='undefined'&&pl&&pl.ranks===R&&h!==pl)pl.pts=(pl.pts||0)+n}
@@ -117,7 +134,7 @@ if(typeof goCamp==='function'){const _g=goCamp;goCamp=function(){webMigAll();ret
   if(!R.wb1)return s;const W=webState(p.cls,R),H=WEBC[p.cls]||WEBC.knight,K=webKeys(p.cls);
   const acc={};for(const n of W.picks){if(n.kind==='key')K[n.key][2](s);else if(n.kind==='unlock')UNL[n.u][2](s);else WEBAP(n.spec,s,1,acc)}
   for(const T of H.t){const k=Math.floor((W.th[T[0]]||0)/4);if(k)WEBAP(T[3],s,k,acc)}
-  for(const k in acc)SIG[k].f(s,acc[k]);
+  WEBEND(s,acc);
   const c=CLS[p.cls];if(c){s.taken=Math.max(.4,s.taken==null?1:s.taken);s.spCd=Math.max(c.spCd*.3,s.spCd);s.rollCd=Math.max(c.rollCd*.35,s.rollCd);s.spd=Math.min(s.spd,c.spd*1.6)}s.hp=Math.max(20,s.hp);return s}}
 {const _bt=buildTree;buildTree=function(){_bt();const box=$('tree').querySelector('.tbox');if(!box||!tt||!TREE[tt.cls])return;
   webMig(tt.ranks,tt);const R=tt.ranks,W=webState(tt.cls,R),E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -129,7 +146,7 @@ if(typeof goCamp==='function'){const _g=goCamp;goCamp=function(){webMigAll();ret
   last.forEach(n=>{const c=E('span','webp',n.n);c.style.color=n.col;c.title=n.d;done.append(c)});sec.append(done);
   sec.append(E('h4',null,`Step ${W.step}${W.step%10===0?' (keystone)':W.step%10===5?' (signature skill offered)':W.step%5===0?' (notable)':''}: choose one`));
   const row=E('div','webrow');
-  for(let o=0;o<3;o++){const n=webNode(tt.cls,W.step,o,W.owned),b=E('button','node'+(tt.pts>0?' av':' lock')),ic=E('span','ic',n.kind==='key'?'K':n.kind==='unlock'?'S':n.kind==='notable'?'N':'+');ic.style.borderColor=n.col;ic.style.color=n.col;
+  for(let o=0;o<3;o++){const n=webNode(tt.cls,W.step,o,W.owned,W.G),b=E('button','node'+(tt.pts>0?' av':' lock')),ic=E('span','ic',n.kind==='key'?'K':n.kind==='unlock'?'S':n.kind==='notable'?'N':'+');ic.style.borderColor=n.col;ic.style.color=n.col;
     const nb=E('b',null,n.n),ds=E('small',null,n.d),pp=E('span','pp',n.theme+(n.kind==='minor'?'':' '+n.kind));pp.style.color=n.col;b.append(ic,nb,ds,pp);
     b.onclick=()=>{if(tt.pts<1)return;R['wb'+W.step]=o+1;tt.pts--;if(tt===pl){restat();syncPl();toast(n.n,'Web grows')}else saveGame();const sy=($('tree').querySelector('.tbox')||{}).scrollTop||0;buildTree();const nb2=$('tree').querySelector('.tbox');if(nb2)nb2.scrollTop=sy};
     row.append(b)}
