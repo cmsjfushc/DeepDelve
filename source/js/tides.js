@@ -23,7 +23,7 @@ Object.assign(floorCause,{drown:'Drowned in the crypt'});
   else if(p)p.swim=0;
   return _up.apply(this,arguments)}}
 const submerged=p=>WATER&&p&&p.state!=='dead'&&!(ARN&&p.x>ARN.l-20)&&p.y>waterY();
-{const _t=tick;tick=function(){const r=_t();
+function breathe(){
   if(WATER&&pl&&mode==='play'&&!paused&&!titleOn&&pl.state!=='dead'){
     if(pl.breath===undefined)pl.breath=BREATH;
     if(submerged(pl)){
@@ -33,8 +33,8 @@ const submerged=p=>WATER&&p&&p.state!=='dead'&&!(ARN&&p.x>ARN.l-20)&&p.y>waterY(
       if(pl.breath<=0&&tk%10===0){sfx('splash',pl.x);{const pi=pl.inv;pl.inv=0;hurtPlayer(Math.max(1,Math.round(pl.max*.06)),pl.x,true);if(pl.state!=='dead')pl.inv=pi}if(pl.state==='dead')pl.cause=floorCause.drown;
         burst(pl.x+pl.w/2,pl.y+2,'#d8f6ff',6,{sp:1.2,up:1.2,life:20})}}
     else pl.breath=Math.min(BREATH,pl.breath+4)}
-  else if(pl&&!WATER)pl.breath=undefined;
-  return r}}
+  else if(pl&&!WATER)pl.breath=undefined}
+{const _t=tick;tick=function(){const r=_t();eachP(breathe);return r}}
 /* the breath bubbles, only while it is not full */
 {const _f=drawFxq;drawFxq=function(g){const r=_f(g);
   if(WATER&&pl&&mode==='play'&&pl.state!=='dead'&&pl.breath!==undefined&&pl.breath<BREATH){const n=5,on=Math.ceil(pl.breath/BREATH*n),low=pl.breath<=60,x0=pl.x+pl.w/2-(n-1)*3.5,y=pl.y-9;

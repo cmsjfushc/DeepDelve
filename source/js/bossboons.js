@@ -150,9 +150,9 @@ function keepBoons(){if(!pl||!save||daily||(typeof duelOn==='function'&&duelOn()
    drop any carried boon (or the new one). Works for every source (chest, boss, vault, shop, events) because it
    watches the list. Co-op: the oldest boon is dropped for you. Kept boons come back at most BOONSTART per run. */
 const BOONCAP=15,BOONSTART=10;let SWAP=false;
-function dropBoon(id){const i=pl.cards.indexOf(id);if(i<0)return false;pl.cards.splice(i,1);
+function dropBoon(id,run){const i=pl.cards.indexOf(id);if(i<0)return false;pl.cards.splice(i,1);
   if(id==='flask'&&pl.potMax>1){pl.potMax--;pl.pot=Math.min(pl.pot,pl.potMax)}
-  const k=save.keep&&save.keep[pl.cls];if(k){const j=k.indexOf(id);if(j>=0){k.splice(j,1);saveGame()}}
+  const k=!run&&save.keep&&save.keep[pl.cls];/* `run`: it only leaves this run, not the hero's kept boons */if(k){const j=k.indexOf(id);if(j>=0){k.splice(j,1);saveGame()}}
   restat();return true}
 function swapScreen(){SWAP=true;const el=$('pick'),box=cEl('div','pbox cpick bswap'),n=pl.cards.length-BOONCAP;
   box.append(cEl('h2','','Too many boons'),cEl('p','psub','You can carry '+BOONCAP+'. Choose '+(n>1?n+' to drop':'one to drop')+', or skip the newest.'));
@@ -164,8 +164,8 @@ function swapScreen(){SWAP=true;const el=$('pick'),box=cEl('div','pbox cpick bsw
   box.append(row,sk);el.replaceChildren(box);el.hidden=false;sfx('pickup');if(inputMode==='pad')row.querySelector('button')?.focus()}
 {const _t=tick;tick=function(){
   if(SWAP){if(!pl||!pl.cards||pl.cards.length<=BOONCAP||mode!=='play'){SWAP=false;$('pick').hidden=true}else{if(typeof pollPad==='function')pollPad();pressed.clear();return}}
-  try{if(pl&&pl.cards&&pl.cards.length>BOONCAP&&mode==='play'&&!picking&&!(typeof shopOpen!=='undefined'&&shopOpen)&&!CHESTPICK&&$('pick').hidden){
-    if(MP.kind||(typeof NET!=='undefined'&&NET.role)){while(pl.cards.length>BOONCAP){const c=CARD[pl.cards[0]];dropBoon(pl.cards[0]);toast('Boon cap',(c?c.n:'A boon')+' made room for a new one')}}
+  try{if(pl&&pl.cards&&(PLAYERS.length||pl.cards.length>BOONCAP)&&mode==='play'&&!picking&&!(typeof shopOpen!=='undefined'&&shopOpen)&&!CHESTPICK&&$('pick').hidden){
+    if(MP.kind||(typeof NET!=='undefined'&&NET.role)){if(!isClient())eachP(p=>{while(p&&p.cards.length>BOONCAP){const c=CARD[p.cards[0]];dropBoon(p.cards[0],1);toast('Boon cap',(c?c.n:'A boon')+' made room for a new one')}})}
     else{swapScreen();pressed.clear();return}}}catch(e){SWAP=false}
   return _t()}}
 {const _pm=padMenu;padMenu=function(){if(SWAP)return $('pick');return _pm()}}

@@ -3,10 +3,10 @@
    A client never simulates the world: it draws snapshots ~100 ms behind (interpolated), and runs only its own
    hero locally so movement and attacks answer at once (prediction). When a snapshot says where the host put
    that hero, the client resets to it and replays the inputs the host hasn't seen yet (reconciliation). */
-const ONL={seq:0,hist:[],C:null,H:null,buf:[],objs:new Map(),applied:null,ack:0,replay:false,snapN:0,tlSent:null,lvlDepth:0,ended:false,sfxQ:[],cox:0,coy:0,fxq:0};
-const SYNC_ARR=['enemies','proj','coins','pickups','chests','hazards','allies','texts','EVS','plats','kproj','hproj','wproj','bolts','mbp','mbz','globs','bwarn','booms','fx2','cinders','wispOrbs','rings','DEB'];
+const ONL={seq:0,hist:[],C:null,H:null,buf:[],objs:new Map(),applied:null,ack:0,replay:false,snapN:0,tlSent:null,lvlDepth:0,ended:false,sim:0,sfxQ:[],cox:0,coy:0,fxq:0};
+const SYNC_ARR=['enemies','proj','coins','pickups','chests','hazards','allies','texts','EVS','plats','kproj','hproj','wproj','bolts','mbp','mbz','globs','bwarn','booms','fx2','cinders','wispOrbs','rings','DEB','SHRINES','H3.smites','H3.zones','H3.snares'];
 const SYNC_ONE=['door','ARN','MER','RACK','MINI','vq','bi','HOL','WATER'];
-const SYNC_VAL=['mode','depth','fade','fadeTo','lb','flashW','slowT','windT','windDir'];
+const SYNC_VAL=['mode','depth','fade','fadeTo','lb','flashW','slowT','windT','windDir','comOrder'];
 const _gg={},_gs={};
 function gv(n){try{return(_gg[n]||(_gg[n]=new Function('return typeof '+n+'!=="undefined"?'+n+':undefined')))()}catch(e){return undefined}}
 function gsv(n,v){try{(_gs[n]||(_gs[n]=new Function('v',n+'=v')))(v)}catch(e){}}
@@ -17,25 +17,48 @@ const isMine=p=>!PLAYERS.length||p===PLAYERS[0]&&MP.kind!=='client'||(isClient()
 {const _s=syncPl;syncPl=function(){if(!isMine(pl))return;return _s()}}
 
 /* ---------- hero records: a client's hero is built from that client's save ---------- */
-function heroRec(cls){const c=save.cls[cls]||{};return{lvl:c.lvl||1,xp:c.xp||0,pts:c.pts||0,ranks:c.ranks||{},wep:c.wep||0,armor:save.armor||0,belt:save.belt||0}}
+function heroRec(cls){const c=save.cls[cls]||{};return{lvl:c.lvl||1,xp:c.xp||0,pts:c.pts||0,ranks:c.ranks||{},wep:c.wep||0,armor:save.armor||0,belt:save.belt||0,forge:save.forge||{},meta:save.meta||{},keep:((save.keep||{})[cls]||[]).slice(-40),bk:cls==='tamer'&&typeof tsave==='function'?tsave().beast:undefined}}
 {const _mi=myHeroInfo;myHeroInfo=function(cls){const o=_mi(cls);o.rec=heroRec(cls);return o}}
 {const _up=MPH.up;MPH.up=(L,m)=>{_up(L,m);if(NET.role==='host'&&LOBBY&&m.rec){const p=LOBBY.players.find(q=>q.lid===L.id);if(p)p.rec=m.rec}}}
 {const _hi=MPH.hi;MPH.hi=(L,m)=>{_hi(L,m);if(LOBBY){const p=LOBBY.players.find(q=>q.lid===L.id);if(p)p.rec=m.rec||null}}}
 function mkRemoteHero(rp){
   const p=newPlayer(rp.cls),r=rp.rec;
-  if(r){Object.assign(p,{lvl:r.lvl,xp:r.xp,pts:r.pts,ranks:r.ranks||{},wep:clamp(r.wep|0,0,5)});const ar=ARM[clamp(r.armor|0,0,ARM.length-1)];p.bArmor=ar.a;p.bHp=ar.hp;p.potMax=3+(r.belt|0);p.pot=2+(r.belt|0);p.st=stats(p);p.max=p.hp=p.st.hp}
+  if(r){Object.assign(p,{lvl:r.lvl,xp:r.xp,pts:r.pts,ranks:r.ranks||{},wep:clamp(r.wep|0,0,WDMG.length-1)});const ar=ARM[clamp(r.armor|0,0,ARM.length-1)];p.bArmor=ar.a;p.bHp=ar.hp;p.potMax=3+(r.belt|0);p.pot=2+(r.belt|0);if(r.bk)p.bk=r.bk;
+    if(!duelOn())gearUp(p,r);else{p.st=stats(p);p.max=p.hp=p.st.hp}}
   p.pid=rp.pid;p.col=MPF.colors[rp.pid];p.name=rp.name;p.lid=rp.lid;p.inp=newInp('net');p.inp.q=[];p.inp.last=0;
   if(rp.cos){p._cape=rp.cos.cape;p._glow=rp.cos.glow}
   return p}
 
+/* what a guest bought and found at home counts in the host's world too: Forge and camp upgrades (p.own, read through ownSave()
+   in place of this computer's save) and the boons they keep. Their own game adds the same ones in startRun. */
+function gearUp(p,r){const o=pl;p.own={forge:r.forge||{},meta:r.meta||{}};pl=p;try{
+  const m=metaHas;for(const k of['fl3','fl5'])if(m(k)){p.potMax++;p.pot++}if(m('ct1'))p.gold+=40;if(m('ct5'))p.gold+=60;
+  for(const id of(Array.isArray(r.keep)?r.keep:[]).filter(id=>CARD[id]&&!p.cards.includes(id)).slice(-BOONSTART)){p.cards.push(id);CARD[id].once?.(p)}
+  if(m('ct2')&&depth===1){const L=CARDS.filter(c=>c.r==='c'&&c.t!=='pact'&&!p.cards.includes(c.id)&&(!c.c||c.c===p.cls));if(L.length){const c=pick(L);p.cards.push(c.id);c.once?.(p)}}
+  if(m('ct3')&&depth===1){const id=randRelic(false);if(id)giveRelic(id,p.x+5,p.y-10)}
+  p.st=stats(p);p.max=p.hp=p.st.hp}finally{pl=o}}
+/* a guest's boons, relics, weapons and stats live with the host. They go out when they change, so the guest's own screen moves,
+   hits and shows exactly what the host does (different run speeds used to drag the guest's hero back and forth) */
+const BUILDK=['cards','rel','relics','wpns','curses','rx'];
+function sendBuilds(){for(const p of PLAYERS){if(p.gone||!p.inp||p.inp.src!=='net')continue;const L=NET.peers.get(p.lid);if(!L)continue;p.lag=performance.now()-L.last>2000?1:0;// everyone's team panel says when a friend's link is stuck
+  const m={t:'bld',st:p.st,pts:p.pts};for(const k of BUILDK)if(p[k]!==undefined)m[k]=p[k];const s=JSON.stringify(m);if(s!==L.bld){L.bld=s;netSend(L,m)}}}
+MPH.bld=(L,m)=>{if(!isClient()||!pl||duelOn())return;for(const k of BUILDK)if(m[k]!==undefined)pl[k]=m[k];relKey='';ONL.st=pl.st=m.st;ONL.ptsT=0;pl.pts=m.pts;hudKey=''};
+{const _rs=restat;restat=function(){if(isClient()&&ONL.st&&pl&&pl.pid===myPid()&&!duelOn()){pl.st=ONL.st;pl.max=pl.st.hp;hudKey='';return}return _rs()}}
+/* skill points spent (and the beast chosen) on the guest's screen reach the host */
+function sendSkills(){const bk=pl.cls==='tamer'?tsave().beast:0,s=JSON.stringify([pl.ranks,bk]);if(ONL.sk===undefined){ONL.sk=s;return}if(s===ONL.sk)return;ONL.sk=s;ONL.ptsT=tk+90;ONL.pts=pl.pts;netSend(netHostLink(),{t:'sk',r:pl.ranks,bk})}
+MPH.sk=(L,m)=>{if(!isHost()||duelOn())return;const p=PLAYERS.find(q=>q.lid===L.id&&!q.gone);if(!p||!m.r||typeof m.r!=='object')return;
+  const R={};let old=0,now=0;for(const k in p.ranks)if(/^wb\d+$/.test(k))old++;for(const k in m.r){const v=m.r[k];if(typeof v==='number'&&/^\w{1,24}$/.test(k)){R[k]=v;if(/^wb\d+$/.test(k))now++}}
+  if(typeof m.bk==='string')p.bk=m.bk;if(now-old>p.pts){L.bld='';return}
+  p.pts-=Math.max(0,now-old);p.ranks=R;const o=pl;pl=p;try{restat()}finally{pl=o}L.bld=''};
+
 /* ---------- host: start ---------- */
 function mpStart(){
   if(!LOBBY||!LOBBY.host||LOBBY.inRun)return;const S=LOBBY.set;
-  LOBBY.inRun=true;ONL.ended=false;RUNSEED=Math.floor(Math.random()*1e9);
+  LOBBY.inRun=true;ONL.ended=false;RUNSEED=Math.floor(Math.random()*1e9);ONL.run=Math.floor(Math.random()*1e9);
   if(!save.lock&&S.diff!=null){save.diff=S.diff;DIF=DIFFS[S.diff];saveGame()}
   MP.kind='host';MP.focus=0;MP.roster=LOBBY.players.map(p=>({...p}));ONL.H=mkSnapHost();ONL.tlSent=null;
-  for(const L of NET.peers.values()){L.ackSnap=null;L.lastInp=0;L.lastKey=0}
-  netBroadcast({t:'go',seed:RUNSEED,set:S,kind:LOBBY.kind,ro:LOBBY.players.map(p=>({pid:p.pid,name:p.name,cls:p.cls,cos:p.cos}))});
+  for(const L of NET.peers.values()){L.ackSnap=null;L.lastInp=0;L.lastKey=0;L.bld=''}
+  netBroadcast({t:'go',seed:RUNSEED,id:ONL.run,set:S,kind:LOBBY.kind,ro:LOBBY.players.map(p=>({pid:p.pid,name:p.name,cls:p.cls,cos:p.cos}))});
   lobbySync();closeLobbyEl();titleOn=false;$('title').hidden=true;
   if(LOBBY.kind==='duel'&&typeof duelStart==='function'){duelStart();return}
   startRun(save.lock?save.lock.cls:LOBBY.players.find(p=>p.pid===0).cls,S.floor||1)}
@@ -75,12 +98,16 @@ MPH.i=(L,m)=>{if(!isHost())return;const p=PLAYERS.find(q=>q.lid===L.id);if(m.k!=
 function hostAfterTick(){
   if(!isHost()||!NET.peers.size||mode==='title')return;
   if(tl&&ONL.tlSent&&ONL.tlSent.length===tl.length){const d=[];for(let i=0;i<tl.length;i++)if(tl[i]!==ONL.tlSent[i]){d.push(i,tl[i]);ONL.tlSent[i]=tl[i]}if(d.length)netBroadcast({t:'tc',d})}
+  if(ONL.snapN%6===0&&!duelOn())sendBuilds();
   if(++ONL.snapN%Math.round(60/(duelOn()?MPF.duelSnapHz:relayOn()?12:MPF.snapHz)))return;
   const st=worldState();snapPush(ONL.H,st);const fx=ONL.sfxQ;ONL.sfxQ=[];
-  for(const L of NET.peers.values()){if(L.pid==null)continue;netSend(L,snapFor(ONL.H,L,st,fx.length?{fx}:null),true)}}
-function worldState(){const S={};
+  for(const L of NET.peers.values()){if(L.pid==null)continue;netSend(L,snapFor(ONL.H,L,st,fx.length?{fx,n:tk,c:ONL.sim}:{n:tk,c:ONL.sim}),true)}}
+function worldState(){const S={},last=ONL.H&&ONL.H.ring.get(ONL.H.seq),far=PLAYERS.filter(p=>!p.gone&&p.inp&&p.inp.src==='net');let i=0;
   for(const p of PLAYERS)if(!p.gone)S['P|'+p.pid]=flat(p);
-  for(const n of SYNC_ARR){const a=gv(n);if(!Array.isArray(a))continue;for(const o of a)if(o&&typeof o==='object')S[n+'|'+nidOf(o)]=flat(o)}
+  for(const n of SYNC_ARR){const a=gv(n);if(!Array.isArray(a))continue;for(const o of a)if(o&&typeof o==='object'){const id=n+'|'+nidOf(o);
+    // a foe more than a screen away from every guest is sent twice a second, not twenty times
+    if(n==='enemies'&&o!==boss&&last&&last[id]&&(++i+ONL.H.seq)%10&&!duelOn()&&!far.some(p=>Math.abs(p.x-o.x)<VW)){S[id]=last[id];continue}
+    S[id]=duelOn()?flat(o):flatObj(n,o,ONL.sim)}}
   for(const n of SYNC_ONE){const o=gv(n);if(o&&typeof o==='object'&&!Array.isArray(o))S['1|'+n]=flat(o)}
   const G={};for(const n of SYNC_VAL){const v=gv(n);G[n]=typeof v==='number'?Math.round(v*1000)/1000:v}G.boss=boss?'enemies|'+nidOf(boss):null;S['G|']=G;
   return S}
@@ -93,32 +120,40 @@ function worldState(){const S={};
 
 /* ---------- client ---------- */
 MPH.go=(L,m)=>{if(NET.role!=='client'||!LOBBY)return;
-  LOBBY.inRun=true;ONL.ended=false;RUNSEED=m.seed;MP.kind='client';MP.focus=LOBBY.me;MP.roster=m.ro;ONL.C=mkSnapClient();ONL.buf=[];ONL.objs.clear();ONL.applied=null;ONL.hist=[];ONL.seq=0;ONL.ack=0;ONL.lvlDepth=0;
+  LOBBY.inRun=true;ONL.ended=false;RUNSEED=m.seed;ONL.run=m.id;NETSTAT.lastSnap=performance.now();MP.kind='client';MP.focus=LOBBY.me;MP.roster=m.ro;ONL.C=mkSnapClient();ONL.buf=[];ONL.objs.clear();ONL.applied=null;ONL.hist=[];ONL.seq=0;ONL.ack=0;ONL.lvlDepth=0;ONL.st=null;ONL.sk=undefined;ONL.ptsT=0;
   DIF=DIFFS[m.set.diff??1];closeLobbyEl();titleOn=false;$('title').hidden=true;
   if(m.kind==='duel'&&typeof duelClientStart==='function'){duelClientStart(m);return}
-  startRun(myCls(),m.set.floor||1)};
+  startRun(myCls(),m.set.floor||1);
+  {const h=m.set.heat|0,D=DIFFS[m.set.diff??1];RUNHEAT=[];DIF=h?{...D,n:D.n+' · Heat '+h,gold:D.gold*(1+.2*h)}:D}};// the host's difficulty decides this run's gold and score, not the guest's own setting
 function clientClear(){for(const n of SYNC_ARR)if(Array.isArray(gv(n)))gsv(n,[]);for(const n of SYNC_ONE)if(n!=='EVS')gsv(n,null);boss=null;ONL.objs.clear();ONL.buf=[];ONL.applied=null}
 MPH.lvl=(L,m)=>{if(!isClient())return;
   RUNSEED=m.rs;if(depth!==m.d||!tl||LW!==m.LW){depth=m.d;try{genLevel()}catch(e){console.error(e)}}
   LW=m.LW;tl=Uint8Array.from(m.tl);gnd=Int16Array.from(m.gnd);ceil=Int16Array.from(m.ceil);seedL=m.sl;chunks=new Map();
   if(m.tr&&torches&&torches.length!==m.tr.length)torches=m.tr.map(([x,y])=>({x,y,ph:Math.random()*6.28}));
-  ONL.lvlDepth=m.d;clientClear();ONL.hist=[]};
-MPH.tc=(L,m)=>{if(!isClient()||!tl)return;for(let i=0;i<m.d.length;i+=2){tl[m.d[i]]=m.d[i+1];chunks.delete(Math.floor((m.d[i]%LW)/CH))}};
+  ONL.lvlDepth=m.d;clientClear();ONL.hist=[];secSeen()};
+// a cracked wall broken on the host opens here too (its room is drawn as solid stone until then)
+function secSeen(){for(const S of SEC)if(!S.open&&tl[(S.g-1)*LW+S.wx]===0){S.open=true;for(const k of[...chunks.keys()])if(Math.abs(k*CH-S.a)<CH*2)chunks.delete(k)}}
+MPH.tc=(L,m)=>{if(!isClient()||!tl)return;for(let i=0;i<m.d.length;i+=2){tl[m.d[i]]=m.d[i+1];chunks.delete(Math.floor((m.d[i]%LW)/CH))}secSeen()};
 MPH.s=(L,m)=>{if(!isClient()||!ONL.C)return;const st=snapRecv(ONL.C,m);if(!st)return;
   if(typeof NETSTAT!=='undefined'){NETSTAT.snapIn++;NETSTAT.lastSnap=performance.now()}
+  if(m.n!=null&&Math.abs(m.n-tk)>45)tk=m.n;// one clock for both: cooldowns, marks and speech bubbles are kept in ticks
   if(m.q>ONL.ack)ONL.ack=m.q;const G=st['G|']||{};
   if(G.depth!==ONL.lvlDepth)return;// a snapshot from the floor before (or after) the level we have
-  ONL.buf.push({q:m.q,at:performance.now(),st});ONL.buf.sort((a,b)=>a.q-b.q);while(ONL.buf.length>10)ONL.buf.shift();
+  ONL.buf.push({q:m.q,at:performance.now(),st,n:m.c||0,tk:m.n||0});ONL.buf.sort((a,b)=>a.q-b.q);while(ONL.buf.length>10)ONL.buf.shift();
   if(m.fx&&m.q===ONL.C.newest)for(const[n,x]of m.fx)if(n!=='step'||x==null||Math.abs(x-pl.x)<200)sfx(n,x);
   if(m.q===ONL.C.newest)reconcile(st['P|'+myPid()],m.ai)};
-MPH.end=(L,m)=>{if(!isClient())return;ONL.ended=true;const me=pl;PLAYERS=[];try{endRun(!!m.won)}finally{PLAYERS=me?[me]:[]}};
+MPH.end=(L,m)=>{if(!isClient())return;ONL.ended=true;const me=pl;PLAYERS=[];try{bankRun();endRun(!!m.won)}finally{PLAYERS=me?[me]:[]}};
+// a guest who dropped out took their gold home then: after rejoining the same run only what came later is added
+function bankRun(){if(!pl)return;let b=null;try{b=JSON.parse(sessionStorage.getItem('dd-bank'))}catch(e){}const g=pl.gold||0,h=pl.shards||0;if(b&&b.s===ONL.run){save.runs=Math.max(0,save.runs-1);pl.gold=Math.max(0,g-b.g);if(pl.shards)pl.shards=Math.max(0,h-b.h)}try{sessionStorage.setItem('dd-bank',JSON.stringify({s:ONL.run,g,h}))}catch(e){}}
 /* inputs: newest frame every tick, sent every MPF.inputBatch ticks with the last few repeated */
 function myAim(){if(padAim)return{x:padAim.x,y:padAim.y};if(typeof mouseAiming==='function'&&mouseAiming()&&pl){const dx=mouse.sx+cam.x-(pl.x+5),dy=mouse.sy+cam.y-(pl.y+9),d=Math.hypot(dx,dy)||1;if(SET.attackDir!=='mouse'&&Math.abs(dx)>2&&Math.sign(dx)!==pl.face)return null;return{x:dx/d,y:dy/d}}return null}
 function clientTick(){
   pollPad();
   if(pressed.has('M'))toggleMute();
   if(setOpen||achOpen){pressed.clear();return}
-  if(pressed.has('P')){setPaused(!paused);pressed.delete('P')}
+  if(pressed.has('P')){if(treeOpen)closeTree();else setPaused(!paused);pressed.delete('P')}
+  if(pressed.has('T')&&!paused&&mode==='play'){treeOpen?closeTree():openTree()}
+  if(pressed.has('H')&&pl.cls==='tamer'&&mode==='play'&&!paused&&!treeOpen&&!duelOn())switchBeast();
   tk++;shake*=FEEL.shakeDecay;kick.x*=FEEL.kickDecay;kick.y*=FEEL.kickDecay;if(shake<.3)shake=0;if(flashR>0)flashR--;
   const off=paused||treeOpen;
   // duels can add a few frames of input delay so prediction and the host agree more often
@@ -127,7 +162,7 @@ function clientTick(){
   const f={seq:++ONL.seq,...use};
   f.v=ONL.view||0;ONL.hist.push(f);if(ONL.hist.length>180)ONL.hist.shift();
   if(ONL.seq%MPF.inputBatch===0){const a=ONL.hist.slice(-MPF.inputRedundancy).map(h=>packInput(h.seq,h.held,h.pressed,h.aim));netSend(netHostLink(),{t:'i',a,k:ONL.ack,vs:ONL.hist.slice(-MPF.inputRedundancy).map(h=>Math.round((h.v||0)*100)/100)},true)}
-  pressed.clear();
+  pressed.clear();if(!duelOn())sendSkills();
   pl.px=pl.x;pl.py=pl.y;cam.px=cam.x;cam.py=cam.y;
   for(const p of PLAYERS)if(p!==pl){p.px=p.x;p.py=p.y}
   if(mode==='play'&&pl.state!=='cine'&&pl.state!=='dead'&&!pl.down&&ONL.lvlDepth===depth)predict(f,false);
@@ -154,6 +189,7 @@ function reconcile(f,ai){
   if(!f||!pl)return;const bx=pl.x,by=pl.y;
   ONL.hist=ONL.hist.filter(h=>h.seq>(ai||0));
   for(const k in f)if(!KEEP_LOCAL.has(k))pl[k]=f[k];
+  if(ONL.ptsT>tk)pl.pts=ONL.pts;// a point just spent: don't hand it back while the host hears of it
   if(pl.st&&f.hp!=null){pl.max=f.max??pl.max}
   if(!(mode==='play'&&pl.state!=='cine'&&pl.state!=='dead'&&!pl.down)){ONL.cox=ONL.coy=0;return}
   for(const h of ONL.hist)predict(h,true);
@@ -173,11 +209,11 @@ function reconcile(f,ai){
 function clientFrame(){
   if(!ONL.buf.length)return;const rt=performance.now()-(duelOn()?MPF.duelInterp:MPF.interpDelay)-(relayOn()?140:0);
   let bi2=ONL.buf.findIndex(b=>b.at>=rt);if(bi2<0)bi2=ONL.buf.length-1;const B=ONL.buf[bi2],A=bi2>0?ONL.buf[bi2-1]:null;
-  if(ONL.applied!==B){applyState(B.st);ONL.applied=B}
+  if(ONL.applied!==B){applyState(B.st,B.n,B.tk);ONL.applied=B}
   const k=A?clamp((rt-A.at)/Math.max(1,B.at-A.at),0,1):1;ONL.view=A?A.q+k*(B.q-A.q):B.q;// the snapshot moment this screen is showing (for lag compensation)
   for(const[key,o]of ONL.objs){const b=B.st[key];if(!b)continue;const a=A&&A.st[key];
     if(a&&a.x!=null&&b.x!=null&&Math.abs(b.x-a.x)<64){o.x=lerp(a.x,b.x,k);o.y=lerp(a.y,b.y,k)}o.px=o.x;o.py=o.y}}
-function applyState(st){
+function applyState(st,n,t){
   const G=st['G|']||{},arrs={},seen=new Set();for(const n of SYNC_ARR)arrs[n]=[];
   const others=[];
   for(const key in st){const i=key.indexOf('|'),ty=key.slice(0,i),f=st[key];
@@ -187,7 +223,7 @@ function applyState(st){
     if(ty==='1'){let o=ONL.objs.get(key);if(!o){o={};ONL.objs.set(key,o)}setFlat(o,f);gsv(key.slice(2),o);seen.add(key);continue}
     const arr=arrs[ty];if(!arr)continue;let o=ONL.objs.get(key);
     if(!o){o={};if(ty==='enemies'){o.hitSet=new Set()}if(ty==='proj')o.hit=new Set();if(ty==='allies'){o.cape=mkChain(7,f.x||0,(f.y||0)+6,3.1)}ONL.objs.set(key,o)}
-    setFlat(o,f);arr.push(o);seen.add(key)}
+    setFlat(o,f);unclock(o,n,t);arr.push(o);seen.add(key)}
   for(const n of SYNC_ARR)if(Array.isArray(gv(n)))gsv(n,arrs[n]);
   for(const n of SYNC_ONE)if(!seen.has('1|'+n)&&gv(n)!==undefined&&!Array.isArray(gv(n)))gsv(n,null);
   for(const key of [...ONL.objs.keys()])if(!seen.has(key))ONL.objs.delete(key);
@@ -198,16 +234,19 @@ function applyState(st){
   const me=pl;PLAYERS=[me,...others].sort((a,b)=>a.pid-b.pid);
 }
 function setFlat(o,f){const prev=o._sk;for(const k in f)o[k]=f[k];if(prev)for(const k of prev)if(!(k in f))delete o[k];o._sk=Object.keys(f)}
+// nothing from the host for a while: say so, instead of a world that just stands still
+function weakLink(){const s=performance.now()-(NETSTAT.lastSnap||performance.now());if(s<MPF.snapDropAfter||ONL.ended||mode!=='play'&&mode!=='trans')return;const S=K;X.save();X.setTransform(1,0,0,1,0,0);X.textAlign='center';X.fillStyle='rgba(12,10,9,.82)';X.fillRect(VW*S/2-92*S,VH*S*.2-10*S,184*S,24*S);
+  X.font=`600 ${7.5*S}px Rubik,sans-serif`;X.fillStyle='#ffd27a';X.fillText('Waiting for the host',VW*S/2,VH*S*.2);X.font=`500 ${6*S}px Rubik,sans-serif`;X.fillStyle='#ebe3d4';X.fillText('The connection is weak. Nothing for '+Math.floor(s/1000)+' seconds',VW*S/2,VH*S*.2+9*S);X.restore()}
 {const _r=render;render=function(al){
   if(isClient()&&LOBBY&&LOBBY.inRun&&pl&&mode!=='title'){clientFrame();const ox=pl.x,oy=pl.y;pl.x+=ONL.cox;pl.y+=ONL.coy;pl.px+=ONL.cox;pl.py+=ONL.coy;
-    try{return _r(1)}catch(e){if(!ONL.rerr){ONL.rerr=1;console.error('client render',e)}}finally{pl.x=ox;pl.y=oy;pl.px-=ONL.cox;pl.py-=ONL.coy}}
+    try{const r=_r(1);weakLink();return r}catch(e){if(!ONL.rerr){ONL.rerr=1;console.error('client render',e)}}finally{pl.x=ox;pl.y=oy;pl.px-=ONL.cox;pl.py-=ONL.coy}}
   return _r(al)}}
 
 /* ---------- leaving ---------- */
 function mpRunLeft(rp,why){const p=PLAYERS.find(q=>q.pid===rp.pid);if(!p)return;p.gone=true;burst(p.x+5,p.y+12,p.col||'#fff',20,{sp:2,glow:1,life:26});toast(rp.name+(why==='timeout'?' lost connection':' left the game'))}
 function mpLateJoin(){return false}
 function mpEndOnline(){
-  if(isClient()&&pl&&(mode==='play'||mode==='trans')){const me=pl;PLAYERS=[];try{endRun(false)}catch(e){}PLAYERS=me?[me]:[]}
+  if(isClient()&&pl&&(mode==='play'||mode==='trans')){const me=pl;PLAYERS=[];try{bankRun();endRun(false)}catch(e){}PLAYERS=me?[me]:[]}
   PLAYERS=[];MP.kind=null;MP.roster=[];RUNSEED=null;ONL.buf=[];ONL.objs.clear();ONL.H=null;ONL.C=null;paused=false;$('pause')&&($('pause').hidden=true)}
 /* after the result screen: back to the lobby together */
 function mpBackToLobby(){
@@ -223,3 +262,19 @@ function mpBackToLobby(){
 /* achievements earned by a remote hero are sent to that player's game, never granted on the host's save */
 {const _g=grant;grant=function(id){if(isHost()&&pl&&pl.inp&&pl.inp.src==='net'){const L=NET.peers.get(pl.lid);if(L)netSend(L,{t:'ach',id});return}return _g(id)}}
 MPH.ach=(L,m)=>{if(isClient()&&m.id)grant(m.id)};
+{const _u=updProj;updProj=function(){ONL.sim++;return _u()}}// steps the world really moved (not while a hard hit holds it)
+/* the host's own menus never stop the world for the others: with Settings, skills, records or the pause menu open (mpfix2.js does the shop and events),
+   the game goes on and the host's hero stands still. This has to wrap every other tick, so it goes on last, once all scripts are in. */
+const hostMenu=()=>paused||treeOpen||setOpen||achOpen;
+function closeHostMenus(){if(setOpen)closeSettings();if(achOpen)closeAch();if(treeOpen)closeTree();if(paused)setPaused(false)}
+// the host's own hero closes the run on the host, whoever took the Amulet or fell last: achievements, score, history and gold were taken from the guest's hero
+addEventListener('DOMContentLoaded',()=>{const _er=endRun;endRun=function(){const o=pl;if(isHost()&&PLAYERS.length&&!duelOn())pl=mpView();try{return _er.apply(this,arguments)}finally{pl=o}}});
+addEventListener('DOMContentLoaded',()=>{const _t=tick;tick=function(){
+  if(!(isHost()&&hostMenu()&&(mode==='play'||mode==='trans')&&!duelOn()&&coopOthers()))return _t.apply(this,arguments);
+  pollPad();if(pressed.has('M'))toggleMute();
+  if(pressed.has('P')||pressed.has('T')&&treeOpen){if(setOpen)closeSettings();else if(achOpen)closeAch();else if(treeOpen)closeTree();else setPaused(false)}
+  pressed.clear();if(!hostMenu())return _t.apply(this,arguments);
+  const kb={...held},open=[paused,treeOpen,setOpen,achOpen],me=PLAYERS.find(p=>!(p.inp&&p.inp.src==='net')),pp=pollPad;for(const k in held)held[k]=false;
+  paused=treeOpen=setOpen=achOpen=false;pollPad=()=>{};
+  try{return _t.apply(this,arguments)}
+  finally{pollPad=pp;Object.assign(held,kb);[paused,treeOpen,setOpen,achOpen]=open;if(me)me.idle=me.away=0;if(picking||mode!=='play'&&mode!=='trans')closeHostMenus()}}});

@@ -3,7 +3,8 @@
    bosses that spread their attacks, and remote heroes using racks and weapon swaps. Solo play never reaches any of it. */
 const coopN=()=>MP.kind==='local'?MP.roster.length:(MP.kind==='host'||MP.kind==='client')&&LOBBY?LOBBY.players.length:1;
 const coopOn=()=>PLAYERS.filter(p=>!p.gone).length>1&&MP.kind!=='client'&&!(typeof duelOn==='function'&&duelOn());
-function toastAll(t,sub){toast(t,sub||'');if(MP.kind==='host')netBroadcast({t:'toast',x:t,s:sub||''})}
+let toastWide=false;// a message for everyone also shows here when a guest's hero set it off
+function toastAll(t,sub){toastWide=true;try{toast(t,sub||'')}finally{toastWide=false}if(MP.kind==='host')netBroadcast({t:'toast',x:t,s:sub||''})}
 MPH.toast=(L,m)=>{if(MP.kind==='client')toast(m.x,m.s||'')};
 
 /* ---------- scaling: more heroes, tougher foes ---------- */
@@ -41,7 +42,10 @@ function revive(p,by){p.down=0;p.rev=0;p.state='normal';p.t=0;p.hp=Math.max(1,Ma
 {const _ke=killEnemy;killEnemy=function(e){const was=e.dead,k=pl;const r=_ke.apply(this,arguments);
   if(!was&&e.dead&&coopOn()&&ET[e.k]){const xp=ET[e.k].xp;for(const q of PLAYERS){if(q===k||q.gone)continue;const o=pl;pl=q;ONL.quiet=!isMine(q);try{gainXp(xp)}finally{ONL.quiet=false;pl=o}}coopHook('kill',e,k)}
   return r}}
-{const _t=toast;toast=function(){if(ONL.quiet)return;return _t.apply(this,arguments)}}
+// a message set off by a guest's hero ("Too many...", "Your wolf has fallen") goes to that guest's screen, not to the host's
+{const _t=toast;toast=function(t,sub){if(ONL.quiet)return;
+  if(MP.kind==='host'&&!toastWide&&pl&&pl.inp&&pl.inp.src==='net'&&!duelOn()){const L=NET.peers.get(pl.lid);if(L&&!pl.gone)netSend(L,{t:'toast',x:String(t),s:String(sub||'')});return}
+  return _t.apply(this,arguments)}}
 // a chest gives one more roll for each extra hero
 {const _oc=openChest;openChest=function(c){const r=_oc.apply(this,arguments);
   if(coopOn())for(let i=1;i<PLAYERS.filter(p=>!p.gone).length;i++){const q=Math.random(),k=q<.3?'flask':q<.5?'armor':q<.65?'heart':null;if(k)pickups.push({x:c.x+3+i*6,y:c.y-6,w:10,h:10,vy:-3.2,k,t:0});else dropCoins(c.x+8,c.y,ri(5,10))}
@@ -56,6 +60,7 @@ function remoteInteract(){if(MP.kind!=='host'||mode!=='play')return;
   for(const p of PLAYERS){const I=p.inp;if(!I||I.src!=='net'||p.gone||p.state==='dead')continue;
     const o=pl;pl=p;try{
       if(I.pressed.has('W')&&typeof swapW==='function')swapW();
+      if(I.pressed.has('H')&&p.cls!=='tamer'&&!p.down)hire();// raise a boss soul or rally a fallen recruit (a Tamer changes beast on their own screen)
       if(I.pressed.has('D')&&!I.pressed.has('J')&&typeof RACK!=='undefined'&&RACK&&RACK.w&&rackNear()&&p.state==='normal'&&!p.wpns.includes(RACK.w)){const w=RACK.w,d=takeW(RACK.w,RACK.x,RACK.y-12);if(d)RACK.w=d;else RACK.w=null;if(!RACK.w)RACK.empty=1;toastAll(p.name+' took the '+(AW[w]?AW[w].n:'weapon'))}
     }catch(e){}finally{pl=o}}}
 
@@ -66,7 +71,7 @@ function coopBoss(){
   const L=liveHeroes();if(L.length<2)return;
   const fresh=boss.st!==boss.coSt;boss.coSt=boss.st;
   if(fresh&&BIGATK.includes(boss.st)&&!(boss.crT>tk)){boss.crT=tk+150;
-    const t=PLAYERS[boss.tgtP],others=L.filter(q=>q!==t);if(others.length){const q=pick(others);crocks.push({x:q.x+5+rf(-6,6),y:(ceil[Math.floor((q.x+5)/TS)]||2)*TS+TS,t:0,tp:q.pid,d:Math.round((boss.dmg||14)*.6)})}}
+    const t=heroOf(boss.tgtP),others=L.filter(q=>q!==t);if(others.length){const q=pick(others);crocks.push({x:q.x+5+rf(-6,6),y:(ceil[Math.floor((q.x+5)/TS)]||2)*TS+TS,t:0,tp:q.pid,d:Math.round((boss.dmg||14)*.6)})}}
   for(const c of crocks){c.t++;if(c.t===50){c.fall=1;sfx('rubble',c.x)}if(c.fall){c.vy=(c.vy||0)+.5;c.y+=c.vy;
       const ty=Math.floor((c.y+6)/TS);if(solid(Math.floor(c.x/TS),ty)){c.dead=1;burst(c.x,c.y,'#6b6478',14,{sp:2.4,up:1,life:24});doShake(3)}
       eachP(q=>{if(!c.dead&&q.state!=='dead'&&Math.abs(q.x+5-c.x)<9&&c.y+6>q.y&&c.y<q.y+q.h){hurtPlayer(c.d,c.x);c.dead=1;burst(c.x,c.y,'#6b6478',12,{sp:2,life:20})}})}
@@ -88,7 +93,7 @@ if(typeof SYNC_ARR!=='undefined')SYNC_ARR.push('crocks','dsh');
     if(near){X.font=`600 ${6*S}px Rubik,sans-serif`;X.fillStyle='#ebe3d4';X.fillText('Hold '+kp('D')+' to revive '+p.name,sx,sy-12*S);useHint=tk}}
   if(me&&me.down){X.font=`600 ${8*S}px Rubik,sans-serif`;X.textAlign='center';X.fillStyle='#ebe3d4';X.fillText('You are down. A teammate can revive you ('+Math.ceil(me.bleed/60)+' s)',VW*S/2,VH*S*.3)}
   // the hero the boss is about to hit
-  if(boss&&!boss.dead&&!boss.sleep&&boss.tgtP!=null&&typeof BIGATK!=='undefined'&&/W$/.test(boss.st||'')&&PLAYERS[boss.tgtP]){const t=PLAYERS[boss.tgtP],sx=(t.x+5-cam.x)*S,sy=(t.y-14-cam.y)*S;
+  if(boss&&!boss.dead&&!boss.sleep&&boss.tgtP!=null&&typeof BIGATK!=='undefined'&&/W$/.test(boss.st||'')&&heroOf(boss.tgtP)){const t=heroOf(boss.tgtP),sx=(t.x+5-cam.x)*S,sy=(t.y-14-cam.y)*S;
     X.fillStyle='#ff5a3a';X.font=`900 ${10*S}px Rubik,sans-serif`;X.textAlign='center';X.fillText('!',sx,sy+Math.sin(tk*.4)*S)}
   for(const c of crocks){const sx=(c.x-cam.x)*S,sy=(c.y-cam.y)*S;
     if(!c.fall){const gy=((gnd[Math.floor(c.x/TS)]||LH)*TS-cam.y)*S;X.globalAlpha=.35+.3*Math.sin(c.t*.5);X.fillStyle='#ff5a3a';X.beginPath();X.ellipse(sx,gy,9*S,2.4*S,0,0,6.283);X.fill();X.globalAlpha=1}
@@ -104,7 +109,7 @@ function offerFor(p){const o=pl;pl=p;try{return seeded('cards'+depth+'|'+p.pid,d
   if(PLAYERS.filter(p=>!p.gone).length<2||MP.kind==='client')return _sc(done);
   const all=PLAYERS.filter(p=>!p.gone),local=all.filter(p=>!p.inp||p.inp.src!=='net'),remote=all.filter(p=>p.inp&&p.inp.src==='net');
   CPICK={queue:local.slice(),who:null,remote:new Map(),t:MPF.cardTimer,done,picks:[]};
-  for(const p of remote){const ids=offerFor(p).map(c=>c.id);CPICK.remote.set(p.pid,ids);const L=NET.peers.get(p.lid);if(L)netSend(L,{t:'cards',ids,tm:MPF.cardTimer})}
+  for(const p of remote){const ids=offerFor(p).map(c=>c.id);CPICK.remote.set(p.pid,ids);const L=NET.peers.get(p.lid);if(L)netSend(L,{t:'cards',fl:depth,ids,tm:MPF.cardTimer})}
   nextLocalPick()}}
 function nextLocalPick(){const C=CPICK;if(!C)return;
   const p=C.queue.shift();if(!p){C.who=null;maybeCardsDone();return}
@@ -119,7 +124,7 @@ const showCardsRaw=d=>SC_ORIG(d);
 MPH.card=(L,m)=>{if(MP.kind!=='host'||!CPICK)return;const p=PLAYERS.find(q=>q.lid===L.id);if(!p||!CPICK.remote.has(p.pid))return;const ids=CPICK.remote.get(p.pid);const id=ids.includes(m.id)?m.id:ids[0];applyCard(p,id);CPICK.remote.delete(p.pid);maybeCardsDone()};
 function applyCard(p,id){const c=CARD[id];if(!c)return;const o=pl;pl=p;try{p.cards.push(c.id);c.once?.(p);restat()}finally{pl=o}CPICK&&CPICK.picks.push([p.name,c.n])}
 function maybeCardsDone(){const C=CPICK;if(!C||C.who||C.remote.size)return;CPICK=null;
-  const txt=C.picks.map(([n,c])=>n+': '+c).join(' · ');if(txt)toastAll('Boons chosen',txt);C.done()}
+  const txt=C.picks.map(([n,c])=>n+': '+c).join(', ');if(txt)toastAll('Boons chosen',txt);C.done()}
 function coopTimers(){const C=CPICK;if(!C)return;if(--C.t>0)return;
   // time is up: anyone still choosing gets their first offer
   if(C.who&&picking){takeCard(0)}for(const[pid,ids]of[...C.remote]){const p=PLAYERS.find(q=>q.pid===pid);if(p){applyCard(p,ids[0]);const L=NET.peers.get(p.lid);if(L)netSend(L,{t:'cardauto',id:ids[0]})}C.remote.delete(pid)}maybeCardsDone()}
@@ -129,7 +134,8 @@ function coopTimers(){const C=CPICK;if(!C)return;if(--C.t>0)return;
 let CCARD=null;
 MPH.cards=(L,m)=>{if(MP.kind!=='client')return;CCARD={ids:m.ids,t:m.tm};const ids=m.ids;
   const _d=drawCardOffer;drawCardOffer=()=>ids.map(id=>CARD[id]).filter(Boolean);
-  try{SC_ORIG(()=>{})}finally{drawCardOffer=_d}};
+  const fl=depth;if(m.fl)depth=m.fl;try{SC_ORIG(()=>{})}finally{drawCardOffer=_d;depth=fl}const b=$('rerollB');if(b)b.onclick=()=>{b.remove();netSend(netHostLink(),{t:'rer'})}};// the host rolls the new offer
+MPH.rer=(L,m)=>{if(MP.kind!=='host'||!CPICK)return;const p=PLAYERS.find(q=>q.lid===L.id);if(!p||!p.reroll||!CPICK.remote.has(p.pid))return;p.reroll--;const o=pl;pl=p;let ids;try{ids=drawCardOffer().map(c=>c.id)}finally{pl=o}CPICK.remote.set(p.pid,ids);netSend(L,{t:'cards',fl:depth,ids,tm:CPICK.t})};
 {const _tc2=takeCard;takeCard=function(i){if(MP.kind==='client'&&CCARD&&picking){const c=picking.offer[i];if(c)netSend(netHostLink(),{t:'card',id:c.id});CCARD=null}return _tc2(i)}}
 MPH.cardauto=(L,m)=>{if(MP.kind!=='client')return;if(picking){const i=picking.offer.findIndex(c=>c.id===m.id);takeCard(Math.max(0,i))}CCARD=null};
 {const _ct=clientTick;clientTick=function(){if(CCARD&&CCARD.t>0)CCARD.t--;return _ct()}}

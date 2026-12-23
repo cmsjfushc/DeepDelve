@@ -19,7 +19,7 @@ function summonSoul(){const p=pl;if(!p||p.cls!=='necro'||mode!=='play'||p.state=
   if(typeof training!=='undefined'&&training){toast('No souls in the yard','Raise a boss soul in a real run');return true}
   if(!p.soul){toast('No soul to raise','Slay a boss and take its soul');sfx('deny');return true}
   if(tk<(p.soulCd||0)){toast('The soul is still gathering',Math.ceil((p.soulCd-tk)/60)+' seconds');sfx('deny');return true}
-  if(allies.some(a=>a.bossSoul&&a.state!=='dead')){toast('A soul already walks beside you');return true}
+  if(allies.some(a=>a.bossSoul&&a.state!=='dead'&&a.pid===p.pid)){toast('A soul already walks beside you');return true}
   const a=newAlly('skel',allySpot(),p.y-34,true);a.skel=1;a.bossSoul=1;a.src=p.soul;a.cls='knight';a.k='sell';a.ttl=Math.round(SOUL_TTL*((p.st&&p.st.boneT)||14)/14);
   a.max=a.hp=Math.round((300+depth*40)*((p.st&&p.st.boneHp)||1));a.dm=2.4;a.inv=40;a.w=12;
   p.soulCd=tk+SOUL_CD;sfx('legend');flashW=8;burst(a.x+5,a.y+13,'#6cff9a',50,{sp:3.4,glow:1,g:-.04,life:44});rings.push({x:a.x+5,y:a.y+13,r:70,t:0,c:'108,255,154'});

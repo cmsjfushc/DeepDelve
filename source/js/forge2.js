@@ -30,7 +30,7 @@ const FORGE2=[
  {id:'luck',t:'Lucky Charm',n:l=>`+${3*l}% critical chance`,d:'+3% critical chance per level. All heroes.',p:[300,600,1000,1500],ap:(s,l)=>{s.crit+=.03*l}},
  {id:'fortune',t:'Amulet of Fortune',n:l=>`+${10*l}% gold`,d:'Foes drop 10% more gold per level. All heroes.',p:[200,450,800,1300],ap:(s,l)=>{s.goldX=(s.goldX||1)*(1+.1*l)}},
  {id:'oak',t:'Heart of Oak',n:l=>`+${10*l} maximum health`,d:'+10 maximum health per level. All heroes.',p:[150,350,600,950,1400],ap:(s,l)=>{s.hp+=10*l}}];
-const fLvl=id=>(save&&save.forge&&save.forge[id])||0;
+const fLvl=id=>{const s=ownSave();return(s&&s.forge&&s.forge[id])||0};
 {const _st=stats;stats=function(p){const s=_st(p);if(typeof duelOn==='function'&&duelOn())return s;for(const f of FORGE2){const l=fLvl(f.id);if(l>0)f.ap(s,l)}s.hp=Math.max(20,s.hp);return s}}
 {const _bh=buildHub;buildHub=function(){const r=_bh.apply(this,arguments);try{
   const shop=document.querySelector('#ov .shop');if(!shop||shop.querySelector('.ware.f2'))return r;
