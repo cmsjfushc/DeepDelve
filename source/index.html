@@ -488,6 +488,8 @@ body.mplay .stage{width:min(100vw,177.78dvh);width:min(100vw,177.78vh)}
   body.mplay .stage{width:100vw}
   body.mplay #hud{top:calc(100% + 10px);left:3%;width:94%}
   body.mplay #tov{--ts:1.12}
+  /* held upright, the tip card goes under the health bar, clear of the stick and buttons */
+  body.mplay.tmode #guide{left:50%!important;top:calc(env(safe-area-inset-top) + 56.25vw + 96px)!important;bottom:auto!important;width:max-content;max-width:92%}
   body.mplay #tov .tzone{top:calc(56.25vw + 150px)}
 }
 /* ---------- small screens ---------- */
