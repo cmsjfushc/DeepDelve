@@ -1,3 +1,8 @@
+# Deepdelve v6.0 patch notes: earn the boss
+
+- The gate to each boss is now sealed. Defeat a bit more than half of the floor's foes to open it, so you can't run past everything.
+- The number left shows by your health and on the gate. Once you have been to the gate, an arrow points to the nearest foe.
+
 # Deepdelve v5.9 patch notes: the deep fights back
 
 - Past floor 16, every common foe has a new look and one new trick. Ogres and golems send out waves of stone, wraiths swoop twice, hounds howl for the pack. The Bestiary tells you how each one works.

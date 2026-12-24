@@ -19,7 +19,7 @@ const GSTEPS=[
  {h:'Attack',t:()=>inputMode==='kb'?`Click or press ${kp('A')}. Hold it for a stronger attack.${mouse.on&&SET.attackDir==='mouse'?' You strike toward the mouse.':''}`:`${kpress('A')}. Hold it for a stronger attack.`,ok:()=>['atk','charge','flame','dstab'].includes(pl.state)},
  {h:'Roll',t:()=>`${kpress('O')}. Roll just as a blow lands to dodge it.`,ok:()=>pl.state==='roll'},
  {h:()=>CLS[pl.cls].special,t:()=>`${kpress('S')} to use your special move. It recharges after each use.`,wait:()=>pl.scd===0,ok:()=>pl.scd>0},
- {h:'Onward',t:()=>'Head right and find the door down to the next floor.',time:360}];
+ {h:'Onward',t:()=>'Head right. Beat the foes on the way: the boss gate opens when enough of them are down.',time:480}];
 const GTIPS={
  pit:{when:()=>depth<=3&&(save.runs||0)<3&&pl.state!=='hurt'&&(gPit=pitAhead())>0,h:'A pit',t:()=>`${kpress('J')} at the edge, and again in the air, to get across. A fall hurts.`,ok:()=>pl.onGround&&gPit&&Math.abs(pl.x+5-gPit)<24,time:480},
  flask:{when:()=>pl.hp<pl.max*.6&&pl.pot>0&&pl.state!=='dead',h:'Flask',t:()=>`${kpress('F')} to drink and heal. Each new floor gives one back.`,ok:()=>pl.state==='drink',time:900},

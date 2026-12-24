@@ -9,6 +9,11 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-24 v6.0: no running past everything to the boss (live once pushed)
+- The user asked for it. The boss gate is shut from the start of each floor and opens once 60% of its foes are dead (6 to 9 foes early, 24 on floor 50). `js/seal.js`.
+- The count shows in the HUD and on the gate; after reaching the gate, an arrow points to the nearest foe. Works in co-op, daily and weekly runs, and saved runs.
+- Tune with `SEALPART` if players find it too much or too little.
+
 ## 2026-12-23 v5.9: smarter deep foes, nine new scenes, recruits, handy fixes (live once pushed)
 - No new player reports were waiting; the user picked all four themes offered.
 - `js/foes3.js`: all 17 common foes past floor 16 have one more trick (waves, second swoops, a pack howl...), the floor's colours and a mark. The Bestiary says what each does.
