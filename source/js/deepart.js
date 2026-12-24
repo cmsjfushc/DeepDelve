@@ -731,6 +731,6 @@ function bmBuild(){const sky=mk(VW,VH,g=>{const gr=g.createLinearGradient(0,0,0,
   const a=DEEPSET[s],b=DEEPTOP[s],c=DEEPLOW[s];DEEPSET[s]=function(...q){return ON?ON.set(...q):a.apply(this,q)};DEEPTOP[s]=function(...q){return ON?undefined:b.apply(this,q)};DEEPLOW[s]=function(...q){return ON?ON.low&&ON.low(...q):c&&c.apply(this,q)}}
  {const _b=banner;banner=function(...q){if(!ON)return _b(...q)}}
  {const _pc=paintChunk;paintChunk=function(){ON=scn();try{return _pc.apply(this,arguments)}finally{ON=null}}}
- {const _bg=bgFor;bgFor=function(d){const S=d>=ABYSS0&&d<=ABYSSEND&&SCN[d];if(!S||DBG&&DBG.d===d)return _bg(d);if(DBG)for(const k of['sky','far','mid'])if(DBG[k])DBG[k].width=DBG[k].height=0;return DBG={d,sky:mk(VW,VH,S.sky),far:mk(640,VH,S.far),mid:mk(384,VH,S.mid)}}}
+ {const _bg=bgFor;bgFor=function(d){const S=d>=ABYSS0&&d<=ABYSSEND&&SCN[d];if(!S||DBG&&DBG.d===d)return _bg(d);bgDrop(d);if(DBG)for(const k of['sky','far','mid'])if(DBG[k])DBG[k].width=DBG[k].height=0;return DBG={d,sky:mk(VW,VH,S.sky),far:mk(640,VH,S.far),mid:mk(384,VH,S.mid)}}}
  {const _db=drawBack;drawBack=function(ox,oy){const S=scn();if(!S)return _db.apply(this,arguments);const b=bgFor(depth),t=RM?600:tk,mv=f=>{if(!f)return;X.save();X.setTransform(K,0,0,K,0,0);try{f(X,ox,t)}finally{X.restore();X.globalCompositeOperation='source-over';X.globalAlpha=1}};
   X.setTransform(1,0,0,1,0,0);X.drawImage(b.sky,0,0);mv(S.back);drawPar(b.far,ox*.15,-oy*.08+10);if(!S.liveTop)mv(S.live);drawPar(b.mid,ox*.45,-oy*.25+30);if(S.liveTop)mv(S.live)}}}
