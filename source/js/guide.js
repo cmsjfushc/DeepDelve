@@ -19,9 +19,10 @@ const GSTEPS=[
  {h:'Attack',t:()=>inputMode==='kb'?`Click or press ${kp('A')}. Hold it for a stronger attack.${mouse.on&&SET.attackDir==='mouse'?' You strike toward the mouse.':''}`:`${kpress('A')}. Hold it for a stronger attack.`,ok:()=>['atk','charge','flame','dstab'].includes(pl.state)},
  {h:'Roll',t:()=>`${kpress('O')}. Roll just as a blow lands to dodge it.`,ok:()=>pl.state==='roll'},
  {h:()=>CLS[pl.cls].special,t:()=>`${kpress('S')} to use your special move. It recharges after each use.`,wait:()=>pl.scd===0,ok:()=>pl.scd>0},
- {h:'Onward',t:()=>'Head right. Beat the foes on the way: the boss gate opens when enough of them are down.',time:480}];
+ {h:'Onward',t:()=>'Head right to the boss. Its gate stays shut until you beat enough foes. The number left is under your health.',time:480}];
 const GTIPS={
  pit:{when:()=>depth<=3&&(save.runs||0)<3&&pl.state!=='hurt'&&(gPit=pitAhead())>0,h:'A pit',t:()=>`${kpress('J')} at the edge, and again in the air, to get across. A fall hurts.`,ok:()=>pl.onGround&&gPit&&Math.abs(pl.x+5-gPit)<24,time:480},
+ gate:{when:()=>typeof sealed==='function'&&sealed()&&ARN.sB,h:'The boss gate',t:()=>`The boss waits behind it. Beat ${ARN.sL} more ${ARN.sL===1?'foe':'foes'} on this floor to open it. A gold arrow helps you find them.`,ok:()=>!sealed(),time:600},
  flask:{when:()=>pl.hp<pl.max*.6&&pl.pot>0&&pl.state!=='dead',h:'Flask',t:()=>`${kpress('F')} to drink and heal. Each new floor gives one back.`,ok:()=>pl.state==='drink',time:900},
  glow:{when:()=>pl.state==='hurt'&&tk-gHit<30,h:'Read the glow',t:()=>fam(pl)==='knight'?`Foes glow before they strike. White: ${kpress('B')} to parry it. Red: roll away.`:'Foes glow before they strike. When you see it, roll away.',time:480},
  blade:{when:()=>hazards.some(h=>h.k==='blade'&&h.x-pl.x>30&&h.x-pl.x<150&&Math.abs(h.y+h.len-(pl.y+pl.h))<60),h:'Swinging blade',t:()=>`Wait for it to swing away, then run under it, or ${kpress('O').replace(/^./,c=>c.toLowerCase())} as it comes down to roll through.`,time:420},
@@ -35,12 +36,14 @@ function guideTick(){
   if(gCur&&gEl&&gEl.hidden)gEl.hidden=false;
   const T=tutState();if(gStart===null)gStart=pl.x;
   if(gCur&&gCur.step&&!T.f.pit&&GTIPS.pit.when())guideHide();// a pit can't wait: its card comes first, then the step goes on
+  // the shut gate can't wait either: it goes over whatever card is up
+  if(gCur&&gCur.k!=='gate'&&!T.f.gate&&GTIPS.gate.when())guideHide();
   if(gCur){gT++;const c=gCur.c;const done=(c.ok&&c.ok())||(c.time&&gT>=c.time);
     if(done){if(gCur.step)T.s++;else T.f[gCur.k]=1;if(T.s>=GSTEPS.length&&!T.done)T.done=1;saveGame();
       if(gCur.step&&!c.time){gEl.classList.add('gok');setTimeout(()=>gEl&&gEl.classList.remove('gok'),400)}guideHide()}
     else if(!gCur.step||!c.time){const s=gEl.querySelector('span'),t=c.t();if(s.textContent!==t)s.textContent=t}return}
   if(pl.state==='dead')return;
-  for(const k in GTIPS)if(!T.f[k]&&GTIPS[k].when()){gCur={k,c:GTIPS[k]};gT=0;guideShow(GTIPS[k].h,GTIPS[k].t());return}
+  for(const k of['gate',...Object.keys(GTIPS)])if(!T.f[k]&&GTIPS[k].when()){gCur={k,c:GTIPS[k]};gT=0;guideShow(GTIPS[k].h,GTIPS[k].t());return}
   if(!T.done&&depth===1&&T.s<GSTEPS.length){const c=GSTEPS[T.s];if(c.wait&&!c.wait())return;gCur={step:1,c};gT=0;guideShow(c.h,c.t())}}
 {const _t=tick;tick=function(){FEEL.pitDmg=pl&&gentle()?PITDMG/2:PITDMG;const r=_t.apply(this,arguments);try{guideTick()}catch(e){}return r}}
 {const _sr=startRun;startRun=function(){gStart=null;guideHide();return _sr.apply(this,arguments)}}
