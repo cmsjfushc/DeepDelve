@@ -61,7 +61,7 @@ addEventListener('keydown',ev=>{if(!pl||mode!=='play'||paused||ev.repeat)return;
   const show=!!(pl&&mode==='play'&&inputMode==='kb'&&!(typeof training!=='undefined'&&training&&false)&&SET.hotbar!==false);if(hb.hidden===show)hb.hidden=!show;if(!show||tk%4)return r;
   const p=pl,B=hb.children;
   const st=[[p.scd>0?p.scd/p.st.spCd:0,p.scd>0],[p.pot>0?0:1,p.pot<1],[0,!(p.wpns&&p.wpns.length>1)],[0,!((typeof nearGrave==='function'&&nearGrave())||(p.cls==='necro'&&p.soul&&tk>=(p.soulCd||0))||(typeof tamerH==='function'&&tamerH()))]];
-  for(let i=0;i<4;i++){const b=B[i],[cd,off]=st[i];const lab=HOT[i][1]()+(i===1?' '+p.pot:'');
+  for(let i=0;i<4;i++){const b=B[i],[cd,off]=st[i];const lab=HOT[i][1]()+(i===0&&p.scd>0?' '+(p.scd/60).toFixed(1)+'s':'');b.classList.toggle('rdy',i===0&&!off);
     if(b.lastChild.textContent!==lab)b.lastChild.textContent=lab;b.firstChild.style.height=(cd*100).toFixed(0)+'%';b.classList.toggle('off',!!off)}}catch(e){}return r}}
 /* the Bestiary and boss names follow, and the relic */
 for(const r of Object.values(RELIC))if(r.n==='Heart of the Scribe of Endings')r.n='Heart of the Ink Worm';

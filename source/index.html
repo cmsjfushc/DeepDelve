@@ -675,6 +675,8 @@ ol.wklist b{color:var(--acc);font-variant-numeric:tabular-nums}
 #hotbar .hk .hkcd{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(0,0,0,.55);display:block}
 #hotbar .hk.off{color:var(--dim);border-color:rgba(236,226,203,.12)}
 #hotbar .hk:not(.off):hover{border-color:var(--acc)}
+/* the bar already shows the special, so its plate above is not said twice */
+#hud:has(#hotbar:not([hidden])) #sp{display:none}
 
 /* Christmas visit (js/xmas.js) */
 .xmasbox{display:flex;gap:18px;align-items:center;max-width:620px}
@@ -771,6 +773,7 @@ body:not(.mplay) #hud #lvlT{display:none}
 #goldT::before{content:'';display:inline-block;width:11px;height:11px;margin-right:5px;vertical-align:-1px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff2b0,#e2b84a 45%,#8a6424);box-shadow:0 0 0 1px #3a2a0c}
 #hud #sp,#hud #rl,#hud #thun,#hotbar .hk{background:linear-gradient(#2c3240,#1c2029)!important;border:1px solid var(--iron)!important;box-shadow:0 0 0 1px var(--brassD),inset 0 1px 0 rgba(255,255,255,.06)!important;border-radius:3px!important}
 #hud #sp:not(.cd),#hud #rl:not(.cd){box-shadow:0 0 0 1px #c99a44,0 0 8px rgba(216,180,108,.35),inset 0 1px 0 rgba(255,255,255,.08)!important}
+#hotbar .hk.rdy{box-shadow:0 0 0 1px #c99a44,0 0 8px rgba(216,180,108,.35),inset 0 1px 0 rgba(255,255,255,.08)!important;color:var(--gold)}
 /* the boss bar: thick, framed, with brass end caps */
 #bossbar .bbf{height:18px!important;border:2px solid var(--iron)!important;border-radius:2px;background:#07080b!important;box-shadow:0 0 0 1px #8a6a30,0 0 0 3px var(--iron2),0 0 0 4px #4a3a1c,0 8px 16px rgba(0,0,0,.6)!important;overflow:visible!important;position:relative}
 #bossbar .bbf::before,#bossbar .bbf::after{content:'';position:absolute;top:50%;width:16px;height:16px;background:linear-gradient(135deg,#f1d58e,#8a6424);border:2px solid var(--iron);transform:translateY(-50%) rotate(45deg);z-index:3}
