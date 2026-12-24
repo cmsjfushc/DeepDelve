@@ -22,7 +22,7 @@ const D3={// called when a foe goes from state a to state b
  wraith:(e,a,b)=>{if(a==='swoop'&&b==='walk')d3Again(e,'wind',6)},
  bat:(e,a,b)=>{if(a==='dive'&&b==='walk')d3Again(e,'diveW',0)},
  shield:(e,a,b)=>{if(a==='bash'&&b==='rest'&&e.vx===0)d3Again(e,'bashW',4)},
- banshee:(e,a,b)=>{if(a==='scream'&&b==='rest')e.d3s=1;else if(a==='rest'&&b==='walk'&&e.d3s){e.d3s=0;const x=2*(pl.x+5)-e.x-e.w;if(!solid(Math.floor((x+e.w/2)/TS),Math.floor((e.y+e.h/2)/TS))&&x>TS&&x<(LW-2)*TS){for(const at of[e.x,x])burst(at+e.w/2,e.y+e.h/2,'#bfe4ee',12,{sp:1.6,glow:1,life:24,g:0});e.x=e.px=x;e.vx=0;e.cd=Math.max(e.cd||0,50)}}},
+ banshee:(e,a,b)=>{if(a==='scream'&&b==='rest')e.d3s=1;else if(a==='rest'&&b==='walk'&&e.d3s){e.d3s=0;const x=2*(pl.x+5)-e.x-e.w;if(!solid(Math.floor((x+e.w/2)/TS),Math.floor((e.y+e.h/2)/TS))&&x>TS&&x<(sealed()?ARN.gx*TS-e.w:(LW-2)*TS)){for(const at of[e.x,x])burst(at+e.w/2,e.y+e.h/2,'#bfe4ee',12,{sp:1.6,glow:1,life:24,g:0});e.x=e.px=x;e.vx=0;e.cd=Math.max(e.cd||0,50)}}},
  revenant:(e,a,b)=>{if(a==='rise'&&b==='walk')for(const d of[-1,1])for(const u of[0,-1.5])proj.push({k:'arrow',x:e.x+e.w/2+d*8,y:e.y+12,w:9,h:3,vx:d*2.6,vy:u,g:u?.05:0,d:Math.round(e.dmg*.5),life:60})},
  xbow:(e,a,b)=>{if(b==='rest'&&a==='aimW')e.d3b=20},
  imp:(e,a,b)=>{if(a==='throwW'&&b==='rest'){const o=fx2[fx2.length-1];if(o&&o.k==='fball')for(const v of[-1.1,1.1])fx2.push({...o,vx:o.vx+v,d:Math.round(o.d*.7)})}},
