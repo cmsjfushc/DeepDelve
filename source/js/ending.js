@@ -57,3 +57,8 @@ function endHero(g,x,y,cls,t,light){const step=Math.sin(t*.18),cape=(typeof cape
   setTimeout(()=>startEnding(kind,cls,unl),1300);return r}}
 
 function tower(g,x,top,w,bot,c,win){g.fillStyle=c;g.fillRect(x,top,w,bot-top);for(let i=0;i<4;i++)g.fillRect(x+i*w/3.5,top-8,w/7,8);if(hr(x,3,4)>.6){g.beginPath();g.moveTo(x+w*.2,top-8);g.lineTo(x+w/2,top-40);g.lineTo(x+w*.8,top-8);g.fill()}g.fillStyle=win;for(let y=top+18;y<bot-20;y+=34)if(hr(x,y,6)>.35)g.fillRect(x+w/2-2,y,4,10)}
+/* once you have beaten floor 50, the ending can be watched again from camp */
+{const _bh=buildHub;buildHub=function(){_bh.apply(this,arguments);const row=$('hub').querySelector('.hbtns');if(!row||!save.ach||!save.ach.abyss_end)return;
+  const b=mkBtn('Watch the ending','go alt',()=>{if(!ENDING){b.blur();startEnding('deep',save.lock||selCls,[])}});
+  const a=[...row.children].find(x=>/^Achievements/.test(x.textContent));a?a.after(b):row.append(b)}}
+{const _pm=padMenu;padMenu=function(){if(ENDING)return null;return _pm()}}

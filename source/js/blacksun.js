@@ -36,7 +36,7 @@ DEEPLOW[16]=(g,x,y,a,b)=>{if(a<.35){g.fillStyle='rgba(190,150,255,.55)';g.fillRe
 
 /* ---------- 16 · THE BLACK SUN ---------- */
 const VC='190,150,255';
-deepBoss({k:'blacksun',chase:'lash',name:'THE BLACK SUN',title:'What the First King Was Feeding',col:VC,w:36,h:36,hp:13800,dmg:79,poise:360,fly:1,blood:'#c8a8ff',nr:90,gap:32,rise:'fade',sts:['chill',.4],
+deepBoss({k:'blacksun',chase:'lash',name:'THE BLACK SUN',title:'What the First King Was Feeding',col:VC,w:36,h:36,hp:16000,dmg:92,poise:360,fly:1,blood:'#c8a8ff',nr:90,gap:32,rise:'fade',sts:['chill',.4],
   relic:{n:'Ember of the Black Sun',d:'+15% damage and +25 maximum health.',ic:'shard',c:'#c8a8ff',st:s=>{s.dmg+=.15;s.hp+=25}},
   page:'Lord of the Sunless Deep. It built the Deeps to be fed, one floor at a time. The First King only kept the door.',
   tip:'Its flare is red: roll away. Its lash is white: parry it. When the corona spins, stay between the beams.',
@@ -50,8 +50,8 @@ deepBoss({k:'blacksun',chase:'lash',name:'THE BLACK SUN',title:'What the First K
       act(e,c){e.vx=e.face*(e.ph2?6.4:5.6);e.vy=(c.py-c.cy)*.08;strike(e,{x:e.x-6,y:e.y-4,w:e.w+12,h:e.h+8},c0(e,.85));if(tk%2===0)burst(c.cx-e.face*16,c.cy,'#e8d8ff',2,{sp:1,glow:1,life:18});if(e.face>0?e.x+e.w>=c.R-4:e.x<=c.L+4)e.t=34}},
     motes:{w:30,len:46,c:'w',p:'cast',act(e,c){if(e.t===2||e.t===22||e.ph2&&e.t===40){sfx('hex',e.x);const n=e.ph2?7:5;for(let i=0;i<n;i++){const a=-Math.PI/2+(i-(n-1)/2)*.42;dShot({k:'orb',s:'mote',x:c.cx+Math.cos(a)*22,y:c.cy+Math.sin(a)*22,vx:0,vy:0,wt:14+i*6,sp:3.6,hm:.03,r:4,life:200,d:c.d(.5),c:VC,br:1})}}}},
     rain:{w:34,len:60,c:'r',p:'raise',act(e,c){if(e.t%12===2&&e.t<50){const n=e.ph2?3:2;for(let i=0;i<n;i++)dropAt(c,c.px+rf(-80,80),30,{w:10,h:20,d:c.d(.6),c:VC,red:1})}}},
-    corona:{w:40,len:150,c:'r',p:'raise',rest:1.5,lock:1,drift(e,c){hover(e,(c.L+c.R)/2,3*TS+40,.2,2.4)},on(e,c){sfx('phase2',e.x);doShake(10);e.nostun=1;const s=pick([-1,1]),n=e.ph3b?6:5;for(let i=0;i<n;i++)dShot({k:'beam',x:c.cx,y:c.cy,a:i/n*6.283,da:s*.009,len:460,w:8,warn:40,wm:40,act:96,d:c.d(.65),c:VC})},
-      act(e,c){if(e.t===60||e.t===110)aimFan(c.cx,c.cy,e.ph3b?7:5,.22,2.6,{s:'mote',c:'230,210,255',d:c.d(.45),br:1})}},
+    corona:{w:36,len:118,c:'r',p:'raise',rest:1.5,lock:1,drift(e,c){hover(e,(c.L+c.R)/2,3*TS+40,.2,2.4)},on(e,c){sfx('phase2',e.x);doShake(10);e.nostun=1;const s=pick([-1,1]),n=e.ph3b?6:5;for(let i=0;i<n;i++)dShot({k:'beam',x:c.cx,y:c.cy,a:i/n*6.283,da:s*.009,len:460,w:8,warn:36,wm:36,act:68,d:c.d(.65),c:VC})},
+      act(e,c){if(e.t===48||e.t===88)aimFan(c.cx,c.cy,e.ph3b?7:5,.22,2.6,{s:'mote',c:'230,210,255',d:c.d(.45),br:1})}},
     collapse:{w:42,len:100,c:'r',p:'raise',rest:1.4,on(e,c){sfx('bell');doShake(9);let i=0;for(let x=c.L+18;x<c.R;x+=40)pilAt(c,x,22+(i++%2?36:0),{s:'crystal',h:70,w:22,d:c.d(.75),c:VC})},
       act(e,c){if(e.t===50){dShot({k:'nova',x:c.cx,y:c.cy,r:8,v:2.4,max:300,d:c.d(.6),c:VC,red:1});floorWave(e,c,'gold',3.2,22,.55)}if(e.ph3b&&e.t===80)for(let j=0;j<10;j++){const a=j/10*6.283;dShot({k:'orb',s:'mote',x:c.cx,y:c.cy,vx:Math.cos(a)*2.2,vy:Math.sin(a)*2.2,r:4,life:220,d:c.d(.45),c:VC})}}}}});
 
