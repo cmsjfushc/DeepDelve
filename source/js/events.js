@@ -61,7 +61,7 @@ function placeEvents(){EVS=[];EV=null;evOpen=false;if(typeof training!=='undefin
 {const _gl=genLevel;genLevel=function(){const r=_gl.apply(this,arguments);seeded('events'+depth,placeEvents);return r}}
 {const _sr=startRun;startRun=function(...a){EVS=[];EV=null;evOpen=false;return _sr(...a)}}
 function evFx(c){burst(pl.x+5,pl.y+8,c,22,{sp:2,glow:1,g:-.04,life:34});rings.push({x:pl.x+5,y:pl.y+8,r:30,t:0,c:'230,220,200'});sfx('level')}
-function evCurse(){const own=new Set(pl.cards),L=CARDS.filter(c=>c.t==='pact'&&!own.has(c.id)),c=L.length?pick(L):null;if(c){pl.cards.push(c.id);c.once?.(pl);restat();toast('Cursed: '+c.n,c.d)}sfx('hex');burst(pl.x+5,pl.y+8,'#a050c8',20,{sp:1.6,glow:1,life:30});return c?'\nCursed: '+c.n+'. '+c.d:''}
+function evCurse(){const own=new Set(pl.cards),L=CARDS.filter(c=>c.t==='pact'&&!own.has(c.id)),c=L.length?pick(L):null;if(c){pl.cards.push(c.id);(pl.cursed||(pl.cursed=[])).push(c.id);/* a curse stays: it can't be dropped */c.once?.(pl);restat();toast('Cursed: '+c.n,c.d)}sfx('hex');burst(pl.x+5,pl.y+8,'#a050c8',20,{sp:1.6,glow:1,life:30});return c?'\nCursed: '+c.n+'. '+c.d+' It stays for the whole run.':''}
 function evBet(st){if(st<1||pl.gold<st)return '__poor';if(Math.random()<.5){pl.gold+=st;sfx('coin');sfx('legend');dropCoins(EV.x,EV.y-10,0);return `The dice come up bones. You win ${st} gold.`}pl.gold-=st;sfx('deny');return `The skull cackles. You lose ${st} gold.`}
 function evAmbush(ks){for(const k of ks){const x=EV.x+pick([-1,1])*rf(50,90),tx=Math.floor(x/TS),fy=(gnd[tx]>0?gnd[tx]:EV.g)*TS;spawn(k,x,fy-ET[k].h);const e=enemies.at(-1);e.aggro=true;burst(x,fy,'#6b6478',12,{sp:2,up:1.4,life:22})}sfx('growl');doShake(6)}
 /* opening the scene */

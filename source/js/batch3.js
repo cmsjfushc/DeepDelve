@@ -30,7 +30,7 @@
 {const _er=endRun;endRun=function(won){const d=depth,fin=FINAL,r=_er.apply(this,arguments);if(won&&d===RUNLEN&&fin===RUNLEN)setTimeout(()=>{const p=$('ovp');if(p&&!p.querySelector('.abynote'))p.append(cEl('span','abynote',' There is more: thirty floors of the Abyss lie below the Black Sun. Next time, choose to descend.'))},80);return r}}
 
 /* ---------- save a run, and continue it ---------- */
-const RUNKEEP=['hp','gold','pot','potMax','kills','cards','rel','relics','wpns','wi','alt','shards','thunN','bHp','bArmor','rdmg','rspc','rx','reroll','wep','phxUsed','phx','curses','soul','soulNew','swUsed','scd','bond','amulet','prep','gift','giftF'];
+const RUNKEEP=['hp','gold','pot','potMax','kills','cards','rel','relics','wpns','wi','alt','shards','thunN','bHp','bArmor','rdmg','rspc','rx','reroll','wep','phxUsed','phx','curses','cursed','soul','soulNew','swUsed','scd','bond','amulet','prep','gift','giftF'];
 /* a floor is built from its own seed, so a saved run (or a trip to Santa) can come back to the same floor, with the
    same chests opened, foes dead, walls broken and boss beaten. Daily and weekly floors use the day's or week's seed for
    the whole floor, later additions included, so everyone gets the same. SEC is cleared first: the old floor's secret

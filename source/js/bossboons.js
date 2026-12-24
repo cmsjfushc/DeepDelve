@@ -152,7 +152,8 @@ function keepBoons(){if(!pl||!save||daily||(typeof duelOn==='function'&&duelOn()
    drop any carried boon (or the new one). Works for every source (chest, boss, vault, shop, events) because it
    watches the list. Co-op: the oldest boon is dropped for you. Kept boons come back at most BOONSTART per run. */
 const BOONCAP=15,BOONSTART=10;let SWAP=false;
-function dropBoon(id,run){const i=pl.cards.indexOf(id);if(i<0)return false;pl.cards.splice(i,1);
+const cursedBoon=(p,id)=>(p.cursed||[]).includes(id);// put on by an event: it can't be dropped
+function dropBoon(id,run){const i=pl.cards.indexOf(id);if(i<0||cursedBoon(pl,id))return false;pl.cards.splice(i,1);
   if(id==='flask'&&pl.potMax>1){pl.potMax--;pl.pot=Math.min(pl.pot,pl.potMax)}
   const k=!run&&save.keep&&save.keep[pl.cls];/* `run`: it only leaves this run, not the hero's kept boons */if(k){const j=k.indexOf(id);if(j>=0){k.splice(j,1);saveGame()}}
   restat();return true}
@@ -160,11 +161,11 @@ function dropBoon(id,run){const i=pl.cards.indexOf(id);if(i<0)return false;pl.ca
 function swapScreen(){SWAP=true;const el=$('pick'),box=cEl('div','pbox cpick bswap'),nid=pl.cards[pl.cards.length-1],N=CARD[nid]||{n:'the new boon',d:'',r:'c'};let sel=null;
   const done=(id,t)=>{dropBoon(id);SWAP=false;el.hidden=true;hudKey='';toast(t,(CARD[id]||N).n)},tag=c=>(RAR[c.r]||RAR.c).n;
   const nw=cEl('div','snew rar-'+(N.r||'c'));nw.append(cEl('small','','New '+tag(N).toLowerCase()+' boon'),cEl('b','',N.n),cEl('span','',N.d));
-  box.append(cEl('h2','','Too many boons'),nw,cEl('p','psub','You carry '+BOONCAP+', the most you can. To take it, choose one to drop for good.'));
+  box.append(cEl('h2','','Too many boons'),nw,cEl('p','psub','You carry '+BOONCAP+', the most you can. '+(cursedBoon(pl,nid)?'A curse stays':'To take it')+', '+(cursedBoon(pl,nid)?'so choose a boon to drop for good.':'choose one to drop for good.')));
   const row=cEl('div','srow'),take=mkBtn('Choose one to drop','go',()=>{if(sel)done(sel,'Dropped')});take.disabled=true;
-  for(const id of pl.cards.slice(0,-1)){const c=CARD[id];if(!c)continue;const b=cEl('button','sboon rar-'+(c.r||'c'));b.setAttribute('aria-pressed','false');b.append(cEl('b','',c.n),cEl('small','',tag(c)),cEl('span','',c.d));
+  for(const id of pl.cards.slice(0,-1)){const c=CARD[id];if(!c||cursedBoon(pl,id))continue;const b=cEl('button','sboon rar-'+(c.r||'c'));b.setAttribute('aria-pressed','false');b.append(cEl('b','',c.n),cEl('small','',tag(c)),cEl('span','',c.d));
     b.onclick=()=>{sel=id;for(const q of row.children){const on=q===b;q.classList.toggle('sel',on);q.setAttribute('aria-pressed',on)}take.disabled=false;take.textContent='Drop '+c.n;sfx('pick')};row.append(b)}
-  const ft=cEl('div','crow2');ft.append(take,mkBtn('Leave '+N.n+' behind','go alt',()=>done(nid,'Left behind')));
+  const ft=cEl('div','crow2');ft.append(take);if(!cursedBoon(pl,nid))ft.append(mkBtn('Leave '+N.n+' behind','go alt',()=>done(nid,'Left behind')));
   box.append(row,ft);el.replaceChildren(box);el.hidden=false;sfx('pickup');if(inputMode==='pad')row.querySelector('button')?.focus()}
 /* a boon screen can open in the middle of a fight: the presses of someone still attacking don't choose anything.
    It listens after half a second, or 0.4 s after the last early press (at most 2 s) */
@@ -176,7 +177,7 @@ addEventListener('focusin',()=>{if(boonUp()&&inputMode==='pad')pickHush()}); // 
 {const _t=tick;tick=function(){
   if(SWAP){if(!pl||!pl.cards||pl.cards.length<=BOONCAP||mode!=='play'){SWAP=false;$('pick').hidden=true}else{if(typeof pollPad==='function')pollPad();pressed.clear();return}}
   try{if(pl&&pl.cards&&(PLAYERS.length||pl.cards.length>BOONCAP)&&mode==='play'&&!picking&&!(typeof shopOpen!=='undefined'&&shopOpen)&&!CHESTPICK&&$('pick').hidden){
-    if(MP.kind||(typeof NET!=='undefined'&&NET.role)){if(!isClient())eachP(p=>{while(p&&p.cards.length>BOONCAP){const c=CARD[p.cards[0]];dropBoon(p.cards[0],1);toast('Boon cap',(c?c.n:'A boon')+' made room for a new one')}})}
+    if(MP.kind||(typeof NET!=='undefined'&&NET.role)){if(!isClient())eachP(p=>{while(p&&p.cards.length>BOONCAP){const id=p.cards.find(i=>!cursedBoon(p,i)),c=CARD[id];if(!dropBoon(id,1))break;toast('Boon cap',(c?c.n:'A boon')+' made room for a new one')}})}
     else{swapScreen();pressed.clear();return}}}catch(e){SWAP=false}
   return _t()}}
 {const _pm=padMenu;padMenu=function(){if(SWAP)return $('pick');return _pm()}}
@@ -185,7 +186,7 @@ addEventListener('focusin',()=>{if(boonUp()&&inputMode==='pad')pickHush()}); // 
   const h=w.querySelector('h3');if(h)h.textContent='Boons this run ('+pl.cards.length+'/'+BOONCAP+')';
   if(MP.kind==='local'||(typeof duelOn==='function'&&duelOn()))return out;
   const chips=[...w.querySelectorAll('.pchip')],ids=[...pl.cards];
-  chips.forEach((s,i)=>{const id=ids[i];if(!id)return;s.style.cursor='pointer';s.setAttribute('role','button');s.tabIndex=0;const dl=cEl('em','pdrop','Drop');s.append(dl);let armed=false;
+  chips.forEach((s,i)=>{const id=ids[i];if(!id)return;if(cursedBoon(pl,id)){s.append(cEl('em','pdrop pstays','Curse, stays'));return}s.style.cursor='pointer';s.setAttribute('role','button');s.tabIndex=0;const dl=cEl('em','pdrop','Drop');s.append(dl);let armed=false;
     const go=()=>{if(armed&&performance.now()-armed<400)return;if(!armed){armed=performance.now();s.classList.add('arm');s.title='Choose it again to drop this boon';dl.textContent='Drop for good?';return}
       if(typeof isClient==='function'&&isClient())netSend(netHostLink(),{t:'dropb',id});
       dropBoon(id);toast('Dropped',CARD[id].n);buildPause()};

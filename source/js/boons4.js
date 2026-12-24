@@ -130,6 +130,12 @@ RUNKEEP.push('g4d','bar');// a continued run doesn't greet the same floor twice
 /* the barrier: a pale shell round the hero, brighter the more it can still take */
 {const _f=drawFxq;drawFxq=function(g){const r=_f(g);if(mode==='play')eachP(p=>{if(!(p.bar>0)||p.state==='dead')return;const q=Math.min(1,p.bar/(p.max*.3)),x=p.x+5,y=p.y+13;
   g.save();g.strokeStyle=`rgba(160,205,255,${.35+.4*q+Math.sin(tk*.1)*.08})`;g.lineWidth=.8+q;g.beginPath();g.ellipse(x,y,12,18,0,0,6.283);g.stroke();g.fillStyle=`rgba(160,205,255,${.05+.08*q})`;g.fill();g.restore()});return r}}
+/* on the HUD: what is boosting you right now, each with its own shape, a word and the seconds left */
+const BOOSTI={dmg:'M2 14l2-2M3 10l3 3M5 11l8-8 1-2-2 1-8 8z',spd:'M2 3l5 5-5 5M8 3l5 5-5 5',armor:'M8 1l6 2v5c0 4-3 6-6 7-3-1-6-3-6-7V3z',crit:'M8 1l2 5 5 1-4 3 1 5-4-3-4 3 1-5-4-3 5-1z',bar:'M8 2a6 6 0 1 0 0 12a6 6 0 1 0 0-12M8 5a3 3 0 1 0 0 6a3 3 0 1 0 0-6'};
+function boostHud(){const p=pl,L=[];if(p&&p.gb)for(const b of p.gb)if(G4B[b.k]&&b.t>0)L.push([b.k,G4B[b.k][0],Math.ceil(b.t/60)+'s',G4B[b.k][1]]);if(p&&p.bar>0)L.push(['bar','barrier',''+Math.ceil(p.bar),'#a0c8ff']);
+  let el=$('boosts');const key=L.join();if(!el){if(!key)return;el=document.createElement('div');el.id='boosts';$('hud').append(el)}if(el.dataset.k===key)return;el.dataset.k=key;el.hidden=!L.length;
+  el.replaceChildren(...L.map(([k,n,v,col])=>{const c=document.createElement('span');c.style.color=col;c.innerHTML='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="'+BOOSTI[k]+'"/></svg>';c.append(n[0].toUpperCase()+n.slice(1)+' '+v);return c}))}
+{const _t=tick;tick=function(){const r=_t.apply(this,arguments);if(tk%6===0||!pl)boostHud();return r}}
 /* the pick screen: about half the slots come from the new boons (they are seven times as many as the old ones).
    - What you were just offered and left is not offered again for the next three picks.
    - The choices differ: no two with the same moment or the same effect.

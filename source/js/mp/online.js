@@ -41,7 +41,7 @@ function gearUp(p,r){const o=pl;p.own={forge:r.forge||{},meta:r.meta||{}};pl=p;t
   p.st=stats(p);p.max=p.hp=p.st.hp}finally{pl=o}}
 /* a guest's boons, relics, weapons and stats live with the host. They go out when they change, so the guest's own screen moves,
    hits and shows exactly what the host does (different run speeds used to drag the guest's hero back and forth) */
-const BUILDK=['cards','prep','rel','relics','wpns','curses','rx'];
+const BUILDK=['cards','prep','rel','relics','wpns','curses','rx','cursed'];
 function sendBuilds(){for(const p of PLAYERS){if(p.gone||!p.inp||p.inp.src!=='net')continue;const L=NET.peers.get(p.lid);if(!L)continue;p.lag=performance.now()-L.last>2000?1:0;// everyone's team panel says when a friend's link is stuck
   const m={t:'bld',st:p.st,pts:p.pts};for(const k of BUILDK)if(p[k]!==undefined)m[k]=p[k];const s=JSON.stringify(m);if(s!==L.bld){L.bld=s;netSend(L,m)}}}
 MPH.bld=(L,m)=>{if(!isClient()||!pl||duelOn())return;for(const k of BUILDK)if(m[k]!==undefined)pl[k]=m[k];relKey='';ONL.st=pl.st=m.st;ONL.ptsT=0;pl.pts=m.pts;hudKey=''};

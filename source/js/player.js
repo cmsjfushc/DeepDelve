@@ -201,7 +201,7 @@ function attackTick(p,dir){
         if(p.t>14)p.ab=0;/* that press was the draw, not another shot */p.shot=true;p.relT=p.t;
       }
     }else{const w=altAs(p),qk=w==='xbow'||w==='short';/* these have nothing to draw, so holding attack keeps shooting (quick taps with the light ones are still faster) */
-      if(p.t-p.relT>=(w==='xbow'?22:w==='short'?held.A&&p.t-p.relT<9&&!p.ab?99:4:9)){p.state='normal';if(qk&&held.A&&!p.ab)p.ab=2}}
+      if(p.t-p.relT>=(w==='xbow'?22:w==='short'?held.A&&p.t-p.relT<9&&!p.ab?99:7:9)){p.state='normal';if(qk&&held.A&&!p.ab)p.ab=2}}
   }
   if(fam(p)==='pyro'){
     p.vx*=p.onGround?.8:.97;
