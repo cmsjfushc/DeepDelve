@@ -24,7 +24,7 @@ const GTIPS={
  pit:{when:()=>depth<=3&&(save.runs||0)<3&&pl.state!=='hurt'&&(gPit=pitAhead())>0,h:'A pit',t:()=>`${kpress('J')} at the edge, and again in the air, to get across. A fall hurts.`,ok:()=>pl.onGround&&gPit&&Math.abs(pl.x+5-gPit)<24,time:480},
  gate:{when:()=>typeof sealed==='function'&&sealed()&&ARN.sB,h:'The boss gate',t:()=>`The boss waits behind it. Beat ${ARN.sL} more ${ARN.sL===1?'foe':'foes'} on this floor to open it. A gold arrow helps you find them.`,ok:()=>!sealed(),time:600},
  flask:{when:()=>pl.hp<pl.max*.6&&pl.pot>0&&pl.state!=='dead',h:'Flask',t:()=>`${kpress('F')} to drink and heal. Each new floor gives one back.`,ok:()=>pl.state==='drink',time:900},
- glow:{when:()=>pl.state==='hurt'&&tk-gHit<30,h:'Read the glow',t:()=>fam(pl)==='knight'?`Foes glow before they strike. White: ${kpress('B')} to parry it. Red: roll away.`:'Foes glow before they strike. When you see it, roll away.',time:480},
+ glow:{when:()=>pl.state==='hurt'&&tk-gHit<30,h:'Read the glow',t:()=>fam(pl)==='knight'?`Foes glow before they strike. White: ${kpress('B').replace(/^./,c=>c.toLowerCase())} to parry it. Red: roll away.`:'Foes glow before they strike. When you see it, roll away.',time:480},
  blade:{when:()=>hazards.some(h=>h.k==='blade'&&h.x-pl.x>30&&h.x-pl.x<150&&Math.abs(h.y+h.len-(pl.y+pl.h))<60),h:'Swinging blade',t:()=>`Wait for it to swing away, then run under it, or ${kpress('O').replace(/^./,c=>c.toLowerCase())} as it comes down to roll through.`,time:420},
  boss:{when:()=>boss&&boss.aggro&&!boss.dead,h:'A boss',t:()=>'Learn its moves, hit it between them, and drink when you are low.',time:420}};
 function guideShow(h,t){if(!gEl){gEl=cEl('div','');gEl.id='guide';gEl.setAttribute('role','status');gEl.setAttribute('aria-live','polite')}
