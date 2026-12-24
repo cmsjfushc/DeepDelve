@@ -1,3 +1,16 @@
+# Deepdelve v6.1 patch notes: a big tidy-up
+
+- From floor 6 down, every floor hides two secret rooms.
+- Sword swings, heavy attacks and arrows drawn to full no longer go through thin walls.
+- Break a flying boss's guard and it drops to the ground. The Black Sun is tougher but hides less.
+- The last boss has its own music. After you beat floor 50 you can watch the ending again from Records.
+- Curses from events now stay with you. Quick shots from the Shortbow and Sling are a bit weaker.
+- You can see which boosts are running, and when a foe's back is open for a backstab.
+- New players get a gentler first run and a simpler first camp.
+- Controllers can type with on-screen letters. Phones can put the move stick on either side.
+- Co-op fixes: no more stuck floor after a boss, and player 2 now sees boss speech and keeps checkpoints.
+- The Controls list shows your own keys, and many small text and screen fixes.
+
 # Deepdelve v6.0 patch notes: earn the boss
 
 - The gate to each boss is now sealed. Defeat a bit more than half of the floor's foes to open it, so you can't run past everything.

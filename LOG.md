@@ -9,6 +9,15 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-24 v6.1: ten agents, a longer update (live once pushed)
+- The user asked for a decent long update with 10 agents and went to bed. No new player reports, so it came from leftover ideas and bug hunting.
+- Combat: hits stop at one-tile walls; Roar staggers ogres; riposte and backstab clearer. Bosses: flying bosses drop when staggered; Black Sun tougher, hides less; Hollow God music; own Bestiary tips; Watch the ending.
+- Floors: two secret rooms from floor 6. Boons: curses now stay; tapped Shortbow and Sling weaker; boost chips. Gate: banshees can't step through it.
+- New players: no early pit on the first run, gate tip, fewer camp tabs for two runs. Devices: controller letters, move stick either side, fixes for phone screens.
+- Online: co-op floor no longer stuck if the host is down at the boss kill; guests get boss speech, checkpoints and real results.
+- Checked by script (solo, phone size, two players); nobody has played it by hand. Balance changes to watch: curses, Shortbow/Sling, Black Sun, extra secrets.
+- Open: two devices with different cloud saves overwrite one without asking (idea: keep a backup); explosions still splash through walls; no announcement posted.
+
 ## 2026-12-24 v6.0: no running past everything to the boss (live once pushed)
 - The user asked for it. The boss gate is shut from the start of each floor and opens once 60% of its foes are dead (6 to 9 foes early, 24 on floor 50). `js/seal.js`.
 - The count shows in the HUD and on the gate; after reaching the gate, an arrow points to the nearest foe. Works in co-op, daily and weekly runs, and saved runs.

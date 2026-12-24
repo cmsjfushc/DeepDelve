@@ -54,6 +54,10 @@ button.lnk{background:none;border:0;color:var(--mute);font:500 15px var(--ui);pa
 button.lnk:hover{color:var(--ink)}
 button:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
 body.pad .over button:focus,body.pad #tree button:focus,body.pad #pause button:focus,body.pad #pause input:focus,body.pad #settings button:focus,body.pad #settings input:focus,body.pad #pick button:focus{outline:2px solid var(--acc2);outline-offset:2px}
+/* letters for typing with a controller */
+#osk{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:9998;width:min(620px,96vw);box-sizing:border-box;display:grid;gap:7px;padding:10px 12px 12px;background:var(--bg);border:1px solid var(--acc);border-radius:4px;box-shadow:0 10px 30px rgba(0,0,0,.7);text-align:center;color:var(--ink)}
+#osk p{margin:0;font-size:14px}#osk .oskout{font-size:20px;min-height:26px;padding:4px 8px;background:var(--p2);border:1px solid var(--ln);overflow:hidden;white-space:pre}
+#osk .oskrow{display:flex;justify-content:center;gap:6px}#osk button.go{min-width:44px;min-height:38px;padding:4px 10px;font-size:16px}#osk button.sel{color:var(--acc)}#osk button:focus{outline:3px solid var(--brassL);outline-offset:1px}
 /* ---------- overlays ---------- */
 .over{position:absolute;inset:0;display:grid;place-content:safe center;text-align:center;gap:10px;background:rgba(10,8,7,.88);padding:14px;overflow:auto;animation:fade .3s}
 .over[hidden],#ov[hidden]{display:none!important}
@@ -80,6 +84,7 @@ h2,h3,h4{font-weight:500}
 #pts{color:var(--gold);animation:pulse 1.2s infinite alternate}#pts[hidden]{display:none}
 #psts{display:inline-flex;gap:4px}.sts{font-size:12px;padding:0 6px;border:1px solid var(--c);color:var(--c);background:rgba(10,8,7,.75)}.sts.fade{animation:stsF .4s steps(2) infinite}@keyframes stsF{50%{opacity:.35}}
 #wpnT{font-size:clamp(10px,1.3vw,13px);color:#dccfb4}
+#boosts{display:flex;flex-wrap:wrap;gap:4px}#boosts[hidden]{display:none}#boosts span{display:flex;align-items:center;gap:3px;font:500 clamp(10px,1.3vw,13px)/1.2 var(--ui);background:rgba(10,8,7,.75);border:1px solid currentColor;padding:1px 6px}#boosts svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
 #relbar{display:flex;flex-wrap:wrap;gap:3px;pointer-events:auto;max-width:100%}#relbar canvas{width:22px;height:22px;filter:drop-shadow(0 1px 1px #000);cursor:help}#relbar canvas.cur{filter:drop-shadow(0 0 3px #a03020)}
 #toast{position:absolute;left:50%;top:15%;transform:translateX(-50%);font:400 clamp(20px,3.4vw,36px)/1.1 var(--disp);color:var(--ink);text-shadow:0 2px 0 #000,0 0 14px #000;pointer-events:none;opacity:0;white-space:nowrap;text-align:center}
 #toast small{display:block;font:500 clamp(12px,1.5vw,15px) var(--ui);color:var(--mute)}
@@ -276,6 +281,7 @@ button.chip i{font-style:normal;margin-left:6px;color:var(--dim)}button.chip i:h
 /* ---------- boon cards, shop, events ---------- */
 #pick{background:rgba(10,8,7,.88);z-index:3}
 .cpick{gap:12px}
+.bswap .soulpic{width:150px;max-width:100%;height:auto;flex:none;border:1px solid var(--ln2);border-radius:2px}@media(max-height:500px) and (orientation:landscape){.bswap .soulpic{width:80px}}
 /* phones: all three boons fit on the screen: side by side and shorter sideways, stacked and wide upright */
 @media(max-width:700px) and (orientation:portrait){.cpick{width:min(460px,92vw)}#pick .cpick .mcard{width:100%;min-height:0;padding:16px 14px 12px!important;gap:4px}}
 @media(max-height:500px) and (orientation:landscape){.cpick{gap:6px;padding-top:0}#pick .cpick h2{font-size:26px}.cpick .psub{margin:0;font-size:13px}.cpick .gnote{margin:0;padding:4px 12px}#pick .cpick .mcard{width:min(230px,30vw);min-height:130px;padding:16px 12px 12px!important;gap:5px}}
@@ -305,13 +311,16 @@ button.mcard b{font:500 18px/1.15 var(--ui);color:var(--ink)}
 .pbox.bswap{grid-template-columns:minmax(0,1fr);justify-items:center;max-width:100%}.pbox.bswap .srow{display:grid;align-items:stretch;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px;width:min(1040px,88vw);max-width:100%;box-sizing:border-box;max-height:46vh;overflow:auto;padding:3px;grid-auto-rows:max-content}
 .sboon{display:grid;grid-template-columns:1fr auto;gap:1px 8px;align-content:start;text-align:left;padding:8px 10px;min-height:44px;background:var(--p2);border:1px solid var(--ln2);border-left:3px solid rgb(var(--g));border-radius:4px;cursor:pointer}
 .sboon b{text-align:left}.sboon span{grid-column:1/-1;text-align:left;color:var(--mute);font-size:13px}.sboon:hover,.sboon:focus{outline:2px solid rgb(var(--g));outline-offset:0}.sboon.sel{outline:3px solid var(--ember);background:var(--p1)}.sboon.sel b::after{content:' (drop)';color:var(--ember)}
-.bswap .crow2 .go{min-height:44px}.keepb.sel{outline-color:var(--acc)}.keepb.sel b::after{content:' (coming)'!important;color:var(--acc)}.kchoose{min-height:44px;flex-basis:100%}.cfit{color:#f0c85a;font:500 14px/1.3 var(--ui)}.pdrop{font-style:normal;font-weight:500;color:var(--ink);text-decoration:underline;margin-top:3px}.pchip.arm .pdrop{color:var(--ember)}.bswap .go:disabled{opacity:.55;cursor:default}
+.bswap .crow2 .go{min-height:44px}.keepb.sel{outline-color:var(--acc)}.keepb.sel b::after{content:' (coming)'!important;color:var(--acc)}.kchoose{min-height:44px;flex-basis:100%}.cfit{color:#f0c85a;font:500 14px/1.3 var(--ui)}.pdrop{font-style:normal;font-weight:500;color:var(--ink);text-decoration:underline;margin-top:3px}.pdrop.pstays{text-decoration:none}.pchip.arm .pdrop{color:var(--ember)}.bswap .go:disabled{opacity:.55;cursor:default}
 @media(max-height:500px) and (orientation:landscape){.pbox.bswap{gap:5px}.bswap .psub,.bswap h2{display:none}.snew{padding:4px 14px}}
 .rchip{display:grid!important;grid-template-columns:28px 1fr;column-gap:6px;align-items:center}.rchip canvas{grid-row:span 2;width:28px;height:28px}
 .mshop{max-width:96%}.mshop .crow{gap:10px;flex-wrap:nowrap;max-width:100%}#pick .mshop .ware{min-width:0;flex:0 1 176px;padding-left:8px!important;padding-right:8px!important}@media(max-width:900px){.mshop .crow{flex-wrap:wrap}#pick .mshop .ware{flex:0 1 150px;min-height:0}}.mshop h2{font-size:clamp(28px,4vw,44px)}
 button.mcard.ware{width:min(118px,15vw);min-height:200px;padding:12px 8px 28px;gap:5px}button.mcard.ware b{font-size:15px}button.mcard.ware .cdesc{font-size:12px}button.mcard.ware.dim{opacity:.5}
 /* phones: the Peddler's wares are rows (picture, name, price) instead of narrow cards that ran off both sides */
 @media(max-width:700px) and (orientation:portrait),(max-height:500px) and (orientation:landscape){
+  /* Settings, Bestiary and the other long windows: the title and its Done button stay while the list scrolls */
+  .frame .over .sbox>.thead,.frame .over .abox>.thead{position:sticky;top:calc(-1*max(12px,env(safe-area-inset-top)));z-index:4;background:var(--p1);margin:0 0 6px;padding:max(8px,env(safe-area-inset-top)) 0 8px;border-bottom:1px solid var(--iron);flex-wrap:nowrap;justify-content:space-between;align-items:center}
+  .mshop>button.go:last-child{position:sticky;bottom:0;z-index:2;box-shadow:0 0 0 1px var(--brassD),0 -8px 18px rgba(0,0,0,.7)}
   .mshop{width:min(760px,94vw);gap:6px}.mshop .crow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;width:100%;padding:0 5px}.mshop .go{min-height:44px}
   #pick .mshop button.mcard.ware{display:grid;grid-template-columns:38px 1fr auto;grid-template-rows:auto 1fr;gap:0 10px;align-items:center;width:100%;min-height:58px;padding:7px 10px!important;text-align:left}
   #pick .mshop .ware::after,.mshop .ware .ctag{display:none}#pick .mshop .ware .wicon{width:38px;height:38px;grid-area:1/1/3/2}
@@ -426,6 +435,10 @@ button.go.introskip{position:absolute;right:12px;top:12px;z-index:3;min-height:4
 #tov{position:absolute;inset:0;pointer-events:none;z-index:20;--ts:1;--to:.55;--tl:0%;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
 #tov[hidden]{display:none}
 #tov button,#tov .tzone{pointer-events:auto;touch-action:none;-webkit-tap-highlight-color:transparent}
+/* left-handed (Settings, Touch controls): the stick on the right, the buttons mirrored under the left thumb */
+body.tleft #tov .tzone{left:auto;right:0}body.tleft #tov .tstick{left:auto;right:calc(max(3%,env(safe-area-inset-right)) + 6px)}
+body.tleft #tov .tcl{right:auto;left:calc(max(3%,env(safe-area-inset-left)) + 4px);scale:-1 1}body.tleft #tov .tcl .tb{scale:-1 1}
+@media(orientation:landscape){body.mplay.tmode.tleft #guide{left:57%}}
 /* the move stick: rests bottom-left, jumps to wherever the left thumb lands */
 #tov .tzone{position:absolute;left:0;top:22%;bottom:0;width:46%}
 #tov .tstick{position:absolute;left:calc(max(3%,env(safe-area-inset-left)) + 6px);top:calc(94% - var(--tl) - 124px*var(--ts));width:calc(124px*var(--ts));height:calc(124px*var(--ts));border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.04),rgba(255,255,255,.1));border:2px solid rgba(235,227,212,.3);opacity:calc(var(--to) * .75);pointer-events:none;transition:opacity .15s}
@@ -488,6 +501,8 @@ body.mplay .stage{width:min(100vw,177.78dvh);width:min(100vw,177.78vh)}
   body.mplay .stage{width:100vw}
   body.mplay #hud{top:calc(100% + 10px);left:3%;width:94%}
   body.mplay #tov{--ts:1.12}
+  /* held upright, the tip card goes under the health bar, clear of the stick and buttons */
+  body.mplay.tmode #guide{left:50%!important;top:calc(env(safe-area-inset-top) + 56.25vw + 96px)!important;bottom:auto!important;width:max-content;max-width:92%}
   body.mplay #tov .tzone{top:calc(56.25vw + 150px)}
 }
 /* ---------- small screens ---------- */
@@ -617,9 +632,9 @@ body.mplay #hud{background:none;border:0;padding:0}
 #guide{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);max-width:min(460px,86%);padding:8px 14px 9px;background:rgba(22,26,34,.92);border:1px solid rgba(191,154,74,.55);border-radius:6px;box-shadow:0 4px 18px rgba(0,0,0,.55);color:var(--ink);text-align:center;pointer-events:none;z-index:6;transition:border-color .3s,opacity .25s}
 #guide[hidden]{display:none}
 #guide b{display:block;font:400 clamp(15px,1.9vw,20px)/1.15 var(--disp);color:var(--acc);margin-bottom:2px}
-#guide span{font-size:clamp(12px,1.45vw,14px);line-height:1.35}
+#guide span{display:block;font-size:clamp(12px,1.45vw,14px);line-height:1.35}
 #guide.gok{border-color:var(--acc)}
-.mplay #guide{bottom:3%;max-width:42%;padding:6px 12px}
+.mplay #guide{left:43%;bottom:3%;width:max-content;max-width:39%;padding:6px 12px}
 p.gnote{max-width:560px;margin:6px auto 10px;padding:7px 12px;border-left:2px solid var(--acc);background:rgba(191,154,74,.08);color:var(--ink);font-size:14px;line-height:1.4;text-align:left}
 p.gnote.camp{margin:0 0 10px}#ov p.gnote.fell{width:min(560px,94%);max-width:none;margin:0 auto 4px;color:var(--ink)}
 @media(max-width:700px) and (orientation:portrait),(max-height:500px) and (orientation:landscape){#ov.result:not([hidden]){display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:8px;background:var(--bg)}#ov.result>*{flex:none}#ov.result #hub{display:contents}#ov.result .resbtns{position:sticky;bottom:-12px;width:100%;margin:0;padding:6px 0 10px;background:var(--bg)}#ov.result h2{font-size:32px}}
@@ -668,6 +683,9 @@ ol.wklist b{color:var(--acc);font-variant-numeric:tabular-nums}
 #hotbar{display:flex;gap:5px;margin-top:6px;pointer-events:auto;width:max-content}
 #hotbar .hk{flex:none!important}
 #frame:has(#bossbar:not([hidden])) #guide{bottom:auto;top:34%}
+/* on a computer the boss tip sits in the top right, out of the fight; under the achievement box if one is up */
+body:not(.mplay) #frame:has(#bossbar:not([hidden])) #guide{left:auto;right:12px;top:12px;transform:none;max-width:min(300px,34%)}
+body:not(.mplay) #frame:has(#bossbar:not([hidden])):has(#achpop.on) #guide{top:104px}
 #hotbar[hidden]{display:none}
 #hotbar .hk{position:relative;overflow:hidden;min-width:0;flex:1;height:32px;padding:3px 8px 3px 22px;background:rgba(22,26,34,.88);border:1px solid var(--ln2);border-radius:3px;color:var(--ink);font:500 12px/1.1 var(--ui,inherit);text-align:left;cursor:pointer}
 #hotbar .hk b{position:absolute;left:6px;top:4px;font:700 11px/1 var(--ui,inherit);color:var(--acc)}
@@ -675,6 +693,8 @@ ol.wklist b{color:var(--acc);font-variant-numeric:tabular-nums}
 #hotbar .hk .hkcd{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(0,0,0,.55);display:block}
 #hotbar .hk.off{color:var(--dim);border-color:rgba(236,226,203,.12)}
 #hotbar .hk:not(.off):hover{border-color:var(--acc)}
+/* the bar already shows the special, so its plate above is not said twice */
+#hud:has(#hotbar:not([hidden])) #sp{display:none}
 
 /* Christmas visit (js/xmas.js) */
 .xmasbox{display:flex;gap:18px;align-items:center;max-width:620px}
@@ -771,6 +791,7 @@ body:not(.mplay) #hud #lvlT{display:none}
 #goldT::before{content:'';display:inline-block;width:11px;height:11px;margin-right:5px;vertical-align:-1px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff2b0,#e2b84a 45%,#8a6424);box-shadow:0 0 0 1px #3a2a0c}
 #hud #sp,#hud #rl,#hud #thun,#hotbar .hk{background:linear-gradient(#2c3240,#1c2029)!important;border:1px solid var(--iron)!important;box-shadow:0 0 0 1px var(--brassD),inset 0 1px 0 rgba(255,255,255,.06)!important;border-radius:3px!important}
 #hud #sp:not(.cd),#hud #rl:not(.cd){box-shadow:0 0 0 1px #c99a44,0 0 8px rgba(216,180,108,.35),inset 0 1px 0 rgba(255,255,255,.08)!important}
+#hotbar .hk.rdy{box-shadow:0 0 0 1px #c99a44,0 0 8px rgba(216,180,108,.35),inset 0 1px 0 rgba(255,255,255,.08)!important;color:var(--gold)}
 /* the boss bar: thick, framed, with brass end caps */
 #bossbar .bbf{height:18px!important;border:2px solid var(--iron)!important;border-radius:2px;background:#07080b!important;box-shadow:0 0 0 1px #8a6a30,0 0 0 3px var(--iron2),0 0 0 4px #4a3a1c,0 8px 16px rgba(0,0,0,.6)!important;overflow:visible!important;position:relative}
 #bossbar .bbf::before,#bossbar .bbf::after{content:'';position:absolute;top:50%;width:16px;height:16px;background:linear-gradient(135deg,#f1d58e,#8a6424);border:2px solid var(--iron);transform:translateY(-50%) rotate(45deg);z-index:3}
@@ -831,7 +852,7 @@ body:not(.mplay) #hud #lvlT{display:none}
 </div>
 <details class="info"><summary>Controls</summary>
   <div class="keys"><span><kbd>A</kbd><kbd>D</kbd>: run</span><span><kbd>Space</kbd>/<kbd>W</kbd>: jump, again to double-jump</span><span><kbd>J</kbd>/click: attack, hold to charge a heavy</span><span><kbd>S</kbd> + attack in the air: down-strike (bounce off foes and spikes)</span><span><kbd>K</kbd> in the air: air dodge</span><span>Roll just as a blow lands: perfect dodge</span><span><kbd>E</kbd>/right-click: special</span><span><kbd>K</kbd>/<kbd>Shift</kbd>: dodge roll</span><span><kbd>F</kbd>/<kbd>I</kbd>: parry (Knight, Paladin)</span><span><kbd>G</kbd>: swap weapon</span><span><kbd>Q</kbd>: flask</span><span><kbd>T</kbd>: skills</span><span><kbd>H</kbd>: rally a fallen recruit, raise a soul (Necromancer) or change beast (Beast Tamer)</span><span><kbd>Y</kbd>: orders for your recruits</span><span><kbd>S</kbd> + jump: drop through planks</span><span><kbd>Esc</kbd>: pause</span><span><kbd>M</kbd>: sound on/off</span></div><div class="keys padkeys"><span><kbd>Left stick</kbd>: run</span><span><kbd>A</kbd>: jump</span><span><kbd>X</kbd>/<kbd>RT</kbd>: attack, hold to charge</span><span><kbd>Down</kbd> + <kbd>X</kbd> in the air: down-strike</span><span><kbd>B</kbd> in the air: air dodge</span><span><kbd>Y</kbd>: special</span><span><kbd>B</kbd>: dodge roll</span><span><kbd>RB</kbd>: parry (Knight, Paladin)</span><span><kbd>LT</kbd>: swap weapon</span><span><kbd>LB</kbd>: flask</span><span><kbd>Right stick</kbd>: aim</span><span><kbd>View</kbd>: skills</span><span><kbd>Down</kbd> + <kbd>A</kbd>: drop through planks</span><span><kbd>Menu</kbd>: pause</span></div>
-  <div>Weapon: <b id="iWep">-</b>, damage <b id="iDmg">-</b>, armour <b id="iDef">-</b><br>Kill foes for XP; each level gives a skill point. Smash chests for loot. <span id="iBest"></span></div>
+  <div><span id="iGear" hidden>Weapon: <b id="iWep">-</b>, damage <b id="iDmg">-</b>, armour <b id="iDef">-</b><br></span>Kill foes for XP; each level gives a skill point. Smash chests for loot. <span id="iBest"></span></div>
 </details>
 </div>
 <script>/* js/net/ns.js */
@@ -1098,7 +1119,7 @@ const aimMul=()=>fxOn.aim();
 <script>/* js/settings.js */
 /* Deepdelve: Settings (volume, screen shake, fullscreen, key rebinding) and the pause menu. */
 /* ---------- key bindings: rebindable actions; a few keys are fixed so you can never lock yourself out ---------- */
-const ACTIONS=[['L','Move left'],['R','Move right'],['J','Jump'],['D','Down / drop'],['A','Attack'],['O','Dodge roll'],['B','Parry (Knight, Paladin)'],['S','Special'],['F','Flask'],['W','Swap weapon'],['T','Skills'],['P','Pause'],['M','Sound on/off']];
+const ACTIONS=[['L','Move left'],['R','Move right'],['J','Jump'],['D','Down, use, drop'],['A','Attack'],['O','Dodge roll'],['B','Parry (Knight, Paladin)'],['S','Special'],['F','Flask'],['W','Swap weapon'],['T','Skills'],['P','Pause'],['M','Sound on/off']];
 const DEFBIND={L:['arrowleft','a'],R:['arrowright','d'],J:[' ','arrowup','w','z'],D:['arrowdown','s'],A:['j','x'],O:['k','shift','c','l'],B:['f','i'],S:['e','u'],F:['q'],W:['g','v'],T:['t'],P:['p'],M:['m']};
 const FIXED={escape:'P',enter:'En','1':'c1','2':'c2','3':'c3','4':'c4','5':'c5','6':'c6','7':'c7','8':'c8','9':'c9',r:'Rs'};
 const SET_DEF={master:100,music:100,sfx:100,voice:100,ui:100,heart:true,shake:true,binds:null,hitstop:'full',flash:true,slowmo:true,nums:true,hpbars:true,aim:'full',padIcons:'auto',rumble:'full',padBinds:null,minis:'off',attackDir:'mouse'};
@@ -1175,17 +1196,18 @@ function buildSettings(){
     const b=mkBtn(names[opts.indexOf(cur)]||names[0],'tog'+(cur!==opts[0]?' on':''),()=>{SET[key]=opts[(opts.indexOf(SET[key])+1)%opts.length];saveSettings();buildSettings();st.querySelector('[data-set='+key+']')?.focus()});b.dataset.set=key;row.append(n,b);return row};
   const tg=(label,key)=>{const r=toggle(label,SET[key]!==false,()=>{SET[key]=SET[key]===false;saveSettings();buildSettings();st.querySelector('[data-set='+key+']')?.focus()});r.querySelector('button').dataset.set=key;return r};
   combat.append(cyc('Short freeze on hits','hitstop',['off','low','full'],['Off','Low','Full']),tg('Screen flashes','flash'),tg('Slow motion','slowmo'),tg('Damage numbers','nums'),tg('Foe health bars','hpbars'),
-    cyc('Aim assist (bow, fire)','aim',['off','low','full'],['Off','Low','Full']),cyc('Mini-bosses','minis',['off','on'],['Off','On']),cyc('Attacks go','attackDir',['mouse','face'],['Toward the mouse','Where you face']),tg('Hold attack to charge','charge'),tg('Skill bar on 1 to 4','hotbar'),gfxRow(),cyc('HUD size','hud',['m','s','l'],['Medium','Small','Large']),tg('Tips for new players','tips'));
+    cyc('Aim assist (bow, fire)','aim',['off','low','full'],['Off','Low','Full']),cyc('Mini-bosses','minis',['off','on'],['Off','On']),...(onPad()||onTouch()?[]:[cyc('Attacks go','attackDir',['mouse','face'],['Toward the mouse','Where you face'])]),tg('Hold attack to charge','charge'),...(onPad()||onTouch()?[]:[tg('Skill bar on 1 to 4','hotbar')]),gfxRow(),cyc('HUD size','hud',['m','s','l'],['Medium','Small','Large']),tg('Tips for new players','tips'));
   if(RM){const m=document.createElement('p');m.className='snote';m.textContent='Your device asks for reduced motion, so shake, flashes and slow motion stay off.';combat.append(m)}
   if(muted){const m=document.createElement('p');m.className='snote';m.textContent='Sound is muted.'+(onPad()||onTouch()?'':` Press ${kp('M')} to turn it back on.`);audio.append(m,mkBtn('Turn sound on','tog',()=>{toggleMute();buildSettings()}))}
   if(onPad()){box.append(head,sec('Controller'),...padSettings(cyc),sec('Sound and screen'),audio,sec('Combat'),combat);const y=st.scrollTop;st.replaceChildren(box);st.scrollTop=y;return}
+  if(onTouch()){box.append(head,sec('Sound and screen'),audio,sec('Combat'),combat);const y=st.scrollTop;st.replaceChildren(box);st.scrollTop=y;return}/* no key names on a phone; they come back the moment a key is pressed */
   const keys=document.createElement('div');keys.className='kgrid';const b=bindsNow();
   for(const[a,label]of ACTIONS){const row=document.createElement('div');row.className='krow';const n=document.createElement('span');n.textContent=label;const chips=document.createElement('div');chips.className='chips';
     b[a].forEach((k,i)=>{const c=mkBtn(rebind&&rebind.a===a&&rebind.i===i?'Press a key…':keyName(k),'chip'+(rebind&&rebind.a===a&&rebind.i===i?' wait':''),()=>startRebind(a,i));
       if(b[a].length>1){const x=document.createElement('i');x.textContent='×';x.title='Remove';x.onclick=ev=>{ev.stopPropagation();setBind(a,b[a].filter((_,j)=>j!==i))};c.append(x)}chips.append(c)});
     if(b[a].length<4)chips.append(mkBtn(rebind&&rebind.a===a&&rebind.i===b[a].length?'Press a key…':'+','chip add'+(rebind&&rebind.a===a&&rebind.i===b[a].length?' wait':''),()=>startRebind(a,b[a].length)));
     row.append(n,chips);keys.append(row)}
-  const note=document.createElement('p');note.className='snote';note.textContent=rebind?'Press the new key, or Esc to cancel.':'Click a key to change it, + to add another. Esc always pauses, Enter and 1/2/3 always work at camp.';
+  const note=document.createElement('p');note.className='snote';note.textContent=rebind?'Press the new key, or Esc to cancel.':'Click a key to change it, + to add another. Esc always pauses, Enter and the number keys always work at camp.';
   const foot=document.createElement('div');foot.className='hbtns';foot.append(mkBtn('Reset keys to default','go alt',()=>{SET.binds=null;applyBinds();saveSettings();refreshPrompts();buildSettings()}));
   box.append(head,sec('Sound and screen'),audio,sec('Combat'),combat,sec('Keys'),keys,note,foot);
   st.replaceChildren(box);
@@ -1288,8 +1310,8 @@ function refreshPrompts(){
 const faceCls=n=>({'✕':'fx','○':'fo','□':'fs','△':'ft'})[n]||'';
 function padHelp(){
   const el=document.querySelector('.padkeys');if(!el||!onPad())return;const n=a=>padBtnsFor(a).map(padName);
-  const L=[[['Left stick','D-pad'],': run'],[n('J'),': jump, again to double-jump'],[n('A'),': attack, hold to charge a heavy'],[['Right stick'],': aim, or scroll a menu'],[n('O'),': dodge roll, or air dodge in the air'],[n('S'),': special'],[n('B'),': parry (Knight, Paladin)'],[n('F'),': flask'],[n('W'),': swap weapon'],[n('H'),': rally a fallen recruit, raise a soul (Necromancer) or change beast (Beast Tamer)'],
-    [['Down'],' + attack in the air: down-strike (bounce off foes and spikes)'],[['Down'],' + jump: drop through planks'],[[...n('T'),...(padStyle()==='xbox'?[]:['Touchpad'])],': skills'],[[padName(9)],': pause'],[[padName(0)],': choose in menus'],[[padName(1)],': back']];
+  const L=[[['Left stick','D-pad'],': run. Keep going one way to sprint'],[n('J'),': jump, again to double-jump'],[n('A'),': attack, hold to charge a heavy'],[['Right stick'],': aim, or scroll a menu'],[n('O'),': dodge roll, or air dodge in the air'],[n('S'),': special'],[n('B'),': parry (Knight, Paladin)'],[n('F'),': flask'],[n('W'),': swap weapon'],[n('H'),': rally a fallen recruit, raise a soul (Necromancer) or change beast (Beast Tamer)'],
+    [['Down'],' + attack in the air: down-strike (bounce off foes and spikes)'],[['Down'],' + jump: drop through planks'],[['Down'],': use, trade or take what is beside you'],[[...n('T'),...(padStyle()==='xbox'?[]:['Touchpad'])],': skills'],[[padName(9)],': pause'],[[padName(0)],': choose in menus'],[[padName(1)],': back']];
   el.replaceChildren(...L.filter(x=>x[0].length).map(([ks,t])=>{const s=document.createElement('span');ks.forEach((k,i)=>{if(i)s.append('/');const b=document.createElement('kbd');b.textContent=k;b.className=faceCls(k);s.append(b)});s.append(t);return s}))}
 
 /* ---------- the controller itself ---------- */
@@ -1325,7 +1347,7 @@ function padRumble(s,ms,weak=s*.6){
 /* ---------- menus ---------- */
 // the menu the controller is steering, if any
 function padMenu(){if(setOpen)return $('settings');if(typeof picking!=='undefined'&&picking)return $('pick');if(achOpen)return $('achs');if(treeOpen)return $('tree');if(paused&&$('pause')&&!$('pause').hidden)return $('pause');if(typeof atCamp==='function'&&atCamp())return $('ov');return null}
-const padItems=menu=>[...menu.querySelectorAll('button:not([disabled]),input:not([disabled]),select,[role=button][tabindex="0"]')].filter(b=>b.offsetParent!==null&&b.getClientRects().length);
+const padItems=menu=>[...menu.querySelectorAll('button:not([disabled]),input:not([disabled]),textarea:not([disabled]),select,[role=button][tabindex="0"]')].filter(b=>b.offsetParent!==null&&b.getClientRects().length);
 /* move to the nearest control in that direction; past the last one it carries on in reading order */
 function padFocus(menu,dx,dy){
   const list=padItems(menu);if(!list.length)return;
@@ -1363,10 +1385,29 @@ addEventListener('keydown',e=>{
     e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;padWas[menu.id]={el:f,k:padKey(f)};f.click();const m=padMenu();if(m)padReturn(m)}},true);
 /* a boon or soul screen that has just opened waits a moment (pickHush, bossboons.js), so a jump or attack press can't choose for you */
 const pickFresh=menu=>menu.id==='pick'&&boonUp()&&pickHush();
+/* ---------- typing with a controller: choosing a name box, room code or note shows letters on screen ---------- */
+let OSK=null;
+const oskable=f=>!!f&&(f.tagName==='TEXTAREA'||f.tagName==='INPUT'&&/^(text|password|search)$/.test(f.type));
+/* the box being typed in; a screen that redrew itself (the lobby) has a new one with the same label */
+const oskBox=()=>OSK.f.isConnected?OSK.f:OSK.f=document.querySelector(OSK.f.tagName+'[aria-label="'+OSK.label+'"]')||OSK.f;
+function oskOpen(f){
+  const el=document.createElement('div');el.id='osk';el.setAttribute('role','dialog');el.setAttribute('aria-label','Letters');OSK={el,f,label:f.getAttribute('aria-label')||'',up:false};
+  const head=document.createElement('p'),out=document.createElement('p');head.textContent=OSK.label;out.className='oskout';el.append(head,out);
+  const row=()=>{const r=document.createElement('div');r.className='oskrow';el.append(r);return r},key=(r,t,fn,cls)=>{const b=mkBtn(t,'go alt'+(cls?' '+cls:''),fn);r.append(b);return b};
+  for(const set of['1234567890','qwertyuiop','asdfghjkl','zxcvbnm','.,-_!?@#\'*']){const r=row();for(const c of set)key(r,c,e=>oskType(e.currentTarget.textContent),'osk1')}
+  const r=row();key(r,'Capitals',e=>{OSK.up=!OSK.up;e.currentTarget.classList.toggle('sel',OSK.up);for(const b of el.querySelectorAll('.osk1'))b.textContent=OSK.up?b.textContent.toUpperCase():b.textContent.toLowerCase()});
+  key(r,'Space ('+padName(3)+')',()=>oskType(' '));key(r,'Delete ('+padName(2)+')',oskDel);key(r,'Done ('+padName(1)+')',oskShut);
+  (document.fullscreenElement||document.body).append(el);oskShow();el.querySelectorAll('.oskrow')[1].firstChild.focus()}
+function oskShow(){const f=oskBox(),v=f.type==='password'?'•'.repeat(f.value.length):f.value;OSK.el.querySelector('.oskout').textContent=v.slice(-60)+'_'}
+function oskSet(v){const f=oskBox();f.value=v;f.dispatchEvent(new Event('input',{bubbles:true}));oskShow()}
+function oskType(c){const f=oskBox();if(!(f.maxLength>0&&f.value.length>=f.maxLength))oskSet(f.value+c)}
+function oskDel(){oskSet(oskBox().value.slice(0,-1))}
+function oskShut(){if(!OSK)return;const f=oskBox();OSK.el.remove();OSK=null;if(f.isConnected){f.dispatchEvent(new Event('change',{bubbles:true}));if(onPad())f.focus()}}
 /* a menu press is over at once: nothing stays held when the screen changes */
 function padPress(k){held[k]=false;press(k);held[k]=kbHeld[k]||false}
 /* the Back button: closes whatever is on top */
 function padBack(menu){
+  if(menu.id==='osk')return oskShut();
   if(setOpen)return closeSettings();if(achOpen)return closeAch();if(treeOpen)return closeTree();
   if(typeof bestOpen!=='undefined'&&bestOpen)return closeBestiary();if(typeof folkOpen!=='undefined'&&folkOpen)return closeFolk();
   if(typeof wardOpen!=='undefined'&&wardOpen)return closeWardrobe();if(typeof shopOpen!=='undefined'&&shopOpen)return closeShop();
@@ -1377,7 +1418,7 @@ function padBack(menu){
 /* L1 and R1 at camp: the difficulty on a new save, otherwise the tabs */
 function padShoulder(s){
   if(typeof choosing!=='undefined'&&choosing){save.diff=clamp((save.diff??1)+s,0,DIFFS.length-1);saveGame();buildHub();return}
-  if(typeof CTABS==='undefined')return;const i=CTABS.findIndex(t=>t[0]===campTab);campTab=CTABS[(i+s+CTABS.length)%CTABS.length][0];showTab();document.querySelector('#ov .ctab.sel')?.focus()}
+  if(typeof CTABS==='undefined')return;const T=CTABS.map(t=>t[0]).filter(k=>!(typeof campTabHidden==='function'&&campTabHidden(k))),i=T.indexOf(campTab);campTab=T[(i+s+T.length)%T.length];showTab();document.querySelector('#ov .ctab.sel')?.focus()}
 /* a clear ring round the selected control, even if the browser window itself isn't focused */
 let padSel=null;
 function padMark(menu){const f=document.activeElement,n=onPad()&&menu&&f&&f!==document.body&&menu.contains(f)?f:null;if(n===padSel)return;if(n)padWas[menu.id]={el:n,k:padKey(n)};padSel?.classList.remove('pf');padSel=n;n?.classList.add('pf')}
@@ -1392,7 +1433,10 @@ function pollPad(){
     const hit=bs.findIndex((b,i)=>b&&!padBtn[i]);padBtn=bs;if(hit<0)return;
     const a=padBind;padBind=null;if(PADFREE.includes(hit))setPadBind(a,hit);else if(hit!==9)toast(padName(hit)+' is reserved','Pick another button');
     buildSettings();$('settings').querySelector('[data-set=pad'+a+']')?.focus();padHush.add(hit);return}
-  const menu=padMenu(),now={},ctx=menu?'menu:'+menu.id:cineNow()?'cine':'play';
+  // the news banner (menus only): the back button closes it first
+  if(edge(1)&&typeof annShut==='function'&&annShut()){padHush.add(1);padBtn=bs;return}
+  if(OSK&&(!onPad()||!oskBox().offsetParent))oskShut();
+  const menu=OSK?OSK.el:padMenu(),now={},ctx=menu?'menu:'+menu.id:cineNow()?'cine':'play';
   // a button still held when the screen changes (e.g. Options that started the run) is ignored until released
   if(ctx!==padCtx){bs.forEach((b,i)=>{if(b)padHush.add(i)});padCtx=ctx;if(menu&&onPad())padReturn(menu)}
   for(const i of padHush)if(!bs[i]){padHush.delete(i);padBtn[i]=false}else bs[i]=false;
@@ -1409,7 +1453,8 @@ function pollPad(){
     const f=document.activeElement,inMenu=f&&menu.contains(f)&&f!==document.body,card=typeof picking!=='undefined'&&picking&&!setOpen;
     if(Math.abs(ry)>.3){const s=padScroller(menu);if(s)s.scrollTop+=ry*12}
     if((edge(0)||edge(2)||edge(3))&&pickFresh(menu));
-    else if(edge(0)){if(inMenu){f.click();const m=padMenu();if(m===menu)padReturn(m)}else padFocus(menu,0,1)}
+    else if(OSK&&(edge(2)||edge(3)||edge(8)||edge(9)||edge(17))){if(edge(2))oskDel();else if(edge(3))oskType(' ');else if(edge(9))oskShut()}
+    else if(edge(0)){if(inMenu&&oskable(f))oskOpen(f);else if(inMenu){f.click();const m=padMenu();if(m===menu)padReturn(m)}else padFocus(menu,0,1)}
     else if(edge(1))padBack(menu);
     else if(edge(3)&&card)document.querySelector('.curseoff button:not([disabled])')?.click();
     else if(edge(2)&&card)$('rerollB')?.click();
@@ -1887,7 +1932,7 @@ function genLevel(){
   let c=2;for(let x=0;x<LW;x++){if(Math.random()<.15)c=clamp(c+ri(-1,1),1,4);ceil[x]=c;for(let y=0;y<=c;y++)set(x,y,1)}
   let g=15,x=0;
   const col=x=>{if(x>=LW)return;gnd[x]=g;for(let y=g;y<LH;y++)set(x,y,1)};
-  for(;x<14;x++)col(x);
+  for(const f=typeof easyStart==='function'&&easyStart()?20:14;x<f;x++)col(x);// a first run has a longer flat start
   const arena=LW-48;
   ({x,g}=layRooms(x,arena,g));
   for(;x<arena;x++)col(x);
@@ -2474,7 +2519,7 @@ function updatePlayer(){
   if(p.state==='smoke'){p.vx*=.8;rogueSpecial(p)}
   if(p.state==='spin'){const dur=s.cyclone?60:40;if(dir){p.face=dir;p.vx=appr(p.vx,dir*s.spd*.75,.3)}else p.vx*=.85;
     if(p.t%12===1)sfx('swing');
-    if(p.t%8===1){const R=34;let hit=0;for(const c of chests)if(!c.open&&Math.hypot(c.x+c.w/2-(p.x+5),c.y+c.h/2-(p.y+13))<R+c.w/2)openChest(c);for(const e of enemies)if(!e.dead){const dx=e.x+e.w/2-(p.x+5),dy=e.y+e.h/2-(p.y+13);if(Math.hypot(dx,dy)<R+e.w/2){damageEnemy(e,Math.round(baseDmg()*.75*s.spDmg),Math.sign(dx)||1,1.6,{small:1});hit=1}}if(hit)doShake(2)}
+    if(p.t%8===1){const R=34;let hit=0;for(const c of chests)if(!c.open&&Math.hypot(c.x+c.w/2-(p.x+5),c.y+c.h/2-(p.y+13))<R+c.w/2)openChest(c);for(const e of enemies)if(!e.dead){const dx=e.x+e.w/2-(p.x+5),dy=e.y+e.h/2-(p.y+13);if(Math.hypot(dx,dy)<R+e.w/2&&meleeSees(p,e)){damageEnemy(e,Math.round(baseDmg()*.75*s.spDmg),Math.sign(dx)||1,1.6,{small:1});hit=1}}if(hit)doShake(2)}
     if(s.cyclone)for(const e of enemies)if(!e.dead&&(ET[e.k].res||0)<1){const dx=p.x+5-(e.x+e.w/2);if(Math.abs(dx)<90&&Math.abs(dx)>14)e.vx+=Math.sign(dx)*.22}
     if(p.t%4===0)burst(p.x+5,p.y+14,'#e8eef5',3,{sp:2.6,g:0,up:0,glow:1,life:10,streak:1});
     if(p.t>=dur)p.state='normal'}
@@ -2556,6 +2601,10 @@ const CHG=FEEL.bowCharge;// frames to fully draw the bow
 // strongest-match foe near the aim line, for bow lock-on
 /* no stone between two points: aim help never picks a foe behind a wall or under the floor */
 function clearShot(x0,y0,x1,y1){const n=Math.ceil(Math.hypot(x1-x0,y1-y0)/8);for(let i=1;i<n;i++)if(solid(Math.floor((x0+(x1-x0)*i/n)/TS),Math.floor((y0+(y1-y0)*i/n)/TS)))return false;return true}
+/* a parry's Riposte: the next blade blow, light, heavy or downward, is critical */
+function ripUse(p,e){if(!(p.rip>0))return false;p.rip=0;num(e.x+e.w/2,e.y-12,'Riposte','#ffd890',1);return true}
+/* a blade reaches a foe only if some line from the hero to it is clear of stone: swings used to go through a wall one tile thick */
+function meleeSees(p,e){const x=p.x+5,ex=clamp(x,e.x+1,e.x+e.w-1);for(const y of[p.y+4,p.y+13,p.y+p.h-3])for(const ey of[e.y+2,e.y+e.h/2,e.y+e.h-2])if(clearShot(x,y,ex,ey))return true;return false}
 function lockOn(p,a,range,cone){const sx=p.x+5,sy=p.y+9;let best=null,bs=1e9;for(const e of enemies){if(e.dead||e.hide)continue;const dx=(e.x+e.w/2-sx)*p.face;if(dx<4||dx>range)continue;const ea=Math.atan2(e.y+e.h*.5-sy,dx),df=Math.abs(ea-a);if(df>cone)continue;const sc=df*120+dx*.15;if(sc<bs&&clearShot(sx,sy,e.x+e.w/2,e.y+e.h*.5)){bs=sc;best={e,ea}}}return best}
 /* the arc that drops a Volley on what you aim at: the cursor, the stick's direction, or else the nearest foe ahead (with neither, a high arc) */
 function volleyAim(p){const ma=aimFor(p);let dx=0,dy=0;
@@ -2578,7 +2627,7 @@ function attackTick(p,dir){
       if(p.t===sw.w){sfx(sw.big?'swingBig':'swing');burst(p.x+5+p.face*6,p.y+p.h,'#6b6478',3,{sp:.8,up:.2,g:.02,life:14});p.vx=p.onGround?p.face*sw.lunge:p.vx*.5}
       const reach=sw.reach+(sw.big&&s.cleave?10:0)+p.wep,aa=p.aimA||0,rw=reach*(1-.3*Math.abs(Math.sin(aa)));
       const hb={x:p.face>0?p.x+p.w-4:p.x-rw+4,y:p.y-8-(sw.air?8:0)+Math.sin(aa)*reach*.7,w:rw,h:p.h+12+(sw.air?16:0)+Math.max(0,-Math.sin(aa)*reach*.7)};/* aimed up, a swing still catches a rat at your feet */
-      for(const e of enemies)if(!e.dead&&!p.hitSet.has(e.id)&&ov(hb,e)){p.hitSet.add(e.id);const cr=Math.random()<s.crit||p.rip>0;if(p.rip>0){p.rip=0;num(e.x+e.w/2,e.y-12,'Riposte','#ffd890',1)}
+      for(const e of enemies)if(!e.dead&&!p.hitSet.has(e.id)&&ov(hb,e)&&meleeSees(p,e)){p.hitSet.add(e.id);const cr=ripUse(p,e)||Math.random()<s.crit;
         damageEnemy(e,Math.round(baseDmg()*sw.d*(sw.big&&s.cleave?1.4:1)*(cr?1.7:1)*rf(.9,1.1)),p.face,sw.kb*(sw.big?FEEL.finKb:1),{big:sw.big,fin:sw.big,crit:cr,ang:p.face>0?(aa||0):Math.PI-(aa||0)})}
       for(const c of chests)if(!c.open&&ov(hb,c))openChest(c);
       for(const a of proj)if(a.k==='arrow'&&!a.dead&&ov(hb,a)){a.dead=1;sfx('clang');burst(a.x,a.y,'#fff6c8',8,{sp:2,glow:1,life:14});num(a.x,a.y-6,'Parry','#fff6c8',.8)}
@@ -2597,14 +2646,15 @@ function attackTick(p,dir){
       if(p.t>=mt&&(AWp==='xbow'||AWp==='short'||!held.A||p.t>=120)){
         const q=AWp==='xbow'?1:AWp==='short'?0:clamp((p.t-7)/(CHG-7),0,1),full=q>=1,a=p.aimA,sp=AWp==='short'?8.5:7+3.5*q,cr=!!p.pdCrit||Math.random()<s.crit+(full?.15:0);p.pdCrit=0;
         const tx=p.x+5+p.face*Math.cos(a)*13;/* the tip starts on the line from the hero to the cursor; nx is where the bow is, so a foe pressed up against you is hit too (first step in updProj) */
-        proj.push({k:'parrow',own:1,nx:p.x+5,ny:a>-.5?p.y+p.h:p.y+16,x:p.face>0?tx-10:tx,y:p.y+6+Math.sin(a)*13,w:10,h:6,vx:Math.cos(a)*sp*p.face,vy:Math.sin(a)*sp,g:0,
+        const ty=p.y+9+Math.sin(a)*13,shut=solid(Math.floor(tx/TS),Math.floor(ty/TS))||!clearShot(p.x+5,p.y+9,tx,ty);/* bow against a wall: the arrow used to start on the far side */
+        proj.push({k:'parrow',own:1,nx:shut?null:p.x+5,ny:a>-.5?p.y+p.h:p.y+16,x:shut?p.x:p.face>0?tx-10:tx,y:p.y+6+Math.sin(a)*13,w:10,h:6,vx:Math.cos(a)*sp*p.face,vy:Math.sin(a)*sp,g:0,
           d:Math.round(baseDmg()*(1+1.3*q)*(AWp==='short'?.8:1)*(cr?1.7:1)*rf(.9,1.1)),crit:cr,pierce:s.pierce+(full?FEEL.fullPierce:0)+(AWp==='xbow'?2:0),hit:new Set(),life:120,pow:q,tgt:p.lock,wp:p.alt==='hjav'?1:p.alt==='hsling'?2:0});
         sfx(full?'bowFull':'bow');burst(p.x+5+p.face*Math.cos(a)*10,p.y+9+Math.sin(a)*10,full?'#ffd890':'#fff3c0',full?12:4,{sp:full?2:1,glow:1,life:10,g:0,streak:full?1:0});muzzle(p.x+5+p.face*Math.cos(a)*11,p.y+9+Math.sin(a)*11,p.face>0?a:Math.PI-a,full?'255,210,130':'255,240,200',full);
         p.vx-=p.face*(.6+1.6*q);if(full)doShake(2.5);if(!p.onGround&&(p.airHops||0)<2){p.vy=Math.min(p.vy,-FEEL.airShotHop);p.airHops=(p.airHops||0)+1}
         if(p.t>14)p.ab=0;/* that press was the draw, not another shot */p.shot=true;p.relT=p.t;
       }
     }else{const w=altAs(p),qk=w==='xbow'||w==='short';/* these have nothing to draw, so holding attack keeps shooting (quick taps with the light ones are still faster) */
-      if(p.t-p.relT>=(w==='xbow'?22:w==='short'?held.A&&p.t-p.relT<9&&!p.ab?99:4:9)){p.state='normal';if(qk&&held.A&&!p.ab)p.ab=2}}
+      if(p.t-p.relT>=(w==='xbow'?22:w==='short'?held.A&&p.t-p.relT<9&&!p.ab?99:7:9)){p.state='normal';if(qk&&held.A&&!p.ab)p.ab=2}}
   }
   if(fam(p)==='pyro'){
     p.vx*=p.onGround?.8:.97;
@@ -3242,7 +3292,7 @@ function render(al){
   // numbers
   X.setTransform(K,0,0,K,-ox*K,-oy*K);X.textAlign='center';X.lineJoin='round';
   {const many=texts.length>12;let sz='';X.lineWidth=2.6;X.strokeStyle='#07050a';
-  for(const t of texts){if(t.x<ox-150||t.x>ox+VW+150)continue;const pop=t.life>40?1+(t.life-40)*.07:1;X.globalAlpha=Math.min(1,t.life/14);
+  for(const t of texts){if(t.x<ox-150||t.x>ox+VW+150)continue;const pop=t.life>40&&t.life<=46?1+(t.life-40)*.07:1;X.globalAlpha=Math.min(1,t.life/14);
     const f=`700 ${Math.round(8*t.sc*pop*2)/2}px Rubik,sans-serif`;if(f!==sz){X.font=f;sz=f}   /* few distinct sizes: changing the font is the slow part */
     if(!many||t.sc>1.2)X.strokeText(t.s,t.x,t.y);X.fillStyle=t.c;X.fillText(t.s,t.x,t.y)}}
   X.globalAlpha=1;
@@ -3319,7 +3369,7 @@ function hud(){
   {const rc=pl.rcd;$('rl').classList.toggle('cd',rc>0);$('rlName').textContent=rc>0?'Roll '+(rc/60).toFixed(1)+'s':'Roll ready'+kx(kp('O'));$('rlFill').style.width=(rc>0?100*(1-rc/pl.st.rollCd):100)+'%'}
   $('spName').textContent=CLS[pl.cls].special+(sc?' '+sc+'s':' ready'+kx(kp('S')));$('spFill').style.width=(sc?100*(1-pl.scd/pl.st.spCd):100)+'%';
   $('pts').hidden=!pl.pts;$('pts').textContent=`${pl.pts} skill point${pl.pts>1?'s':''}${onTouch()?', tap here':kx(kp('T'))}`;
-  $('iWep').textContent=CLS[pl.cls].weps[pl.wep];$('iDmg').textContent=Math.round(baseDmg());$('iDef').textContent=pl.st.armor;
+  $('iGear').hidden=false;$('iWep').textContent=CLS[pl.cls].weps[pl.wep];$('iDmg').textContent=Math.round(baseDmg());$('iDef').textContent=pl.st.armor;
   $('iBest').textContent=best?`Deepest floor reached: ${best}.`:'';
   updBossBar();
 }
@@ -3661,7 +3711,7 @@ function bossDefeated(e){
   const bb=$('bossbar');bb.classList.add('dead');setTimeout(()=>{bb.hidden=true;bb.classList.remove('dead')},1400);
 }
 function bossReward(){
-  const def=BOSSES[depth-1],p=pl;if(!p||p.state==='dead')return;
+  const def=BOSSES[depth-1],p=pl;if(!p||p.state==='dead'&&!(PLAYERS.length&&liveHeroes().length))return;// in co-op the door still opens when the host is down
   p.hp=p.max;p.pts++;syncPl();hudKey='';
   if(def.relic)pickups.push({x:vq.x-5,y:vq.y-12,w:10,h:10,vy:-3.5,k:'relic',t:0,rel:depth-1});
   dropCoins(vq.x,vq.y-6,30);
@@ -4350,7 +4400,7 @@ function showRunStats(won,earned){
   const head=el('div','rs-cause');head.append(el('b','',won?'The Amulet of Embers is yours':(pl.cause||'Slain in the dark')));if(!won)head.classList.add('dead');
   const nums=el('div','rs-nums');
   for(const[k,v]of[['Time',fmtTime(RS.t)],['Floor reached',depth+' / '+FINAL],['Damage dealt',RS.dealt],['Damage taken',RS.taken],['Gold earned',earned],['Hero level',pl.lvl]]){const c=el('div','rs-n');c.append(el('b','',typeof v==='number'?nf(v):v),el('small','',k));nums.append(c)}
-  const kl=el('div','rs-kills');kl.append(el('h4','',pl.kills===1?'1 foe slain':pl.kills+' foes slain'));
+  const kl=el('div','rs-kills');const slain=MP.kind==='host'||MP.kind==='client'?Object.values(RS.kills).reduce((x,y)=>x+y,0):pl.kills;kl.append(el('h4','',(slain===1?'1 foe slain':slain+' foes slain')+(slain!==pl.kills?' by your team':'')));
   const ks=Object.entries(RS.kills).sort((a,b)=>b[1]-a[1]),mx=ks.length?ks[0][1]:1;
   if(!ks.length)kl.append(el('p','rs-none','None'));
   for(const[k,n]of ks){const r=el('div','rs-k'+(ET[k].isBoss?' boss':''));const bar=el('i');bar.style.width=(8+92*n/mx)+'%';r.append(el('span','',ENAME[k]||k),bar,el('b','',n));kl.append(r)}
@@ -4517,7 +4567,7 @@ function rogueAttack(p,dir){
       const aa=p.aimA||0;burst(p.x+5+p.face*12,p.y+10+Math.sin(aa)*8,'#d8dde6',sw.big?6:3,{sp:2.6,g:0,up:0,glow:1,life:8,streak:1})}
     const aa=p.aimA||0,reach=sw.reach+p.wep*.6,rw=reach*(1-.3*Math.abs(Math.sin(aa)));
     const hb={x:p.face>0?p.x+p.w-4:p.x-rw+4,y:p.y-4+Math.sin(aa)*reach*.7,w:rw,h:p.h+6+Math.max(0,-Math.sin(aa)*reach*.7)};
-    for(const e of enemies)if(!e.dead&&!p.hitSet.has(e.id)&&ov(hb,e)){p.hitSet.add(e.id);
+    for(const e of enemies)if(!e.dead&&!p.hitSet.has(e.id)&&ov(hb,e)&&meleeSees(p,e)){p.hitSet.add(e.id);
       const back=e.face===p.face,amb=p.amb>0,cr=amb||Math.random()<s.crit;
       let m=sw.d*(back?s.back||1.75:1)*(cr?1.7:1)*(amb?s.spDmg:1);// a strike from hiding is what Smoke Bomb is for, so special damage counts here
       const r=damageEnemy(e,Math.round(baseDmg()*m*rf(.9,1.1)),p.face,sw.kb,{big:sw.big,fin:sw.big,crit:cr||back,back,ang:p.face>0?aa:Math.PI-aa});
@@ -4609,7 +4659,7 @@ function caveAttack(p){
         if(p.st.quake)caveQuake(p)}}
     const reach=sw.reach+p.wep,aa=p.aimA||0,rw=reach*(1-.3*Math.abs(Math.sin(aa)));
     const hb={x:p.face>0?p.x+p.w-4:p.x-rw+4,y:p.y-10+Math.sin(aa)*reach*.7-(sw.air?6:0),w:rw,h:p.h+14+(sw.air?14:0)+Math.max(0,-Math.sin(aa)*reach*.7)};
-    for(const e of enemies)if(!e.dead&&!p.hitSet.has(e.id)&&ov(hb,e)){const first=!p.hitSet.size;p.hitSet.add(e.id);const cr=Math.random()<p.st.crit;
+    for(const e of enemies)if(!e.dead&&!p.hitSet.has(e.id)&&ov(hb,e)&&meleeSees(p,e)){const first=!p.hitSet.size;p.hitSet.add(e.id);const cr=Math.random()<p.st.crit;
       const r=damageEnemy(e,Math.round(baseDmg()*sw.d*(cr?1.7:1)*rf(.9,1.1)),p.face,sw.kb,{big:sw.big,fin:sw.big,crit:cr,ang:p.face>0?aa:Math.PI-aa});
       if(r!=='blocked'){if(first)rageUp(p,1);if(p.st.axe&&!e.dead)addStatus(e,'bleed',1);
         if(sw.big&&first){sfx('bonk',e.x);num(e.x+e.w/2,e.y-18,'BONK','#ffd890',1.1)}}}
@@ -4621,7 +4671,7 @@ function caveAttack(p){
 function caveQuake(p){const by=p.y+p.h;
   for(let i=1;i<=5;i++)burst(p.x+5+p.face*(22+i*13),by,'#a89e84',4,{sp:1.6,up:1.4,life:18+i*2});
   for(const e of enemies){if(e.dead||e.hide||p.hitSet.has(e.id))continue;const dx=(e.x+e.w/2-p.x-5)*p.face;
-    if(dx>20&&dx<92+e.w/2&&Math.abs(e.y+e.h-by)<14){p.hitSet.add(e.id);damageEnemy(e,Math.round(baseDmg()*1.1),p.face,2.4,{big:1,ang:-Math.PI/2})}}}
+    if(dx>20&&dx<92+e.w/2&&Math.abs(e.y+e.h-by)<14&&meleeSees(p,e)){p.hitSet.add(e.id);damageEnemy(e,Math.round(baseDmg()*1.1),p.face,2.4,{big:1,ang:-Math.PI/2})}}}
 
 /* ---------- hold attack: the boulder ---------- */
 function hurlTick(p){p.vx*=.8;
@@ -4662,7 +4712,7 @@ function bellowTick(p){p.vx*=.8;
     for(const e of enemies){if(e.dead||e.hide)continue;const dx=e.x+e.w/2-x,dy=e.y+e.h/2-y;if(Math.hypot(dx,dy)>R+e.w/2)continue;
       const dir=Math.sign(dx)||p.face,r=damageEnemy(e,Math.round(baseDmg()*CAVE.roarDmg*p.st.spDmg),dir,5,{big:1,ang:dir>0?0:Math.PI});if(r==='blocked'||r===false)continue;n++;
       if(e.dead||e.k==='duelist')continue;const B=ET[e.k].isBoss||e.mini;if(!B&&!e.nostun)e.stun=Math.max(e.stun||0,CAVE.roarStun);
-      initPoise(e);if(!(e.stag>0)){e.poise-=e.pmax*(B?.14:.5);e.pT=0;if(e.poise<=0)breakPoise(e,dir)}
+      initPoise(e);if(!(e.stag>0)){e.poise-=e.pmax*(B?.14:e.k==='ogre'?1:.5);/* a roar staggers an ogre outright: stun alone only paused its wind-up and the smash still came */e.pT=0;if(e.poise<=0)breakPoise(e,dir)}
       if(!B&&!e.nostun)e.vx=dir*Math.min(9,5*FEEL.kbBurst*wtOf(e)*(1-(ET[e.k].res||0)))/* breaking its poise used to pin the foe on the spot instead of throwing it back */}
     rageUp(p,3);if(p.st.feast&&n&&p.hp>0){const h=Math.max(1,Math.round(p.max*.04*Math.min(n,4)));p.hp=Math.min(p.max,p.hp+h);num(x,p.y-28,'+'+h,'#7dff8a',1)}
     if(p.st.meteor)for(let i=0;i<3;i++){const mx=x+p.face*(26+i*30),c=Math.floor(mx/TS);let r=Math.floor(p.y/TS);while(r>1&&!solid(c,r-1)&&p.y-r*TS<190)r--;
@@ -4766,7 +4816,7 @@ function dstabTick(p,dir){
   if(p.t%3===0)ghosts.push({x:p.x,y:p.y,face:p.face,P:heroPose(p,0),life:10,c:'rgba(255,236,200,1)'});
   const hb={x:p.x-3,y:p.y+p.h-6,w:p.w+6,h:16},cx=p.x+5,by=p.y+p.h;
   for(const e of enemies)if(!e.dead&&!e.hide&&!p.hitSet.has(e.id)&&ov(hb,e)){p.hitSet.add(e.id);
-    const cr=Math.random()<p.st.crit,r=damageEnemy(e,Math.round(baseDmg()*FEEL.dstabDmg*(isHeavyCls(p)&&fam(p)!=='pyro'?wepX(p).d:1)*(cr?1.7:1)*rf(.9,1.1)),p.face,.6,{crit:cr,ang:Math.PI/2,pogo:1});
+    const cr=ripUse(p,e)||Math.random()<p.st.crit,r=damageEnemy(e,Math.round(baseDmg()*FEEL.dstabDmg*(isHeavyCls(p)&&fam(p)!=='pyro'?wepX(p).d:1)*(cr?1.7:1)*rf(.9,1.1)),p.face,.6,{crit:cr,ang:Math.PI/2,pogo:1});
     pogo(p,cx,e.y,'foe');if(r!=='blocked'&&!e.dead&&!ET[e.k].isBoss&&!e.nostun)e.vy=Math.max(e.vy,1.5);return}
   for(const c of chests)if(!c.open&&ov(hb,c)){openChest(c);pogo(p,cx,c.y,'chest');return}
   // spikes and traps: the pogo bounces you off them instead of killing you
@@ -4942,7 +4992,7 @@ Object.assign(SFX,{
    Pyromancer: held flamethrower. Rogue: lunging stab that closes distance.
    Ranger: backstep kick and Pyromancer: fire burst when a foe is right on top of you. */
 const isHeavyCls=p=>fam(p)!=='ranger';
-function foeInFront(p,r){for(const e of enemies){if(e.dead||e.hide||e.sleep)continue;const dx=(e.x+e.w/2-(p.x+5))*p.face;if(dx>-4&&dx<r+e.w/2&&e.y<p.y+p.h&&e.y+e.h>p.y)return e}return null}
+function foeInFront(p,r){for(const e of enemies){if(e.dead||e.hide||e.sleep)continue;const dx=(e.x+e.w/2-(p.x+5))*p.face;if(dx>-4&&dx<r+e.w/2&&e.y<p.y+p.h&&e.y+e.h>p.y&&meleeSees(p,e))return e}return null}
 
 /* ---------- holding attack ---------- */
 {const _up=updatePlayer;updatePlayer=function(){const p=pl;
@@ -4969,7 +5019,7 @@ function cleaveTick(p){const q=p.chQ||0,W=wepX(p);p.vx*=.7;
   if(p.t===FEEL.cleaveWind){sfx('cleave');doShake(4+q*3);p.vx=p.face*2;
     const x=p.x+5+p.face*(24+W.r);burst(x,p.y+p.h,'#8a8278',14+q*10,{sp:2.6,up:1,life:22});rings.push({x,y:p.y+p.h-2,r:20+q*12,t:2,c:'255,230,190'})}
   if(p.t>=FEEL.cleaveWind&&p.t<FEEL.cleaveWind+5){const R=FEEL.cleaveReach+p.wep*2+W.r,hb={x:p.face>0?p.x+2:p.x+8-R,y:p.y-18,w:R,h:p.h+20};
-    for(const e of enemies)if(!e.dead&&!p.hitSet.has(e.id)&&ov(hb,e)){p.hitSet.add(e.id);const cr=Math.random()<p.st.crit;
+    for(const e of enemies)if(!e.dead&&!p.hitSet.has(e.id)&&ov(hb,e)&&meleeSees(p,e)){p.hitSet.add(e.id);const cr=ripUse(p,e)||Math.random()<p.st.crit;
       damageEnemy(e,Math.round(baseDmg()*FEEL.cleaveDmg*W.d*(.6+.4*q)*(cr?1.7:1)),p.face,(3+2*q)*W.kb,{big:1,heavy:1,fin:1,crit:cr,ang:p.face>0?.9:Math.PI-.9})}
     for(const c of chests)if(!c.open&&ov(hb,c))openChest(c)}
   if(p.t>=FEEL.cleaveWind+FEEL.cleaveRec)p.state='normal'}
@@ -4978,7 +5028,7 @@ function lungeTick(p){const q=p.chQ||0;
   if(p.t===1){sfx('lunge');p.lungeHit=0}
   if(p.t<FEEL.lungeLen&&!p.lungeHit){p.vx=p.face*FEEL.lungeSpd*(.7+.3*q);if(p.t%2===0)ghosts.push({x:p.x,y:p.y,face:p.face,P:heroPose(p,0),life:10,c:'rgba(200,170,255,1)'});
     const hb={x:p.face>0?p.x+p.w-2:p.x-16,y:p.y,w:18,h:p.h};
-    for(const e of enemies)if(!e.dead&&!e.hide&&ov(hb,e)){const back=e.face===p.face,cr=true;
+    for(const e of enemies)if(!e.dead&&!e.hide&&ov(hb,e)&&meleeSees(p,e)){const back=e.face===p.face,cr=true;
       damageEnemy(e,Math.round(baseDmg()*FEEL.lungeDmg*(.6+.4*q)*(back?(p.st.back||1.75):1)),p.face,3.2,{big:1,heavy:1,fin:1,crit:cr,back,ang:p.face>0?0:Math.PI});
       if(back)num(e.x+e.w/2,e.y-34,'Backstab','#c9a2ff',1);p.lungeHit=1;p.vx=-p.face*1.5;break}}
   else p.vx*=.75;
@@ -4989,7 +5039,7 @@ function flameTick(p){p.vx=appr(p.vx,0,.3);
   const a=p.aimA||0,ox=p.x+5+p.face*10,oy=p.y+8;
   for(let i=0;i<3;i++){const s=rf(3,5.5),aa=a+rf(-.18,.18);parts.push({x:ox,y:oy,vx:Math.cos(aa)*s*p.face,vy:Math.sin(aa)*s,g:-.03,life:ri(14,22),max:22,c:pick(p.cls==='necro'?['#e0ffe8','#7dff9a','#2aff6a','#1ac85a']:['#ffe9a0','#ffb04a','#ff7a2a','#ff5a2a']),s:rf(1.2,2.4),glow:1,fric:.93})}
   if(p.t%5===0)sfx('flameTick');
-  if(p.t%FEEL.flameTick===0){const R=FEEL.flameReach;for(const e of enemies){if(e.dead||e.hide)continue;const dx=(e.x+e.w/2-ox)*p.face,dy=e.y+e.h/2-oy-Math.tan(a)*Math.max(0,dx);if(dx>-4&&dx<R&&Math.abs(dy)<10+dx*.25){
+  if(p.t%FEEL.flameTick===0){const R=FEEL.flameReach;for(const e of enemies){if(e.dead||e.hide)continue;const dx=(e.x+e.w/2-ox)*p.face,dy=e.y+e.h/2-oy-Math.tan(a)*Math.max(0,dx);if(dx>-4&&dx<R&&Math.abs(dy)<10+dx*.25&&meleeSees(p,e)){
       damageEnemy(e,Math.max(1,Math.round(baseDmg()*FEEL.flameDmg)),p.face,.6,{small:1,ranged:1,fire:1,ang:p.face>0?a:Math.PI-a});if(!e.dead&&typeof addStatus==='function')addStatus(e,'burn',1)}}}
   if(!held.A||p.t>=FEEL.flameMax){p.state='normal';p.chCd=FEEL.flameCd;sfx('flameOff')}}
 /* close-range answers for the ranged heroes */
@@ -4998,7 +5048,7 @@ function flameTick(p){p.vx=appr(p.vx,0,.3);
   _sa(i)}}
 function kickTick(p){p.vx*=.8;
   if(p.t===4){sfx('kick');const hb={x:p.face>0?p.x+p.w-2:p.x-16,y:p.y+8,w:18,h:p.h-8};
-    for(const e of enemies)if(!e.dead&&!e.hide&&ov(hb,e))damageEnemy(e,Math.round(baseDmg()*FEEL.kickDmg),p.face,FEEL.kickKb,{big:1,ang:p.face>0?0:Math.PI});
+    for(const e of enemies)if(!e.dead&&!e.hide&&ov(hb,e)&&meleeSees(p,e))damageEnemy(e,Math.round(baseDmg()*FEEL.kickDmg),p.face,FEEL.kickKb,{big:1,ang:p.face>0?0:Math.PI});
     p.vx=-p.face*FEEL.kickBack;p.vy=-2.2;p.onGround=false}
   if(p.t>=16)p.state='normal'}
 function fburstTick(p){p.vx*=.8;
@@ -5355,7 +5405,10 @@ for(const k of ['boss','gaoler','vermin','abbot']){const f=AI[k];AI[k]=function(
   hitstop(FEEL.bossBreakStop);if(fxOn.slow())slowT=Math.max(slowT,FEEL.bossBreakSlow);doShake(10);if(fxOn.flash())flashW=Math.max(flashW,8);
   rings.push({x:cx,y:cy,r:60,t:0,c:'255,236,190'});burst(cx,cy,'#fff3c0',30,{sp:3.4,glow:1,life:24,streak:1});num(cx,e.y-18,'BROKEN','#ffd890',1.6);sfx('bossBreak',cx);e.restMin=0;
   if(e.st!=='phase'&&!isNewMove(e.st)){e.st='rest';e.t=0}}}
-{const _ue=updEnemy;updEnemy=function(e){_ue(e);if(!e.dead&&ET[e.k].isBoss&&e.stag>0){e.sq=Math.max(e.sq||0,.3);e.sqd=0;if(tk%6===0)burst(e.x+e.w/2+rf(-8,8),e.y+rf(0,6),'#fff3c0',1,{sp:.5,g:.05,glow:1,life:18})}}}
+/* a flying boss whose poise breaks comes down to the floor, within reach. It used to hang where it was hit (the Black Sun
+   8 tiles up for the whole stagger) or drift on down into the floor, so the break was worth nothing */
+{const _ue=updEnemy;updEnemy=function(e){if(e.stag>0&&!e.dead&&ET[e.k].isBoss&&ET[e.k].fly&&ARN){const fy=e.k==='hunger'&&HOL?HOL.fy:ARN.fy*TS;e.vy=clamp((fy-e.h-3-e.y)*.12,-4,4)}
+  _ue(e);if(!e.dead&&ET[e.k].isBoss&&e.stag>0){e.sq=Math.max(e.sq||0,.3);e.sqd=0;if(tk%6===0)burst(e.x+e.w/2+rf(-8,8),e.y+rf(0,6),'#fff3c0',1,{sp:.5,g:.05,glow:1,life:18})}}}
 {const _bd=bossDefeated;bossDefeated=function(e){_bd(e);globs=[];bwarn=[];kproj=[];wispOrbs=[];fx2=fx2.filter(a=>a.own||a.k==='keg');if(fxOn.slow())slowT=Math.max(slowT,FEEL.bossKillSlow);doShake(16);
   const cx=e.x+e.w/2,cy=e.y+e.h/2;burst(cx,cy,'#ffffff',60,{sp:5,glow:1,life:40,streak:1});burst(cx,cy,ET[e.k].blood,60,{sp:4,life:60});$('bossbar').classList.remove('p2')}}
 {const _sr=startRun;startRun=function(...a){globs=[];bwarn=[];return _sr(...a)}}
@@ -5693,7 +5746,7 @@ function renderIntro(){
   const fo=it.i===STORY.length-1?0:0;X.fillStyle=`rgba(0,0,0,${1-fi+fo})`;X.fillRect(0,0,cv.width,cv.height);
 }
 /* ---------- title menu ---------- */
-const DD_VERSION='6.0';
+const DD_VERSION='6.1';
 {const d=document.createElement('div');d.id='title';d.className='over';$('stage').append(d)}
 function buildTitle(){
   const box=document.createElement('div');box.className='tmenu';const fresh=typeof choosing!=='undefined'&&choosing;
@@ -6039,13 +6092,13 @@ save.lore=save.lore&&typeof save.lore==='object'?save.lore:{};
 let SEC=[],SHRINES=[];
 const BLESS=[{n:'Blessing of Steel',d:'+12% damage for this run',ap:p=>{p.rdmg=(p.rdmg||0)+.12}},{n:'Blessing of Stone',d:'+20 maximum health for this run',ap:p=>{p.bHp+=20}},{n:'Blessing of the Hunt',d:'Your special recharges 15% faster',ap:p=>{p.rspc=(p.rspc||1)*.85}}];
 function placeSecrets(){
-  SEC=[];SHRINES=[];const arena=LW-50,want=1+(depth>1&&Math.random()<.35?1:0);
+  SEC=[];SHRINES=[];const arena=LW-50,want=depth>=6?2:1+(depth>1&&Math.random()<.35?1:0);// from floor 6 every floor hides two, so looking around pays
   for(let tries=0;tries<600&&SEC.length<want;tries++){
     const a=ri(22,arena-12);if(tries>=500){let gm=99,bad=false;for(let c=a-1;c<=a+8;c++){if(gnd[c]<0)bad=true;gm=Math.min(gm,gnd[c])}if(bad||gm<6||SEC.some(s=>Math.abs(s.a-a)<30))continue;let hd=true;for(let c=a-2;c<=a+9;c++){if(gnd[c]-gm>2||gnd[c]<0)hd=false;for(let y=gm-6;y<gm&&hd;y++)if(y<=ceil[c]||tAt(c,y)!==0)hd=false}if(!hd)continue;/* check first, then level: only a gentle slope is ever filled in */for(let c=a-1;c<=a+8;c++){for(let y=gm;y<LH;y++)tl[y*LW+c]=1;gnd[c]=gm}plats=plats.filter(p=>p.x+p.w<a-1||p.x>a+8)}
     const g=gnd[a];if(g<6)continue;let ok=true;
     const head=tries<200?7:6;for(let c=a-1;c<=a+8&&ok;c++){if(gnd[c]!==g||g-ceil[c]<head+1)ok=false;else for(let y=g-head;y<g;y++)if(tAt(c,y)!==0)ok=false}
     if(!ok)continue;if(hazards.some(h=>h.x>(a-3)*TS&&h.x<(a+11)*TS)&&tries<400)continue;chests=chests.filter(c=>!(c.x>(a-2)*TS&&c.x<(a+10)*TS));if(SEC.some(s=>Math.abs(s.a-a)<30))continue;
-    const dir=pick([-1,1]),sup=Math.random()<.1,kind=sup?'legend':pick(['chest','chest','card','card','shrine','shrine','lore','lore']);
+    const dir=pick([-1,1]),sup=Math.random()<(depth>=6&&SEC.length?.05:.1),kind=sup?'legend':pick(['chest','chest','card','card','shrine','shrine','lore','lore']);
     for(let c=a;c<a+8;c++)for(let y=g-3;y<g;y++)tl[y*LW+c]=1;
     for(let c=a+1;c<a+7;c++)for(let y=g-2;y<g;y++)tl[y*LW+c]=0;
     const wx=dir<0?a:a+7,S={a,g,dir,wx,kind,sup,open:false,hp:3};
@@ -6076,6 +6129,8 @@ function breakWall(S){
   if(S.kind==='lore')pickups.push({x:mx-5,y:fy-14,w:10,h:10,vy:-2,k:'lore',t:0});
   if(S.kind==='shrine')SHRINES.push({x:mx-6,y:fy-18,w:12,h:18,used:false});
   toast(S.sup?'A gilded vault!':'A secret room!',S.sup?'Something legendary glitters inside':'The wall gave way');
+  // said at the wall itself, so the toasts of the other room kinds don't cover it and online guests see it too
+  const left=SEC.filter(q=>!q.open).length;if(left)texts.push({x:mx,y:(S.g-4)*TS,s:left===1?'One more secret is hidden on this floor':left+' more secrets are hidden on this floor',c:'#ffe2a0',sc:1,life:170,vy:-1});
   if(save){save.secrets=(save.secrets||0)+1;saveGame()}
 }
 {const _oc=openChest;openChest=function(c){
@@ -7020,7 +7075,7 @@ function placeEvents(){EVS=[];EV=null;evOpen=false;if(typeof training!=='undefin
 {const _gl=genLevel;genLevel=function(){const r=_gl.apply(this,arguments);seeded('events'+depth,placeEvents);return r}}
 {const _sr=startRun;startRun=function(...a){EVS=[];EV=null;evOpen=false;return _sr(...a)}}
 function evFx(c){burst(pl.x+5,pl.y+8,c,22,{sp:2,glow:1,g:-.04,life:34});rings.push({x:pl.x+5,y:pl.y+8,r:30,t:0,c:'230,220,200'});sfx('level')}
-function evCurse(){const own=new Set(pl.cards),L=CARDS.filter(c=>c.t==='pact'&&!own.has(c.id)),c=L.length?pick(L):null;if(c){pl.cards.push(c.id);c.once?.(pl);restat();toast('Cursed: '+c.n,c.d)}sfx('hex');burst(pl.x+5,pl.y+8,'#a050c8',20,{sp:1.6,glow:1,life:30});return c?'\nCursed: '+c.n+'. '+c.d:''}
+function evCurse(){const own=new Set(pl.cards),L=CARDS.filter(c=>c.t==='pact'&&!own.has(c.id)),c=L.length?pick(L):null;if(c){pl.cards.push(c.id);(pl.cursed||(pl.cursed=[])).push(c.id);/* a curse stays: it can't be dropped */c.once?.(pl);restat();toast('Cursed: '+c.n,c.d)}sfx('hex');burst(pl.x+5,pl.y+8,'#a050c8',20,{sp:1.6,glow:1,life:30});return c?'\nCursed: '+c.n+'. '+c.d+' It stays for the whole run.':''}
 function evBet(st){if(st<1||pl.gold<st)return '__poor';if(Math.random()<.5){pl.gold+=st;sfx('coin');sfx('legend');dropCoins(EV.x,EV.y-10,0);return `The dice come up bones. You win ${st} gold.`}pl.gold-=st;sfx('deny');return `The skull cackles. You lose ${st} gold.`}
 function evAmbush(ks){for(const k of ks){const x=EV.x+pick([-1,1])*rf(50,90),tx=Math.floor(x/TS),fy=(gnd[tx]>0?gnd[tx]:EV.g)*TS;spawn(k,x,fy-ET[k].h);const e=enemies.at(-1);e.aggro=true;burst(x,fy,'#6b6478',12,{sp:2,up:1.4,life:22})}sfx('growl');doShake(6)}
 /* opening the scene */
@@ -7285,7 +7340,7 @@ const BEAST=[
  ['dking','The Drowned King','Lord of the Sunken Crypt. Surges, trident, geysers.','Watch the rings on the floor for geysers. Never stand in the water when he dives.']];
 const BIDX=Object.fromEntries(BEAST.map((b,i)=>[b[0],i]));
 const bkey=e=>e.mini?'mini_'+depth:e.k;
-function bSeen(k){if(!save||!BIDX.hasOwnProperty(k))return;save.seen=save.seen||{};if(!save.seen[k]){save.seen[k]=1;saveGame();if(pl&&!(typeof training!=='undefined'&&training))toast('New Bestiary entry',BEAST[BIDX[k]][1]);bAch()}}
+function bSeen(k){if(!save||!BIDX.hasOwnProperty(k))return;save.seen=save.seen||{};if(!save.seen[k]){save.seen[k]=1;saveGame();if(pl&&save.runs>0&&!(typeof training!=='undefined'&&training))toast('New Bestiary entry',BEAST[BIDX[k]][1]);bAch()}}
 {const _ue=updEnemy;updEnemy=function(e){_ue(e);if(e.aggro&&!e.dead&&!e._bs&&!(typeof training!=='undefined'&&training)){e._bs=1;bSeen(bkey(e))}}}
 {const _k=killEnemy;killEnemy=function(e){const was=e.dead;_k(e);if(was||!e.dead||(typeof training!=='undefined'&&training))return;const k=bkey(e);if(!BIDX.hasOwnProperty(k))return;save.kc=save.kc||{};save.kc[k]=(save.kc[k]||0)+1;if(!e._bs){e._bs=1;bSeen(k)}}}
 {const _er=endRun;endRun=function(won){saveGame();return _er(won)}}
@@ -7405,6 +7460,11 @@ function endHero(g,x,y,cls,t,light){const step=Math.sin(t*.18),cape=(typeof cape
   setTimeout(()=>startEnding(kind,cls,unl),1300);return r}}
 
 function tower(g,x,top,w,bot,c,win){g.fillStyle=c;g.fillRect(x,top,w,bot-top);for(let i=0;i<4;i++)g.fillRect(x+i*w/3.5,top-8,w/7,8);if(hr(x,3,4)>.6){g.beginPath();g.moveTo(x+w*.2,top-8);g.lineTo(x+w/2,top-40);g.lineTo(x+w*.8,top-8);g.fill()}g.fillStyle=win;for(let y=top+18;y<bot-20;y+=34)if(hr(x,y,6)>.35)g.fillRect(x+w/2-2,y,4,10)}
+/* once you have beaten floor 50, the ending can be watched again from camp */
+{const _bh=buildHub;buildHub=function(){_bh.apply(this,arguments);const row=$('hub').querySelector('.hbtns');if(!row||!save.ach||!save.ach.abyss_end)return;
+  const b=mkBtn('Watch the ending','go alt',()=>{if(!ENDING){b.blur();startEnding('deep',save.lock||selCls,[])}});
+  const a=[...row.children].find(x=>/^Achievements/.test(x.textContent));a?a.after(b):row.append(b)}}
+{const _pm=padMenu;padMenu=function(){if(ENDING)return null;return _pm()}}
 
 </script><script>/* js/cosmetics.js */
 /* Deepdelve: cosmetics. Cape colours and weapon glows per hero, unlocked by endings, Heat badges, achievements and
@@ -7473,7 +7533,7 @@ addEventListener('keydown',e=>{if(wardOpen&&e.key==='Escape'){e.preventDefault()
 /* Deepdelve: touch controls for tablets and Chromebooks. A see-through stick on the left (move, pull down to drop),
    attack/jump/roll/special/swap on the right, flask and pause up top. They appear by themselves on touch screens
    and can be resized, faded and raised in Settings. */
-Object.assign(SET_DEF,{touch:'auto',tsize:100,topa:55,tlift:0});for(const k of['touch','tsize','topa','tlift'])if(SET[k]===undefined)SET[k]=SET_DEF[k];
+Object.assign(SET_DEF,{touch:'auto',tsize:100,topa:55,tlift:0,tleft:false});for(const k of['touch','tsize','topa','tlift','tleft'])if(SET[k]===undefined)SET[k]=SET_DEF[k];
 let touchSeen=matchMedia('(pointer:coarse)').matches;
 addEventListener('touchstart',()=>{if(!touchSeen){touchSeen=true;tovSync(true)}},{passive:true,capture:true});
 const tovOn=()=>SET.touch==='on'||(SET.touch==='auto'&&touchSeen&&(typeof inputMode==='undefined'||inputMode==='touch'));// auto: only while you play by touch, so a touch-screen laptop goes back to the keyboard layout
@@ -7496,7 +7556,7 @@ for(const b of TOV.querySelectorAll('button')){const k=b.dataset.k,up=()=>{held[
   st.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;set(e.clientX-ox,e.clientY-oy)});
   const end=e=>{if(e.pointerId!==id)return;id=null;kn.style.transform='';held.L=held.R=held.D=false;st.classList.remove('on')};
   st.addEventListener('pointerup',end);st.addEventListener('pointercancel',end);st.addEventListener('lostpointercapture',end)}
-function tovStyle(){TOV.style.setProperty('--ts',SET.tsize/100);TOV.style.setProperty('--to',SET.topa/100);TOV.style.setProperty('--tl',SET.tlift+'%')}
+function tovStyle(){document.body.classList.toggle('tleft',!!SET.tleft);TOV.style.setProperty('--ts',SET.tsize/100);TOV.style.setProperty('--to',SET.topa/100);TOV.style.setProperty('--tl',SET.tlift+'%')}
 let tovShown=null;
 function tovSync(force){const show=tovOn()&&pl&&!titleOn&&!introOn&&(mode==='play'||mode==='trans')&&!(typeof atCamp==='function'&&atCamp());
   document.body.classList.toggle('tov-on',tovOn());if(show!==tovShown||force){tovShown=show;TOV.hidden=!show;tovStyle()}
@@ -7509,7 +7569,9 @@ tovSync(true);
   for(const[v,t]of[['auto','Automatic'],['on','Always'],['off','Never']]){const b=mkBtn(t,'go alt'+(SET.touch===v?' sel':''),()=>{SET.touch=v;saveSettings();tovSync(true);buildSettings()});row.append(b)}
   const sl=(key,label,min,max,unit)=>{const r=document.createElement('label');r.className='srow';const n=document.createElement('span');n.textContent=label;const i=document.createElement('input');i.type='range';i.min=min;i.max=max;i.step=5;i.value=SET[key];const v=document.createElement('b');v.textContent=SET[key]+unit;
     i.oninput=()=>{SET[key]=+i.value;v.textContent=i.value+unit;tovStyle()};i.onchange=saveSettings;r.append(n,i,v);return r};
-  box.insertBefore(h,last);box.insertBefore(row,last);box.insertBefore(sl('tsize','Button size',60,150,'%'),last);box.insertBefore(sl('topa','Opacity',20,95,'%'),last);box.insertBefore(sl('tlift','Raise buttons',0,40,'%'),last)}}
+  const hand=document.createElement('div');hand.className='srow tmodes';const hl=document.createElement('span');hl.textContent='Move stick';hand.append(hl);
+  for(const[v,t]of[[false,'Left side'],[true,'Right side']])hand.append(mkBtn(t,'go alt'+(!!SET.tleft===v?' sel':''),()=>{SET.tleft=v;saveSettings();tovStyle();buildSettings()}));
+  box.insertBefore(h,last);box.insertBefore(row,last);box.insertBefore(hand,last);box.insertBefore(sl('tsize','Button size',60,150,'%'),last);box.insertBefore(sl('topa','Opacity',20,95,'%'),last);box.insertBefore(sl('tlift','Raise buttons',0,40,'%'),last)}}
 
 </script><script>/* js/rush.js */
 /* Deepdelve: Boss Rush. Unlocked by the true ending. All five bosses back to back, each floor starting at its
@@ -7553,7 +7615,7 @@ const hirePow=()=>(8+5*depth+WDMG[pl.wep]*.5)*((pl.cls==='necro'&&pl.st&&pl.st.d
 const hireCost=()=>Math.round((30+15*(depth-1))*(1+.35*hireRun)/5)*5;
 ACH.push({id:'hire1',n:'Coin for Steel',d:'Hire your first recruit in the Barracks at camp.',i:'⚑'},{id:'hire10',n:'Company Captain',d:'Hire 10 recruits.',i:'⚔'});
 /* controls: H on the keyboard (rebindable), R3 on a controller, a Hire button on touch screens */
-ACTIONS.splice(ACTIONS.findIndex(a=>a[0]==='W')+1,0,['H','Rally a fallen recruit']);DEFBIND.H=['h'];applyBinds();
+ACTIONS.splice(ACTIONS.findIndex(a=>a[0]==='W')+1,0,['H','Rally, raise or change beast']);DEFBIND.H=['h'];applyBinds();
 
 {const tb=document.createElement('button');tb.dataset.k='H';tb.className='tsm';tb.textContent='Hire';const top=TOV.querySelector('.ttop');top&&top.insertBefore(tb,top.firstChild);
   const up=()=>{held.H=false;tb.classList.remove('on')};
@@ -8060,8 +8122,8 @@ function layCamp(){
   const rush=find(/^Boss Rush/);if(rush){const d=cEl('div','pblock');d.append(cEl('h4','','Boss Rush'),rush);pages.trials.append(d)}
   // records
   const rec=cEl('div','rlist');
-  for(const[re,d]of[[/^Achievements/,'Feats you have earned'],[/^Bestiary/,'Every foe you have met, and lore pages'],[/^Wardrobe/,'Capes and weapon glows']]){const b=find(re);if(!b)continue;
-    const m=b.textContent.match(/^(\w+)\s+(\d+\/\d+)/);b.className='rrow';b.textContent='';b.append(cEl('b','',m?m[1]:b.textContent),cEl('span','',d),cEl('em','',m?m[2]:''));rec.append(b)}
+  for(const[re,d]of[[/^Achievements/,'Feats you have earned'],[/^Bestiary/,'Every foe you have met, and lore pages'],[/^Wardrobe/,'Capes and weapon glows'],[/^Watch the ending/,'See the end of the deepest road again']]){const b=find(re);if(!b)continue;
+    const m=b.textContent.match(/^(\w+)\s+(\d+\/\d+)/);b.className='rrow';const nm=m?m[1]:b.textContent;b.textContent='';b.append(cEl('b','',nm),cEl('span','',d),cEl('em','',m?m[2]:''));rec.append(b)}
   pages.records.append(rec);
   for(const[k]of CTABS)body.append(pages[k]);
   panel.append(tabs,body);
@@ -8956,7 +9018,7 @@ DEEPLOW[16]=(g,x,y,a,b)=>{if(a<.35){g.fillStyle='rgba(190,150,255,.55)';g.fillRe
 
 /* ---------- 16 · THE BLACK SUN ---------- */
 const VC='190,150,255';
-deepBoss({k:'blacksun',chase:'lash',name:'THE BLACK SUN',title:'What the First King Was Feeding',col:VC,w:36,h:36,hp:13800,dmg:79,poise:360,fly:1,blood:'#c8a8ff',nr:90,gap:32,rise:'fade',sts:['chill',.4],
+deepBoss({k:'blacksun',chase:'lash',name:'THE BLACK SUN',title:'What the First King Was Feeding',col:VC,w:36,h:36,hp:16000,dmg:92,poise:360,fly:1,blood:'#c8a8ff',nr:90,gap:32,rise:'fade',sts:['chill',.4],
   relic:{n:'Ember of the Black Sun',d:'+15% damage and +25 maximum health.',ic:'shard',c:'#c8a8ff',st:s=>{s.dmg+=.15;s.hp+=25}},
   page:'Lord of the Sunless Deep. It built the Deeps to be fed, one floor at a time. The First King only kept the door.',
   tip:'Its flare is red: roll away. Its lash is white: parry it. When the corona spins, stay between the beams.',
@@ -8970,8 +9032,8 @@ deepBoss({k:'blacksun',chase:'lash',name:'THE BLACK SUN',title:'What the First K
       act(e,c){e.vx=e.face*(e.ph2?6.4:5.6);e.vy=(c.py-c.cy)*.08;strike(e,{x:e.x-6,y:e.y-4,w:e.w+12,h:e.h+8},c0(e,.85));if(tk%2===0)burst(c.cx-e.face*16,c.cy,'#e8d8ff',2,{sp:1,glow:1,life:18});if(e.face>0?e.x+e.w>=c.R-4:e.x<=c.L+4)e.t=34}},
     motes:{w:30,len:46,c:'w',p:'cast',act(e,c){if(e.t===2||e.t===22||e.ph2&&e.t===40){sfx('hex',e.x);const n=e.ph2?7:5;for(let i=0;i<n;i++){const a=-Math.PI/2+(i-(n-1)/2)*.42;dShot({k:'orb',s:'mote',x:c.cx+Math.cos(a)*22,y:c.cy+Math.sin(a)*22,vx:0,vy:0,wt:14+i*6,sp:3.6,hm:.03,r:4,life:200,d:c.d(.5),c:VC,br:1})}}}},
     rain:{w:34,len:60,c:'r',p:'raise',act(e,c){if(e.t%12===2&&e.t<50){const n=e.ph2?3:2;for(let i=0;i<n;i++)dropAt(c,c.px+rf(-80,80),30,{w:10,h:20,d:c.d(.6),c:VC,red:1})}}},
-    corona:{w:40,len:150,c:'r',p:'raise',rest:1.5,lock:1,drift(e,c){hover(e,(c.L+c.R)/2,3*TS+40,.2,2.4)},on(e,c){sfx('phase2',e.x);doShake(10);e.nostun=1;const s=pick([-1,1]),n=e.ph3b?6:5;for(let i=0;i<n;i++)dShot({k:'beam',x:c.cx,y:c.cy,a:i/n*6.283,da:s*.009,len:460,w:8,warn:40,wm:40,act:96,d:c.d(.65),c:VC})},
-      act(e,c){if(e.t===60||e.t===110)aimFan(c.cx,c.cy,e.ph3b?7:5,.22,2.6,{s:'mote',c:'230,210,255',d:c.d(.45),br:1})}},
+    corona:{w:36,len:118,c:'r',p:'raise',rest:1.5,lock:1,drift(e,c){hover(e,(c.L+c.R)/2,3*TS+40,.2,2.4)},on(e,c){sfx('phase2',e.x);doShake(10);e.nostun=1;const s=pick([-1,1]),n=e.ph3b?6:5;for(let i=0;i<n;i++)dShot({k:'beam',x:c.cx,y:c.cy,a:i/n*6.283,da:s*.009,len:460,w:8,warn:36,wm:36,act:68,d:c.d(.65),c:VC})},
+      act(e,c){if(e.t===48||e.t===88)aimFan(c.cx,c.cy,e.ph3b?7:5,.22,2.6,{s:'mote',c:'230,210,255',d:c.d(.45),br:1})}},
     collapse:{w:42,len:100,c:'r',p:'raise',rest:1.4,on(e,c){sfx('bell');doShake(9);let i=0;for(let x=c.L+18;x<c.R;x+=40)pilAt(c,x,22+(i++%2?36:0),{s:'crystal',h:70,w:22,d:c.d(.75),c:VC})},
       act(e,c){if(e.t===50){dShot({k:'nova',x:c.cx,y:c.cy,r:8,v:2.4,max:300,d:c.d(.6),c:VC,red:1});floorWave(e,c,'gold',3.2,22,.55)}if(e.ph3b&&e.t===80)for(let j=0;j<10;j++){const a=j/10*6.283;dShot({k:'orb',s:'mote',x:c.cx,y:c.cy,vx:Math.cos(a)*2.2,vy:Math.sin(a)*2.2,r:4,life:220,d:c.d(.45),c:VC})}}}}});
 
@@ -9089,7 +9151,7 @@ const MPF={
   timeoutMs:8000,     // ms without any message before a peer counts as gone
   correctSnap:48,     // px: own-hero error above this snaps instead of blending
   correctBlend:.25,   // share of a small own-hero error corrected per frame
-  version:'6.0',      // must match between host and client
+  version:'6.1',      // must match between host and client
   /* ---------- couch co-op ---------- */
   maxPlayers:4,
   leash:VW*.78,       // px: heroes further apart than this get pulled back towards the group
@@ -9853,7 +9915,7 @@ function gearUp(p,r){const o=pl;p.own={forge:r.forge||{},meta:r.meta||{}};pl=p;t
   p.st=stats(p);p.max=p.hp=p.st.hp}finally{pl=o}}
 /* a guest's boons, relics, weapons and stats live with the host. They go out when they change, so the guest's own screen moves,
    hits and shows exactly what the host does (different run speeds used to drag the guest's hero back and forth) */
-const BUILDK=['cards','prep','rel','relics','wpns','curses','rx'];
+const BUILDK=['cards','prep','rel','relics','wpns','curses','rx','cursed'];
 function sendBuilds(){for(const p of PLAYERS){if(p.gone||!p.inp||p.inp.src!=='net')continue;const L=NET.peers.get(p.lid);if(!L)continue;p.lag=performance.now()-L.last>2000?1:0;// everyone's team panel says when a friend's link is stuck
   const m={t:'bld',st:p.st,pts:p.pts};for(const k of BUILDK)if(p[k]!==undefined)m[k]=p[k];const s=JSON.stringify(m);if(s!==L.bld){L.bld=s;netSend(L,m)}}}
 MPH.bld=(L,m)=>{if(!isClient()||!pl||duelOn())return;for(const k of BUILDK)if(m[k]!==undefined)pl[k]=m[k];relKey='';ONL.st=pl.st=m.st;ONL.ptsT=0;pl.pts=m.pts;hudKey=''};
@@ -9929,7 +9991,7 @@ function worldState(){const S={},last=ONL.H&&ONL.H.ring.get(ONL.H.seq),far=PLAYE
 {const _sfx=sfx;sfx=function(n,x){if(isHost()&&NET.peers.size&&ONL.sfxQ.length<24)ONL.sfxQ.push(x!=null?[n,Math.round(x)]:[n]);if(ONL.replay)return;return _sfx(n,x)}}
 /* the run ends only for everyone */
 {const _er=endRun;endRun=function(won){
-  if(isHost()&&PLAYERS.length){if(!won&&liveHeroes().length)return;netBroadcast({t:'end',won:!!won});ONL.ended=true}
+  if(isHost()&&PLAYERS.length){if(!won&&liveHeroes().length)return;netBroadcast({t:'end',won:!!won,rs:RS&&{t:RS.t,k:RS.kills,d:RS.dealt,h:RS.taken}});ONL.ended=true}
   return _er.apply(this,arguments)}}
 
 /* ---------- client ---------- */
@@ -9956,7 +10018,8 @@ MPH.s=(L,m)=>{if(!isClient()||!ONL.C)return;const st=snapRecv(ONL.C,m);if(!st)re
   ONL.buf.push({q:m.q,at:performance.now(),st,n:m.c||0,tk:m.n||0});ONL.buf.sort((a,b)=>a.q-b.q);while(ONL.buf.length>10)ONL.buf.shift();
   if(m.fx&&m.q===ONL.C.newest)for(const[n,x]of m.fx)if(n!=='step'||x==null||Math.abs(x-pl.x)<200)sfx(n,x);
   if(m.q===ONL.C.newest)reconcile(st['P|'+myPid()],m.ai)};
-MPH.end=(L,m)=>{if(!isClient())return;ONL.ended=true;const me=pl;PLAYERS=[];try{bankRun();endRun(!!m.won)}finally{PLAYERS=me?[me]:[]}};
+MPH.end=(L,m)=>{if(!isClient())return;ONL.ended=true;if(RS&&m.rs){RS.t=m.rs.t||RS.t;RS.kills=m.rs.k||{};RS.dealt=m.rs.d||0;RS.taken=m.rs.h||0}// the guest's game never ran the world, so it counted none of this
+  const me=pl;PLAYERS=[];try{bankRun();endRun(!!m.won)}finally{PLAYERS=me?[me]:[]}};
 // a guest who dropped out took their gold home then: after rejoining the same run only what came later is added
 function bankRun(){if(!pl)return;let b=null;try{b=JSON.parse(sessionStorage.getItem('dd-bank'))}catch(e){}const g=pl.gold||0,h=pl.shards||0;if(b&&b.s===ONL.run){save.runs=Math.max(0,save.runs-1);pl.gold=Math.max(0,g-b.g);if(pl.shards)pl.shards=Math.max(0,h-b.h)}try{sessionStorage.setItem('dd-bank',JSON.stringify({s:ONL.run,g,h}))}catch(e){}}
 /* inputs: newest frame every tick, sent every MPF.inputBatch ticks with the last few repeated */
@@ -9968,7 +10031,7 @@ function clientTick(){
   if(pressed.has('P')){if(treeOpen)closeTree();else setPaused(!paused);pressed.delete('P')}
   if(pressed.has('T')&&!paused&&mode==='play'){treeOpen?closeTree():openTree()}
   if(pressed.has('H')&&pl.cls==='tamer'&&mode==='play'&&!paused&&!treeOpen&&!duelOn())switchBeast();
-  tk++;shake*=FEEL.shakeDecay;kick.x*=FEEL.kickDecay;kick.y*=FEEL.kickDecay;if(shake<.3)shake=0;if(flashR>0)flashR--;
+  tk++;if(RS&&mode==='play')RS.t++;shake*=FEEL.shakeDecay;kick.x*=FEEL.kickDecay;kick.y*=FEEL.kickDecay;if(shake<.3)shake=0;if(flashR>0)flashR--;
   const off=paused||treeOpen;
   // duels can add a few frames of input delay so prediction and the host agree more often
   const raw={held:off?{}:{...held},pressed:off?new Set():new Set(pressed),aim:off?null:myAim()},N=ONL.idelay||0;ONL.dq=ONL.dq||[];ONL.dq.push(raw);
@@ -10293,6 +10356,13 @@ function grantTo(p,id){if(!p)return;if(p.inp&&p.inp.src==='net'){const L=NET.pee
 {const _er=endRun;endRun=function(won){
   if(won&&MP.kind!=='client'&&PLAYERS.filter(p=>!p.gone).length>1){grantAll('co_win');if(PLAYERS.filter(p=>!p.gone).length>=4)grantAll('co_four')}
   return _er.apply(this,arguments)}}
+
+/* ---------- checkpoints reach every player's save: a guest who has already got as far as the floor this run started on
+   earns the next floor too (a guest who only hopped onto a deep run does not) ---------- */
+{const _br=bossReward;bossReward=function(){const r=_br.apply(this,arguments);
+  if(MP.kind==='host'&&!daily&&!duelOn()&&depth<FINAL&&door)netBroadcast({t:'cp',d:depth+1,st:RS?RS.start:1});return r}}
+MPH.cp=(L,m)=>{if(MP.kind!=='client'||!pl||!(m.d>1&&m.d<=50))return;save.cp=save.cp||{};const have=save.cp[pl.cls]||1;
+  if(m.st>have||m.d<=have)return;save.cp[pl.cls]=m.d|0;saveGame();toast('Checkpoint reached',`Your own next run can start on floor ${m.d}.`)};
 
 /* ---------- the bestiary, lore and shards reach every player's save ---------- */
 {const _bs=bSeen;bSeen=function(k){_bs(k);if(MP.kind==='host')netBroadcast({t:'bs',k})}}
@@ -10821,6 +10891,11 @@ function settleObjects(){if(!tl||!LW)return;
 {const _t=tick;tick=function(){const r=_t.apply(this,arguments);if(typeof tk==='number'&&tk%20===0&&mode==='play')settleObjects();return r}}
 {const _ct=clientTick;clientTick=function(){const r=_ct.apply(this,arguments);if(typeof tk==='number'&&tk%20===0&&mode==='play')settleObjects();return r}}
 
+/* ---------- 8. guests hear what the boss says: the host sends each new line, and a guest's own game says nothing by itself ---------- */
+addEventListener('DOMContentLoaded',()=>{// (bossSay comes with a later script)
+  const _bs=bossSay;bossSay=function(e,txt,force){if(isClient())return;const b=BUB,r=_bs.apply(this,arguments);if(isHost()&&BUB!==b&&BUB.e===boss&&!duelOn())netBroadcast({t:'bsay',x:BUB.txt});return r};
+  MPH.bsay=(L,m)=>{if(isClient()&&boss)_bs(boss,String(m.x).slice(0,120),1)}});
+
 </script><script>/* js/mp/mpfix2.js */
 /* Deepdelve: more co-op fixes, from player reports.
    - The host's shop (or event window) no longer freezes everyone: in co-op the world keeps running while the host shops,
@@ -10886,7 +10961,7 @@ for(const ev of['pointerup','pointercancel'])addEventListener(ev,()=>{if(!lobbyP
 
 /* B or Menu backs out of the join screen */
 {const _pp=pollPad;let was=false;pollPad=function(){
-  const el=$('lobby'),gp=activePad(),gb=gp?padRead(gp).b:[],b=!!(gb[1]||gb[9]),join=el&&!el.hidden&&el.classList.contains('mpjoin')&&!setOpen;
+  const el=$('lobby'),gp=activePad(),gb=gp?padRead(gp).b:[],b=!!(gb[1]||gb[9]),join=el&&!el.hidden&&el.classList.contains('mpjoin')&&!setOpen&&!OSK;/* with the letters up, B and Menu belong to them */
   const r=_pp.apply(this,arguments);if(b&&!was&&join)el.querySelector('.crow2 .alt')?.click();was=b;return r}}
 
 </script><script>/* js/mp/howto.js */
@@ -11381,7 +11456,8 @@ function keepBoons(){if(!pl||!save||daily||(typeof duelOn==='function'&&duelOn()
    drop any carried boon (or the new one). Works for every source (chest, boss, vault, shop, events) because it
    watches the list. Co-op: the oldest boon is dropped for you. Kept boons come back at most BOONSTART per run. */
 const BOONCAP=15,BOONSTART=10;let SWAP=false;
-function dropBoon(id,run){const i=pl.cards.indexOf(id);if(i<0)return false;pl.cards.splice(i,1);
+const cursedBoon=(p,id)=>(p.cursed||[]).includes(id);// put on by an event: it can't be dropped
+function dropBoon(id,run){const i=pl.cards.indexOf(id);if(i<0||cursedBoon(pl,id))return false;pl.cards.splice(i,1);
   if(id==='flask'&&pl.potMax>1){pl.potMax--;pl.pot=Math.min(pl.pot,pl.potMax)}
   const k=!run&&save.keep&&save.keep[pl.cls];/* `run`: it only leaves this run, not the hero's kept boons */if(k){const j=k.indexOf(id);if(j>=0){k.splice(j,1);saveGame()}}
   restat();return true}
@@ -11389,11 +11465,11 @@ function dropBoon(id,run){const i=pl.cards.indexOf(id);if(i<0)return false;pl.ca
 function swapScreen(){SWAP=true;const el=$('pick'),box=cEl('div','pbox cpick bswap'),nid=pl.cards[pl.cards.length-1],N=CARD[nid]||{n:'the new boon',d:'',r:'c'};let sel=null;
   const done=(id,t)=>{dropBoon(id);SWAP=false;el.hidden=true;hudKey='';toast(t,(CARD[id]||N).n)},tag=c=>(RAR[c.r]||RAR.c).n;
   const nw=cEl('div','snew rar-'+(N.r||'c'));nw.append(cEl('small','','New '+tag(N).toLowerCase()+' boon'),cEl('b','',N.n),cEl('span','',N.d));
-  box.append(cEl('h2','','Too many boons'),nw,cEl('p','psub','You carry '+BOONCAP+', the most you can. To take it, choose one to drop for good.'));
+  box.append(cEl('h2','','Too many boons'),nw,cEl('p','psub','You carry '+BOONCAP+', the most you can. '+(cursedBoon(pl,nid)?'A curse stays':'To take it')+', '+(cursedBoon(pl,nid)?'so choose a boon to drop for good.':'choose one to drop for good.')));
   const row=cEl('div','srow'),take=mkBtn('Choose one to drop','go',()=>{if(sel)done(sel,'Dropped')});take.disabled=true;
-  for(const id of pl.cards.slice(0,-1)){const c=CARD[id];if(!c)continue;const b=cEl('button','sboon rar-'+(c.r||'c'));b.setAttribute('aria-pressed','false');b.append(cEl('b','',c.n),cEl('small','',tag(c)),cEl('span','',c.d));
+  for(const id of pl.cards.slice(0,-1)){const c=CARD[id];if(!c||cursedBoon(pl,id))continue;const b=cEl('button','sboon rar-'+(c.r||'c'));b.setAttribute('aria-pressed','false');b.append(cEl('b','',c.n),cEl('small','',tag(c)),cEl('span','',c.d));
     b.onclick=()=>{sel=id;for(const q of row.children){const on=q===b;q.classList.toggle('sel',on);q.setAttribute('aria-pressed',on)}take.disabled=false;take.textContent='Drop '+c.n;sfx('pick')};row.append(b)}
-  const ft=cEl('div','crow2');ft.append(take,mkBtn('Leave '+N.n+' behind','go alt',()=>done(nid,'Left behind')));
+  const ft=cEl('div','crow2');ft.append(take);if(!cursedBoon(pl,nid))ft.append(mkBtn('Leave '+N.n+' behind','go alt',()=>done(nid,'Left behind')));
   box.append(row,ft);el.replaceChildren(box);el.hidden=false;sfx('pickup');if(inputMode==='pad')row.querySelector('button')?.focus()}
 /* a boon screen can open in the middle of a fight: the presses of someone still attacking don't choose anything.
    It listens after half a second, or 0.4 s after the last early press (at most 2 s) */
@@ -11405,7 +11481,7 @@ addEventListener('focusin',()=>{if(boonUp()&&inputMode==='pad')pickHush()}); // 
 {const _t=tick;tick=function(){
   if(SWAP){if(!pl||!pl.cards||pl.cards.length<=BOONCAP||mode!=='play'){SWAP=false;$('pick').hidden=true}else{if(typeof pollPad==='function')pollPad();pressed.clear();return}}
   try{if(pl&&pl.cards&&(PLAYERS.length||pl.cards.length>BOONCAP)&&mode==='play'&&!picking&&!(typeof shopOpen!=='undefined'&&shopOpen)&&!CHESTPICK&&$('pick').hidden){
-    if(MP.kind||(typeof NET!=='undefined'&&NET.role)){if(!isClient())eachP(p=>{while(p&&p.cards.length>BOONCAP){const c=CARD[p.cards[0]];dropBoon(p.cards[0],1);toast('Boon cap',(c?c.n:'A boon')+' made room for a new one')}})}
+    if(MP.kind||(typeof NET!=='undefined'&&NET.role)){if(!isClient())eachP(p=>{while(p&&p.cards.length>BOONCAP){const id=p.cards.find(i=>!cursedBoon(p,i)),c=CARD[id];if(!dropBoon(id,1))break;toast('Boon cap',(c?c.n:'A boon')+' made room for a new one')}})}
     else{swapScreen();pressed.clear();return}}}catch(e){SWAP=false}
   return _t()}}
 {const _pm=padMenu;padMenu=function(){if(SWAP)return $('pick');return _pm()}}
@@ -11414,7 +11490,7 @@ addEventListener('focusin',()=>{if(boonUp()&&inputMode==='pad')pickHush()}); // 
   const h=w.querySelector('h3');if(h)h.textContent='Boons this run ('+pl.cards.length+'/'+BOONCAP+')';
   if(MP.kind==='local'||(typeof duelOn==='function'&&duelOn()))return out;
   const chips=[...w.querySelectorAll('.pchip')],ids=[...pl.cards];
-  chips.forEach((s,i)=>{const id=ids[i];if(!id)return;s.style.cursor='pointer';s.setAttribute('role','button');s.tabIndex=0;const dl=cEl('em','pdrop','Drop');s.append(dl);let armed=false;
+  chips.forEach((s,i)=>{const id=ids[i];if(!id)return;if(cursedBoon(pl,id)){s.append(cEl('em','pdrop pstays','Curse, stays'));return}s.style.cursor='pointer';s.setAttribute('role','button');s.tabIndex=0;const dl=cEl('em','pdrop','Drop');s.append(dl);let armed=false;
     const go=()=>{if(armed&&performance.now()-armed<400)return;if(!armed){armed=performance.now();s.classList.add('arm');s.title='Choose it again to drop this boon';dl.textContent='Drop for good?';return}
       if(typeof isClient==='function'&&isClient())netSend(netHostLink(),{t:'dropb',id});
       dropBoon(id);toast('Dropped',CARD[id].n);buildPause()};
@@ -11804,6 +11880,20 @@ function asSrc(f){const d=depth,F=ABYF(d);if(!inAbyss()||!F)return f();const s=F
 {const _pc=paintChunk;paintChunk=function(ci){return asSrc(()=>_pc(ci))}}
 {const _a=ambTick;ambTick=function(){return asSrc(()=>_a())}}
 {const _mp=musPlay;musPlay=function(step,t){return asSrc(()=>_mp(step,t))}}
+/* ---------- the Hollow God has a piece of his own, the last fight of the run ----------
+   A slow D minor with a flat-second chord before the end, tolling bells and a tune that is the same every time round, so it
+   can be learned. Below half health the drums and a running lute come in, and in the last quarter a high voice joins. */
+const HGCH=[[50,53,57],[46,50,53],[43,46,50],[45,49,52],[50,53,57],[53,57,60],[51,55,58],[45,49,52]];
+const HGTUNE=[[74,72,69,70],[70,69,65,67],[67,65,62,63],[64,61,57,0],[74,77,76,74],[72,69,72,77],[75,74,70,67],[69,73,76,81]];
+function hollowSong(step,t){const bar=(step>>3)%8,s=step%8,c=HGCH[bar],two=boss.ph2,last=boss.ph3b;
+  if(s===0){organ(c,t,BEAT*3.6);pad(c.map(n=>n+12),t,BEAT*3.4);bass(c[0]-12,t,BEAT*3,.08);if(!(bar%2))bell(c[0]+12,t,.028)}
+  if(s===0||s===3)drum(t,s?.12:.22);/* a heartbeat */
+  if(two){if(s===4||s===6)drum(t,.16);bass(c[0]-12+(s===7?1:s%4===2?7:0),t,BEAT*.45,.05);pluck(c[[0,1,2,1,0,2,1,2][s]]+12,t,.02,.5)}
+  if(s%2===0){const m=HGTUNE[bar][s/2];if(m){bell(m,t,.024);pluck(m-12,t,.04,1.6);if(last)pluck(m+12,t,.02,1.2)}}
+  else if(last&&s===7)nz(.5,'highpass',4000,7000,1,.03)}
+const hgOn=()=>depth===ABYSSEND&&musFight()&&boss.k==='hollowgod'&&!(typeof training!=='undefined'&&training);
+{const _mp=musPlay;musPlay=function(step,t){if(hgOn())return hollowSong(step,t);return _mp(step,t)}}
+{const _mb=musBoss;musBoss=function(step,t,id){if(!hgOn())return _mb(step,t,id)}}
 
 /* the moving layer of the scenery is drawn through a stand-in for the canvas that turns each colour as it is set
    (a canvas filter did the same, but froze some phones and Chromebooks for seconds at a time) */
@@ -11941,6 +12031,42 @@ const ABOSS=[
  BL('furnaceking','THE FURNACE KING','Wears Every Crown at Once','255,150,60','r','first',1.5,10,1.3,1.05,'aggressive',['charge','cleave'],['rain','pillars'],['nova','leap'],'charge','block'),
  BL('laststep','THE LAST STEP','Waits Where the Stairs Run Out','180,170,220','r','dking',1.35,230,.6,.9,'cruel',['blink','slam'],['homing','fan','pillars'],['summon','sweep'],'blink','shard'),
  BL('hollowgod','THE HOLLOW GOD','Below Everything, It Was Always Listening','255,240,200','d','blacksun',1.25,60,.6,1.2,'cunning',['blink','nova'],['sweep','homing','rain'],['summon','beam'],'blink','glass',1)];
+/* each one's Bestiary advice, matching its own moves (its signature attack is added after it, in bosssig.js) */
+const ATIP={
+ mourner:'Parry her swing and jump the wave from her slam. From afar she drops ice on your spot, so keep walking. Below half health, roll through her sweeping beam.',
+ orchard:'Roots burst from the glowing floor, so step off it. Jump or roll past the bouncing shots. Below half health, roll through each ring.',
+ houndmaster:'Parry his swing and his lunge. He calls two foes: clear them early. Roll his charge and hit him while he rests at the end. Below half health he leaps at you.',
+ tideglass:'It vanishes and strikes from your other side, so turn and parry. Swat its fans of shards. Roll through its sweeping beam and, below half health, its rings.',
+ broker:'He blinks behind you: turn and parry. Swat his coin fans and beat the helpers he calls. Below half health, keep moving out from under the falling shots.',
+ mothsaint:'Parry it when it blinks beside you. Swat the pages that chase you. Step off the line before its beam fires. Below half health the beam sweeps: roll through.',
+ cantor:'Jump the wave from its slam. Roll its charge and strike while it rests at the wall. Keep moving off glowing floor. Below half health, roll through each ring.',
+ giant:'Parry his swing and jump the wave from his slam. Keep walking when blocks fall or rise. Below half health he leaps: roll out from under him.',
+ briar:'Her roots come up where you stand, so never stop long. Parry her swing. Below half health she calls two foes: beat them first.',
+ bellringer:'Parry the lunge and the swing. Roll through the ring of sound and roll past the charge. Below half health he slams: jump the wave.',
+ stareater:'Roll its charge and hit it while it rests. Parry it after it blinks. Swat the chasing stars. Roll through its sweeping beam and, below half health, its rings.',
+ saltwidow:'She blinks to your other side: turn and parry. Step off glowing floor before the crystal rises. Below half health, keep moving as salt falls.',
+ willking:'Parry it after it blinks. Swat the chasing lights and step off the line of its beam. Below half health it calls two foes: beat them first.',
+ forgemother:'Jump the wave from her slam. Iron blocks fall and bounce, so keep an eye above you. Below half health, roll through each ring.',
+ gardener:'Parry the swing and step off glowing floor before the roots rise. Clear the two foes it calls. Below half health, roll through its sweeping beam.',
+ thunderprince:'He lunges often and each lunge can be parried. Step off the line before his beam fires. Roll his charge. Below half health, roll through each ring.',
+ twin:'It blinks to your other side: turn and parry. Swat its fans of shards. Below half health it calls two foes: beat them before you go back to it.',
+ ashbishop:'Parry his swing and jump the wave from his slam. Keep moving when ash falls, and roll through his ring. Below half health, step off glowing floor.',
+ winterqueen:'Jump the wave from her slam. Keep walking as ice falls, and roll through her sweeping beam. Below half health, ice rises under your feet.',
+ coralwarden:'Parry it after it blinks. Jump the bouncing shots and swat the ones that chase you. Below half health it calls two foes: beat them first.',
+ lightless:'Parry the swing and the lunge. Roll through the sweeping beam and clear the foes it calls. Below half health, roll through each ring.',
+ timekeeper:'Roll the charge and hit it while it rests. Parry it after it blinks. Move off glowing floor and out of its beam. Below half health, gears rain down.',
+ redherald:'Parry the lunge and the swing. Roll the charge and punish him at the wall. Keep moving under falling shots. Below half health he leaps at you.',
+ scribe:'Parry it after it blinks. Swat the quills, both the fans and the ones that chase. Roll through its sweeping beam. Below half health it calls two foes.',
+ greatworm:'Roll each charge and strike while it rests at the wall. Keep moving as sand rises and falls. Below half health, roll through each ring.',
+ moonsedge:'Parry it after it blinks and swat its fans of glass. Roll through the sweeping beam and jump the bouncing shards. Below half health, glass falls from above.',
+ rottingking:'Parry his swing and jump the wave from his slam. Beat the foes he calls and step off glowing floor. Below half health, rot falls from above.',
+ emberheart:'Jump the bouncing shots and swat its fans. Roll through its ring and keep moving under falling sand. Below half health, roll through its sweeping beam.',
+ gatekeeper:'Parry his swing and jump the wave from his slam. Roll his charge and hit him while he rests. Move off glowing floor. Below half health he leaps.',
+ glassmonk:'Parry his swing and jump the wave from his slam. Swat his fans of crystal and step off glowing floor. Below half health, roll through each ring.',
+ tidemother:'Parry her after she blinks and roll through her sweeping beam. Keep moving under falling ice. Below half health she calls two foes.',
+ furnaceking:'Parry his swing and roll his charge, then hit him while he rests. Keep moving as blocks fall and rise. Below half health, watch for his leap and his rings.',
+ laststep:'It blinks to your other side and slashes: turn and parry. Jump the wave from its slam and swat its shards. Below half health it calls foes and sweeps a beam.',
+ hollowgod:'Parry him after he blinks and roll through his rings and sweeping beam. Swat the glass that chases you. Below half health he calls foes and fires a straight beam.'};
 const RELICFX=[
  ['+12% damage.',s=>{s.dmg+=.12}],['+30 maximum health.',s=>{s.hp+=30}],['+3 armour.',s=>{s.armor+=3}],['+10% critical chance.',s=>{s.crit+=.1}],['Every kill heals 3.',s=>{s.life+=3}],
  ['Your special recharges 15% faster.',s=>{s.spCd*=.85}],['+8% run speed.',s=>{s.spd*=1.08}],['You take 10% less damage.',s=>{s.taken*=.9}]];
@@ -11953,7 +12079,7 @@ ABOSS.forEach((B,i)=>{const d=ABYSS0+i,S=ET[B.src]||ET.first,col=B.col,shp=B.shp
   const HB=BOXFIX[B.k]||[w,h];
   deepBoss({k:B.k,chase:B.chase,name:B.name,title:B.title,col,w:HB[0],h:HB[1],hp:ABYSSHP(d),dmg:ABYSSDMG(d),poise:260+i*4,blood:'rgb('+col+')',spd:B.temper==='aggressive'?.9:B.temper==='patient'?.55:.72,nr:86,fly:B.fly?1:0,low:B.src==='pharaoh'?1:0,gap:B.temper==='aggressive'?36:B.temper==='patient'?52:44,third:d>=36?[B.name+' will not fall','It is everything now']:null,rise:'rise',
     relic:{n:'Heart of '+B.name.toLowerCase().replace(/(^|[\s-])(?!of\b)\S/g,m=>m.toUpperCase()).replace(/^The /,'the '),d:RF[0],ic:'heart',c:hsl2hx(...((h=>[h[0],h[1],h[2]])(hx2hsl('#'+col.split(',').map(v=>(+v).toString(16).padStart(2,'0')).join(''))))),st:RF[1]},
-    page:ABY[i].tag+'.',tip:B.fly?'It strikes from the air. Wait under it, roll its big attacks, and punish it when it comes down.':'Its wind-ups glow: white you can parry, red you must roll. Hit it while it rests after a big move.',
+    page:ABY[i].tag+'.',tip:ATIP[B.k],
     say:[B.name.toLowerCase().replace(/(^|[\s-])(?!of\b)\S/g,m=>m.toUpperCase())+' grows desperate','It changes how it fights'],
     near:B.near.filter(m=>!B.fly||FLYOK.includes(m)),far:B.far.filter(m=>!B.fly||FLYOK.includes(m)),p2:B.p2,moves:mv});
   // the body: a recoloured, resized rig or drawing of an older boss
@@ -12082,6 +12208,18 @@ for(const id of ['achs','settings','pick']){const o=$(id);if(!o)continue;let dn=
 // H2: closing or reloading the page in the middle of a run asks first (the run's gold is only kept when it ends)
 addEventListener('beforeunload',e=>{if(typeof mode!=='undefined'&&mode==='play'&&pl&&pl.state!=='dead'&&!(typeof training!=='undefined'&&training)&&!window.TEST_NS){e.preventDefault();e.returnValue=''}});
 
+/* the Controls list under the game says the keys you really have: it follows Settings > Keys and a French keyboard */
+function keyHelp(){
+  const el=document.querySelector('.info .keys:not(.padkeys):not(.tkeys)');if(!el)return;
+  const k=a=>Object.keys(KM).filter(x=>KM[x]===a&&!(x in FIXED)).slice(0,2).map(keyName),one=a=>k(a).sort((x,y)=>/[←-↓]/.test(x)-/[←-↓]/.test(y)).slice(0,1),/* the letter before the arrow */jump=k('J').includes('Space')?['Space',...k('J').filter(x=>x!=='Space').slice(-1)]:k('J');
+  const L=[[[...one('L'),...one('R')],': run. Keep going one way to sprint',''],[jump,': jump, again to double-jump'],[[...one('A'),'click'],': attack, hold to charge a heavy'],
+    [[...one('S'),'right-click'],': special'],[k('O'),': dodge roll, or air dodge in the air'],[[],'Roll just as a blow lands: perfect dodge'],[k('B'),': parry (Knight, Paladin)'],[one('F'),': flask'],[one('W'),': swap weapon'],
+    [one('D'),': use, trade or take what is beside you'],[one('D'),' + attack in the air: down-strike (bounce off foes and spikes)'],[one('D'),' + jump: drop through planks'],
+    [SET.hotbar===false?[]:['1','2','3','4'],': special, flask, swap and rally'],[one('T'),': skills'],[one('H'),': rally a fallen recruit, raise a soul (Necromancer) or change beast (Beast Tamer)'],[one('Y'),': orders for your recruits'],[['Esc',...one('P')],': pause'],[one('M'),': sound on/off']];
+  el.replaceChildren(...L.filter(([ks,t])=>ks.length||t.startsWith('Roll')).map(([ks,t,sep])=>{const s=document.createElement('span');ks.forEach((x,i)=>{if(i&&sep!=='')s.append('/');const b=document.createElement('kbd');b.textContent=x;s.append(b)});s.append(t);return s}))}
+{const _rp=refreshPrompts;refreshPrompts=function(){const r=_rp.apply(this,arguments);keyHelp();return r}}
+setTimeout(keyHelp,0);/* once every script has added its keys */
+
 </script><script>/* js/suggest.js */
 /* Deepdelve: suggestions. Players send an idea, a bug or anything else from camp (Suggest). It goes to the
    leaderboard's Supabase project (tools/suggestions.sql), where only the developer can read it (/report).
@@ -12199,11 +12337,12 @@ const GSTEPS=[
  {h:'Attack',t:()=>inputMode==='kb'?`Click or press ${kp('A')}. Hold it for a stronger attack.${mouse.on&&SET.attackDir==='mouse'?' You strike toward the mouse.':''}`:`${kpress('A')}. Hold it for a stronger attack.`,ok:()=>['atk','charge','flame','dstab'].includes(pl.state)},
  {h:'Roll',t:()=>`${kpress('O')}. Roll just as a blow lands to dodge it.`,ok:()=>pl.state==='roll'},
  {h:()=>CLS[pl.cls].special,t:()=>`${kpress('S')} to use your special move. It recharges after each use.`,wait:()=>pl.scd===0,ok:()=>pl.scd>0},
- {h:'Onward',t:()=>'Head right. Beat the foes on the way: the boss gate opens when enough of them are down.',time:480}];
+ {h:'Onward',t:()=>'Head right to the boss. Its gate stays shut until you beat enough foes. The number left is under your health.',time:480}];
 const GTIPS={
  pit:{when:()=>depth<=3&&(save.runs||0)<3&&pl.state!=='hurt'&&(gPit=pitAhead())>0,h:'A pit',t:()=>`${kpress('J')} at the edge, and again in the air, to get across. A fall hurts.`,ok:()=>pl.onGround&&gPit&&Math.abs(pl.x+5-gPit)<24,time:480},
+ gate:{when:()=>typeof sealed==='function'&&sealed()&&ARN.sB,h:'The boss gate',t:()=>`The boss waits behind it. Beat ${ARN.sL} more ${ARN.sL===1?'foe':'foes'} on this floor to open it. A gold arrow helps you find them.`,ok:()=>!sealed(),time:600},
  flask:{when:()=>pl.hp<pl.max*.6&&pl.pot>0&&pl.state!=='dead',h:'Flask',t:()=>`${kpress('F')} to drink and heal. Each new floor gives one back.`,ok:()=>pl.state==='drink',time:900},
- glow:{when:()=>pl.state==='hurt'&&tk-gHit<30,h:'Read the glow',t:()=>fam(pl)==='knight'?`Foes glow before they strike. White: ${kpress('B')} to parry it. Red: roll away.`:'Foes glow before they strike. When you see it, roll away.',time:480},
+ glow:{when:()=>pl.state==='hurt'&&tk-gHit<30,h:'Read the glow',t:()=>fam(pl)==='knight'?`Foes glow before they strike. White: ${kpress('B').replace(/^./,c=>c.toLowerCase())} to parry it. Red: roll away.`:'Foes glow before they strike. When you see it, roll away.',time:480},
  blade:{when:()=>hazards.some(h=>h.k==='blade'&&h.x-pl.x>30&&h.x-pl.x<150&&Math.abs(h.y+h.len-(pl.y+pl.h))<60),h:'Swinging blade',t:()=>`Wait for it to swing away, then run under it, or ${kpress('O').replace(/^./,c=>c.toLowerCase())} as it comes down to roll through.`,time:420},
  boss:{when:()=>boss&&boss.aggro&&!boss.dead,h:'A boss',t:()=>'Learn its moves, hit it between them, and drink when you are low.',time:420}};
 function guideShow(h,t){if(!gEl){gEl=cEl('div','');gEl.id='guide';gEl.setAttribute('role','status');gEl.setAttribute('aria-live','polite')}
@@ -12215,15 +12354,19 @@ function guideTick(){
   if(gCur&&gEl&&gEl.hidden)gEl.hidden=false;
   const T=tutState();if(gStart===null)gStart=pl.x;
   if(gCur&&gCur.step&&!T.f.pit&&GTIPS.pit.when())guideHide();// a pit can't wait: its card comes first, then the step goes on
+  // the shut gate can't wait either: it goes over whatever card is up
+  if(gCur&&gCur.k!=='gate'&&!T.f.gate&&GTIPS.gate.when())guideHide();
   if(gCur){gT++;const c=gCur.c;const done=(c.ok&&c.ok())||(c.time&&gT>=c.time);
     if(done){if(gCur.step)T.s++;else T.f[gCur.k]=1;if(T.s>=GSTEPS.length&&!T.done)T.done=1;saveGame();
       if(gCur.step&&!c.time){gEl.classList.add('gok');setTimeout(()=>gEl&&gEl.classList.remove('gok'),400)}guideHide()}
     else if(!gCur.step||!c.time){const s=gEl.querySelector('span'),t=c.t();if(s.textContent!==t)s.textContent=t}return}
   if(pl.state==='dead')return;
-  for(const k in GTIPS)if(!T.f[k]&&GTIPS[k].when()){gCur={k,c:GTIPS[k]};gT=0;guideShow(GTIPS[k].h,GTIPS[k].t());return}
+  for(const k of['gate',...Object.keys(GTIPS)])if(!T.f[k]&&GTIPS[k].when()){gCur={k,c:GTIPS[k]};gT=0;guideShow(GTIPS[k].h,GTIPS[k].t());return}
   if(!T.done&&depth===1&&T.s<GSTEPS.length){const c=GSTEPS[T.s];if(c.wait&&!c.wait())return;gCur={step:1,c};gT=0;guideShow(c.h,c.t())}}
 {const _t=tick;tick=function(){FEEL.pitDmg=pl&&gentle()?PITDMG/2:PITDMG;const r=_t.apply(this,arguments);try{guideTick()}catch(e){}return r}}
 {const _sr=startRun;startRun=function(){gStart=null;guideHide();return _sr.apply(this,arguments)}}
+/* a new save's first run: floor 1 has no pit in its first 20 tiles */
+function easyStart(){return depth===1&&!(save.runs>0)&&guideFree()&&!weekly}
 /* the first two runs are gentler on the first five floors */
 function gentle(){return guideFree()&&(save.runs||0)<2&&depth<=5}
 {const _hp=hurtPlayer;hurtPlayer=function(d,...a){if(gentle()&&d>1)d=Math.max(1,Math.round(d*.75));if(d>0&&!a[1])gHit=tk;return _hp.call(this,d,...a)}}
@@ -12233,10 +12376,14 @@ const PITDMG=FEEL.pitDmg;
   if(SET.tips!==false&&guideFree()&&!T.f.boon&&box&&!box.hidden&&!box.querySelector('.gnote')){T.f.boon=1;saveGame();
     const n=cEl('p','gnote','Boons make you stronger as you go down. Pacts give power at a cost, and last only this run.');
     (box.querySelector('.psub')||box.querySelector('h2'))?.after(n)}}catch(e){}return r}}
+/* a new player's camp starts with fewer tabs: until a second run is over, a tab shows only once it has a use */
+function campTabHidden(k){if(!save.lock||save.runs>=2)return false;
+  return k==='trials'||k==='folk'&&!save.shards&&!Object.keys(save.meta||{}).length||k==='crew'&&!(save.crew||[]).length&&!(typeof CPRICE!=='undefined'&&save.gold>=CPRICE[0])}
+{const _st=showTab;showTab=function(){if(campTabHidden(campTab))campTab='forge';for(const t of $('ov').querySelectorAll('.ctab'))t.hidden=campTabHidden(t.dataset.k.slice(4));return _st.apply(this,arguments)}}
 /* camp, after the first runs: where the gold and skill points go */
 {const _bh=buildHub;buildHub=function(){const r=_bh.apply(this,arguments);try{const T=tutState(),h=$('hub');
   if(SET.tips!==false&&(save.runs||0)>=1&&(save.runs||0)<=2&&h&&!$('ov').querySelector('.gnote.camp')){
-    const n=cEl('p','gnote camp',`Gold you bring back buys upgrades at the Forge. Levels give skill points. ${kpress('T')} to spend them.`);
+    const n=cEl('p','gnote camp',`Gold you bring back buys upgrades at the Forge. Levels give skill points. ${kpress('T')} to spend them.`+((save.runs||0)<2?' More of camp opens up as you play.':''));
     /* inside the Forge tab: put at the top of #hub it pushed the menu links under the tabs, so Save couldn't be clicked */
     const pg=$('ov').querySelector('.cpage[data-p=forge]');if(pg)pg.prepend(n)}}catch(e){}return r}}
 /* the first deaths: say what is kept, and point at the first thing the gold can buy */
@@ -12582,7 +12729,7 @@ addEventListener('keydown',ev=>{if(!pl||mode!=='play'||paused||ev.repeat)return;
   const show=!!(pl&&mode==='play'&&inputMode==='kb'&&!(typeof training!=='undefined'&&training&&false)&&SET.hotbar!==false);if(hb.hidden===show)hb.hidden=!show;if(!show||tk%4)return r;
   const p=pl,B=hb.children;
   const st=[[p.scd>0?p.scd/p.st.spCd:0,p.scd>0],[p.pot>0?0:1,p.pot<1],[0,!(p.wpns&&p.wpns.length>1)],[0,!((typeof nearGrave==='function'&&nearGrave())||(p.cls==='necro'&&p.soul&&tk>=(p.soulCd||0))||(typeof tamerH==='function'&&tamerH()))]];
-  for(let i=0;i<4;i++){const b=B[i],[cd,off]=st[i];const lab=HOT[i][1]()+(i===1?' '+p.pot:'');
+  for(let i=0;i<4;i++){const b=B[i],[cd,off]=st[i];const lab=HOT[i][1]()+(i===0&&p.scd>0?' '+(p.scd/60).toFixed(1)+'s':'');b.classList.toggle('rdy',i===0&&!off);
     if(b.lastChild.textContent!==lab)b.lastChild.textContent=lab;b.firstChild.style.height=(cd*100).toFixed(0)+'%';b.classList.toggle('off',!!off)}}catch(e){}return r}}
 /* the Bestiary and boss names follow, and the relic */
 for(const r of Object.values(RELIC))if(r.n==='Heart of the Scribe of Endings')r.n='Heart of the Ink Worm';
@@ -12799,7 +12946,7 @@ function xmasDecor(g,al){const fy=15*TS,blink=i=>((tk>>4)+i)%3!==0;
 {const _er=endRun;endRun=function(won){const d=depth,fin=FINAL,r=_er.apply(this,arguments);if(won&&d===RUNLEN&&fin===RUNLEN)setTimeout(()=>{const p=$('ovp');if(p&&!p.querySelector('.abynote'))p.append(cEl('span','abynote',' There is more: thirty floors of the Abyss lie below the Black Sun. Next time, choose to descend.'))},80);return r}}
 
 /* ---------- save a run, and continue it ---------- */
-const RUNKEEP=['hp','gold','pot','potMax','kills','cards','rel','relics','wpns','wi','alt','shards','thunN','bHp','bArmor','rdmg','rspc','rx','reroll','wep','phxUsed','phx','curses','soul','soulNew','swUsed','scd','bond','amulet','prep','gift','giftF'];
+const RUNKEEP=['hp','gold','pot','potMax','kills','cards','rel','relics','wpns','wi','alt','shards','thunN','bHp','bArmor','rdmg','rspc','rx','reroll','wep','phxUsed','phx','curses','cursed','soul','soulNew','swUsed','scd','bond','amulet','prep','gift','giftF'];
 /* a floor is built from its own seed, so a saved run (or a trip to Santa) can come back to the same floor, with the
    same chests opened, foes dead, walls broken and boss beaten. Daily and weekly floors use the day's or week's seed for
    the whole floor, later additions included, so everyone gets the same. SEC is cleared first: the old floor's secret
@@ -13804,7 +13951,7 @@ function bmBuild(){const sky=mk(VW,VH,g=>{const gr=g.createLinearGradient(0,0,0,
   const a=DEEPSET[s],b=DEEPTOP[s],c=DEEPLOW[s];DEEPSET[s]=function(...q){return ON?ON.set(...q):a.apply(this,q)};DEEPTOP[s]=function(...q){return ON?undefined:b.apply(this,q)};DEEPLOW[s]=function(...q){return ON?ON.low&&ON.low(...q):c&&c.apply(this,q)}}
  {const _b=banner;banner=function(...q){if(!ON)return _b(...q)}}
  {const _pc=paintChunk;paintChunk=function(){ON=scn();try{return _pc.apply(this,arguments)}finally{ON=null}}}
- {const _bg=bgFor;bgFor=function(d){const S=d>=ABYSS0&&d<=ABYSSEND&&SCN[d];if(!S||DBG&&DBG.d===d)return _bg(d);if(DBG)for(const k of['sky','far','mid'])if(DBG[k])DBG[k].width=DBG[k].height=0;return DBG={d,sky:mk(VW,VH,S.sky),far:mk(640,VH,S.far),mid:mk(384,VH,S.mid)}}}
+ {const _bg=bgFor;bgFor=function(d){const S=d>=ABYSS0&&d<=ABYSSEND&&SCN[d];if(!S||DBG&&DBG.d===d)return _bg(d);bgDrop(d);if(DBG)for(const k of['sky','far','mid'])if(DBG[k])DBG[k].width=DBG[k].height=0;return DBG={d,sky:mk(VW,VH,S.sky),far:mk(640,VH,S.far),mid:mk(384,VH,S.mid)}}}
  {const _db=drawBack;drawBack=function(ox,oy){const S=scn();if(!S)return _db.apply(this,arguments);const b=bgFor(depth),t=RM?600:tk,mv=f=>{if(!f)return;X.save();X.setTransform(K,0,0,K,0,0);try{f(X,ox,t)}finally{X.restore();X.globalCompositeOperation='source-over';X.globalAlpha=1}};
   X.setTransform(1,0,0,1,0,0);X.drawImage(b.sky,0,0);mv(S.back);drawPar(b.far,ox*.15,-oy*.08+10);if(!S.liveTop)mv(S.live);drawPar(b.mid,ox*.45,-oy*.25+30);if(S.liveTop)mv(S.live)}}}
 
@@ -14374,7 +14521,7 @@ function annDraw(){let el=document.getElementById('ann');/* only the newest: clo
   if(!el){el=document.createElement('div');el.id='ann';el.setAttribute('role','status');document.body.append(el)}
   if(el.dataset.id!==String(a.id)){el.dataset.id=a.id;el.className=a.lvl==='warn'?'warn':'';
     const t=document.createElement('b'),p=document.createElement('p'),x=document.createElement('button');t.textContent=a.lvl==='warn'?'Notice':'News';p.textContent=a.msg;
-    x.className='go alt';x.textContent='Close';const shut=annShut;
+    x.className='go alt';live(x,()=>'Close'+kx(typeof onPad==='function'&&onPad()?padName(1):''));const shut=annShut;
     x.onpointerdown=ev=>{ev.preventDefault();shut()};x.onclick=shut;x.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();shut()}};ANN.at=Date.now();
     el.replaceChildren(t,p,x)}
   el.hidden=false}
@@ -14706,6 +14853,12 @@ RUNKEEP.push('g4d','bar');// a continued run doesn't greet the same floor twice
 /* the barrier: a pale shell round the hero, brighter the more it can still take */
 {const _f=drawFxq;drawFxq=function(g){const r=_f(g);if(mode==='play')eachP(p=>{if(!(p.bar>0)||p.state==='dead')return;const q=Math.min(1,p.bar/(p.max*.3)),x=p.x+5,y=p.y+13;
   g.save();g.strokeStyle=`rgba(160,205,255,${.35+.4*q+Math.sin(tk*.1)*.08})`;g.lineWidth=.8+q;g.beginPath();g.ellipse(x,y,12,18,0,0,6.283);g.stroke();g.fillStyle=`rgba(160,205,255,${.05+.08*q})`;g.fill();g.restore()});return r}}
+/* on the HUD: what is boosting you right now, each with its own shape, a word and the seconds left */
+const BOOSTI={dmg:'M2 14l2-2M3 10l3 3M5 11l8-8 1-2-2 1-8 8z',spd:'M2 3l5 5-5 5M8 3l5 5-5 5',armor:'M8 1l6 2v5c0 4-3 6-6 7-3-1-6-3-6-7V3z',crit:'M8 1l2 5 5 1-4 3 1 5-4-3-4 3 1-5-4-3 5-1z',bar:'M8 2a6 6 0 1 0 0 12a6 6 0 1 0 0-12M8 5a3 3 0 1 0 0 6a3 3 0 1 0 0-6'};
+function boostHud(){const p=pl,L=[];if(p&&p.gb)for(const b of p.gb)if(G4B[b.k]&&b.t>0)L.push([b.k,G4B[b.k][0],Math.ceil(b.t/60)+'s',G4B[b.k][1]]);if(p&&p.bar>0)L.push(['bar','barrier',''+Math.ceil(p.bar),'#a0c8ff']);
+  let el=$('boosts');const key=L.join();if(!el){if(!key)return;el=document.createElement('div');el.id='boosts';$('hud').append(el)}if(el.dataset.k===key)return;el.dataset.k=key;el.hidden=!L.length;
+  el.replaceChildren(...L.map(([k,n,v,col])=>{const c=document.createElement('span');c.style.color=col;c.innerHTML='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="'+BOOSTI[k]+'"/></svg>';c.append(n[0].toUpperCase()+n.slice(1)+' '+v);return c}))}
+{const _t=tick;tick=function(){const r=_t.apply(this,arguments);if(tk%6===0||!pl)boostHud();return r}}
 /* the pick screen: about half the slots come from the new boons (they are seven times as many as the old ones).
    - What you were just offered and left is not offered again for the next three picks.
    - The choices differ: no two with the same moment or the same effect.
@@ -14969,7 +15122,7 @@ function spawnCrew(m,x,y){const a=newAlly(m.k,x,y);a.cr=m;a.name=m.name;a.max=al
   if(c&&c.cd&&a.cd>0){a.cx=(a.cx||0)+(1/c.cd-1);if(a.cx>=1){a.cd--;a.cx-=1}else if(a.cx<=-1){a.cd++;a.cx+=1}}
   if(c&&c.pierce)for(let i=n0;i<proj.length;i++){const q=proj[i];if(q&&q.ally&&q.k==='arrow')q.pierce=(q.pierce||0)+c.pierce}}}
 {const _h=hurtAlly;hurtAlly=function(a,d,fx){const was=a.state,c=CC(a);if(c&&c.taken)d*=c.taken;const r=_h.call(this,a,d,fx);
-  if(r&&was!=='dead'&&a.state==='dead'&&a.name&&!a.skel&&!a.snow){GR.push({k:a.k,name:a.name,cr:a.cr,x:a.x+5,y:a.y+a.h,d:depth,t:0});toast(a.name+' has fallen',kpress('H')+' beside the banner to rally them')}return r}}
+  if(r&&was!=='dead'&&a.state==='dead'&&a.name&&!a.skel&&!a.snow){GR.push({k:a.k,name:a.name,cr:a.cr,x:a.x+5,y:a.y+a.h,d:depth,t:0});toast(a.name+' has fallen',kpress('H')+' beside the banner to rally them'+(a.cr?', or they come back free next run':''))}return r}}
 {const _st=stats;stats=function(p){const s=_st(p);if(p===pl&&typeof allies!=='undefined')for(const a of allies){const c=CC(a);if(c&&c.buff&&a.state!=='dead')s.dmg+=c.buff}return s}}
 /* they grow with you: whenever you earn xp, your company earns most of it */
 const totXp=()=>{let t=0;for(let l=1;l<pl.lvl;l++)t+=need(l);return t+pl.xp};
@@ -14984,7 +15137,7 @@ const rallyCost=()=>Math.max(20,Math.round(hireCost()/10)*5);
   sfx('coin');sfx('bell');toast(g.name+' rallies','Back in the fight. '+c+' gold.');bark(a,'rally',1);hudKey=''}}
 /* orders */
 function cycleOrder(){const live=cLive();if(!live.length){toast('No company','Hire recruits in the Barracks at camp');return}comOrder=ORDERS[comOrder].next;toast(ORDERS[comOrder].n,ORDERS[comOrder].d);sfx('pick');bark(live[0],comOrder,1)}
-ACTIONS.splice(ACTIONS.findIndex(a=>a[0]==='H')+1,0,['Y','Orders for your company']);DEFBIND.Y=['y'];applyBinds();
+ACTIONS.splice(ACTIONS.findIndex(a=>a[0]==='H')+1,0,['Y','Orders for your recruits']);DEFBIND.Y=['y'];applyBinds();
 {const _t=tick;tick=function(){const yp=pressed.has('Y')&&!(typeof DUEL!=='undefined'&&DUEL&&DUEL.on);const r=_t();
   if(!pl||titleOn||paused||(typeof shopOpen!=='undefined'&&shopOpen)||mode!=='play')return r;
   const away=(typeof training!=='undefined'&&training)||(typeof DUEL!=='undefined'&&DUEL&&DUEL.on);
@@ -15041,7 +15194,7 @@ function trainCost(m){return 25*m.lv}
 function train(m){const cap=heroCap(),c=trainCost(m);if(m.lv>=cap||save.gold<c)return;save.gold-=c;m.xp+=Math.ceil(cneed(m.lv)*.5);
   while(m.lv<cap&&m.xp>=cneed(m.lv)){m.xp-=cneed(m.lv);m.lv++}if(m.lv>=cap)m.xp=Math.min(m.xp,cneed(m.lv)-1);saveGame();sfx('relic');buildHub()}
 function buildBarracks(pg){const cap=heroCap(),L=crewList(),sel=crewSel(),E=cEl;
-  pg.append(E('p','plead',`Recruits are hired here and stay with you between runs. They gain levels as you do, never past your own level (${cap}). At level ${PROMO} you choose what they become. Bring up to ${HIRE_MAX} on a run.`));
+  pg.append(E('p','plead',`Recruits are hired here and stay with you between runs. They gain levels as you do, never past your own level (${cap}). At level ${PROMO} you choose what they become. Bring up to ${HIRE_MAX} on a run. One who falls comes back free on your next run.`));
   const hire=E('div','pblock');hire.append(E('h4','',`Hire a recruit${L.length>=CREWMAX?' (barracks full)':''}`));const price=CPRICE[Math.min(L.length,CPRICE.length-1)],row=E('div','diffs');
   for(const k of['sell','bow','witch']){const b=mkBtn(`${CKIND[k].n}, ${nf(price)} gold`,'chip',()=>recruit(k));b.dataset.k='rc-'+k;b.title=CKIND[k].d;if(L.length>=CREWMAX||save.gold<price)b.disabled=true;row.append(b)}
   hire.append(row,E('p','dnote','Sellsword: wades in with a sword. Bowman: shoots from behind you. Hedge-witch: throws fire and mends your wounds.'));pg.append(hire);
@@ -15327,7 +15480,12 @@ function morphSoul(a,k){const T=ET[k];if(!a||!T)return;a.src=k;const far=typeof 
   if(ok&&e.dead&&ET[e.k].isBoss){const solo=!(typeof MP!=='undefined'&&MP.kind)&&!(typeof NET!=='undefined'&&NET.role)&&!(typeof duelOn==='function'&&duelOn());
     if(pl.soul&&pl.soul!==e.k&&solo){pl.soulNew=e.k;pl.soulT=tk+130;/* let the boss fall first */toast('A new soul stirs','You can keep only one boss soul')}else takeSoul(e.k)}}}
 function takeSoul(k){pl.soul=k;pl.soulNew=null;pl.soulCd=Math.min(pl.soulCd||0,tk+60*20);toast('Soul taken: '+soulCase(bossName(k)),(onTouch()?'Tap Raise':kpress('H'))+' to raise it as your servant');sfx('relic')}
-{const _rs=raiseSkel;raiseSkel=function(x,y){const n0=allies.length;_rs.apply(this,arguments);if(allies.length>n0){const a=allies[allies.length-1];if(a&&a.skel){const k=SOULSRC||(RECENT.length?RECENT[(Math.random()*RECENT.length)|0]:null);if(k)morphSoul(a,k);else{a.k='sell';a.src='revenant'}}}}}/* nothing slain yet: a plain sword skeleton (it used to look like a green knight) */
+/* at the servant limit, a kill clearly stronger than your weakest servant takes its place (it used to be lost) */
+const svPow=k=>{const T=ET[k];return T?clamp(Math.sqrt(T.hp/30),.6,1.8)*clamp(T.dmg/9,.6,2):0};
+{const _rs=raiseSkel;raiseSkel=function(x,y){
+  if(SOULSRC&&pl&&pl.cls==='necro'&&!isClient()&&!(typeof training!=='undefined'&&training)){const S=skels();if(S.length&&S.length>=(pl.st.legion||3)){const w=S.reduce((a,b)=>svPow(b.src)<svPow(a.src)?b:a);
+    if(svPow(SOULSRC)>svPow(w.src)*1.25){allies.splice(allies.indexOf(w),1);burst(w.x+5,w.y+10,'#6cff9a',14,{sp:2,glow:1,life:26});num(x,y-30,'Stronger servant','#8cffb4',.9)}}}
+  const n0=allies.length;_rs.apply(this,arguments);if(allies.length>n0){const a=allies[allies.length-1];if(a&&a.skel){const k=SOULSRC||(RECENT.length?RECENT[(Math.random()*RECENT.length)|0]:null);if(k)morphSoul(a,k);else{a.k='sell';a.src='revenant'}}}}}/* nothing slain yet: a plain sword skeleton (it used to look like a green knight) */
 function summonSoul(){const p=pl;if(!p||p.cls!=='necro'||mode!=='play'||p.state==='dead'||bi)return false;
   if(typeof training!=='undefined'&&training){toast('No souls in the yard','Raise a boss soul in a real run');return true}
   if(!p.soul){toast('No soul to raise','Slay a boss and take its soul');sfx('deny');return true}
@@ -15413,7 +15571,7 @@ function soulBlurb(k){return soulMoves(k).map(m=>MVTIP[m]).join('. ')+'.'}
 function soulScreen(){SOULSEL=true;const el=$('pick'),box=cEl('div','pbox cpick bswap'),cur=pl.soul,nw=pl.soulNew;
   box.append(cEl('h2','','Choose a soul'),cEl('p','psub','You can hold only one. The other is gone for good.'));SOULAT=performance.now();
   const row=cEl('div','crow');row.style.cssText='justify-content:center;flex-wrap:wrap';
-  const card=(k,tag,fn,wait)=>{const b=cEl('button','mcard rar-l');b.style.cssText='width:230px;min-height:0;margin:4px';const ck=cEl('span','ckey'),i=row.children.length;live(ck,()=>pickKey(i));b.append(cEl('span','ctag',tag),cEl('b','',soulCase(bossName(k)).replace(/^./,x=>x.toUpperCase())),cEl('span','cdesc',soulBlurb(k)),cEl('span','cdesc',wait>0?'Ready in '+wait+' seconds.':'Ready now.'),ck);b.onclick=()=>{if(performance.now()-SOULAT<450)return;/* a click or press meant for the fight */fn();SOULSEL=false;$('pick').hidden=true;hudKey=''};row.append(b)};
+  const card=(k,tag,fn,wait)=>{const b=cEl('button','mcard rar-l');b.style.cssText='width:230px;min-height:0;margin:4px';const ck=cEl('span','ckey'),i=row.children.length;live(ck,()=>pickKey(i));const pic=cEl('canvas','soulpic');pic.width=220;pic.height=132;pic.setAttribute('aria-hidden','true');try{beastPortrait(pic,k)}catch(e){}b.append(cEl('span','ctag',tag),pic,cEl('b','',soulCase(bossName(k)).replace(/^./,x=>x.toUpperCase())),cEl('span','cdesc',soulBlurb(k)),cEl('span','cdesc',wait>0?'Ready in '+wait+' seconds.':'Ready now.'),ck);b.onclick=()=>{if(performance.now()-SOULAT<450)return;/* a click or press meant for the fight */fn();SOULSEL=false;$('pick').hidden=true;hudKey=''};row.append(b)};
   const cd=Math.max(0,Math.ceil(((pl.soulCd||0)-tk)/60));card(nw,'Take the new soul',()=>takeSoul(nw),Math.min(cd,20));
   card(cur,'Keep your soul',()=>{pl.soulNew=null;toast('Kept',soulCase(bossName(cur)))},cd);
   box.append(row);el.replaceChildren(box);el.hidden=false;sfx('relic');if(inputMode==='pad')row.querySelector('button')?.focus()}
@@ -15820,6 +15978,16 @@ WEBC.tamer={t:[['Whip','#e0a860','dmg,crit,spDmg','dmg:.02,crit:.01'],['Pelt','#
 /* the hotbar slot for H reads Beast for the tamer (necro2.js sets the others) */
 {const _l=HOT[3][1];HOT[3][1]=()=>pl&&pl.cls==='tamer'?'Beast':_l()}
 
+/* ---------- two small marks in the world ---------- */
+/* Rogue: a purple point on a foe's back while you stand behind it, close enough to stab.
+   Knight family: after a parry that met nothing, a shield by your feet fills up until you can parry again. */
+{const _f=drawIntroFx;drawIntroFx=function(g){const r=_f(g),p=pl;if(!p||mode!=='play'||p.state==='dead')return r;
+  if(fam(p)==='rogue'){const cx=p.x+5;for(const e of enemies){if(e.dead||e.sleep||e.hide||(e.alpha??1)<.5)continue;const d=e.x+e.w/2-cx;if(Math.abs(d)>e.w/2+56||Math.sign(d)!==e.face||e.y>p.y+p.h||e.y+e.h<p.y)continue;
+    const x=e.x+e.w/2-e.face*(e.w/2+3),y=e.y+e.h*.45;g.save();g.beginPath();g.moveTo(x+e.face*3,y);g.lineTo(x-e.face*3,y-3.5);g.lineTo(x-e.face*1,y);g.lineTo(x-e.face*3,y+3.5);g.closePath();g.lineWidth=1.6;g.lineJoin='round';g.strokeStyle='#07050a';g.stroke();g.fillStyle='#dcc4ff';g.fill();g.restore()}}
+  if(fam(p)==='knight'&&p.pcd>0){const x=p.x+5,y=p.y+p.h+3,q=clamp(1-p.pcd/FEEL.parryCd,0,1),sh=()=>{g.beginPath();g.moveTo(x-4,y);g.lineTo(x+4,y);g.lineTo(x+4,y+4);g.lineTo(x,y+9);g.lineTo(x-4,y+4);g.closePath()};
+    g.save();sh();g.fillStyle='rgba(7,5,10,.85)';g.fill();g.save();g.clip();g.fillStyle='#d8b060';g.fillRect(x-4,y+9*(1-q),8,9*q);g.restore();sh();g.strokeStyle='#f2eadc';g.lineWidth=.8;g.stroke();g.restore()}
+  return r}}
+
 </script><script>/* js/bosssig.js */
 /* Deepdelve: one signature attack for each of the 34 bosses on floors 17 to 50, used by no other boss.
    Every third attack a boss picks becomes its signature (the first comes after one ordinary attack). It winds up in
@@ -16224,7 +16392,7 @@ const D3={// called when a foe goes from state a to state b
  wraith:(e,a,b)=>{if(a==='swoop'&&b==='walk')d3Again(e,'wind',6)},
  bat:(e,a,b)=>{if(a==='dive'&&b==='walk')d3Again(e,'diveW',0)},
  shield:(e,a,b)=>{if(a==='bash'&&b==='rest'&&e.vx===0)d3Again(e,'bashW',4)},
- banshee:(e,a,b)=>{if(a==='scream'&&b==='rest')e.d3s=1;else if(a==='rest'&&b==='walk'&&e.d3s){e.d3s=0;const x=2*(pl.x+5)-e.x-e.w;if(!solid(Math.floor((x+e.w/2)/TS),Math.floor((e.y+e.h/2)/TS))&&x>TS&&x<(LW-2)*TS){for(const at of[e.x,x])burst(at+e.w/2,e.y+e.h/2,'#bfe4ee',12,{sp:1.6,glow:1,life:24,g:0});e.x=e.px=x;e.vx=0;e.cd=Math.max(e.cd||0,50)}}},
+ banshee:(e,a,b)=>{if(a==='scream'&&b==='rest')e.d3s=1;else if(a==='rest'&&b==='walk'&&e.d3s){e.d3s=0;const x=2*(pl.x+5)-e.x-e.w;if(!solid(Math.floor((x+e.w/2)/TS),Math.floor((e.y+e.h/2)/TS))&&x>TS&&x<(sealed()?ARN.gx*TS-e.w:(LW-2)*TS)){for(const at of[e.x,x])burst(at+e.w/2,e.y+e.h/2,'#bfe4ee',12,{sp:1.6,glow:1,life:24,g:0});e.x=e.px=x;e.vx=0;e.cd=Math.max(e.cd||0,50)}}},
  revenant:(e,a,b)=>{if(a==='rise'&&b==='walk')for(const d of[-1,1])for(const u of[0,-1.5])proj.push({k:'arrow',x:e.x+e.w/2+d*8,y:e.y+12,w:9,h:3,vx:d*2.6,vy:u,g:u?.05:0,d:Math.round(e.dmg*.5),life:60})},
  xbow:(e,a,b)=>{if(b==='rest'&&a==='aimW')e.d3b=20},
  imp:(e,a,b)=>{if(a==='throwW'&&b==='rest'){const o=fx2[fx2.length-1];if(o&&o.k==='fball')for(const v of[-1.1,1.1])fx2.push({...o,vx:o.vx+v,d:Math.round(o.d*.7)})}},
@@ -16318,7 +16486,9 @@ const backCost=n=>40+20*n;
    floor's fingerprint is taken, so runs saved before this version still load. */
 const SEALPART=.6;
 const sealed=()=>!!(ARN&&ARN.sL>0&&boss&&boss.sleep&&!boss.dead);
-function sealCount(){return Math.max(0,ARN.sN-(ARN.sT-enemies.filter(e=>e.sl&&!e.dead).length))}
+/* a foe that got to the far side of the shut gate (a banshee steps through walls) or out of the world no longer counts */
+function sealCount(){for(const e of enemies)if(e.sl&&(e.x>ARN.gx*TS+8||e.x+e.w<0||e.y>LH*TS))e.sl=0;
+  return Math.max(0,ARN.sN-(ARN.sT-enemies.filter(e=>e.sl&&!e.dead).length))}
 function sealFloor(){
   if(!ARN||!boss||!boss.sleep||ARN.trig>=1e8||typeof training!=='undefined'&&training||typeof RUSH!=='undefined'&&RUSH||typeof duelOn==='function'&&duelOn())return;
   const L=enemies.filter(e=>e!==boss&&!ET[e.k].isBoss&&!e.mini&&!e.sleep&&!e.dead&&e.x+e.w<ARN.gx*TS);if(L.length<2)return;
@@ -16330,8 +16500,8 @@ document.addEventListener('DOMContentLoaded',()=>{const _gl=genLevel;genLevel=fu
 {const _si=startIntro;startIntro=function(){if(ARN){ARN.sL=0;ARN.opening=0}return _si.apply(this,arguments)}}
 {const _t=tick;tick=function(){const r=_t.apply(this,arguments);
   if(mode==='play'&&!paused&&sealed()&&!(typeof isClient==='function'&&isClient())){
-    if(!ARN.sB)eachP(p=>{if(!ARN.sB&&p.x>ARN.gx*TS-40){ARN.sB=1;const t='The boss gate is sealed',s=`Defeat ${ARN.sL} more ${ARN.sL===1?'foe':'foes'} to open it`;typeof isHost==='function'&&isHost()?toastAll(t,s):toast(t,s)}});
-    if(tk%6===0){ARN.sL=sealCount();if(!ARN.sL)sealOpen()}}
+    ARN.sL=sealCount();if(!ARN.sL)sealOpen();
+    else if(!ARN.sB)eachP(p=>{if(!ARN.sB&&p.x>ARN.gx*TS-40){ARN.sB=1;const t='The boss gate is sealed',s=`Defeat ${ARN.sL} more ${ARN.sL===1?'foe':'foes'} to open it`;typeof isHost==='function'&&isHost()?toastAll(t,s):toast(t,s)}})}
   sealHud();return r}}
 /* ---------- what you see ---------- */
 let sealTxt=null;
@@ -16426,7 +16596,7 @@ let mReady=false,mTip=false;
 const tovTxt=(b,q,t)=>{const e=b.querySelector(q);t=String(t);if(e.textContent!==t)e.textContent=t};/* writing the same words again still makes the browser lay the buttons out */
 function tovLive(){if(!pl||TOV.hidden)return;const p=pl,show=(b,v)=>{if(b.hidden===!v)return;b.hidden=!v};
   const cd=(b,f)=>{const v=Math.max(0,Math.min(1,f)).toFixed(3);if(b.cdv!==v)b.style.setProperty('--cd',b.cdv=v)};
-  cd(TB.O,p.rcd>0?p.rcd/p.st.rollCd:0);const sc=p.scd>0?p.scd/p.st.spCd:0;cd(TB.S,sc);
+  cd(TB.O,p.rcd>0?p.rcd/p.st.rollCd:0);cd(TB.B,p.pcd>0?p.pcd/FEEL.parryCd:0);const sc=p.scd>0?p.scd/p.st.spCd:0;cd(TB.S,sc);
   const ready=sc<=0;if(ready&&!mReady&&tk>60)buzz(.3,60);TB.S.classList.toggle('ready',ready);mReady=ready;
   tovTxt(TB.F,'.tbadge',p.pot);TB.F.classList.toggle('dim',p.pot<1);
   show(TB.W,p.wpns&&p.wpns.length>1);show(TB.B,fam(p)==='knight');
@@ -16455,7 +16625,7 @@ $('frame').addEventListener('pointerdown',e=>{const c=onTouch()&&cineNow();if(c&
 /* ---------- a touch screen starts in touch mode, and the controls list describes the touch controls ---------- */
 setTimeout(()=>{if(touchSeen&&inputMode==='kb'&&!matchMedia('(any-pointer:fine)').matches)setInput('touch')},0);
 {const k=document.querySelector('.info .keys');if(k){const t=document.createElement('div');t.className='tkeys';
-  t.innerHTML='<span><b>Left thumb</b>: put it down anywhere on the left to move; push down to drop or use</span><span><b>Attack</b>: tap for a combo, hold to charge</span><span><b>Jump</b>: tap again in the air to double-jump</span><span><b>Roll</b>: dodge through attacks (just as a blow lands: perfect dodge)</span><span><b>Special</b>: glows when ready</span><span><b>Use</b>: pops up next to things you can use</span><span><b>Flask</b>: heal</span><span><b>Swap</b>: change weapon</span><span><b>Skills</b>: shows when you have points</span>';
+  t.innerHTML='<span><b>Left thumb</b>: put it down anywhere on the left to move (Settings can swap sides); push down to drop or use; keep going one way to sprint</span><span><b>Attack</b>: tap for a combo, hold to charge</span><span><b>Jump</b>: tap again in the air to double-jump</span><span><b>Roll</b>: dodge through attacks (just as a blow lands: perfect dodge)</span><span><b>Special</b>: glows when ready</span><span><b>Use</b>: pops up next to things you can use</span><span><b>Flask</b>: heal</span><span><b>Swap</b>: change weapon</span><span><b>Skills</b>: shows when you have points</span>';
   k.after(t)}}
 
 /* ---------- settings: vibration and full screen ---------- */
