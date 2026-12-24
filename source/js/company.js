@@ -59,7 +59,7 @@ const rallyCost=()=>Math.max(20,Math.round(hireCost()/10)*5);
   sfx('coin');sfx('bell');toast(g.name+' rallies','Back in the fight. '+c+' gold.');bark(a,'rally',1);hudKey=''}}
 /* orders */
 function cycleOrder(){const live=cLive();if(!live.length){toast('No company','Hire recruits in the Barracks at camp');return}comOrder=ORDERS[comOrder].next;toast(ORDERS[comOrder].n,ORDERS[comOrder].d);sfx('pick');bark(live[0],comOrder,1)}
-ACTIONS.splice(ACTIONS.findIndex(a=>a[0]==='H')+1,0,['Y','Orders for your company']);DEFBIND.Y=['y'];applyBinds();
+ACTIONS.splice(ACTIONS.findIndex(a=>a[0]==='H')+1,0,['Y','Orders for your recruits']);DEFBIND.Y=['y'];applyBinds();
 {const _t=tick;tick=function(){const yp=pressed.has('Y')&&!(typeof DUEL!=='undefined'&&DUEL&&DUEL.on);const r=_t();
   if(!pl||titleOn||paused||(typeof shopOpen!=='undefined'&&shopOpen)||mode!=='play')return r;
   const away=(typeof training!=='undefined'&&training)||(typeof DUEL!=='undefined'&&DUEL&&DUEL.on);

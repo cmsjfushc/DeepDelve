@@ -1,6 +1,6 @@
 /* Deepdelve: Settings (volume, screen shake, fullscreen, key rebinding) and the pause menu. */
 /* ---------- key bindings: rebindable actions; a few keys are fixed so you can never lock yourself out ---------- */
-const ACTIONS=[['L','Move left'],['R','Move right'],['J','Jump'],['D','Down / drop'],['A','Attack'],['O','Dodge roll'],['B','Parry (Knight, Paladin)'],['S','Special'],['F','Flask'],['W','Swap weapon'],['T','Skills'],['P','Pause'],['M','Sound on/off']];
+const ACTIONS=[['L','Move left'],['R','Move right'],['J','Jump'],['D','Down, use, drop'],['A','Attack'],['O','Dodge roll'],['B','Parry (Knight, Paladin)'],['S','Special'],['F','Flask'],['W','Swap weapon'],['T','Skills'],['P','Pause'],['M','Sound on/off']];
 const DEFBIND={L:['arrowleft','a'],R:['arrowright','d'],J:[' ','arrowup','w','z'],D:['arrowdown','s'],A:['j','x'],O:['k','shift','c','l'],B:['f','i'],S:['e','u'],F:['q'],W:['g','v'],T:['t'],P:['p'],M:['m']};
 const FIXED={escape:'P',enter:'En','1':'c1','2':'c2','3':'c3','4':'c4','5':'c5','6':'c6','7':'c7','8':'c8','9':'c9',r:'Rs'};
 const SET_DEF={master:100,music:100,sfx:100,voice:100,ui:100,heart:true,shake:true,binds:null,hitstop:'full',flash:true,slowmo:true,nums:true,hpbars:true,aim:'full',padIcons:'auto',rumble:'full',padBinds:null,minis:'off',attackDir:'mouse'};
@@ -87,7 +87,7 @@ function buildSettings(){
       if(b[a].length>1){const x=document.createElement('i');x.textContent='×';x.title='Remove';x.onclick=ev=>{ev.stopPropagation();setBind(a,b[a].filter((_,j)=>j!==i))};c.append(x)}chips.append(c)});
     if(b[a].length<4)chips.append(mkBtn(rebind&&rebind.a===a&&rebind.i===b[a].length?'Press a key…':'+','chip add'+(rebind&&rebind.a===a&&rebind.i===b[a].length?' wait':''),()=>startRebind(a,b[a].length)));
     row.append(n,chips);keys.append(row)}
-  const note=document.createElement('p');note.className='snote';note.textContent=rebind?'Press the new key, or Esc to cancel.':'Click a key to change it, + to add another. Esc always pauses, Enter and 1/2/3 always work at camp.';
+  const note=document.createElement('p');note.className='snote';note.textContent=rebind?'Press the new key, or Esc to cancel.':'Click a key to change it, + to add another. Esc always pauses, Enter and the number keys always work at camp.';
   const foot=document.createElement('div');foot.className='hbtns';foot.append(mkBtn('Reset keys to default','go alt',()=>{SET.binds=null;applyBinds();saveSettings();refreshPrompts();buildSettings()}));
   box.append(head,sec('Sound and screen'),audio,sec('Combat'),combat,sec('Keys'),keys,note,foot);
   st.replaceChildren(box);

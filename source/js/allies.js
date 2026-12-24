@@ -12,7 +12,7 @@ const hirePow=()=>(8+5*depth+WDMG[pl.wep]*.5)*((pl.cls==='necro'&&pl.st&&pl.st.d
 const hireCost=()=>Math.round((30+15*(depth-1))*(1+.35*hireRun)/5)*5;
 ACH.push({id:'hire1',n:'Coin for Steel',d:'Hire your first recruit in the Barracks at camp.',i:'⚑'},{id:'hire10',n:'Company Captain',d:'Hire 10 recruits.',i:'⚔'});
 /* controls: H on the keyboard (rebindable), R3 on a controller, a Hire button on touch screens */
-ACTIONS.splice(ACTIONS.findIndex(a=>a[0]==='W')+1,0,['H','Rally a fallen recruit']);DEFBIND.H=['h'];applyBinds();
+ACTIONS.splice(ACTIONS.findIndex(a=>a[0]==='W')+1,0,['H','Rally, raise or change beast']);DEFBIND.H=['h'];applyBinds();
 
 {const tb=document.createElement('button');tb.dataset.k='H';tb.className='tsm';tb.textContent='Hire';const top=TOV.querySelector('.ttop');top&&top.insertBefore(tb,top.firstChild);
   const up=()=>{held.H=false;tb.classList.remove('on')};
