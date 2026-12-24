@@ -312,6 +312,8 @@ button.mcard b{font:500 18px/1.15 var(--ui);color:var(--ink)}
 button.mcard.ware{width:min(118px,15vw);min-height:200px;padding:12px 8px 28px;gap:5px}button.mcard.ware b{font-size:15px}button.mcard.ware .cdesc{font-size:12px}button.mcard.ware.dim{opacity:.5}
 /* phones: the Peddler's wares are rows (picture, name, price) instead of narrow cards that ran off both sides */
 @media(max-width:700px) and (orientation:portrait),(max-height:500px) and (orientation:landscape){
+  /* Settings, Bestiary and the other long windows: the title and its Done button stay while the list scrolls */
+  .frame .over .sbox>.thead,.frame .over .abox>.thead{position:sticky;top:calc(-1*max(12px,env(safe-area-inset-top)));z-index:4;background:var(--p1);margin:0 0 6px;padding:max(8px,env(safe-area-inset-top)) 0 8px;border-bottom:1px solid var(--iron);flex-wrap:nowrap;justify-content:space-between;align-items:center}
   .mshop>button.go:last-child{position:sticky;bottom:0;z-index:2;box-shadow:0 0 0 1px var(--brassD),0 -8px 18px rgba(0,0,0,.7)}
   .mshop{width:min(760px,94vw);gap:6px}.mshop .crow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;width:100%;padding:0 5px}.mshop .go{min-height:44px}
   #pick .mshop button.mcard.ware{display:grid;grid-template-columns:38px 1fr auto;grid-template-rows:auto 1fr;gap:0 10px;align-items:center;width:100%;min-height:58px;padding:7px 10px!important;text-align:left}
