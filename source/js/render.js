@@ -169,7 +169,7 @@ function render(al){
   // numbers
   X.setTransform(K,0,0,K,-ox*K,-oy*K);X.textAlign='center';X.lineJoin='round';
   {const many=texts.length>12;let sz='';X.lineWidth=2.6;X.strokeStyle='#07050a';
-  for(const t of texts){if(t.x<ox-150||t.x>ox+VW+150)continue;const pop=t.life>40?1+(t.life-40)*.07:1;X.globalAlpha=Math.min(1,t.life/14);
+  for(const t of texts){if(t.x<ox-150||t.x>ox+VW+150)continue;const pop=t.life>40&&t.life<=46?1+(t.life-40)*.07:1;X.globalAlpha=Math.min(1,t.life/14);
     const f=`700 ${Math.round(8*t.sc*pop*2)/2}px Rubik,sans-serif`;if(f!==sz){X.font=f;sz=f}   /* few distinct sizes: changing the font is the slow part */
     if(!many||t.sc>1.2)X.strokeText(t.s,t.x,t.y);X.fillStyle=t.c;X.fillText(t.s,t.x,t.y)}}
   X.globalAlpha=1;
