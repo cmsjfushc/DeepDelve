@@ -21,7 +21,7 @@ function annDraw(){let el=document.getElementById('ann');/* only the newest: clo
   if(!el){el=document.createElement('div');el.id='ann';el.setAttribute('role','status');document.body.append(el)}
   if(el.dataset.id!==String(a.id)){el.dataset.id=a.id;el.className=a.lvl==='warn'?'warn':'';
     const t=document.createElement('b'),p=document.createElement('p'),x=document.createElement('button');t.textContent=a.lvl==='warn'?'Notice':'News';p.textContent=a.msg;
-    x.className='go alt';x.textContent='Close';const shut=annShut;
+    x.className='go alt';live(x,()=>'Close'+kx(typeof onPad==='function'&&onPad()?padName(1):''));const shut=annShut;
     x.onpointerdown=ev=>{ev.preventDefault();shut()};x.onclick=shut;x.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();shut()}};ANN.at=Date.now();
     el.replaceChildren(t,p,x)}
   el.hidden=false}

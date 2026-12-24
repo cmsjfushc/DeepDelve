@@ -187,6 +187,8 @@ function pollPad(){
     const hit=bs.findIndex((b,i)=>b&&!padBtn[i]);padBtn=bs;if(hit<0)return;
     const a=padBind;padBind=null;if(PADFREE.includes(hit))setPadBind(a,hit);else if(hit!==9)toast(padName(hit)+' is reserved','Pick another button');
     buildSettings();$('settings').querySelector('[data-set=pad'+a+']')?.focus();padHush.add(hit);return}
+  // the news banner (menus only): the back button closes it first
+  if(edge(1)&&typeof annShut==='function'&&annShut()){padHush.add(1);padBtn=bs;return}
   if(OSK&&(!onPad()||!oskBox().offsetParent))oskShut();
   const menu=OSK?OSK.el:padMenu(),now={},ctx=menu?'menu:'+menu.id:cineNow()?'cine':'play';
   // a button still held when the screen changes (e.g. Options that started the run) is ignored until released
