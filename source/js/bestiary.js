@@ -31,7 +31,7 @@ const BEAST=[
  ['dking','The Drowned King','Lord of the Sunken Crypt. Surges, trident, geysers.','Watch the rings on the floor for geysers. Never stand in the water when he dives.']];
 const BIDX=Object.fromEntries(BEAST.map((b,i)=>[b[0],i]));
 const bkey=e=>e.mini?'mini_'+depth:e.k;
-function bSeen(k){if(!save||!BIDX.hasOwnProperty(k))return;save.seen=save.seen||{};if(!save.seen[k]){save.seen[k]=1;saveGame();if(pl&&!(typeof training!=='undefined'&&training))toast('New Bestiary entry',BEAST[BIDX[k]][1]);bAch()}}
+function bSeen(k){if(!save||!BIDX.hasOwnProperty(k))return;save.seen=save.seen||{};if(!save.seen[k]){save.seen[k]=1;saveGame();if(pl&&save.runs>0&&!(typeof training!=='undefined'&&training))toast('New Bestiary entry',BEAST[BIDX[k]][1]);bAch()}}
 {const _ue=updEnemy;updEnemy=function(e){_ue(e);if(e.aggro&&!e.dead&&!e._bs&&!(typeof training!=='undefined'&&training)){e._bs=1;bSeen(bkey(e))}}}
 {const _k=killEnemy;killEnemy=function(e){const was=e.dead;_k(e);if(was||!e.dead||(typeof training!=='undefined'&&training))return;const k=bkey(e);if(!BIDX.hasOwnProperty(k))return;save.kc=save.kc||{};save.kc[k]=(save.kc[k]||0)+1;if(!e._bs){e._bs=1;bSeen(k)}}}
 {const _er=endRun;endRun=function(won){saveGame();return _er(won)}}
