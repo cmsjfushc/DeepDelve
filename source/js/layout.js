@@ -60,8 +60,8 @@ function layCamp(){
   const rush=find(/^Boss Rush/);if(rush){const d=cEl('div','pblock');d.append(cEl('h4','','Boss Rush'),rush);pages.trials.append(d)}
   // records
   const rec=cEl('div','rlist');
-  for(const[re,d]of[[/^Achievements/,'Feats you have earned'],[/^Bestiary/,'Every foe you have met, and lore pages'],[/^Wardrobe/,'Capes and weapon glows']]){const b=find(re);if(!b)continue;
-    const m=b.textContent.match(/^(\w+)\s+(\d+\/\d+)/);b.className='rrow';b.textContent='';b.append(cEl('b','',m?m[1]:b.textContent),cEl('span','',d),cEl('em','',m?m[2]:''));rec.append(b)}
+  for(const[re,d]of[[/^Achievements/,'Feats you have earned'],[/^Bestiary/,'Every foe you have met, and lore pages'],[/^Wardrobe/,'Capes and weapon glows'],[/^Watch the ending/,'See the end of the deepest road again']]){const b=find(re);if(!b)continue;
+    const m=b.textContent.match(/^(\w+)\s+(\d+\/\d+)/);b.className='rrow';const nm=m?m[1]:b.textContent;b.textContent='';b.append(cEl('b','',nm),cEl('span','',d),cEl('em','',m?m[2]:''));rec.append(b)}
   pages.records.append(rec);
   for(const[k]of CTABS)body.append(pages[k]);
   panel.append(tabs,body);
