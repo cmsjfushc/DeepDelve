@@ -153,7 +153,7 @@ function padBack(menu){
 /* L1 and R1 at camp: the difficulty on a new save, otherwise the tabs */
 function padShoulder(s){
   if(typeof choosing!=='undefined'&&choosing){save.diff=clamp((save.diff??1)+s,0,DIFFS.length-1);saveGame();buildHub();return}
-  if(typeof CTABS==='undefined')return;const i=CTABS.findIndex(t=>t[0]===campTab);campTab=CTABS[(i+s+CTABS.length)%CTABS.length][0];showTab();document.querySelector('#ov .ctab.sel')?.focus()}
+  if(typeof CTABS==='undefined')return;const T=CTABS.map(t=>t[0]).filter(k=>!(typeof campTabHidden==='function'&&campTabHidden(k))),i=T.indexOf(campTab);campTab=T[(i+s+T.length)%T.length];showTab();document.querySelector('#ov .ctab.sel')?.focus()}
 /* a clear ring round the selected control, even if the browser window itself isn't focused */
 let padSel=null;
 function padMark(menu){const f=document.activeElement,n=onPad()&&menu&&f&&f!==document.body&&menu.contains(f)?f:null;if(n===padSel)return;if(n)padWas[menu.id]={el:n,k:padKey(n)};padSel?.classList.remove('pf');padSel=n;n?.classList.add('pf')}
