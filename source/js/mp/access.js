@@ -32,5 +32,5 @@ for(const ev of['pointerup','pointercancel'])addEventListener(ev,()=>{if(!lobbyP
 
 /* B or Menu backs out of the join screen */
 {const _pp=pollPad;let was=false;pollPad=function(){
-  const el=$('lobby'),gp=activePad(),gb=gp?padRead(gp).b:[],b=!!(gb[1]||gb[9]),join=el&&!el.hidden&&el.classList.contains('mpjoin')&&!setOpen;
+  const el=$('lobby'),gp=activePad(),gb=gp?padRead(gp).b:[],b=!!(gb[1]||gb[9]),join=el&&!el.hidden&&el.classList.contains('mpjoin')&&!setOpen&&!OSK;/* with the letters up, B and Menu belong to them */
   const r=_pp.apply(this,arguments);if(b&&!was&&join)el.querySelector('.crow2 .alt')?.click();was=b;return r}}

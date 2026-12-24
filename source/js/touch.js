@@ -1,7 +1,7 @@
 /* Deepdelve: touch controls for tablets and Chromebooks. A see-through stick on the left (move, pull down to drop),
    attack/jump/roll/special/swap on the right, flask and pause up top. They appear by themselves on touch screens
    and can be resized, faded and raised in Settings. */
-Object.assign(SET_DEF,{touch:'auto',tsize:100,topa:55,tlift:0});for(const k of['touch','tsize','topa','tlift'])if(SET[k]===undefined)SET[k]=SET_DEF[k];
+Object.assign(SET_DEF,{touch:'auto',tsize:100,topa:55,tlift:0,tleft:false});for(const k of['touch','tsize','topa','tlift','tleft'])if(SET[k]===undefined)SET[k]=SET_DEF[k];
 let touchSeen=matchMedia('(pointer:coarse)').matches;
 addEventListener('touchstart',()=>{if(!touchSeen){touchSeen=true;tovSync(true)}},{passive:true,capture:true});
 const tovOn=()=>SET.touch==='on'||(SET.touch==='auto'&&touchSeen&&(typeof inputMode==='undefined'||inputMode==='touch'));// auto: only while you play by touch, so a touch-screen laptop goes back to the keyboard layout
@@ -24,7 +24,7 @@ for(const b of TOV.querySelectorAll('button')){const k=b.dataset.k,up=()=>{held[
   st.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;set(e.clientX-ox,e.clientY-oy)});
   const end=e=>{if(e.pointerId!==id)return;id=null;kn.style.transform='';held.L=held.R=held.D=false;st.classList.remove('on')};
   st.addEventListener('pointerup',end);st.addEventListener('pointercancel',end);st.addEventListener('lostpointercapture',end)}
-function tovStyle(){TOV.style.setProperty('--ts',SET.tsize/100);TOV.style.setProperty('--to',SET.topa/100);TOV.style.setProperty('--tl',SET.tlift+'%')}
+function tovStyle(){document.body.classList.toggle('tleft',!!SET.tleft);TOV.style.setProperty('--ts',SET.tsize/100);TOV.style.setProperty('--to',SET.topa/100);TOV.style.setProperty('--tl',SET.tlift+'%')}
 let tovShown=null;
 function tovSync(force){const show=tovOn()&&pl&&!titleOn&&!introOn&&(mode==='play'||mode==='trans')&&!(typeof atCamp==='function'&&atCamp());
   document.body.classList.toggle('tov-on',tovOn());if(show!==tovShown||force){tovShown=show;TOV.hidden=!show;tovStyle()}
@@ -37,4 +37,6 @@ tovSync(true);
   for(const[v,t]of[['auto','Automatic'],['on','Always'],['off','Never']]){const b=mkBtn(t,'go alt'+(SET.touch===v?' sel':''),()=>{SET.touch=v;saveSettings();tovSync(true);buildSettings()});row.append(b)}
   const sl=(key,label,min,max,unit)=>{const r=document.createElement('label');r.className='srow';const n=document.createElement('span');n.textContent=label;const i=document.createElement('input');i.type='range';i.min=min;i.max=max;i.step=5;i.value=SET[key];const v=document.createElement('b');v.textContent=SET[key]+unit;
     i.oninput=()=>{SET[key]=+i.value;v.textContent=i.value+unit;tovStyle()};i.onchange=saveSettings;r.append(n,i,v);return r};
-  box.insertBefore(h,last);box.insertBefore(row,last);box.insertBefore(sl('tsize','Button size',60,150,'%'),last);box.insertBefore(sl('topa','Opacity',20,95,'%'),last);box.insertBefore(sl('tlift','Raise buttons',0,40,'%'),last)}}
+  const hand=document.createElement('div');hand.className='srow tmodes';const hl=document.createElement('span');hl.textContent='Move stick';hand.append(hl);
+  for(const[v,t]of[[false,'Left side'],[true,'Right side']])hand.append(mkBtn(t,'go alt'+(!!SET.tleft===v?' sel':''),()=>{SET.tleft=v;saveSettings();tovStyle();buildSettings()}));
+  box.insertBefore(h,last);box.insertBefore(row,last);box.insertBefore(hand,last);box.insertBefore(sl('tsize','Button size',60,150,'%'),last);box.insertBefore(sl('topa','Opacity',20,95,'%'),last);box.insertBefore(sl('tlift','Raise buttons',0,40,'%'),last)}}
