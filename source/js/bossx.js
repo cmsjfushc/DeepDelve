@@ -62,7 +62,10 @@ for(const k of ['boss','gaoler','vermin','abbot']){const f=AI[k];AI[k]=function(
   hitstop(FEEL.bossBreakStop);if(fxOn.slow())slowT=Math.max(slowT,FEEL.bossBreakSlow);doShake(10);if(fxOn.flash())flashW=Math.max(flashW,8);
   rings.push({x:cx,y:cy,r:60,t:0,c:'255,236,190'});burst(cx,cy,'#fff3c0',30,{sp:3.4,glow:1,life:24,streak:1});num(cx,e.y-18,'BROKEN','#ffd890',1.6);sfx('bossBreak',cx);e.restMin=0;
   if(e.st!=='phase'&&!isNewMove(e.st)){e.st='rest';e.t=0}}}
-{const _ue=updEnemy;updEnemy=function(e){_ue(e);if(!e.dead&&ET[e.k].isBoss&&e.stag>0){e.sq=Math.max(e.sq||0,.3);e.sqd=0;if(tk%6===0)burst(e.x+e.w/2+rf(-8,8),e.y+rf(0,6),'#fff3c0',1,{sp:.5,g:.05,glow:1,life:18})}}}
+/* a flying boss whose poise breaks comes down to the floor, within reach. It used to hang where it was hit (the Black Sun
+   8 tiles up for the whole stagger) or drift on down into the floor, so the break was worth nothing */
+{const _ue=updEnemy;updEnemy=function(e){if(e.stag>0&&!e.dead&&ET[e.k].isBoss&&ET[e.k].fly&&ARN){const fy=e.k==='hunger'&&HOL?HOL.fy:ARN.fy*TS;e.vy=clamp((fy-e.h-3-e.y)*.12,-4,4)}
+  _ue(e);if(!e.dead&&ET[e.k].isBoss&&e.stag>0){e.sq=Math.max(e.sq||0,.3);e.sqd=0;if(tk%6===0)burst(e.x+e.w/2+rf(-8,8),e.y+rf(0,6),'#fff3c0',1,{sp:.5,g:.05,glow:1,life:18})}}}
 {const _bd=bossDefeated;bossDefeated=function(e){_bd(e);globs=[];bwarn=[];kproj=[];wispOrbs=[];fx2=fx2.filter(a=>a.own||a.k==='keg');if(fxOn.slow())slowT=Math.max(slowT,FEEL.bossKillSlow);doShake(16);
   const cx=e.x+e.w/2,cy=e.y+e.h/2;burst(cx,cy,'#ffffff',60,{sp:5,glow:1,life:40,streak:1});burst(cx,cy,ET[e.k].blood,60,{sp:4,life:60});$('bossbar').classList.remove('p2')}}
 {const _sr=startRun;startRun=function(...a){globs=[];bwarn=[];return _sr(...a)}}
