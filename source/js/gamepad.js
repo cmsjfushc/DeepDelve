@@ -101,7 +101,7 @@ function padRumble(s,ms,weak=s*.6){
 /* ---------- menus ---------- */
 // the menu the controller is steering, if any
 function padMenu(){if(setOpen)return $('settings');if(typeof picking!=='undefined'&&picking)return $('pick');if(achOpen)return $('achs');if(treeOpen)return $('tree');if(paused&&$('pause')&&!$('pause').hidden)return $('pause');if(typeof atCamp==='function'&&atCamp())return $('ov');return null}
-const padItems=menu=>[...menu.querySelectorAll('button:not([disabled]),input:not([disabled]),select,[role=button][tabindex="0"]')].filter(b=>b.offsetParent!==null&&b.getClientRects().length);
+const padItems=menu=>[...menu.querySelectorAll('button:not([disabled]),input:not([disabled]),textarea:not([disabled]),select,[role=button][tabindex="0"]')].filter(b=>b.offsetParent!==null&&b.getClientRects().length);
 /* move to the nearest control in that direction; past the last one it carries on in reading order */
 function padFocus(menu,dx,dy){
   const list=padItems(menu);if(!list.length)return;
@@ -139,10 +139,29 @@ addEventListener('keydown',e=>{
     e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;padWas[menu.id]={el:f,k:padKey(f)};f.click();const m=padMenu();if(m)padReturn(m)}},true);
 /* a boon or soul screen that has just opened waits a moment (pickHush, bossboons.js), so a jump or attack press can't choose for you */
 const pickFresh=menu=>menu.id==='pick'&&boonUp()&&pickHush();
+/* ---------- typing with a controller: choosing a name box, room code or note shows letters on screen ---------- */
+let OSK=null;
+const oskable=f=>!!f&&(f.tagName==='TEXTAREA'||f.tagName==='INPUT'&&/^(text|password|search)$/.test(f.type));
+/* the box being typed in; a screen that redrew itself (the lobby) has a new one with the same label */
+const oskBox=()=>OSK.f.isConnected?OSK.f:OSK.f=document.querySelector(OSK.f.tagName+'[aria-label="'+OSK.label+'"]')||OSK.f;
+function oskOpen(f){
+  const el=document.createElement('div');el.id='osk';el.setAttribute('role','dialog');el.setAttribute('aria-label','Letters');OSK={el,f,label:f.getAttribute('aria-label')||'',up:false};
+  const head=document.createElement('p'),out=document.createElement('p');head.textContent=OSK.label;out.className='oskout';el.append(head,out);
+  const row=()=>{const r=document.createElement('div');r.className='oskrow';el.append(r);return r},key=(r,t,fn,cls)=>{const b=mkBtn(t,'go alt'+(cls?' '+cls:''),fn);r.append(b);return b};
+  for(const set of['1234567890','qwertyuiop','asdfghjkl','zxcvbnm','.,-_!?@#\'*']){const r=row();for(const c of set)key(r,c,e=>oskType(e.currentTarget.textContent),'osk1')}
+  const r=row();key(r,'Capitals',e=>{OSK.up=!OSK.up;e.currentTarget.classList.toggle('sel',OSK.up);for(const b of el.querySelectorAll('.osk1'))b.textContent=OSK.up?b.textContent.toUpperCase():b.textContent.toLowerCase()});
+  key(r,'Space ('+padName(3)+')',()=>oskType(' '));key(r,'Delete ('+padName(2)+')',oskDel);key(r,'Done ('+padName(1)+')',oskShut);
+  (document.fullscreenElement||document.body).append(el);oskShow();el.querySelectorAll('.oskrow')[1].firstChild.focus()}
+function oskShow(){const f=oskBox(),v=f.type==='password'?'•'.repeat(f.value.length):f.value;OSK.el.querySelector('.oskout').textContent=v.slice(-60)+'_'}
+function oskSet(v){const f=oskBox();f.value=v;f.dispatchEvent(new Event('input',{bubbles:true}));oskShow()}
+function oskType(c){const f=oskBox();if(!(f.maxLength>0&&f.value.length>=f.maxLength))oskSet(f.value+c)}
+function oskDel(){oskSet(oskBox().value.slice(0,-1))}
+function oskShut(){if(!OSK)return;const f=oskBox();OSK.el.remove();OSK=null;if(f.isConnected){f.dispatchEvent(new Event('change',{bubbles:true}));if(onPad())f.focus()}}
 /* a menu press is over at once: nothing stays held when the screen changes */
 function padPress(k){held[k]=false;press(k);held[k]=kbHeld[k]||false}
 /* the Back button: closes whatever is on top */
 function padBack(menu){
+  if(menu.id==='osk')return oskShut();
   if(setOpen)return closeSettings();if(achOpen)return closeAch();if(treeOpen)return closeTree();
   if(typeof bestOpen!=='undefined'&&bestOpen)return closeBestiary();if(typeof folkOpen!=='undefined'&&folkOpen)return closeFolk();
   if(typeof wardOpen!=='undefined'&&wardOpen)return closeWardrobe();if(typeof shopOpen!=='undefined'&&shopOpen)return closeShop();
@@ -168,7 +187,8 @@ function pollPad(){
     const hit=bs.findIndex((b,i)=>b&&!padBtn[i]);padBtn=bs;if(hit<0)return;
     const a=padBind;padBind=null;if(PADFREE.includes(hit))setPadBind(a,hit);else if(hit!==9)toast(padName(hit)+' is reserved','Pick another button');
     buildSettings();$('settings').querySelector('[data-set=pad'+a+']')?.focus();padHush.add(hit);return}
-  const menu=padMenu(),now={},ctx=menu?'menu:'+menu.id:cineNow()?'cine':'play';
+  if(OSK&&(!onPad()||!oskBox().offsetParent))oskShut();
+  const menu=OSK?OSK.el:padMenu(),now={},ctx=menu?'menu:'+menu.id:cineNow()?'cine':'play';
   // a button still held when the screen changes (e.g. Options that started the run) is ignored until released
   if(ctx!==padCtx){bs.forEach((b,i)=>{if(b)padHush.add(i)});padCtx=ctx;if(menu&&onPad())padReturn(menu)}
   for(const i of padHush)if(!bs[i]){padHush.delete(i);padBtn[i]=false}else bs[i]=false;
@@ -185,7 +205,8 @@ function pollPad(){
     const f=document.activeElement,inMenu=f&&menu.contains(f)&&f!==document.body,card=typeof picking!=='undefined'&&picking&&!setOpen;
     if(Math.abs(ry)>.3){const s=padScroller(menu);if(s)s.scrollTop+=ry*12}
     if((edge(0)||edge(2)||edge(3))&&pickFresh(menu));
-    else if(edge(0)){if(inMenu){f.click();const m=padMenu();if(m===menu)padReturn(m)}else padFocus(menu,0,1)}
+    else if(OSK&&(edge(2)||edge(3)||edge(8)||edge(9)||edge(17))){if(edge(2))oskDel();else if(edge(3))oskType(' ');else if(edge(9))oskShut()}
+    else if(edge(0)){if(inMenu&&oskable(f))oskOpen(f);else if(inMenu){f.click();const m=padMenu();if(m===menu)padReturn(m)}else padFocus(menu,0,1)}
     else if(edge(1))padBack(menu);
     else if(edge(3)&&card)document.querySelector('.curseoff button:not([disabled])')?.click();
     else if(edge(2)&&card)$('rerollB')?.click();

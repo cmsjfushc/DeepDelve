@@ -54,6 +54,10 @@ button.lnk{background:none;border:0;color:var(--mute);font:500 15px var(--ui);pa
 button.lnk:hover{color:var(--ink)}
 button:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
 body.pad .over button:focus,body.pad #tree button:focus,body.pad #pause button:focus,body.pad #pause input:focus,body.pad #settings button:focus,body.pad #settings input:focus,body.pad #pick button:focus{outline:2px solid var(--acc2);outline-offset:2px}
+/* letters for typing with a controller */
+#osk{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:9998;width:min(620px,96vw);box-sizing:border-box;display:grid;gap:7px;padding:10px 12px 12px;background:var(--bg);border:1px solid var(--acc);border-radius:4px;box-shadow:0 10px 30px rgba(0,0,0,.7);text-align:center;color:var(--ink)}
+#osk p{margin:0;font-size:14px}#osk .oskout{font-size:20px;min-height:26px;padding:4px 8px;background:var(--p2);border:1px solid var(--ln);overflow:hidden;white-space:pre}
+#osk .oskrow{display:flex;justify-content:center;gap:6px}#osk button.go{min-width:44px;min-height:38px;padding:4px 10px;font-size:16px}#osk button.sel{color:var(--acc)}#osk button:focus{outline:3px solid var(--brassL);outline-offset:1px}
 /* ---------- overlays ---------- */
 .over{position:absolute;inset:0;display:grid;place-content:safe center;text-align:center;gap:10px;background:rgba(10,8,7,.88);padding:14px;overflow:auto;animation:fade .3s}
 .over[hidden],#ov[hidden]{display:none!important}
