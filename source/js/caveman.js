@@ -85,7 +85,7 @@ function bellowTick(p){p.vx*=.8;
     for(const e of enemies){if(e.dead||e.hide)continue;const dx=e.x+e.w/2-x,dy=e.y+e.h/2-y;if(Math.hypot(dx,dy)>R+e.w/2)continue;
       const dir=Math.sign(dx)||p.face,r=damageEnemy(e,Math.round(baseDmg()*CAVE.roarDmg*p.st.spDmg),dir,5,{big:1,ang:dir>0?0:Math.PI});if(r==='blocked'||r===false)continue;n++;
       if(e.dead||e.k==='duelist')continue;const B=ET[e.k].isBoss||e.mini;if(!B&&!e.nostun)e.stun=Math.max(e.stun||0,CAVE.roarStun);
-      initPoise(e);if(!(e.stag>0)){e.poise-=e.pmax*(B?.14:.5);e.pT=0;if(e.poise<=0)breakPoise(e,dir)}
+      initPoise(e);if(!(e.stag>0)){e.poise-=e.pmax*(B?.14:e.k==='ogre'?1:.5);/* a roar staggers an ogre outright: stun alone only paused its wind-up and the smash still came */e.pT=0;if(e.poise<=0)breakPoise(e,dir)}
       if(!B&&!e.nostun)e.vx=dir*Math.min(9,5*FEEL.kbBurst*wtOf(e)*(1-(ET[e.k].res||0)))/* breaking its poise used to pin the foe on the spot instead of throwing it back */}
     rageUp(p,3);if(p.st.feast&&n&&p.hp>0){const h=Math.max(1,Math.round(p.max*.04*Math.min(n,4)));p.hp=Math.min(p.max,p.hp+h);num(x,p.y-28,'+'+h,'#7dff8a',1)}
     if(p.st.meteor)for(let i=0;i<3;i++){const mx=x+p.face*(26+i*30),c=Math.floor(mx/TS);let r=Math.floor(p.y/TS);while(r>1&&!solid(c,r-1)&&p.y-r*TS<190)r--;
