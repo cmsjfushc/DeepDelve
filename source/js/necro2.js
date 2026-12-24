@@ -14,7 +14,12 @@ function morphSoul(a,k){const T=ET[k];if(!a||!T)return;a.src=k;const far=typeof 
   if(ok&&e.dead&&ET[e.k].isBoss){const solo=!(typeof MP!=='undefined'&&MP.kind)&&!(typeof NET!=='undefined'&&NET.role)&&!(typeof duelOn==='function'&&duelOn());
     if(pl.soul&&pl.soul!==e.k&&solo){pl.soulNew=e.k;pl.soulT=tk+130;/* let the boss fall first */toast('A new soul stirs','You can keep only one boss soul')}else takeSoul(e.k)}}}
 function takeSoul(k){pl.soul=k;pl.soulNew=null;pl.soulCd=Math.min(pl.soulCd||0,tk+60*20);toast('Soul taken: '+soulCase(bossName(k)),(onTouch()?'Tap Raise':kpress('H'))+' to raise it as your servant');sfx('relic')}
-{const _rs=raiseSkel;raiseSkel=function(x,y){const n0=allies.length;_rs.apply(this,arguments);if(allies.length>n0){const a=allies[allies.length-1];if(a&&a.skel){const k=SOULSRC||(RECENT.length?RECENT[(Math.random()*RECENT.length)|0]:null);if(k)morphSoul(a,k);else{a.k='sell';a.src='revenant'}}}}}/* nothing slain yet: a plain sword skeleton (it used to look like a green knight) */
+/* at the servant limit, a kill clearly stronger than your weakest servant takes its place (it used to be lost) */
+const svPow=k=>{const T=ET[k];return T?clamp(Math.sqrt(T.hp/30),.6,1.8)*clamp(T.dmg/9,.6,2):0};
+{const _rs=raiseSkel;raiseSkel=function(x,y){
+  if(SOULSRC&&pl&&pl.cls==='necro'&&!isClient()&&!(typeof training!=='undefined'&&training)){const S=skels();if(S.length&&S.length>=(pl.st.legion||3)){const w=S.reduce((a,b)=>svPow(b.src)<svPow(a.src)?b:a);
+    if(svPow(SOULSRC)>svPow(w.src)*1.25){allies.splice(allies.indexOf(w),1);burst(w.x+5,w.y+10,'#6cff9a',14,{sp:2,glow:1,life:26});num(x,y-30,'Stronger servant','#8cffb4',.9)}}}
+  const n0=allies.length;_rs.apply(this,arguments);if(allies.length>n0){const a=allies[allies.length-1];if(a&&a.skel){const k=SOULSRC||(RECENT.length?RECENT[(Math.random()*RECENT.length)|0]:null);if(k)morphSoul(a,k);else{a.k='sell';a.src='revenant'}}}}}/* nothing slain yet: a plain sword skeleton (it used to look like a green knight) */
 function summonSoul(){const p=pl;if(!p||p.cls!=='necro'||mode!=='play'||p.state==='dead'||bi)return false;
   if(typeof training!=='undefined'&&training){toast('No souls in the yard','Raise a boss soul in a real run');return true}
   if(!p.soul){toast('No soul to raise','Slay a boss and take its soul');sfx('deny');return true}
@@ -100,7 +105,7 @@ function soulBlurb(k){return soulMoves(k).map(m=>MVTIP[m]).join('. ')+'.'}
 function soulScreen(){SOULSEL=true;const el=$('pick'),box=cEl('div','pbox cpick bswap'),cur=pl.soul,nw=pl.soulNew;
   box.append(cEl('h2','','Choose a soul'),cEl('p','psub','You can hold only one. The other is gone for good.'));SOULAT=performance.now();
   const row=cEl('div','crow');row.style.cssText='justify-content:center;flex-wrap:wrap';
-  const card=(k,tag,fn,wait)=>{const b=cEl('button','mcard rar-l');b.style.cssText='width:230px;min-height:0;margin:4px';const ck=cEl('span','ckey'),i=row.children.length;live(ck,()=>pickKey(i));b.append(cEl('span','ctag',tag),cEl('b','',soulCase(bossName(k)).replace(/^./,x=>x.toUpperCase())),cEl('span','cdesc',soulBlurb(k)),cEl('span','cdesc',wait>0?'Ready in '+wait+' seconds.':'Ready now.'),ck);b.onclick=()=>{if(performance.now()-SOULAT<450)return;/* a click or press meant for the fight */fn();SOULSEL=false;$('pick').hidden=true;hudKey=''};row.append(b)};
+  const card=(k,tag,fn,wait)=>{const b=cEl('button','mcard rar-l');b.style.cssText='width:230px;min-height:0;margin:4px';const ck=cEl('span','ckey'),i=row.children.length;live(ck,()=>pickKey(i));const pic=cEl('canvas','soulpic');pic.width=220;pic.height=132;pic.setAttribute('aria-hidden','true');try{beastPortrait(pic,k)}catch(e){}b.append(cEl('span','ctag',tag),pic,cEl('b','',soulCase(bossName(k)).replace(/^./,x=>x.toUpperCase())),cEl('span','cdesc',soulBlurb(k)),cEl('span','cdesc',wait>0?'Ready in '+wait+' seconds.':'Ready now.'),ck);b.onclick=()=>{if(performance.now()-SOULAT<450)return;/* a click or press meant for the fight */fn();SOULSEL=false;$('pick').hidden=true;hudKey=''};row.append(b)};
   const cd=Math.max(0,Math.ceil(((pl.soulCd||0)-tk)/60));card(nw,'Take the new soul',()=>takeSoul(nw),Math.min(cd,20));
   card(cur,'Keep your soul',()=>{pl.soulNew=null;toast('Kept',soulCase(bossName(cur)))},cd);
   box.append(row);el.replaceChildren(box);el.hidden=false;sfx('relic');if(inputMode==='pad')row.querySelector('button')?.focus()}
