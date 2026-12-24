@@ -1,3 +1,8 @@
+# Deepdelve v6.3 patch notes: leaderboard
+
+- The leaderboard now says who has beaten the game, and on which difficulty, even if their best score is from another run.
+- Very high winning scores are no longer turned away.
+
 # Deepdelve v6.2 patch notes: boss music
 
 - Every boss now has its own music, with its own tune, beat and instruments. Santa, the mini-bosses and the secret boss too.

@@ -5748,7 +5748,7 @@ function renderIntro(){
   const fo=it.i===STORY.length-1?0:0;X.fillStyle=`rgba(0,0,0,${1-fi+fo})`;X.fillRect(0,0,cv.width,cv.height);
 }
 /* ---------- title menu ---------- */
-const DD_VERSION='6.2';
+const DD_VERSION='6.3';
 {const d=document.createElement('div');d.id='title';d.className='over';$('stage').append(d)}
 function buildTitle(){
   const box=document.createElement('div');box.className='tmenu';const fresh=typeof choosing!=='undefined'&&choosing;
@@ -9153,7 +9153,7 @@ const MPF={
   timeoutMs:8000,     // ms without any message before a peer counts as gone
   correctSnap:48,     // px: own-hero error above this snaps instead of blending
   correctBlend:.25,   // share of a small own-hero error corrected per frame
-  version:'6.2',      // must match between host and client
+  version:'6.3',      // must match between host and client
   /* ---------- couch co-op ---------- */
   maxPlayers:4,
   leash:VW*.78,       // px: heroes further apart than this get pulled back towards the group
@@ -11038,7 +11038,7 @@ const lbNum=n=>n.toLocaleString('en-US');
 /* scores from other players are untrusted: rebuild each one from scratch, or drop it */
 function lbClean(x){if(!x||typeof x!=='object'||typeof x.id!=='string'||!/^u[a-z0-9]{1,14}$/.test(x.id)||!Object.hasOwn(CLS,x.c))return null;
   const s=lbInt(x.s,99999999);if(!s)return null;
-  return{id:x.id,n:String(x.n||'').replace(/[<>]/g,'').trim().slice(0,16)||'Wanderer',s,c:x.c,f:clamp(lbInt(x.f,50),1,50),mr:clamp(lbInt(x.mr,10),1,10),w:!!x.w,k:lbInt(x.k,9999),d:lbInt(x.d,DIFFS.length-1),h:lbInt(x.h,7),m:clamp(lbInt(x.m,4),1,4),at:Math.min(lbInt(x.at,1e14),Date.now()),r:lbInt(x.r,99999),u:Math.min(lbInt(x.u,1e14),Date.now())}}
+  return{id:x.id,n:String(x.n||'').replace(/[<>]/g,'').trim().slice(0,16)||'Wanderer',s,c:x.c,f:clamp(lbInt(x.f,50),1,50),mr:clamp(lbInt(x.mr,10),1,10),w:!!x.w,k:lbInt(x.k,9999),d:lbInt(x.d,DIFFS.length-1),h:lbInt(x.h,7),m:clamp(lbInt(x.m,4),1,4),at:Math.min(lbInt(x.at,1e14),Date.now()),r:lbInt(x.r,99999),u:Math.min(lbInt(x.u,1e14),Date.now()),b:lbInt(x.b,4)}}
 function lbMerge(list){if(!Array.isArray(list))return false;let ch=false;
   for(const q of list.slice(0,LBMAX+1)){const x=lbClean(q);if(!x||x.id===LB.id)continue;const o=Object.hasOwn(LB.all,x.id)?LB.all[x.id]:null;
     if(!o){LB.all[x.id]=x;ch=true;continue}
@@ -11047,9 +11047,11 @@ function lbMerge(list){if(!Array.isArray(list))return false;let ch=false;
   if(ch){const rk=lbRanked(),keep=rk.slice(0,200),me=LB.all[LB.id];if(me&&!keep.includes(me))keep.push(me);LB.all=Object.fromEntries(keep.map(x=>[x.id,x]));lbSave();lbRefresh()}return ch}
 const lbRanked=()=>Object.values(LB.all).sort((a,b)=>b.s-a.s||a.at-b.at);
 const lbRank=()=>lbRanked().findIndex(x=>x.id===LB.id)+1;
+/* the hardest difficulty (1-4) this player has beaten floor 50 on, 0 if never. Kept apart from the best score: a win can be worth fewer points */
+function lbBeat(){let b=LB.beat|0;for(const x of[...LB.mine,LB.all[LB.id]])if(x&&x.w&&x.f>=50)b=Math.max(b,(x.d|0)+1);return LB.beat=Math.min(b,4)}
 function lbAdd(e){// one of my own runs
   LB.mine.push(e);LB.mine.sort((a,b)=>b.s-a.s);LB.mine.length=Math.min(LB.mine.length,20);
-  const o=LB.all[LB.id],r=(o?o.r:0)+1,nb=!o||e.s>o.s;LB.all[LB.id]={...(nb?e:o),id:LB.id,n:mpName(),r,u:Date.now()};lbSave();return nb}
+  const o=LB.all[LB.id],r=(o?o.r:0)+1,nb=!o||e.s>o.s;LB.all[LB.id]={...(nb?e:o),id:LB.id,n:mpName(),r,u:Date.now()};LB.all[LB.id].b=lbBeat();lbSave();return nb}
 /* ---------- scoring: floors, foes, gold and winning, times difficulty and Heat. A Sellsword run from floor 1
    scores exactly what the Daily Run always did. Starting at a checkpoint only counts the floors you played. ---------- */
 let lbRun={at:0,heat:0,m:1},lbLast=null;
@@ -11079,7 +11081,7 @@ MPH.lb=(L,m)=>{if(NET.role==='host'){if(L.pid==null||(L.lbN=(L.lbN||0)+1)>200)re
 let lbTab='all';
 const lbOpen=()=>achOpen&&!!$('achs').querySelector('.lbbox');
 function lbRefresh(){if(lbOpen()&&document.activeElement?.tagName!=='INPUT')openBoard(true)}
-const lbWhat=x=>(x.w?(x.f>16?'Won on floor '+x.f:'Won'):'Floor '+x.f)+', '+DIFFS[x.d].n+(x.h?', Heat '+x.h:'')+(x.m>1?', '+x.m+' heroes':'');
+const lbWhat=x=>(x.w?(x.f>16?'Won on floor '+x.f:'Won'):'Floor '+x.f)+', '+DIFFS[x.d].n+(x.h?', Heat '+x.h:'')+(x.m>1?', '+x.m+' heroes':'')+(x.b&&!(x.w&&x.f>=50&&x.d===x.b-1)?', has beaten the game on '+DIFFS[x.b-1].n:'');
 function openBoard(again){achOpen=true;const had=again&&document.activeElement?.dataset?.k;
   const box=cEl('div','abox lbbox'),h=cEl('div','thead'),cl=live(mkBtn('','go',closeAch),()=>'Close'+kx(backKey()));cl.dataset.k='close';h.append(cEl('h2','','Leaderboard'),cl);
   const gl=glOn();if(!gl&&lbTab==='world')lbTab='all';const wd=lbTab==='world',all=lbRanked(),top=wd?GLS.rows[0]:all[0],hero=cEl('div','lbtop');
@@ -11119,15 +11121,16 @@ async function glCall(fn,body){const ac=new AbortController(),t=setTimeout(()=>a
     if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}}
 /* send my best run. LB.due stays set until it arrives, so a score earned offline goes up next time */
 let glBusy=false,glAgain=0,glTries=0;
-async function glSend(){if(glBusy)return;const me=LB.all[LB.id];if(!me||!glShare()||!LB.due)return;glBusy=true;const due=LB.due;let ok=false;
-  try{const b={p_id:LB.id,p_secret:LB.sec,p_name:mpName(),p_score:me.s,p_hero:me.c,p_floor:me.f,p_won:!!me.w,p_kills:me.k,p_diff:me.d,p_heat:me.h||0,p_heroes:me.m||1,p_runs:me.r||1,p_mrank:typeof mastRank==='function'?mastRank(me.c):1},a=await glCall('submit_score',b);
+async function glSend(){if(glBusy)return;const me=LB.all[LB.id];if(!me||!glShare()||!LB.due)return;glBusy=true;const due=LB.due;let ok=false,refused=false;
+  try{const b={p_id:LB.id,p_secret:LB.sec,p_name:mpName(),p_score:me.s,p_hero:me.c,p_floor:me.f,p_won:!!me.w,p_kills:me.k,p_diff:me.d,p_heat:me.h||0,p_heroes:me.m||1,p_runs:me.r||1,p_mrank:typeof mastRank==='function'?mastRank(me.c):1,p_beat:lbBeat()};let a=await glCall('submit_score',b);
     ok=a!=='busy';
     /* a database set up before v2.5 doesn't know the Caveman, and one from before the Deeps only knows five floors: the score still counts */
-    if(a==='invalid')for(const x of[me.c==='cave'&&{p_hero:'knight'},me.f>5&&{p_floor:5},me.c==='cave'&&me.f>5&&{p_hero:'knight',p_floor:5}].filter(Boolean)){const r=await glCall('submit_score',{...b,...x});ok=r!=='busy';if(r!=='invalid')break}
-    if(ok&&LB.due===due){LB.due=0;lbSave()}}catch(e){}finally{glBusy=false}
+    if(a==='invalid')for(const x of[me.c==='cave'&&{p_hero:'knight'},me.f>5&&{p_floor:5},me.c==='cave'&&me.f>5&&{p_hero:'knight',p_floor:5}].filter(Boolean)){const r=await glCall('submit_score',{...b,...x});ok=r!=='busy';a=r;if(r!=='invalid')break}
+    /* a refused score is kept and sent again on the next visit, not thrown away */
+    refused=a==='invalid';if(ok&&!refused&&LB.due===due){LB.due=0;lbSave()}}catch(e){}finally{glBusy=false}
   /* no answer: try again after 1, 2, 4, 8 and 16 minutes, then leave it for the next run, the next visit or the next look at the board */
   clearTimeout(glAgain);if(!ok&&glTries<5)glAgain=setTimeout(glSend,60000*2**glTries++);if(ok)glTries=0;
-  if(ok){if(LB.due)glSend();else if(lbOpen())glLoad()}}
+  if(ok){if(LB.due&&!refused)glSend();else if(lbOpen())glLoad()}}
 function glDue(){LB.due=(LB.due||0)+1;lbSave();glSend()}
 async function glLoad(){if(!glOn())return;GLS.st=GLS.rows.length?'ok':'load';
   try{const a=await glCall('top_scores',{p_id:LB.id});GLS.rows=(Array.isArray(a.top)?a.top:[]).map(lbClean).filter(Boolean);GLS.total=lbInt(a.total,1e9);GLS.rank=lbInt(a.rank,1e9);GLS.st='ok';GLS.at=Date.now()}
@@ -11139,7 +11142,8 @@ async function glSetShare(on){LB.noShare=!on;lbSave();if(on){glDue();return}
 {const _a=lbAdd;lbAdd=function(e){const r=_a(e);glDue();return r}}
 {const _o=openBoard;openBoard=function(again){if(!again&&glOn()){lbTab='world';if(LB.due)glSend();if(Date.now()-GLS.at>5000||GLS.st==='err')glLoad()}return _o(again)}}
 /* v4.8: until now the board refused long 50-floor runs (the score cap was too tight) and the game dropped them from its queue as if sent; once, send everyone's best again */
-if(glOn()&&LB.all[LB.id]&&LB.rs!==2){LB.rs=2;LB.due=(LB.due||0)+1;lbSave()}
+/* v6.3: the same again, now that big winning runs fit under the cap and wins are marked */
+if(glOn()&&LB.all[LB.id]&&LB.rs!==3){LB.rs=3;LB.due=(LB.due||0)+1;lbSave()}
 addEventListener('online',()=>{if(LB.due){glTries=0;glSend()}});
 if(glOn()){if(LB.due==null&&LB.all[LB.id])LB.due=1;glSend()}
 </script><script>/* js/mp/cloudsave.js */

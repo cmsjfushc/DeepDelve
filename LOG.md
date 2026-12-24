@@ -9,6 +9,11 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-24 v6.3: leaderboard misses game wins (live once pushed)
+- The user's friend beat the game on Damned and it did not show. No floor 50 win was on the board.
+- Fixed: the server refused very high scores and the game dropped them; wins worth fewer points than an older run were invisible. New column `beat`; cap raised by 3,000,000; every device sends its best once more.
+- Database changed live (migration `leaderboard_beat_mark_and_higher_cap`, `tools/global-scores.sql`). Open: ask the friend's name and check their entry after they reopen the game.
+
 ## 2026-12-24 v6.2: every boss has its own music (live once pushed)
 - The user asked for it. 55 pieces in `js/bossmusic.js`: all floor bosses, mini-bosses, Santa and the secret boss; the last boss keeps its own.
 - Checked by script (each renders, switches in and out of real fights). Nobody has listened to them yet; loudness and taste may need tuning.

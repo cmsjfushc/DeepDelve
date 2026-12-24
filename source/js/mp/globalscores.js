@@ -11,15 +11,16 @@ async function glCall(fn,body){const ac=new AbortController(),t=setTimeout(()=>a
     if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}}
 /* send my best run. LB.due stays set until it arrives, so a score earned offline goes up next time */
 let glBusy=false,glAgain=0,glTries=0;
-async function glSend(){if(glBusy)return;const me=LB.all[LB.id];if(!me||!glShare()||!LB.due)return;glBusy=true;const due=LB.due;let ok=false;
-  try{const b={p_id:LB.id,p_secret:LB.sec,p_name:mpName(),p_score:me.s,p_hero:me.c,p_floor:me.f,p_won:!!me.w,p_kills:me.k,p_diff:me.d,p_heat:me.h||0,p_heroes:me.m||1,p_runs:me.r||1,p_mrank:typeof mastRank==='function'?mastRank(me.c):1},a=await glCall('submit_score',b);
+async function glSend(){if(glBusy)return;const me=LB.all[LB.id];if(!me||!glShare()||!LB.due)return;glBusy=true;const due=LB.due;let ok=false,refused=false;
+  try{const b={p_id:LB.id,p_secret:LB.sec,p_name:mpName(),p_score:me.s,p_hero:me.c,p_floor:me.f,p_won:!!me.w,p_kills:me.k,p_diff:me.d,p_heat:me.h||0,p_heroes:me.m||1,p_runs:me.r||1,p_mrank:typeof mastRank==='function'?mastRank(me.c):1,p_beat:lbBeat()};let a=await glCall('submit_score',b);
     ok=a!=='busy';
     /* a database set up before v2.5 doesn't know the Caveman, and one from before the Deeps only knows five floors: the score still counts */
-    if(a==='invalid')for(const x of[me.c==='cave'&&{p_hero:'knight'},me.f>5&&{p_floor:5},me.c==='cave'&&me.f>5&&{p_hero:'knight',p_floor:5}].filter(Boolean)){const r=await glCall('submit_score',{...b,...x});ok=r!=='busy';if(r!=='invalid')break}
-    if(ok&&LB.due===due){LB.due=0;lbSave()}}catch(e){}finally{glBusy=false}
+    if(a==='invalid')for(const x of[me.c==='cave'&&{p_hero:'knight'},me.f>5&&{p_floor:5},me.c==='cave'&&me.f>5&&{p_hero:'knight',p_floor:5}].filter(Boolean)){const r=await glCall('submit_score',{...b,...x});ok=r!=='busy';a=r;if(r!=='invalid')break}
+    /* a refused score is kept and sent again on the next visit, not thrown away */
+    refused=a==='invalid';if(ok&&!refused&&LB.due===due){LB.due=0;lbSave()}}catch(e){}finally{glBusy=false}
   /* no answer: try again after 1, 2, 4, 8 and 16 minutes, then leave it for the next run, the next visit or the next look at the board */
   clearTimeout(glAgain);if(!ok&&glTries<5)glAgain=setTimeout(glSend,60000*2**glTries++);if(ok)glTries=0;
-  if(ok){if(LB.due)glSend();else if(lbOpen())glLoad()}}
+  if(ok){if(LB.due&&!refused)glSend();else if(lbOpen())glLoad()}}
 function glDue(){LB.due=(LB.due||0)+1;lbSave();glSend()}
 async function glLoad(){if(!glOn())return;GLS.st=GLS.rows.length?'ok':'load';
   try{const a=await glCall('top_scores',{p_id:LB.id});GLS.rows=(Array.isArray(a.top)?a.top:[]).map(lbClean).filter(Boolean);GLS.total=lbInt(a.total,1e9);GLS.rank=lbInt(a.rank,1e9);GLS.st='ok';GLS.at=Date.now()}
@@ -31,6 +32,7 @@ async function glSetShare(on){LB.noShare=!on;lbSave();if(on){glDue();return}
 {const _a=lbAdd;lbAdd=function(e){const r=_a(e);glDue();return r}}
 {const _o=openBoard;openBoard=function(again){if(!again&&glOn()){lbTab='world';if(LB.due)glSend();if(Date.now()-GLS.at>5000||GLS.st==='err')glLoad()}return _o(again)}}
 /* v4.8: until now the board refused long 50-floor runs (the score cap was too tight) and the game dropped them from its queue as if sent; once, send everyone's best again */
-if(glOn()&&LB.all[LB.id]&&LB.rs!==2){LB.rs=2;LB.due=(LB.due||0)+1;lbSave()}
+/* v6.3: the same again, now that big winning runs fit under the cap and wins are marked */
+if(glOn()&&LB.all[LB.id]&&LB.rs!==3){LB.rs=3;LB.due=(LB.due||0)+1;lbSave()}
 addEventListener('online',()=>{if(LB.due){glTries=0;glSend()}});
 if(glOn()){if(LB.due==null&&LB.all[LB.id])LB.due=1;glSend()}

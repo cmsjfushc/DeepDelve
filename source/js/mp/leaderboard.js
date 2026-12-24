@@ -12,7 +12,7 @@ const lbNum=n=>n.toLocaleString('en-US');
 /* scores from other players are untrusted: rebuild each one from scratch, or drop it */
 function lbClean(x){if(!x||typeof x!=='object'||typeof x.id!=='string'||!/^u[a-z0-9]{1,14}$/.test(x.id)||!Object.hasOwn(CLS,x.c))return null;
   const s=lbInt(x.s,99999999);if(!s)return null;
-  return{id:x.id,n:String(x.n||'').replace(/[<>]/g,'').trim().slice(0,16)||'Wanderer',s,c:x.c,f:clamp(lbInt(x.f,50),1,50),mr:clamp(lbInt(x.mr,10),1,10),w:!!x.w,k:lbInt(x.k,9999),d:lbInt(x.d,DIFFS.length-1),h:lbInt(x.h,7),m:clamp(lbInt(x.m,4),1,4),at:Math.min(lbInt(x.at,1e14),Date.now()),r:lbInt(x.r,99999),u:Math.min(lbInt(x.u,1e14),Date.now())}}
+  return{id:x.id,n:String(x.n||'').replace(/[<>]/g,'').trim().slice(0,16)||'Wanderer',s,c:x.c,f:clamp(lbInt(x.f,50),1,50),mr:clamp(lbInt(x.mr,10),1,10),w:!!x.w,k:lbInt(x.k,9999),d:lbInt(x.d,DIFFS.length-1),h:lbInt(x.h,7),m:clamp(lbInt(x.m,4),1,4),at:Math.min(lbInt(x.at,1e14),Date.now()),r:lbInt(x.r,99999),u:Math.min(lbInt(x.u,1e14),Date.now()),b:lbInt(x.b,4)}}
 function lbMerge(list){if(!Array.isArray(list))return false;let ch=false;
   for(const q of list.slice(0,LBMAX+1)){const x=lbClean(q);if(!x||x.id===LB.id)continue;const o=Object.hasOwn(LB.all,x.id)?LB.all[x.id]:null;
     if(!o){LB.all[x.id]=x;ch=true;continue}
@@ -21,9 +21,11 @@ function lbMerge(list){if(!Array.isArray(list))return false;let ch=false;
   if(ch){const rk=lbRanked(),keep=rk.slice(0,200),me=LB.all[LB.id];if(me&&!keep.includes(me))keep.push(me);LB.all=Object.fromEntries(keep.map(x=>[x.id,x]));lbSave();lbRefresh()}return ch}
 const lbRanked=()=>Object.values(LB.all).sort((a,b)=>b.s-a.s||a.at-b.at);
 const lbRank=()=>lbRanked().findIndex(x=>x.id===LB.id)+1;
+/* the hardest difficulty (1-4) this player has beaten floor 50 on, 0 if never. Kept apart from the best score: a win can be worth fewer points */
+function lbBeat(){let b=LB.beat|0;for(const x of[...LB.mine,LB.all[LB.id]])if(x&&x.w&&x.f>=50)b=Math.max(b,(x.d|0)+1);return LB.beat=Math.min(b,4)}
 function lbAdd(e){// one of my own runs
   LB.mine.push(e);LB.mine.sort((a,b)=>b.s-a.s);LB.mine.length=Math.min(LB.mine.length,20);
-  const o=LB.all[LB.id],r=(o?o.r:0)+1,nb=!o||e.s>o.s;LB.all[LB.id]={...(nb?e:o),id:LB.id,n:mpName(),r,u:Date.now()};lbSave();return nb}
+  const o=LB.all[LB.id],r=(o?o.r:0)+1,nb=!o||e.s>o.s;LB.all[LB.id]={...(nb?e:o),id:LB.id,n:mpName(),r,u:Date.now()};LB.all[LB.id].b=lbBeat();lbSave();return nb}
 /* ---------- scoring: floors, foes, gold and winning, times difficulty and Heat. A Sellsword run from floor 1
    scores exactly what the Daily Run always did. Starting at a checkpoint only counts the floors you played. ---------- */
 let lbRun={at:0,heat:0,m:1},lbLast=null;
@@ -53,7 +55,7 @@ MPH.lb=(L,m)=>{if(NET.role==='host'){if(L.pid==null||(L.lbN=(L.lbN||0)+1)>200)re
 let lbTab='all';
 const lbOpen=()=>achOpen&&!!$('achs').querySelector('.lbbox');
 function lbRefresh(){if(lbOpen()&&document.activeElement?.tagName!=='INPUT')openBoard(true)}
-const lbWhat=x=>(x.w?(x.f>16?'Won on floor '+x.f:'Won'):'Floor '+x.f)+', '+DIFFS[x.d].n+(x.h?', Heat '+x.h:'')+(x.m>1?', '+x.m+' heroes':'');
+const lbWhat=x=>(x.w?(x.f>16?'Won on floor '+x.f:'Won'):'Floor '+x.f)+', '+DIFFS[x.d].n+(x.h?', Heat '+x.h:'')+(x.m>1?', '+x.m+' heroes':'')+(x.b&&!(x.w&&x.f>=50&&x.d===x.b-1)?', has beaten the game on '+DIFFS[x.b-1].n:'');
 function openBoard(again){achOpen=true;const had=again&&document.activeElement?.dataset?.k;
   const box=cEl('div','abox lbbox'),h=cEl('div','thead'),cl=live(mkBtn('','go',closeAch),()=>'Close'+kx(backKey()));cl.dataset.k='close';h.append(cEl('h2','','Leaderboard'),cl);
   const gl=glOn();if(!gl&&lbTab==='world')lbTab='all';const wd=lbTab==='world',all=lbRanked(),top=wd?GLS.rows[0]:all[0],hero=cEl('div','lbtop');
