@@ -376,3 +376,13 @@ WEBC.tamer={t:[['Whip','#e0a860','dmg,crit,spDmg','dmg:.02,crit:.01'],['Pelt','#
      ['Quick Recall','A fallen beast returns in half the time and Call of the Wild recharges 15% faster, but 10% less damage',s=>{s.recallX=(s.recallX||1)+1;s.spCd*=.85;s.dmg-=.1}]]};
 /* the hotbar slot for H reads Beast for the tamer (necro2.js sets the others) */
 {const _l=HOT[3][1];HOT[3][1]=()=>pl&&pl.cls==='tamer'?'Beast':_l()}
+
+/* ---------- two small marks in the world ---------- */
+/* Rogue: a purple point on a foe's back while you stand behind it, close enough to stab.
+   Knight family: after a parry that met nothing, a shield by your feet fills up until you can parry again. */
+{const _f=drawIntroFx;drawIntroFx=function(g){const r=_f(g),p=pl;if(!p||mode!=='play'||p.state==='dead')return r;
+  if(fam(p)==='rogue'){const cx=p.x+5;for(const e of enemies){if(e.dead||e.sleep||e.hide||(e.alpha??1)<.5)continue;const d=e.x+e.w/2-cx;if(Math.abs(d)>e.w/2+56||Math.sign(d)!==e.face||e.y>p.y+p.h||e.y+e.h<p.y)continue;
+    const x=e.x+e.w/2-e.face*(e.w/2+3),y=e.y+e.h*.45;g.save();g.beginPath();g.moveTo(x+e.face*3,y);g.lineTo(x-e.face*3,y-3.5);g.lineTo(x-e.face*1,y);g.lineTo(x-e.face*3,y+3.5);g.closePath();g.lineWidth=1.6;g.lineJoin='round';g.strokeStyle='#07050a';g.stroke();g.fillStyle='#dcc4ff';g.fill();g.restore()}}
+  if(fam(p)==='knight'&&p.pcd>0){const x=p.x+5,y=p.y+p.h+3,q=clamp(1-p.pcd/FEEL.parryCd,0,1),sh=()=>{g.beginPath();g.moveTo(x-4,y);g.lineTo(x+4,y);g.lineTo(x+4,y+4);g.lineTo(x,y+9);g.lineTo(x-4,y+4);g.closePath()};
+    g.save();sh();g.fillStyle='rgba(7,5,10,.85)';g.fill();g.save();g.clip();g.fillStyle='#d8b060';g.fillRect(x-4,y+9*(1-q),8,9*q);g.restore();sh();g.strokeStyle='#f2eadc';g.lineWidth=.8;g.stroke();g.restore()}
+  return r}}

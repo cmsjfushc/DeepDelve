@@ -3,7 +3,7 @@
    Pyromancer: held flamethrower. Rogue: lunging stab that closes distance.
    Ranger: backstep kick and Pyromancer: fire burst when a foe is right on top of you. */
 const isHeavyCls=p=>fam(p)!=='ranger';
-function foeInFront(p,r){for(const e of enemies){if(e.dead||e.hide||e.sleep)continue;const dx=(e.x+e.w/2-(p.x+5))*p.face;if(dx>-4&&dx<r+e.w/2&&e.y<p.y+p.h&&e.y+e.h>p.y)return e}return null}
+function foeInFront(p,r){for(const e of enemies){if(e.dead||e.hide||e.sleep)continue;const dx=(e.x+e.w/2-(p.x+5))*p.face;if(dx>-4&&dx<r+e.w/2&&e.y<p.y+p.h&&e.y+e.h>p.y&&meleeSees(p,e))return e}return null}
 
 /* ---------- holding attack ---------- */
 {const _up=updatePlayer;updatePlayer=function(){const p=pl;
@@ -30,7 +30,7 @@ function cleaveTick(p){const q=p.chQ||0,W=wepX(p);p.vx*=.7;
   if(p.t===FEEL.cleaveWind){sfx('cleave');doShake(4+q*3);p.vx=p.face*2;
     const x=p.x+5+p.face*(24+W.r);burst(x,p.y+p.h,'#8a8278',14+q*10,{sp:2.6,up:1,life:22});rings.push({x,y:p.y+p.h-2,r:20+q*12,t:2,c:'255,230,190'})}
   if(p.t>=FEEL.cleaveWind&&p.t<FEEL.cleaveWind+5){const R=FEEL.cleaveReach+p.wep*2+W.r,hb={x:p.face>0?p.x+2:p.x+8-R,y:p.y-18,w:R,h:p.h+20};
-    for(const e of enemies)if(!e.dead&&!p.hitSet.has(e.id)&&ov(hb,e)){p.hitSet.add(e.id);const cr=Math.random()<p.st.crit;
+    for(const e of enemies)if(!e.dead&&!p.hitSet.has(e.id)&&ov(hb,e)&&meleeSees(p,e)){p.hitSet.add(e.id);const cr=ripUse(p,e)||Math.random()<p.st.crit;
       damageEnemy(e,Math.round(baseDmg()*FEEL.cleaveDmg*W.d*(.6+.4*q)*(cr?1.7:1)),p.face,(3+2*q)*W.kb,{big:1,heavy:1,fin:1,crit:cr,ang:p.face>0?.9:Math.PI-.9})}
     for(const c of chests)if(!c.open&&ov(hb,c))openChest(c)}
   if(p.t>=FEEL.cleaveWind+FEEL.cleaveRec)p.state='normal'}
@@ -39,7 +39,7 @@ function lungeTick(p){const q=p.chQ||0;
   if(p.t===1){sfx('lunge');p.lungeHit=0}
   if(p.t<FEEL.lungeLen&&!p.lungeHit){p.vx=p.face*FEEL.lungeSpd*(.7+.3*q);if(p.t%2===0)ghosts.push({x:p.x,y:p.y,face:p.face,P:heroPose(p,0),life:10,c:'rgba(200,170,255,1)'});
     const hb={x:p.face>0?p.x+p.w-2:p.x-16,y:p.y,w:18,h:p.h};
-    for(const e of enemies)if(!e.dead&&!e.hide&&ov(hb,e)){const back=e.face===p.face,cr=true;
+    for(const e of enemies)if(!e.dead&&!e.hide&&ov(hb,e)&&meleeSees(p,e)){const back=e.face===p.face,cr=true;
       damageEnemy(e,Math.round(baseDmg()*FEEL.lungeDmg*(.6+.4*q)*(back?(p.st.back||1.75):1)),p.face,3.2,{big:1,heavy:1,fin:1,crit:cr,back,ang:p.face>0?0:Math.PI});
       if(back)num(e.x+e.w/2,e.y-34,'Backstab','#c9a2ff',1);p.lungeHit=1;p.vx=-p.face*1.5;break}}
   else p.vx*=.75;
@@ -50,7 +50,7 @@ function flameTick(p){p.vx=appr(p.vx,0,.3);
   const a=p.aimA||0,ox=p.x+5+p.face*10,oy=p.y+8;
   for(let i=0;i<3;i++){const s=rf(3,5.5),aa=a+rf(-.18,.18);parts.push({x:ox,y:oy,vx:Math.cos(aa)*s*p.face,vy:Math.sin(aa)*s,g:-.03,life:ri(14,22),max:22,c:pick(p.cls==='necro'?['#e0ffe8','#7dff9a','#2aff6a','#1ac85a']:['#ffe9a0','#ffb04a','#ff7a2a','#ff5a2a']),s:rf(1.2,2.4),glow:1,fric:.93})}
   if(p.t%5===0)sfx('flameTick');
-  if(p.t%FEEL.flameTick===0){const R=FEEL.flameReach;for(const e of enemies){if(e.dead||e.hide)continue;const dx=(e.x+e.w/2-ox)*p.face,dy=e.y+e.h/2-oy-Math.tan(a)*Math.max(0,dx);if(dx>-4&&dx<R&&Math.abs(dy)<10+dx*.25){
+  if(p.t%FEEL.flameTick===0){const R=FEEL.flameReach;for(const e of enemies){if(e.dead||e.hide)continue;const dx=(e.x+e.w/2-ox)*p.face,dy=e.y+e.h/2-oy-Math.tan(a)*Math.max(0,dx);if(dx>-4&&dx<R&&Math.abs(dy)<10+dx*.25&&meleeSees(p,e)){
       damageEnemy(e,Math.max(1,Math.round(baseDmg()*FEEL.flameDmg)),p.face,.6,{small:1,ranged:1,fire:1,ang:p.face>0?a:Math.PI-a});if(!e.dead&&typeof addStatus==='function')addStatus(e,'burn',1)}}}
   if(!held.A||p.t>=FEEL.flameMax){p.state='normal';p.chCd=FEEL.flameCd;sfx('flameOff')}}
 /* close-range answers for the ranged heroes */
@@ -59,7 +59,7 @@ function flameTick(p){p.vx=appr(p.vx,0,.3);
   _sa(i)}}
 function kickTick(p){p.vx*=.8;
   if(p.t===4){sfx('kick');const hb={x:p.face>0?p.x+p.w-2:p.x-16,y:p.y+8,w:18,h:p.h-8};
-    for(const e of enemies)if(!e.dead&&!e.hide&&ov(hb,e))damageEnemy(e,Math.round(baseDmg()*FEEL.kickDmg),p.face,FEEL.kickKb,{big:1,ang:p.face>0?0:Math.PI});
+    for(const e of enemies)if(!e.dead&&!e.hide&&ov(hb,e)&&meleeSees(p,e))damageEnemy(e,Math.round(baseDmg()*FEEL.kickDmg),p.face,FEEL.kickKb,{big:1,ang:p.face>0?0:Math.PI});
     p.vx=-p.face*FEEL.kickBack;p.vy=-2.2;p.onGround=false}
   if(p.t>=16)p.state='normal'}
 function fburstTick(p){p.vx*=.8;
