@@ -55,10 +55,14 @@ const PITDMG=FEEL.pitDmg;
   if(SET.tips!==false&&guideFree()&&!T.f.boon&&box&&!box.hidden&&!box.querySelector('.gnote')){T.f.boon=1;saveGame();
     const n=cEl('p','gnote','Boons make you stronger as you go down. Pacts give power at a cost, and last only this run.');
     (box.querySelector('.psub')||box.querySelector('h2'))?.after(n)}}catch(e){}return r}}
+/* a new player's camp starts with fewer tabs: until a second run is over, a tab shows only once it has a use */
+function campTabHidden(k){if(!save.lock||save.runs>=2)return false;
+  return k==='trials'||k==='folk'&&!save.shards&&!Object.keys(save.meta||{}).length||k==='crew'&&!(save.crew||[]).length&&!(typeof CPRICE!=='undefined'&&save.gold>=CPRICE[0])}
+{const _st=showTab;showTab=function(){if(campTabHidden(campTab))campTab='forge';for(const t of $('ov').querySelectorAll('.ctab'))t.hidden=campTabHidden(t.dataset.k.slice(4));return _st.apply(this,arguments)}}
 /* camp, after the first runs: where the gold and skill points go */
 {const _bh=buildHub;buildHub=function(){const r=_bh.apply(this,arguments);try{const T=tutState(),h=$('hub');
   if(SET.tips!==false&&(save.runs||0)>=1&&(save.runs||0)<=2&&h&&!$('ov').querySelector('.gnote.camp')){
-    const n=cEl('p','gnote camp',`Gold you bring back buys upgrades at the Forge. Levels give skill points. ${kpress('T')} to spend them.`);
+    const n=cEl('p','gnote camp',`Gold you bring back buys upgrades at the Forge. Levels give skill points. ${kpress('T')} to spend them.`+((save.runs||0)<2?' More of camp opens up as you play.':''));
     /* inside the Forge tab: put at the top of #hub it pushed the menu links under the tabs, so Save couldn't be clicked */
     const pg=$('ov').querySelector('.cpage[data-p=forge]');if(pg)pg.prepend(n)}}catch(e){}return r}}
 /* the first deaths: say what is kept, and point at the first thing the gold can buy */
