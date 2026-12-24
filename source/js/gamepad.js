@@ -64,8 +64,8 @@ function refreshPrompts(){
 const faceCls=n=>({'✕':'fx','○':'fo','□':'fs','△':'ft'})[n]||'';
 function padHelp(){
   const el=document.querySelector('.padkeys');if(!el||!onPad())return;const n=a=>padBtnsFor(a).map(padName);
-  const L=[[['Left stick','D-pad'],': run'],[n('J'),': jump, again to double-jump'],[n('A'),': attack, hold to charge a heavy'],[['Right stick'],': aim, or scroll a menu'],[n('O'),': dodge roll, or air dodge in the air'],[n('S'),': special'],[n('B'),': parry (Knight, Paladin)'],[n('F'),': flask'],[n('W'),': swap weapon'],[n('H'),': rally a fallen recruit, raise a soul (Necromancer) or change beast (Beast Tamer)'],
-    [['Down'],' + attack in the air: down-strike (bounce off foes and spikes)'],[['Down'],' + jump: drop through planks'],[[...n('T'),...(padStyle()==='xbox'?[]:['Touchpad'])],': skills'],[[padName(9)],': pause'],[[padName(0)],': choose in menus'],[[padName(1)],': back']];
+  const L=[[['Left stick','D-pad'],': run. Keep going one way to sprint'],[n('J'),': jump, again to double-jump'],[n('A'),': attack, hold to charge a heavy'],[['Right stick'],': aim, or scroll a menu'],[n('O'),': dodge roll, or air dodge in the air'],[n('S'),': special'],[n('B'),': parry (Knight, Paladin)'],[n('F'),': flask'],[n('W'),': swap weapon'],[n('H'),': rally a fallen recruit, raise a soul (Necromancer) or change beast (Beast Tamer)'],
+    [['Down'],' + attack in the air: down-strike (bounce off foes and spikes)'],[['Down'],' + jump: drop through planks'],[['Down'],': use, trade or take what is beside you'],[[...n('T'),...(padStyle()==='xbox'?[]:['Touchpad'])],': skills'],[[padName(9)],': pause'],[[padName(0)],': choose in menus'],[[padName(1)],': back']];
   el.replaceChildren(...L.filter(x=>x[0].length).map(([ks,t])=>{const s=document.createElement('span');ks.forEach((k,i)=>{if(i)s.append('/');const b=document.createElement('kbd');b.textContent=k;b.className=faceCls(k);s.append(b)});s.append(t);return s}))}
 
 /* ---------- the controller itself ---------- */

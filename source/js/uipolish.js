@@ -24,3 +24,15 @@ for(const id of ['achs','settings','pick']){const o=$(id);if(!o)continue;let dn=
 {const t=$('toast');if(t){t.setAttribute('role','status');t.setAttribute('aria-live','polite')}const c=$('cv');if(c){c.setAttribute('role','img');c.setAttribute('aria-label','Deepdelve game view')}}
 // H2: closing or reloading the page in the middle of a run asks first (the run's gold is only kept when it ends)
 addEventListener('beforeunload',e=>{if(typeof mode!=='undefined'&&mode==='play'&&pl&&pl.state!=='dead'&&!(typeof training!=='undefined'&&training)&&!window.TEST_NS){e.preventDefault();e.returnValue=''}});
+
+/* the Controls list under the game says the keys you really have: it follows Settings > Keys and a French keyboard */
+function keyHelp(){
+  const el=document.querySelector('.info .keys:not(.padkeys):not(.tkeys)');if(!el)return;
+  const k=a=>Object.keys(KM).filter(x=>KM[x]===a&&!(x in FIXED)).slice(0,2).map(keyName),one=a=>k(a).sort((x,y)=>/[←-↓]/.test(x)-/[←-↓]/.test(y)).slice(0,1),/* the letter before the arrow */jump=k('J').includes('Space')?['Space',...k('J').filter(x=>x!=='Space').slice(-1)]:k('J');
+  const L=[[[...one('L'),...one('R')],': run. Keep going one way to sprint',''],[jump,': jump, again to double-jump'],[[...one('A'),'click'],': attack, hold to charge a heavy'],
+    [[...one('S'),'right-click'],': special'],[k('O'),': dodge roll, or air dodge in the air'],[[],'Roll just as a blow lands: perfect dodge'],[k('B'),': parry (Knight, Paladin)'],[one('F'),': flask'],[one('W'),': swap weapon'],
+    [one('D'),': use, trade or take what is beside you'],[one('D'),' + attack in the air: down-strike (bounce off foes and spikes)'],[one('D'),' + jump: drop through planks'],
+    [SET.hotbar===false?[]:['1','2','3','4'],': special, flask, swap and rally'],[one('T'),': skills'],[one('H'),': rally a fallen recruit, raise a soul (Necromancer) or change beast (Beast Tamer)'],[one('Y'),': orders for your recruits'],[['Esc',...one('P')],': pause'],[one('M'),': sound on/off']];
+  el.replaceChildren(...L.filter(([ks,t])=>ks.length||t.startsWith('Roll')).map(([ks,t,sep])=>{const s=document.createElement('span');ks.forEach((x,i)=>{if(i&&sep!=='')s.append('/');const b=document.createElement('kbd');b.textContent=x;s.append(b)});s.append(t);return s}))}
+{const _rp=refreshPrompts;refreshPrompts=function(){const r=_rp.apply(this,arguments);keyHelp();return r}}
+setTimeout(keyHelp,0);/* once every script has added its keys */
