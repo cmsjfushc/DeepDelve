@@ -333,7 +333,7 @@ function bossDefeated(e){
   const bb=$('bossbar');bb.classList.add('dead');setTimeout(()=>{bb.hidden=true;bb.classList.remove('dead')},1400);
 }
 function bossReward(){
-  const def=BOSSES[depth-1],p=pl;if(!p||p.state==='dead')return;
+  const def=BOSSES[depth-1],p=pl;if(!p||p.state==='dead'&&!(PLAYERS.length&&liveHeroes().length))return;// in co-op the door still opens when the host is down
   p.hp=p.max;p.pts++;syncPl();hudKey='';
   if(def.relic)pickups.push({x:vq.x-5,y:vq.y-12,w:10,h:10,vy:-3.5,k:'relic',t:0,rel:depth-1});
   dropCoins(vq.x,vq.y-6,30);

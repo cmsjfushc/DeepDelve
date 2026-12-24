@@ -22,6 +22,13 @@ function grantTo(p,id){if(!p)return;if(p.inp&&p.inp.src==='net'){const L=NET.pee
   if(won&&MP.kind!=='client'&&PLAYERS.filter(p=>!p.gone).length>1){grantAll('co_win');if(PLAYERS.filter(p=>!p.gone).length>=4)grantAll('co_four')}
   return _er.apply(this,arguments)}}
 
+/* ---------- checkpoints reach every player's save: a guest who has already got as far as the floor this run started on
+   earns the next floor too (a guest who only hopped onto a deep run does not) ---------- */
+{const _br=bossReward;bossReward=function(){const r=_br.apply(this,arguments);
+  if(MP.kind==='host'&&!daily&&!duelOn()&&depth<FINAL&&door)netBroadcast({t:'cp',d:depth+1,st:RS?RS.start:1});return r}}
+MPH.cp=(L,m)=>{if(MP.kind!=='client'||!pl||!(m.d>1&&m.d<=50))return;save.cp=save.cp||{};const have=save.cp[pl.cls]||1;
+  if(m.st>have||m.d<=have)return;save.cp[pl.cls]=m.d|0;saveGame();toast('Checkpoint reached',`Your own next run can start on floor ${m.d}.`)};
+
 /* ---------- the bestiary, lore and shards reach every player's save ---------- */
 {const _bs=bSeen;bSeen=function(k){_bs(k);if(MP.kind==='host')netBroadcast({t:'bs',k})}}
 MPH.bs=(L,m)=>{if(MP.kind==='client'&&m.k)bSeen(m.k)};

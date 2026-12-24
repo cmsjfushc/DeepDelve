@@ -119,3 +119,8 @@ function settleObjects(){if(!tl||!LW)return;
   if(Array.isArray(chests))for(const c of chests){if(c.wall||c.open)continue;const y=drop(c.x+c.w/2,c.y+c.h);if(y!==c.y+c.h)c.y=y-c.h}}
 {const _t=tick;tick=function(){const r=_t.apply(this,arguments);if(typeof tk==='number'&&tk%20===0&&mode==='play')settleObjects();return r}}
 {const _ct=clientTick;clientTick=function(){const r=_ct.apply(this,arguments);if(typeof tk==='number'&&tk%20===0&&mode==='play')settleObjects();return r}}
+
+/* ---------- 8. guests hear what the boss says: the host sends each new line, and a guest's own game says nothing by itself ---------- */
+addEventListener('DOMContentLoaded',()=>{// (bossSay comes with a later script)
+  const _bs=bossSay;bossSay=function(e,txt,force){if(isClient())return;const b=BUB,r=_bs.apply(this,arguments);if(isHost()&&BUB!==b&&BUB.e===boss&&!duelOn())netBroadcast({t:'bsay',x:BUB.txt});return r};
+  MPH.bsay=(L,m)=>{if(isClient()&&boss)_bs(boss,String(m.x).slice(0,120),1)}});

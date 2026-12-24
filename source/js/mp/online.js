@@ -117,7 +117,7 @@ function worldState(){const S={},last=ONL.H&&ONL.H.ring.get(ONL.H.seq),far=PLAYE
 {const _sfx=sfx;sfx=function(n,x){if(isHost()&&NET.peers.size&&ONL.sfxQ.length<24)ONL.sfxQ.push(x!=null?[n,Math.round(x)]:[n]);if(ONL.replay)return;return _sfx(n,x)}}
 /* the run ends only for everyone */
 {const _er=endRun;endRun=function(won){
-  if(isHost()&&PLAYERS.length){if(!won&&liveHeroes().length)return;netBroadcast({t:'end',won:!!won});ONL.ended=true}
+  if(isHost()&&PLAYERS.length){if(!won&&liveHeroes().length)return;netBroadcast({t:'end',won:!!won,rs:RS&&{t:RS.t,k:RS.kills,d:RS.dealt,h:RS.taken}});ONL.ended=true}
   return _er.apply(this,arguments)}}
 
 /* ---------- client ---------- */
@@ -144,7 +144,8 @@ MPH.s=(L,m)=>{if(!isClient()||!ONL.C)return;const st=snapRecv(ONL.C,m);if(!st)re
   ONL.buf.push({q:m.q,at:performance.now(),st,n:m.c||0,tk:m.n||0});ONL.buf.sort((a,b)=>a.q-b.q);while(ONL.buf.length>10)ONL.buf.shift();
   if(m.fx&&m.q===ONL.C.newest)for(const[n,x]of m.fx)if(n!=='step'||x==null||Math.abs(x-pl.x)<200)sfx(n,x);
   if(m.q===ONL.C.newest)reconcile(st['P|'+myPid()],m.ai)};
-MPH.end=(L,m)=>{if(!isClient())return;ONL.ended=true;const me=pl;PLAYERS=[];try{bankRun();endRun(!!m.won)}finally{PLAYERS=me?[me]:[]}};
+MPH.end=(L,m)=>{if(!isClient())return;ONL.ended=true;if(RS&&m.rs){RS.t=m.rs.t||RS.t;RS.kills=m.rs.k||{};RS.dealt=m.rs.d||0;RS.taken=m.rs.h||0}// the guest's game never ran the world, so it counted none of this
+  const me=pl;PLAYERS=[];try{bankRun();endRun(!!m.won)}finally{PLAYERS=me?[me]:[]}};
 // a guest who dropped out took their gold home then: after rejoining the same run only what came later is added
 function bankRun(){if(!pl)return;let b=null;try{b=JSON.parse(sessionStorage.getItem('dd-bank'))}catch(e){}const g=pl.gold||0,h=pl.shards||0;if(b&&b.s===ONL.run){save.runs=Math.max(0,save.runs-1);pl.gold=Math.max(0,g-b.g);if(pl.shards)pl.shards=Math.max(0,h-b.h)}try{sessionStorage.setItem('dd-bank',JSON.stringify({s:ONL.run,g,h}))}catch(e){}}
 /* inputs: newest frame every tick, sent every MPF.inputBatch ticks with the last few repeated */
@@ -156,7 +157,7 @@ function clientTick(){
   if(pressed.has('P')){if(treeOpen)closeTree();else setPaused(!paused);pressed.delete('P')}
   if(pressed.has('T')&&!paused&&mode==='play'){treeOpen?closeTree():openTree()}
   if(pressed.has('H')&&pl.cls==='tamer'&&mode==='play'&&!paused&&!treeOpen&&!duelOn())switchBeast();
-  tk++;shake*=FEEL.shakeDecay;kick.x*=FEEL.kickDecay;kick.y*=FEEL.kickDecay;if(shake<.3)shake=0;if(flashR>0)flashR--;
+  tk++;if(RS&&mode==='play')RS.t++;shake*=FEEL.shakeDecay;kick.x*=FEEL.kickDecay;kick.y*=FEEL.kickDecay;if(shake<.3)shake=0;if(flashR>0)flashR--;
   const off=paused||treeOpen;
   // duels can add a few frames of input delay so prediction and the host agree more often
   const raw={held:off?{}:{...held},pressed:off?new Set():new Set(pressed),aim:off?null:myAim()},N=ONL.idelay||0;ONL.dq=ONL.dq||[];ONL.dq.push(raw);

@@ -27,7 +27,7 @@ function showRunStats(won,earned){
   const head=el('div','rs-cause');head.append(el('b','',won?'The Amulet of Embers is yours':(pl.cause||'Slain in the dark')));if(!won)head.classList.add('dead');
   const nums=el('div','rs-nums');
   for(const[k,v]of[['Time',fmtTime(RS.t)],['Floor reached',depth+' / '+FINAL],['Damage dealt',RS.dealt],['Damage taken',RS.taken],['Gold earned',earned],['Hero level',pl.lvl]]){const c=el('div','rs-n');c.append(el('b','',typeof v==='number'?nf(v):v),el('small','',k));nums.append(c)}
-  const kl=el('div','rs-kills');kl.append(el('h4','',pl.kills===1?'1 foe slain':pl.kills+' foes slain'));
+  const kl=el('div','rs-kills');const slain=MP.kind==='host'||MP.kind==='client'?Object.values(RS.kills).reduce((x,y)=>x+y,0):pl.kills;kl.append(el('h4','',(slain===1?'1 foe slain':slain+' foes slain')+(slain!==pl.kills?' by your team':'')));
   const ks=Object.entries(RS.kills).sort((a,b)=>b[1]-a[1]),mx=ks.length?ks[0][1]:1;
   if(!ks.length)kl.append(el('p','rs-none','None'));
   for(const[k,n]of ks){const r=el('div','rs-k'+(ET[k].isBoss?' boss':''));const bar=el('i');bar.style.width=(8+92*n/mx)+'%';r.append(el('span','',ENAME[k]||k),bar,el('b','',n));kl.append(r)}
