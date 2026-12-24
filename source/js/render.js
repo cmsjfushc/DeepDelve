@@ -246,7 +246,7 @@ function hud(){
   {const rc=pl.rcd;$('rl').classList.toggle('cd',rc>0);$('rlName').textContent=rc>0?'Roll '+(rc/60).toFixed(1)+'s':'Roll ready'+kx(kp('O'));$('rlFill').style.width=(rc>0?100*(1-rc/pl.st.rollCd):100)+'%'}
   $('spName').textContent=CLS[pl.cls].special+(sc?' '+sc+'s':' ready'+kx(kp('S')));$('spFill').style.width=(sc?100*(1-pl.scd/pl.st.spCd):100)+'%';
   $('pts').hidden=!pl.pts;$('pts').textContent=`${pl.pts} skill point${pl.pts>1?'s':''}${onTouch()?', tap here':kx(kp('T'))}`;
-  $('iWep').textContent=CLS[pl.cls].weps[pl.wep];$('iDmg').textContent=Math.round(baseDmg());$('iDef').textContent=pl.st.armor;
+  $('iGear').hidden=false;$('iWep').textContent=CLS[pl.cls].weps[pl.wep];$('iDmg').textContent=Math.round(baseDmg());$('iDef').textContent=pl.st.armor;
   $('iBest').textContent=best?`Deepest floor reached: ${best}.`:'';
   updBossBar();
 }
