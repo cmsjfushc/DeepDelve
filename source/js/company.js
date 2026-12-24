@@ -44,7 +44,7 @@ function spawnCrew(m,x,y){const a=newAlly(m.k,x,y);a.cr=m;a.name=m.name;a.max=al
   if(c&&c.cd&&a.cd>0){a.cx=(a.cx||0)+(1/c.cd-1);if(a.cx>=1){a.cd--;a.cx-=1}else if(a.cx<=-1){a.cd++;a.cx+=1}}
   if(c&&c.pierce)for(let i=n0;i<proj.length;i++){const q=proj[i];if(q&&q.ally&&q.k==='arrow')q.pierce=(q.pierce||0)+c.pierce}}}
 {const _h=hurtAlly;hurtAlly=function(a,d,fx){const was=a.state,c=CC(a);if(c&&c.taken)d*=c.taken;const r=_h.call(this,a,d,fx);
-  if(r&&was!=='dead'&&a.state==='dead'&&a.name&&!a.skel&&!a.snow){GR.push({k:a.k,name:a.name,cr:a.cr,x:a.x+5,y:a.y+a.h,d:depth,t:0});toast(a.name+' has fallen',kpress('H')+' beside the banner to rally them')}return r}}
+  if(r&&was!=='dead'&&a.state==='dead'&&a.name&&!a.skel&&!a.snow){GR.push({k:a.k,name:a.name,cr:a.cr,x:a.x+5,y:a.y+a.h,d:depth,t:0});toast(a.name+' has fallen',kpress('H')+' beside the banner to rally them'+(a.cr?', or they come back free next run':''))}return r}}
 {const _st=stats;stats=function(p){const s=_st(p);if(p===pl&&typeof allies!=='undefined')for(const a of allies){const c=CC(a);if(c&&c.buff&&a.state!=='dead')s.dmg+=c.buff}return s}}
 /* they grow with you: whenever you earn xp, your company earns most of it */
 const totXp=()=>{let t=0;for(let l=1;l<pl.lvl;l++)t+=need(l);return t+pl.xp};
@@ -116,7 +116,7 @@ function trainCost(m){return 25*m.lv}
 function train(m){const cap=heroCap(),c=trainCost(m);if(m.lv>=cap||save.gold<c)return;save.gold-=c;m.xp+=Math.ceil(cneed(m.lv)*.5);
   while(m.lv<cap&&m.xp>=cneed(m.lv)){m.xp-=cneed(m.lv);m.lv++}if(m.lv>=cap)m.xp=Math.min(m.xp,cneed(m.lv)-1);saveGame();sfx('relic');buildHub()}
 function buildBarracks(pg){const cap=heroCap(),L=crewList(),sel=crewSel(),E=cEl;
-  pg.append(E('p','plead',`Recruits are hired here and stay with you between runs. They gain levels as you do, never past your own level (${cap}). At level ${PROMO} you choose what they become. Bring up to ${HIRE_MAX} on a run.`));
+  pg.append(E('p','plead',`Recruits are hired here and stay with you between runs. They gain levels as you do, never past your own level (${cap}). At level ${PROMO} you choose what they become. Bring up to ${HIRE_MAX} on a run. One who falls comes back free on your next run.`));
   const hire=E('div','pblock');hire.append(E('h4','',`Hire a recruit${L.length>=CREWMAX?' (barracks full)':''}`));const price=CPRICE[Math.min(L.length,CPRICE.length-1)],row=E('div','diffs');
   for(const k of['sell','bow','witch']){const b=mkBtn(`${CKIND[k].n}, ${nf(price)} gold`,'chip',()=>recruit(k));b.dataset.k='rc-'+k;b.title=CKIND[k].d;if(L.length>=CREWMAX||save.gold<price)b.disabled=true;row.append(b)}
   hire.append(row,E('p','dnote','Sellsword: wades in with a sword. Bowman: shoots from behind you. Hedge-witch: throws fire and mends your wounds.'));pg.append(hire);
