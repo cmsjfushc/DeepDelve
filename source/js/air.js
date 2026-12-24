@@ -21,7 +21,7 @@ function dstabTick(p,dir){
   if(p.t%3===0)ghosts.push({x:p.x,y:p.y,face:p.face,P:heroPose(p,0),life:10,c:'rgba(255,236,200,1)'});
   const hb={x:p.x-3,y:p.y+p.h-6,w:p.w+6,h:16},cx=p.x+5,by=p.y+p.h;
   for(const e of enemies)if(!e.dead&&!e.hide&&!p.hitSet.has(e.id)&&ov(hb,e)){p.hitSet.add(e.id);
-    const cr=Math.random()<p.st.crit,r=damageEnemy(e,Math.round(baseDmg()*FEEL.dstabDmg*(isHeavyCls(p)&&fam(p)!=='pyro'?wepX(p).d:1)*(cr?1.7:1)*rf(.9,1.1)),p.face,.6,{crit:cr,ang:Math.PI/2,pogo:1});
+    const cr=ripUse(p,e)||Math.random()<p.st.crit,r=damageEnemy(e,Math.round(baseDmg()*FEEL.dstabDmg*(isHeavyCls(p)&&fam(p)!=='pyro'?wepX(p).d:1)*(cr?1.7:1)*rf(.9,1.1)),p.face,.6,{crit:cr,ang:Math.PI/2,pogo:1});
     pogo(p,cx,e.y,'foe');if(r!=='blocked'&&!e.dead&&!ET[e.k].isBoss&&!e.nostun)e.vy=Math.max(e.vy,1.5);return}
   for(const c of chests)if(!c.open&&ov(hb,c)){openChest(c);pogo(p,cx,c.y,'chest');return}
   // spikes and traps: the pogo bounces you off them instead of killing you

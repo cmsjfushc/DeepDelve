@@ -148,6 +148,8 @@ const CHG=FEEL.bowCharge;// frames to fully draw the bow
 // strongest-match foe near the aim line, for bow lock-on
 /* no stone between two points: aim help never picks a foe behind a wall or under the floor */
 function clearShot(x0,y0,x1,y1){const n=Math.ceil(Math.hypot(x1-x0,y1-y0)/8);for(let i=1;i<n;i++)if(solid(Math.floor((x0+(x1-x0)*i/n)/TS),Math.floor((y0+(y1-y0)*i/n)/TS)))return false;return true}
+/* a parry's Riposte: the next blade blow, light, heavy or downward, is critical */
+function ripUse(p,e){if(!(p.rip>0))return false;p.rip=0;num(e.x+e.w/2,e.y-12,'Riposte','#ffd890',1);return true}
 /* a blade reaches a foe only if some line from the hero to it is clear of stone: swings used to go through a wall one tile thick */
 function meleeSees(p,e){const x=p.x+5,ex=clamp(x,e.x+1,e.x+e.w-1);for(const y of[p.y+4,p.y+13,p.y+p.h-3])for(const ey of[e.y+2,e.y+e.h/2,e.y+e.h-2])if(clearShot(x,y,ex,ey))return true;return false}
 function lockOn(p,a,range,cone){const sx=p.x+5,sy=p.y+9;let best=null,bs=1e9;for(const e of enemies){if(e.dead||e.hide)continue;const dx=(e.x+e.w/2-sx)*p.face;if(dx<4||dx>range)continue;const ea=Math.atan2(e.y+e.h*.5-sy,dx),df=Math.abs(ea-a);if(df>cone)continue;const sc=df*120+dx*.15;if(sc<bs&&clearShot(sx,sy,e.x+e.w/2,e.y+e.h*.5)){bs=sc;best={e,ea}}}return best}
@@ -172,7 +174,7 @@ function attackTick(p,dir){
       if(p.t===sw.w){sfx(sw.big?'swingBig':'swing');burst(p.x+5+p.face*6,p.y+p.h,'#6b6478',3,{sp:.8,up:.2,g:.02,life:14});p.vx=p.onGround?p.face*sw.lunge:p.vx*.5}
       const reach=sw.reach+(sw.big&&s.cleave?10:0)+p.wep,aa=p.aimA||0,rw=reach*(1-.3*Math.abs(Math.sin(aa)));
       const hb={x:p.face>0?p.x+p.w-4:p.x-rw+4,y:p.y-8-(sw.air?8:0)+Math.sin(aa)*reach*.7,w:rw,h:p.h+12+(sw.air?16:0)+Math.max(0,-Math.sin(aa)*reach*.7)};/* aimed up, a swing still catches a rat at your feet */
-      for(const e of enemies)if(!e.dead&&!p.hitSet.has(e.id)&&ov(hb,e)&&meleeSees(p,e)){p.hitSet.add(e.id);const cr=Math.random()<s.crit||p.rip>0;if(p.rip>0){p.rip=0;num(e.x+e.w/2,e.y-12,'Riposte','#ffd890',1)}
+      for(const e of enemies)if(!e.dead&&!p.hitSet.has(e.id)&&ov(hb,e)&&meleeSees(p,e)){p.hitSet.add(e.id);const cr=ripUse(p,e)||Math.random()<s.crit;
         damageEnemy(e,Math.round(baseDmg()*sw.d*(sw.big&&s.cleave?1.4:1)*(cr?1.7:1)*rf(.9,1.1)),p.face,sw.kb*(sw.big?FEEL.finKb:1),{big:sw.big,fin:sw.big,crit:cr,ang:p.face>0?(aa||0):Math.PI-(aa||0)})}
       for(const c of chests)if(!c.open&&ov(hb,c))openChest(c);
       for(const a of proj)if(a.k==='arrow'&&!a.dead&&ov(hb,a)){a.dead=1;sfx('clang');burst(a.x,a.y,'#fff6c8',8,{sp:2,glow:1,life:14});num(a.x,a.y-6,'Parry','#fff6c8',.8)}

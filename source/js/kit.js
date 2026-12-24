@@ -30,7 +30,7 @@ function cleaveTick(p){const q=p.chQ||0,W=wepX(p);p.vx*=.7;
   if(p.t===FEEL.cleaveWind){sfx('cleave');doShake(4+q*3);p.vx=p.face*2;
     const x=p.x+5+p.face*(24+W.r);burst(x,p.y+p.h,'#8a8278',14+q*10,{sp:2.6,up:1,life:22});rings.push({x,y:p.y+p.h-2,r:20+q*12,t:2,c:'255,230,190'})}
   if(p.t>=FEEL.cleaveWind&&p.t<FEEL.cleaveWind+5){const R=FEEL.cleaveReach+p.wep*2+W.r,hb={x:p.face>0?p.x+2:p.x+8-R,y:p.y-18,w:R,h:p.h+20};
-    for(const e of enemies)if(!e.dead&&!p.hitSet.has(e.id)&&ov(hb,e)&&meleeSees(p,e)){p.hitSet.add(e.id);const cr=Math.random()<p.st.crit;
+    for(const e of enemies)if(!e.dead&&!p.hitSet.has(e.id)&&ov(hb,e)&&meleeSees(p,e)){p.hitSet.add(e.id);const cr=ripUse(p,e)||Math.random()<p.st.crit;
       damageEnemy(e,Math.round(baseDmg()*FEEL.cleaveDmg*W.d*(.6+.4*q)*(cr?1.7:1)),p.face,(3+2*q)*W.kb,{big:1,heavy:1,fin:1,crit:cr,ang:p.face>0?.9:Math.PI-.9})}
     for(const c of chests)if(!c.open&&ov(hb,c))openChest(c)}
   if(p.t>=FEEL.cleaveWind+FEEL.cleaveRec)p.state='normal'}
