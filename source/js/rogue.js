@@ -54,7 +54,7 @@ function rogueAttack(p,dir){
       const aa=p.aimA||0;burst(p.x+5+p.face*12,p.y+10+Math.sin(aa)*8,'#d8dde6',sw.big?6:3,{sp:2.6,g:0,up:0,glow:1,life:8,streak:1})}
     const aa=p.aimA||0,reach=sw.reach+p.wep*.6,rw=reach*(1-.3*Math.abs(Math.sin(aa)));
     const hb={x:p.face>0?p.x+p.w-4:p.x-rw+4,y:p.y-4+Math.sin(aa)*reach*.7,w:rw,h:p.h+6+Math.max(0,-Math.sin(aa)*reach*.7)};
-    for(const e of enemies)if(!e.dead&&!p.hitSet.has(e.id)&&ov(hb,e)){p.hitSet.add(e.id);
+    for(const e of enemies)if(!e.dead&&!p.hitSet.has(e.id)&&ov(hb,e)&&meleeSees(p,e)){p.hitSet.add(e.id);
       const back=e.face===p.face,amb=p.amb>0,cr=amb||Math.random()<s.crit;
       let m=sw.d*(back?s.back||1.75:1)*(cr?1.7:1)*(amb?s.spDmg:1);// a strike from hiding is what Smoke Bomb is for, so special damage counts here
       const r=damageEnemy(e,Math.round(baseDmg()*m*rf(.9,1.1)),p.face,sw.kb,{big:sw.big,fin:sw.big,crit:cr||back,back,ang:p.face>0?aa:Math.PI-aa});

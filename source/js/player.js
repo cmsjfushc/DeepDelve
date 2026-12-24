@@ -66,7 +66,7 @@ function updatePlayer(){
   if(p.state==='smoke'){p.vx*=.8;rogueSpecial(p)}
   if(p.state==='spin'){const dur=s.cyclone?60:40;if(dir){p.face=dir;p.vx=appr(p.vx,dir*s.spd*.75,.3)}else p.vx*=.85;
     if(p.t%12===1)sfx('swing');
-    if(p.t%8===1){const R=34;let hit=0;for(const c of chests)if(!c.open&&Math.hypot(c.x+c.w/2-(p.x+5),c.y+c.h/2-(p.y+13))<R+c.w/2)openChest(c);for(const e of enemies)if(!e.dead){const dx=e.x+e.w/2-(p.x+5),dy=e.y+e.h/2-(p.y+13);if(Math.hypot(dx,dy)<R+e.w/2){damageEnemy(e,Math.round(baseDmg()*.75*s.spDmg),Math.sign(dx)||1,1.6,{small:1});hit=1}}if(hit)doShake(2)}
+    if(p.t%8===1){const R=34;let hit=0;for(const c of chests)if(!c.open&&Math.hypot(c.x+c.w/2-(p.x+5),c.y+c.h/2-(p.y+13))<R+c.w/2)openChest(c);for(const e of enemies)if(!e.dead){const dx=e.x+e.w/2-(p.x+5),dy=e.y+e.h/2-(p.y+13);if(Math.hypot(dx,dy)<R+e.w/2&&meleeSees(p,e)){damageEnemy(e,Math.round(baseDmg()*.75*s.spDmg),Math.sign(dx)||1,1.6,{small:1});hit=1}}if(hit)doShake(2)}
     if(s.cyclone)for(const e of enemies)if(!e.dead&&(ET[e.k].res||0)<1){const dx=p.x+5-(e.x+e.w/2);if(Math.abs(dx)<90&&Math.abs(dx)>14)e.vx+=Math.sign(dx)*.22}
     if(p.t%4===0)burst(p.x+5,p.y+14,'#e8eef5',3,{sp:2.6,g:0,up:0,glow:1,life:10,streak:1});
     if(p.t>=dur)p.state='normal'}
@@ -148,6 +148,8 @@ const CHG=FEEL.bowCharge;// frames to fully draw the bow
 // strongest-match foe near the aim line, for bow lock-on
 /* no stone between two points: aim help never picks a foe behind a wall or under the floor */
 function clearShot(x0,y0,x1,y1){const n=Math.ceil(Math.hypot(x1-x0,y1-y0)/8);for(let i=1;i<n;i++)if(solid(Math.floor((x0+(x1-x0)*i/n)/TS),Math.floor((y0+(y1-y0)*i/n)/TS)))return false;return true}
+/* a blade reaches a foe only if some line from the hero to it is clear of stone: swings used to go through a wall one tile thick */
+function meleeSees(p,e){const x=p.x+5,ex=clamp(x,e.x+1,e.x+e.w-1);for(const y of[p.y+4,p.y+13,p.y+p.h-3])for(const ey of[e.y+2,e.y+e.h/2,e.y+e.h-2])if(clearShot(x,y,ex,ey))return true;return false}
 function lockOn(p,a,range,cone){const sx=p.x+5,sy=p.y+9;let best=null,bs=1e9;for(const e of enemies){if(e.dead||e.hide)continue;const dx=(e.x+e.w/2-sx)*p.face;if(dx<4||dx>range)continue;const ea=Math.atan2(e.y+e.h*.5-sy,dx),df=Math.abs(ea-a);if(df>cone)continue;const sc=df*120+dx*.15;if(sc<bs&&clearShot(sx,sy,e.x+e.w/2,e.y+e.h*.5)){bs=sc;best={e,ea}}}return best}
 /* the arc that drops a Volley on what you aim at: the cursor, the stick's direction, or else the nearest foe ahead (with neither, a high arc) */
 function volleyAim(p){const ma=aimFor(p);let dx=0,dy=0;
@@ -170,7 +172,7 @@ function attackTick(p,dir){
       if(p.t===sw.w){sfx(sw.big?'swingBig':'swing');burst(p.x+5+p.face*6,p.y+p.h,'#6b6478',3,{sp:.8,up:.2,g:.02,life:14});p.vx=p.onGround?p.face*sw.lunge:p.vx*.5}
       const reach=sw.reach+(sw.big&&s.cleave?10:0)+p.wep,aa=p.aimA||0,rw=reach*(1-.3*Math.abs(Math.sin(aa)));
       const hb={x:p.face>0?p.x+p.w-4:p.x-rw+4,y:p.y-8-(sw.air?8:0)+Math.sin(aa)*reach*.7,w:rw,h:p.h+12+(sw.air?16:0)+Math.max(0,-Math.sin(aa)*reach*.7)};/* aimed up, a swing still catches a rat at your feet */
-      for(const e of enemies)if(!e.dead&&!p.hitSet.has(e.id)&&ov(hb,e)){p.hitSet.add(e.id);const cr=Math.random()<s.crit||p.rip>0;if(p.rip>0){p.rip=0;num(e.x+e.w/2,e.y-12,'Riposte','#ffd890',1)}
+      for(const e of enemies)if(!e.dead&&!p.hitSet.has(e.id)&&ov(hb,e)&&meleeSees(p,e)){p.hitSet.add(e.id);const cr=Math.random()<s.crit||p.rip>0;if(p.rip>0){p.rip=0;num(e.x+e.w/2,e.y-12,'Riposte','#ffd890',1)}
         damageEnemy(e,Math.round(baseDmg()*sw.d*(sw.big&&s.cleave?1.4:1)*(cr?1.7:1)*rf(.9,1.1)),p.face,sw.kb*(sw.big?FEEL.finKb:1),{big:sw.big,fin:sw.big,crit:cr,ang:p.face>0?(aa||0):Math.PI-(aa||0)})}
       for(const c of chests)if(!c.open&&ov(hb,c))openChest(c);
       for(const a of proj)if(a.k==='arrow'&&!a.dead&&ov(hb,a)){a.dead=1;sfx('clang');burst(a.x,a.y,'#fff6c8',8,{sp:2,glow:1,life:14});num(a.x,a.y-6,'Parry','#fff6c8',.8)}
@@ -189,7 +191,8 @@ function attackTick(p,dir){
       if(p.t>=mt&&(AWp==='xbow'||AWp==='short'||!held.A||p.t>=120)){
         const q=AWp==='xbow'?1:AWp==='short'?0:clamp((p.t-7)/(CHG-7),0,1),full=q>=1,a=p.aimA,sp=AWp==='short'?8.5:7+3.5*q,cr=!!p.pdCrit||Math.random()<s.crit+(full?.15:0);p.pdCrit=0;
         const tx=p.x+5+p.face*Math.cos(a)*13;/* the tip starts on the line from the hero to the cursor; nx is where the bow is, so a foe pressed up against you is hit too (first step in updProj) */
-        proj.push({k:'parrow',own:1,nx:p.x+5,ny:a>-.5?p.y+p.h:p.y+16,x:p.face>0?tx-10:tx,y:p.y+6+Math.sin(a)*13,w:10,h:6,vx:Math.cos(a)*sp*p.face,vy:Math.sin(a)*sp,g:0,
+        const ty=p.y+9+Math.sin(a)*13,shut=solid(Math.floor(tx/TS),Math.floor(ty/TS))||!clearShot(p.x+5,p.y+9,tx,ty);/* bow against a wall: the arrow used to start on the far side */
+        proj.push({k:'parrow',own:1,nx:shut?null:p.x+5,ny:a>-.5?p.y+p.h:p.y+16,x:shut?p.x:p.face>0?tx-10:tx,y:p.y+6+Math.sin(a)*13,w:10,h:6,vx:Math.cos(a)*sp*p.face,vy:Math.sin(a)*sp,g:0,
           d:Math.round(baseDmg()*(1+1.3*q)*(AWp==='short'?.8:1)*(cr?1.7:1)*rf(.9,1.1)),crit:cr,pierce:s.pierce+(full?FEEL.fullPierce:0)+(AWp==='xbow'?2:0),hit:new Set(),life:120,pow:q,tgt:p.lock,wp:p.alt==='hjav'?1:p.alt==='hsling'?2:0});
         sfx(full?'bowFull':'bow');burst(p.x+5+p.face*Math.cos(a)*10,p.y+9+Math.sin(a)*10,full?'#ffd890':'#fff3c0',full?12:4,{sp:full?2:1,glow:1,life:10,g:0,streak:full?1:0});muzzle(p.x+5+p.face*Math.cos(a)*11,p.y+9+Math.sin(a)*11,p.face>0?a:Math.PI-a,full?'255,210,130':'255,240,200',full);
         p.vx-=p.face*(.6+1.6*q);if(full)doShake(2.5);if(!p.onGround&&(p.airHops||0)<2){p.vy=Math.min(p.vy,-FEEL.airShotHop);p.airHops=(p.airHops||0)+1}

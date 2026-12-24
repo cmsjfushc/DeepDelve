@@ -32,7 +32,7 @@ function caveAttack(p){
         if(p.st.quake)caveQuake(p)}}
     const reach=sw.reach+p.wep,aa=p.aimA||0,rw=reach*(1-.3*Math.abs(Math.sin(aa)));
     const hb={x:p.face>0?p.x+p.w-4:p.x-rw+4,y:p.y-10+Math.sin(aa)*reach*.7-(sw.air?6:0),w:rw,h:p.h+14+(sw.air?14:0)+Math.max(0,-Math.sin(aa)*reach*.7)};
-    for(const e of enemies)if(!e.dead&&!p.hitSet.has(e.id)&&ov(hb,e)){const first=!p.hitSet.size;p.hitSet.add(e.id);const cr=Math.random()<p.st.crit;
+    for(const e of enemies)if(!e.dead&&!p.hitSet.has(e.id)&&ov(hb,e)&&meleeSees(p,e)){const first=!p.hitSet.size;p.hitSet.add(e.id);const cr=Math.random()<p.st.crit;
       const r=damageEnemy(e,Math.round(baseDmg()*sw.d*(cr?1.7:1)*rf(.9,1.1)),p.face,sw.kb,{big:sw.big,fin:sw.big,crit:cr,ang:p.face>0?aa:Math.PI-aa});
       if(r!=='blocked'){if(first)rageUp(p,1);if(p.st.axe&&!e.dead)addStatus(e,'bleed',1);
         if(sw.big&&first){sfx('bonk',e.x);num(e.x+e.w/2,e.y-18,'BONK','#ffd890',1.1)}}}
@@ -44,7 +44,7 @@ function caveAttack(p){
 function caveQuake(p){const by=p.y+p.h;
   for(let i=1;i<=5;i++)burst(p.x+5+p.face*(22+i*13),by,'#a89e84',4,{sp:1.6,up:1.4,life:18+i*2});
   for(const e of enemies){if(e.dead||e.hide||p.hitSet.has(e.id))continue;const dx=(e.x+e.w/2-p.x-5)*p.face;
-    if(dx>20&&dx<92+e.w/2&&Math.abs(e.y+e.h-by)<14){p.hitSet.add(e.id);damageEnemy(e,Math.round(baseDmg()*1.1),p.face,2.4,{big:1,ang:-Math.PI/2})}}}
+    if(dx>20&&dx<92+e.w/2&&Math.abs(e.y+e.h-by)<14&&meleeSees(p,e)){p.hitSet.add(e.id);damageEnemy(e,Math.round(baseDmg()*1.1),p.face,2.4,{big:1,ang:-Math.PI/2})}}}
 
 /* ---------- hold attack: the boulder ---------- */
 function hurlTick(p){p.vx*=.8;
