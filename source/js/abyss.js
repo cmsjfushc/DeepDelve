@@ -83,6 +83,20 @@ function asSrc(f){const d=depth,F=ABYF(d);if(!inAbyss()||!F)return f();const s=F
 {const _pc=paintChunk;paintChunk=function(ci){return asSrc(()=>_pc(ci))}}
 {const _a=ambTick;ambTick=function(){return asSrc(()=>_a())}}
 {const _mp=musPlay;musPlay=function(step,t){return asSrc(()=>_mp(step,t))}}
+/* ---------- the Hollow God has a piece of his own, the last fight of the run ----------
+   A slow D minor with a flat-second chord before the end, tolling bells and a tune that is the same every time round, so it
+   can be learned. Below half health the drums and a running lute come in, and in the last quarter a high voice joins. */
+const HGCH=[[50,53,57],[46,50,53],[43,46,50],[45,49,52],[50,53,57],[53,57,60],[51,55,58],[45,49,52]];
+const HGTUNE=[[74,72,69,70],[70,69,65,67],[67,65,62,63],[64,61,57,0],[74,77,76,74],[72,69,72,77],[75,74,70,67],[69,73,76,81]];
+function hollowSong(step,t){const bar=(step>>3)%8,s=step%8,c=HGCH[bar],two=boss.ph2,last=boss.ph3b;
+  if(s===0){organ(c,t,BEAT*3.6);pad(c.map(n=>n+12),t,BEAT*3.4);bass(c[0]-12,t,BEAT*3,.08);if(!(bar%2))bell(c[0]+12,t,.028)}
+  if(s===0||s===3)drum(t,s?.12:.22);/* a heartbeat */
+  if(two){if(s===4||s===6)drum(t,.16);bass(c[0]-12+(s===7?1:s%4===2?7:0),t,BEAT*.45,.05);pluck(c[[0,1,2,1,0,2,1,2][s]]+12,t,.02,.5)}
+  if(s%2===0){const m=HGTUNE[bar][s/2];if(m){bell(m,t,.024);pluck(m-12,t,.04,1.6);if(last)pluck(m+12,t,.02,1.2)}}
+  else if(last&&s===7)nz(.5,'highpass',4000,7000,1,.03)}
+const hgOn=()=>depth===ABYSSEND&&musFight()&&boss.k==='hollowgod'&&!(typeof training!=='undefined'&&training);
+{const _mp=musPlay;musPlay=function(step,t){if(hgOn())return hollowSong(step,t);return _mp(step,t)}}
+{const _mb=musBoss;musBoss=function(step,t,id){if(!hgOn())return _mb(step,t,id)}}
 
 /* the moving layer of the scenery is drawn through a stand-in for the canvas that turns each colour as it is set
    (a canvas filter did the same, but froze some phones and Chromebooks for seconds at a time) */
@@ -220,6 +234,42 @@ const ABOSS=[
  BL('furnaceking','THE FURNACE KING','Wears Every Crown at Once','255,150,60','r','first',1.5,10,1.3,1.05,'aggressive',['charge','cleave'],['rain','pillars'],['nova','leap'],'charge','block'),
  BL('laststep','THE LAST STEP','Waits Where the Stairs Run Out','180,170,220','r','dking',1.35,230,.6,.9,'cruel',['blink','slam'],['homing','fan','pillars'],['summon','sweep'],'blink','shard'),
  BL('hollowgod','THE HOLLOW GOD','Below Everything, It Was Always Listening','255,240,200','d','blacksun',1.25,60,.6,1.2,'cunning',['blink','nova'],['sweep','homing','rain'],['summon','beam'],'blink','glass',1)];
+/* each one's Bestiary advice, matching its own moves (its signature attack is added after it, in bosssig.js) */
+const ATIP={
+ mourner:'Parry her swing and jump the wave from her slam. From afar she drops ice on your spot, so keep walking. Below half health, roll through her sweeping beam.',
+ orchard:'Roots burst from the glowing floor, so step off it. Jump or roll past the bouncing shots. Below half health, roll through each ring.',
+ houndmaster:'Parry his swing and his lunge. He calls two foes: clear them early. Roll his charge and hit him while he rests at the end. Below half health he leaps at you.',
+ tideglass:'It vanishes and strikes from your other side, so turn and parry. Swat its fans of shards. Roll through its sweeping beam and, below half health, its rings.',
+ broker:'He blinks behind you: turn and parry. Swat his coin fans and beat the helpers he calls. Below half health, keep moving out from under the falling shots.',
+ mothsaint:'Parry it when it blinks beside you. Swat the pages that chase you. Step off the line before its beam fires. Below half health the beam sweeps: roll through.',
+ cantor:'Jump the wave from its slam. Roll its charge and strike while it rests at the wall. Keep moving off glowing floor. Below half health, roll through each ring.',
+ giant:'Parry his swing and jump the wave from his slam. Keep walking when blocks fall or rise. Below half health he leaps: roll out from under him.',
+ briar:'Her roots come up where you stand, so never stop long. Parry her swing. Below half health she calls two foes: beat them first.',
+ bellringer:'Parry the lunge and the swing. Roll through the ring of sound and roll past the charge. Below half health he slams: jump the wave.',
+ stareater:'Roll its charge and hit it while it rests. Parry it after it blinks. Swat the chasing stars. Roll through its sweeping beam and, below half health, its rings.',
+ saltwidow:'She blinks to your other side: turn and parry. Step off glowing floor before the crystal rises. Below half health, keep moving as salt falls.',
+ willking:'Parry it after it blinks. Swat the chasing lights and step off the line of its beam. Below half health it calls two foes: beat them first.',
+ forgemother:'Jump the wave from her slam. Iron blocks fall and bounce, so keep an eye above you. Below half health, roll through each ring.',
+ gardener:'Parry the swing and step off glowing floor before the roots rise. Clear the two foes it calls. Below half health, roll through its sweeping beam.',
+ thunderprince:'He lunges often and each lunge can be parried. Step off the line before his beam fires. Roll his charge. Below half health, roll through each ring.',
+ twin:'It blinks to your other side: turn and parry. Swat its fans of shards. Below half health it calls two foes: beat them before you go back to it.',
+ ashbishop:'Parry his swing and jump the wave from his slam. Keep moving when ash falls, and roll through his ring. Below half health, step off glowing floor.',
+ winterqueen:'Jump the wave from her slam. Keep walking as ice falls, and roll through her sweeping beam. Below half health, ice rises under your feet.',
+ coralwarden:'Parry it after it blinks. Jump the bouncing shots and swat the ones that chase you. Below half health it calls two foes: beat them first.',
+ lightless:'Parry the swing and the lunge. Roll through the sweeping beam and clear the foes it calls. Below half health, roll through each ring.',
+ timekeeper:'Roll the charge and hit it while it rests. Parry it after it blinks. Move off glowing floor and out of its beam. Below half health, gears rain down.',
+ redherald:'Parry the lunge and the swing. Roll the charge and punish him at the wall. Keep moving under falling shots. Below half health he leaps at you.',
+ scribe:'Parry it after it blinks. Swat the quills, both the fans and the ones that chase. Roll through its sweeping beam. Below half health it calls two foes.',
+ greatworm:'Roll each charge and strike while it rests at the wall. Keep moving as sand rises and falls. Below half health, roll through each ring.',
+ moonsedge:'Parry it after it blinks and swat its fans of glass. Roll through the sweeping beam and jump the bouncing shards. Below half health, glass falls from above.',
+ rottingking:'Parry his swing and jump the wave from his slam. Beat the foes he calls and step off glowing floor. Below half health, rot falls from above.',
+ emberheart:'Jump the bouncing shots and swat its fans. Roll through its ring and keep moving under falling sand. Below half health, roll through its sweeping beam.',
+ gatekeeper:'Parry his swing and jump the wave from his slam. Roll his charge and hit him while he rests. Move off glowing floor. Below half health he leaps.',
+ glassmonk:'Parry his swing and jump the wave from his slam. Swat his fans of crystal and step off glowing floor. Below half health, roll through each ring.',
+ tidemother:'Parry her after she blinks and roll through her sweeping beam. Keep moving under falling ice. Below half health she calls two foes.',
+ furnaceking:'Parry his swing and roll his charge, then hit him while he rests. Keep moving as blocks fall and rise. Below half health, watch for his leap and his rings.',
+ laststep:'It blinks to your other side and slashes: turn and parry. Jump the wave from its slam and swat its shards. Below half health it calls foes and sweeps a beam.',
+ hollowgod:'Parry him after he blinks and roll through his rings and sweeping beam. Swat the glass that chases you. Below half health he calls foes and fires a straight beam.'};
 const RELICFX=[
  ['+12% damage.',s=>{s.dmg+=.12}],['+30 maximum health.',s=>{s.hp+=30}],['+3 armour.',s=>{s.armor+=3}],['+10% critical chance.',s=>{s.crit+=.1}],['Every kill heals 3.',s=>{s.life+=3}],
  ['Your special recharges 15% faster.',s=>{s.spCd*=.85}],['+8% run speed.',s=>{s.spd*=1.08}],['You take 10% less damage.',s=>{s.taken*=.9}]];
@@ -232,7 +282,7 @@ ABOSS.forEach((B,i)=>{const d=ABYSS0+i,S=ET[B.src]||ET.first,col=B.col,shp=B.shp
   const HB=BOXFIX[B.k]||[w,h];
   deepBoss({k:B.k,chase:B.chase,name:B.name,title:B.title,col,w:HB[0],h:HB[1],hp:ABYSSHP(d),dmg:ABYSSDMG(d),poise:260+i*4,blood:'rgb('+col+')',spd:B.temper==='aggressive'?.9:B.temper==='patient'?.55:.72,nr:86,fly:B.fly?1:0,low:B.src==='pharaoh'?1:0,gap:B.temper==='aggressive'?36:B.temper==='patient'?52:44,third:d>=36?[B.name+' will not fall','It is everything now']:null,rise:'rise',
     relic:{n:'Heart of '+B.name.toLowerCase().replace(/(^|[\s-])(?!of\b)\S/g,m=>m.toUpperCase()).replace(/^The /,'the '),d:RF[0],ic:'heart',c:hsl2hx(...((h=>[h[0],h[1],h[2]])(hx2hsl('#'+col.split(',').map(v=>(+v).toString(16).padStart(2,'0')).join(''))))),st:RF[1]},
-    page:ABY[i].tag+'.',tip:B.fly?'It strikes from the air. Wait under it, roll its big attacks, and punish it when it comes down.':'Its wind-ups glow: white you can parry, red you must roll. Hit it while it rests after a big move.',
+    page:ABY[i].tag+'.',tip:ATIP[B.k],
     say:[B.name.toLowerCase().replace(/(^|[\s-])(?!of\b)\S/g,m=>m.toUpperCase())+' grows desperate','It changes how it fights'],
     near:B.near.filter(m=>!B.fly||FLYOK.includes(m)),far:B.far.filter(m=>!B.fly||FLYOK.includes(m)),p2:B.p2,moves:mv});
   // the body: a recoloured, resized rig or drawing of an older boss
