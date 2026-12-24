@@ -6,7 +6,9 @@
    floor's fingerprint is taken, so runs saved before this version still load. */
 const SEALPART=.6;
 const sealed=()=>!!(ARN&&ARN.sL>0&&boss&&boss.sleep&&!boss.dead);
-function sealCount(){return Math.max(0,ARN.sN-(ARN.sT-enemies.filter(e=>e.sl&&!e.dead).length))}
+/* a foe that got to the far side of the shut gate (a banshee steps through walls) or out of the world no longer counts */
+function sealCount(){for(const e of enemies)if(e.sl&&(e.x>ARN.gx*TS+8||e.x+e.w<0||e.y>LH*TS))e.sl=0;
+  return Math.max(0,ARN.sN-(ARN.sT-enemies.filter(e=>e.sl&&!e.dead).length))}
 function sealFloor(){
   if(!ARN||!boss||!boss.sleep||ARN.trig>=1e8||typeof training!=='undefined'&&training||typeof RUSH!=='undefined'&&RUSH||typeof duelOn==='function'&&duelOn())return;
   const L=enemies.filter(e=>e!==boss&&!ET[e.k].isBoss&&!e.mini&&!e.sleep&&!e.dead&&e.x+e.w<ARN.gx*TS);if(L.length<2)return;
@@ -18,8 +20,8 @@ document.addEventListener('DOMContentLoaded',()=>{const _gl=genLevel;genLevel=fu
 {const _si=startIntro;startIntro=function(){if(ARN){ARN.sL=0;ARN.opening=0}return _si.apply(this,arguments)}}
 {const _t=tick;tick=function(){const r=_t.apply(this,arguments);
   if(mode==='play'&&!paused&&sealed()&&!(typeof isClient==='function'&&isClient())){
-    if(!ARN.sB)eachP(p=>{if(!ARN.sB&&p.x>ARN.gx*TS-40){ARN.sB=1;const t='The boss gate is sealed',s=`Defeat ${ARN.sL} more ${ARN.sL===1?'foe':'foes'} to open it`;typeof isHost==='function'&&isHost()?toastAll(t,s):toast(t,s)}});
-    if(tk%6===0){ARN.sL=sealCount();if(!ARN.sL)sealOpen()}}
+    ARN.sL=sealCount();if(!ARN.sL)sealOpen();
+    else if(!ARN.sB)eachP(p=>{if(!ARN.sB&&p.x>ARN.gx*TS-40){ARN.sB=1;const t='The boss gate is sealed',s=`Defeat ${ARN.sL} more ${ARN.sL===1?'foe':'foes'} to open it`;typeof isHost==='function'&&isHost()?toastAll(t,s):toast(t,s)}})}
   sealHud();return r}}
 /* ---------- what you see ---------- */
 let sealTxt=null;
