@@ -72,7 +72,7 @@ let mReady=false,mTip=false;
 const tovTxt=(b,q,t)=>{const e=b.querySelector(q);t=String(t);if(e.textContent!==t)e.textContent=t};/* writing the same words again still makes the browser lay the buttons out */
 function tovLive(){if(!pl||TOV.hidden)return;const p=pl,show=(b,v)=>{if(b.hidden===!v)return;b.hidden=!v};
   const cd=(b,f)=>{const v=Math.max(0,Math.min(1,f)).toFixed(3);if(b.cdv!==v)b.style.setProperty('--cd',b.cdv=v)};
-  cd(TB.O,p.rcd>0?p.rcd/p.st.rollCd:0);const sc=p.scd>0?p.scd/p.st.spCd:0;cd(TB.S,sc);
+  cd(TB.O,p.rcd>0?p.rcd/p.st.rollCd:0);cd(TB.B,p.pcd>0?p.pcd/FEEL.parryCd:0);const sc=p.scd>0?p.scd/p.st.spCd:0;cd(TB.S,sc);
   const ready=sc<=0;if(ready&&!mReady&&tk>60)buzz(.3,60);TB.S.classList.toggle('ready',ready);mReady=ready;
   tovTxt(TB.F,'.tbadge',p.pot);TB.F.classList.toggle('dim',p.pot<1);
   show(TB.W,p.wpns&&p.wpns.length>1);show(TB.B,fam(p)==='knight');
