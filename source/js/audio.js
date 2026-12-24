@@ -36,7 +36,7 @@ let musKey='',musDuckT=0;
 function musScene(){
   if(titleOn||introOn)return'title';if(mode!=='play'&&mode!=='trans')return'camp';
   if(pl&&pl.state==='dead'&&!(typeof online==='function'&&online()))return'dead';
-  return(training?'train':'f'+depth)+(musFight()?boss.k:'')}
+  return(training?'train':'f'+depth)+(musFight()?boss.k:typeof bmKey==='function'&&bmKey()||'')}
 function musBus(){MUS=AC.createGain();MUS.gain.value=.7*(typeof SET!=='undefined'?SET.music:100)/100;MUS.connect(MUSD)}
 function musChange(k){const was=musKey,now=AC.currentTime,o=MUS;musKey=k;if(!was)return;
   o.gain.setTargetAtTime(0,now,k==='dead'?.5:.25);setTimeout(()=>{try{o.disconnect()}catch(e){}},4000);
@@ -49,9 +49,11 @@ function musDuck(sec){if(AC)musDuckT=AC.currentTime+sec}
 function musSched(){
   if(!AC||AC.state!=='running'||typeof titleOn==='undefined'||typeof training==='undefined')return;/* still loading */
   const now=AC.currentTime,k=musScene();if(k!==musKey)musChange(k);
-  const src=k[0]!=='f'?0:depth>16&&typeof ABYF==='function'&&ABYF(depth)?.src||depth,lvl=(PIECE[src]||1)*(paused?.45:now<musDuckT?.5:1);
+  const own=typeof bmKey==='function'&&bmKey(),T=own&&bmTheme(own),src=k[0]!=='f'||T?0:depth>16&&typeof ABYF==='function'&&ABYF(depth)?.src||depth,lvl=(PIECE[src]||1)*(paused?.45:now<musDuckT?.5:1);
   if(lvl!==musLvl){MUSD.gain.setTargetAtTime(lvl,now,lvl<musLvl?.08:.35);musLvl=lvl}
   if(musT<now-.05)musT=now+.05;// tab was asleep: skip ahead, don't burst
+  if(T){/* a boss with a piece of its own (bossmusic.js) */const e=own==='hunger'?HOL.e:boss&&boss.aggro&&!boss.dead?boss:MINI.e,two=!!e.ph2,sp=30/(T.bpm*(two?1.06:1));
+    while(musT<now+(document.hidden?1.4:.4)){musAt=musT;try{bmPlay(T,musStep,musT,two)}finally{musAt=0;musT+=sp;musStep++}}return}
   const fl=k[0]==='f',d=fl?depth:0,deep=d>16?d-16:0,ft=fl&&musFight(),id=ft?[...boss.k].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7):0;
   const beat=BEAT/((deep?[1,.9,1.08,.95,1.13][deep*3%5]:1)*(ft?1.12+(id%4)*.04+(boss.ph2?.08:0):1));
   while(musT<now+(document.hidden?1.4:.4)){/* a hidden page's timers run once a second */

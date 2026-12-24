@@ -9,6 +9,10 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-24 v6.2: every boss has its own music (live once pushed)
+- The user asked for it. 55 pieces in `js/bossmusic.js`: all floor bosses, mini-bosses, Santa and the secret boss; the last boss keeps its own.
+- Checked by script (each renders, switches in and out of real fights). Nobody has listened to them yet; loudness and taste may need tuning.
+
 ## 2026-12-24 v6.1: ten agents, a longer update (live once pushed)
 - The user asked for a decent long update with 10 agents and went to bed. No new player reports, so it came from leftover ideas and bug hunting.
 - Combat: hits stop at one-tile walls; Roar staggers ogres; riposte and backstab clearer. Bosses: flying bosses drop when staggered; Black Sun tougher, hides less; Hollow God music; own Bestiary tips; Watch the ending.

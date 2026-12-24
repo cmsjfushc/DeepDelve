@@ -1,3 +1,8 @@
+# Deepdelve v6.2 patch notes: boss music
+
+- Every boss now has its own music, with its own tune, beat and instruments. Santa, the mini-bosses and the secret boss too.
+- Below half health the piece gets faster and fuller.
+
 # Deepdelve v6.1 patch notes: a big tidy-up
 
 - From floor 6 down, every floor hides two secret rooms.
