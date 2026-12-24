@@ -22,13 +22,13 @@ save.lore=save.lore&&typeof save.lore==='object'?save.lore:{};
 let SEC=[],SHRINES=[];
 const BLESS=[{n:'Blessing of Steel',d:'+12% damage for this run',ap:p=>{p.rdmg=(p.rdmg||0)+.12}},{n:'Blessing of Stone',d:'+20 maximum health for this run',ap:p=>{p.bHp+=20}},{n:'Blessing of the Hunt',d:'Your special recharges 15% faster',ap:p=>{p.rspc=(p.rspc||1)*.85}}];
 function placeSecrets(){
-  SEC=[];SHRINES=[];const arena=LW-50,want=1+(depth>1&&Math.random()<.35?1:0);
+  SEC=[];SHRINES=[];const arena=LW-50,want=depth>=6?2:1+(depth>1&&Math.random()<.35?1:0);// from floor 6 every floor hides two, so looking around pays
   for(let tries=0;tries<600&&SEC.length<want;tries++){
     const a=ri(22,arena-12);if(tries>=500){let gm=99,bad=false;for(let c=a-1;c<=a+8;c++){if(gnd[c]<0)bad=true;gm=Math.min(gm,gnd[c])}if(bad||gm<6||SEC.some(s=>Math.abs(s.a-a)<30))continue;let hd=true;for(let c=a-2;c<=a+9;c++){if(gnd[c]-gm>2||gnd[c]<0)hd=false;for(let y=gm-6;y<gm&&hd;y++)if(y<=ceil[c]||tAt(c,y)!==0)hd=false}if(!hd)continue;/* check first, then level: only a gentle slope is ever filled in */for(let c=a-1;c<=a+8;c++){for(let y=gm;y<LH;y++)tl[y*LW+c]=1;gnd[c]=gm}plats=plats.filter(p=>p.x+p.w<a-1||p.x>a+8)}
     const g=gnd[a];if(g<6)continue;let ok=true;
     const head=tries<200?7:6;for(let c=a-1;c<=a+8&&ok;c++){if(gnd[c]!==g||g-ceil[c]<head+1)ok=false;else for(let y=g-head;y<g;y++)if(tAt(c,y)!==0)ok=false}
     if(!ok)continue;if(hazards.some(h=>h.x>(a-3)*TS&&h.x<(a+11)*TS)&&tries<400)continue;chests=chests.filter(c=>!(c.x>(a-2)*TS&&c.x<(a+10)*TS));if(SEC.some(s=>Math.abs(s.a-a)<30))continue;
-    const dir=pick([-1,1]),sup=Math.random()<.1,kind=sup?'legend':pick(['chest','chest','card','card','shrine','shrine','lore','lore']);
+    const dir=pick([-1,1]),sup=Math.random()<(depth>=6&&SEC.length?.05:.1),kind=sup?'legend':pick(['chest','chest','card','card','shrine','shrine','lore','lore']);
     for(let c=a;c<a+8;c++)for(let y=g-3;y<g;y++)tl[y*LW+c]=1;
     for(let c=a+1;c<a+7;c++)for(let y=g-2;y<g;y++)tl[y*LW+c]=0;
     const wx=dir<0?a:a+7,S={a,g,dir,wx,kind,sup,open:false,hp:3};
@@ -59,6 +59,8 @@ function breakWall(S){
   if(S.kind==='lore')pickups.push({x:mx-5,y:fy-14,w:10,h:10,vy:-2,k:'lore',t:0});
   if(S.kind==='shrine')SHRINES.push({x:mx-6,y:fy-18,w:12,h:18,used:false});
   toast(S.sup?'A gilded vault!':'A secret room!',S.sup?'Something legendary glitters inside':'The wall gave way');
+  // said at the wall itself, so the toasts of the other room kinds don't cover it and online guests see it too
+  const left=SEC.filter(q=>!q.open).length;if(left)texts.push({x:mx,y:(S.g-4)*TS,s:left===1?'One more secret is hidden on this floor':left+' more secrets are hidden on this floor',c:'#ffe2a0',sc:1,life:170,vy:-1});
   if(save){save.secrets=(save.secrets||0)+1;saveGame()}
 }
 {const _oc=openChest;openChest=function(c){
