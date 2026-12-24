@@ -44,6 +44,8 @@ function guideTick(){
   if(!T.done&&depth===1&&T.s<GSTEPS.length){const c=GSTEPS[T.s];if(c.wait&&!c.wait())return;gCur={step:1,c};gT=0;guideShow(c.h,c.t())}}
 {const _t=tick;tick=function(){FEEL.pitDmg=pl&&gentle()?PITDMG/2:PITDMG;const r=_t.apply(this,arguments);try{guideTick()}catch(e){}return r}}
 {const _sr=startRun;startRun=function(){gStart=null;guideHide();return _sr.apply(this,arguments)}}
+/* a new save's first run: floor 1 has no pit in its first 20 tiles */
+function easyStart(){return depth===1&&!(save.runs>0)&&guideFree()&&!weekly}
 /* the first two runs are gentler on the first five floors */
 function gentle(){return guideFree()&&(save.runs||0)<2&&depth<=5}
 {const _hp=hurtPlayer;hurtPlayer=function(d,...a){if(gentle()&&d>1)d=Math.max(1,Math.round(d*.75));if(d>0&&!a[1])gHit=tk;return _hp.call(this,d,...a)}}

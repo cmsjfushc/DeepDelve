@@ -13,7 +13,7 @@ function genLevel(){
   let c=2;for(let x=0;x<LW;x++){if(Math.random()<.15)c=clamp(c+ri(-1,1),1,4);ceil[x]=c;for(let y=0;y<=c;y++)set(x,y,1)}
   let g=15,x=0;
   const col=x=>{if(x>=LW)return;gnd[x]=g;for(let y=g;y<LH;y++)set(x,y,1)};
-  for(;x<14;x++)col(x);
+  for(const f=typeof easyStart==='function'&&easyStart()?20:14;x<f;x++)col(x);// a first run has a longer flat start
   const arena=LW-48;
   ({x,g}=layRooms(x,arena,g));
   for(;x<arena;x++)col(x);
