@@ -19,6 +19,8 @@ const LORE=[
  {id:'l15',t:'Warden\'s Armour',x:'The armour fused to him on the ninth night. He said it was a gift. The smith said it was a cage.'},
  {id:'l16',t:'Final Entry',x:'If you are reading this, you came down. Good. Someone has to take it back. Do not listen to it.'}];
 save.lore=save.lore&&typeof save.lore==='object'?save.lore:{};
+/* pages still to find. l17, the Hollow's confession, only comes from the Hollow itself */
+const loreLeft=()=>LORE.some(l=>l.id!=='l17'&&!save.lore[l.id]);
 let SEC=[],SHRINES=[];
 const BLESS=[{n:'Blessing of Steel',d:'+12% damage for this run',ap:p=>{p.rdmg=(p.rdmg||0)+.12}},{n:'Blessing of Stone',d:'+20 maximum health for this run',ap:p=>{p.bHp+=20}},{n:'Blessing of the Hunt',d:'Your special recharges 15% faster',ap:p=>{p.rspc=(p.rspc||1)*.85}}];
 function placeSecrets(){
@@ -56,7 +58,8 @@ function breakWall(S){
   if(S.kind==='chest')chests.push({x:mx-8,y:fy-11,w:16,h:11,open:0,rich:1});
   if(S.kind==='card'||S.kind==='legend')pickups.push({x:mx-5,y:fy-14,w:10,h:10,vy:-2,k:S.kind==='legend'?'legend':'card',t:0});
   if(S.kind==='legend'){dropCoins(mx,fy-8,30);pickups.push({x:mx+8,y:fy-14,w:10,h:10,vy:-2.6,k:'relic',t:0})}
-  if(S.kind==='lore')pickups.push({x:mx-5,y:fy-14,w:10,h:10,vy:-2,k:'lore',t:0});
+  if(S.kind==='lore'&&!loreLeft())dropCoins(mx,fy-8,25);/* every page found: gold instead */
+  else if(S.kind==='lore')pickups.push({x:mx-5,y:fy-14,w:10,h:10,vy:-2,k:'lore',t:0});
   if(S.kind==='shrine')SHRINES.push({x:mx-6,y:fy-18,w:12,h:18,used:false});
   toast(S.sup?'A gilded vault!':'A secret room!',S.sup?'Something legendary glitters inside':'The wall gave way');
   // said at the wall itself, so the toasts of the other room kinds don't cover it and online guests see it too
@@ -75,7 +78,8 @@ function giveCard(rar){
 {const _g=grab;grab=function(it){
   if(it.k==='card'){giveCard('r');burst(it.x+5,it.y+5,'#9ec4e8',22,{sp:2,glow:1,g:-.04,life:34});hudKey='';return}
   if(it.k==='legend'){giveCard('l');burst(it.x+5,it.y+5,'#f0c85a',40,{sp:3,glow:1,g:-.04,life:44});rings.push({x:it.x+5,y:it.y+5,r:50,t:0,c:'240,200,90'});hudKey='';return}
-  if(it.k==='lore'){const L=LORE.filter(l=>!save.lore[l.id]),l=L.length?pick(L):pick(LORE);save.lore[l.id]=1;saveGame();sfx('pickup');showLore(l);hudKey='';return}
+  if(it.k==='lore'){if(!loreLeft()){pl.gold+=40;sfx('coin');toast('Nothing new on this page','+40 gold');hudKey='';return}
+    const L=LORE.filter(l=>!save.lore[l.id]),l=L.length?pick(L):pick(LORE);save.lore[l.id]=1;saveGame();sfx('pickup');showLore(l);hudKey='';return}
   return _g(it)}}
 {const _di=drawItem;drawItem=function(g,k,x,y){
   if(k==='card'||k==='legend'){const gold=k==='legend';g.save();g.translate(x+5,y+5);g.rotate(Math.sin(tk*.05)*.15);g.beginPath();g.rect(-4,-5.5,8,11);shape(g,lg(g,0,-6,0,6,gold?'#ffe7a8':'#cfe0f0',gold?'#a87a28':'#4a6a8a'),1);g.fillStyle=gold?'#7a5220':'#24384a';g.beginPath();g.moveTo(0,-3);g.lineTo(2.2,0);g.lineTo(0,3);g.lineTo(-2.2,0);g.fill();g.restore();return}

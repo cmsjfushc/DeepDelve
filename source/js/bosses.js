@@ -320,7 +320,7 @@ function drawCinema(){
   if(bi&&bi.t>=150)drawCard(bi.t-150,bi.def.name,bi.def.title,bi.def.col,false);
   if(vq&&vq.t>=20)drawCard(vq.t-20,'VANQUISHED',vq.name,vq.col,true);
   const c=cineNow();if(c&&c.t<(bi?215:200)){X.globalAlpha=.55;X.font=`600 ${7*K}px Rubik,sans-serif`;X.textAlign='right';X.fillStyle='#8f887c';X.fillText((onTouch()?'Tap':kp('En'))+': skip',cv.width-12*K,cv.height-10*K);X.globalAlpha=1}
-  if(flashW>0&&fxOn.flash()){X.setTransform(1,0,0,1,0,0);X.fillStyle=`rgba(255,248,235,${flashW/22})`;X.fillRect(0,0,cv.width,cv.height)}
+  if(flashW>0&&fxOn.flash()){X.setTransform(1,0,0,1,0,0);X.fillStyle=`rgba(255,248,235,${Math.min(.3,flashW/30)})`;X.fillRect(0,0,cv.width,cv.height)}
 }
 
 /* --- defeat, reward, checkpoint --- */

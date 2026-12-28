@@ -19,7 +19,7 @@ alter table public.suggestions enable row level security;
 revoke all on public.suggestions from anon, authenticated;
 revoke all on sequence public.suggestions_id_seq from anon, authenticated;
 
--- send one. Limits: 5 an hour from one player, 300 an hour in all, so it can't be flooded
+-- send one. Limit: 300 an hour in all, so it can't be flooded (the per-player limit was removed on the owner's request)
 create or replace function public.send_suggestion(p_msg text, p_kind text, p_name text, p_id text, p_site text, p_version text)
 returns text language plpgsql security definer set search_path = '' as $$
 declare m text := btrim(coalesce(p_msg, '')); n text := nullif(btrim(coalesce(p_name, '')), '');
@@ -27,7 +27,6 @@ begin
   if length(m) < 3 then return 'too_short'; end if;
   if length(m) > 1000 then return 'too_long'; end if;
   if p_id is not null and p_id !~ '^[A-Za-z0-9_-]{4,40}$' then p_id := null; end if;
-  if p_id is not null and (select count(*) from public.suggestions where player_id = p_id and at > now() - interval '1 hour') >= 5 then return 'busy'; end if;
   if (select count(*) from public.suggestions where at > now() - interval '1 hour') >= 300 then return 'busy'; end if;
   insert into public.suggestions (kind, msg, name, player_id, site, version)
   values (case when p_kind in ('idea', 'bug', 'other') then p_kind else 'other' end, m, left(n, 24), p_id, left(p_site, 20), left(p_version, 12));

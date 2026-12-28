@@ -106,6 +106,10 @@ let CHESTPICK=null;
 {const _gc=giveCard;giveCard=function(rar){return _gc(rar==='r'?'c':rar)}}
 {const _t=tick;tick=function(){if(CHESTPICK&&picking&&mode==='play'){pollPad();pressed.clear();return}return _t()}}
 
+// chests can hold a boon too: often in a hidden cache, now and then in a plain chest
+{const _oc=openChest;openChest=function(c){const was=c.open;_oc(c);if(was||c.wall||!c.open||!pl||(typeof training!=='undefined'&&training))return;
+  if(Math.random()<(c.rich?.35:.08))pickups.push({x:c.x+3,y:c.y-12,w:10,h:10,vy:-3.4,k:'card',t:0})}}
+
 /* ---------- boss boon effects ---------- */
 {const _de=damageEnemy;damageEnemy=function(e,d,dir,kb,o={}){
   const p=pl,mine=p&&p.cards&&!o.dot&&!o.env&&!e.dead&&e.k!=='duelist';

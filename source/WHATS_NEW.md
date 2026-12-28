@@ -1,3 +1,13 @@
+# Deepdelve v6.4 patch notes: fixes from your reports
+
+- The white flash is much softer.
+- Weapons on the floor are bigger and easier to see.
+- Chests can now hold a boon.
+- Once you have every lore page, you get gold instead.
+- No more swinging blade in the secret boss's hall.
+- Frost the snowman is called by name when he falls.
+- You can send as many suggestions as you like.
+
 # Deepdelve v6.3 patch notes: leaderboard
 
 - The leaderboard now says who has beaten the game, and on which difficulty, even if their best score is from another run.

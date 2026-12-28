@@ -125,7 +125,7 @@ function updAlly(a){
 /* they get hurt by swings they stand in and arrows they stop */
 function hurtAlly(a,d,fromX){if(a.inv>0||a.state==='dead')return false;d=Math.max(1,Math.round(d));a.hp-=d;a.inv=40;num(a.x+5,a.y-4,d,'#9ab8ff',.9);burst(a.x+5,a.y+10,'#6a0e16',8,{sp:2});sfx('hit',a.x);
   a.vx=Math.sign(a.x+5-fromX||1)*1.6;a.vy=-1.6;if(a.state!=='atk'||a.k!=='sell'){a.state='hurt';a.t=0}
-  if(a.hp<=0){a.hp=0;a.state='dead';a.t=0;a.vy=-2.6;burst(a.x+5,a.y+10,'#b3192c',24,{sp:2.8,life:40});if(!a.skel)toast('Your '+HIRE[a.k].n.toLowerCase()+' has fallen');sfx('kill',a.x)}return true}
+  if(a.hp<=0){a.hp=0;a.state='dead';a.t=0;a.vy=-2.6;burst(a.x+5,a.y+10,'#b3192c',24,{sp:2.8,life:40});if(!a.skel)toast(a.snow?'Frost the snowman has fallen':'Your '+HIRE[a.k].n.toLowerCase()+' has fallen');sfx('kill',a.x)}return true}
 function allyHurtTick(a){if(a.inv>0||a.state==='dead')return;const box={x:a.x-6,y:a.y,w:a.w+12,h:a.h};
   for(const e of enemies){if(e.dead||e.sleep||e.hide||!e.aggro||e.stun>0||(e.alpha??1)<.5)continue;if(/^(walk|rest|intro|roar|phase|sunk|emerge|crouch|kneel|rise|appear|mv)$|W$|^(wind|draw|swell)/.test(e.st||'walk'))continue;if(ET[e.k].dmg<=0)continue;
     if(ov(box,e)){hurtAlly(a,e.dmg*.6,e.x+e.w/2);return}}

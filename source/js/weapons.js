@@ -130,9 +130,10 @@ function altArt(g,id,P){
 for(const c of['knight','ranger','pyro','rogue','cave']){const R=RIG[c],_w=R.wpn;R.wpn=function(g,J,P){if(!ALTD||AW[ALTD]?.cls!==c)return _w.call(this,g,J,P);
   const ang=c==='ranger'?(P.aim??1.2):(P.wpn??1.9);inW(g,J.hF,ang,()=>altArt(g,ALTD,P))}}
 function drawAltIcon(g,id,x,y){g.save();g.translate(x,y);g.rotate(-.75);g.scale(.6,.6);const keep=WT;WT=2;altArt(g,id,{pull:0});WT=keep;g.restore()}
-{const _di=drawItem;drawItem=function(g,k,x,y,it){if(k==='altw'&&it){g.save();g.globalCompositeOperation='lighter';const gr=g.createRadialGradient(x+5,y+5,0,x+5,y+5,13);gr.addColorStop(0,'rgba(230,220,190,.35)');gr.addColorStop(1,'rgba(230,220,190,0)');g.fillStyle=gr;g.fillRect(x-8,y-8,26,26);g.restore();
+{const _di=drawItem;drawItem=function(g,k,x,y,it){if(k==='altw'&&it){/* a dark patch with a gold rim behind, and the weapon drawn large: small ones were lost against bright floors */
+  g.save();g.beginPath();g.arc(x+5,y+1,9,0,6.283);g.fillStyle='rgba(12,10,16,.72)';g.fill();g.lineWidth=.8;g.strokeStyle='rgba(240,205,120,.85)';g.stroke();g.restore();
   if(it.wid==='base'){g.save();g.translate(x+5,y+5);g.rotate(-.75);g.scale(.6,.6);WT=pl.wep|0;const R=RIG[pl.cls];g.translate(0,-6);if(fam(pl)==='ranger')bow(g,8,0,'#4e3a26',false,BWT[WT]);else if(fam(pl)==='pyro')staff(g,0);else if(fam(pl)==='rogue')dagger(g,DWT[WT]||DWT[0]);else if(fam(pl)==='cave')club(g,CWT[WT]||CWT[0]);else sword(g,16,1.9,false,SWT[WT]);g.restore()}
-  else drawAltIcon(g,it.wid,x+5,y-2);return}return _di(g,k,x,y,it)}}
+  else{g.save();g.translate(x+5,y+1);const sc=it.wid==='knives'||it.wid==='claws'?2.6:it.wid==='hsling'?2:1.5;g.scale(sc,sc);drawAltIcon(g,it.wid,0,0);g.restore()}return}return _di(g,k,x,y,it)}}
 function drawRack(g){if(!RACK||RACK.x<cam.x-150||RACK.x>cam.x+VW+150)return;const x=RACK.x,y=RACK.y;
   g.fillStyle='#2a1c12';g.fillRect(x-9,y-20,2,20);g.fillRect(x+7,y-20,2,20);g.fillStyle='#3e2a1a';g.fillRect(x-10,y-18,20,2);g.fillRect(x-10,y-8,20,2);g.strokeStyle='#120c08';g.lineWidth=.5;g.strokeRect(x-10,y-18,20,2);g.strokeRect(x-10,y-8,20,2);
   if(RACK.w){if(RACK.w==='base')drawItem(g,'altw',x-5,y-18,{wid:'base'});else{g.save();g.translate(x,y-20);g.rotate(.25);g.scale(.8,.8);const keep=WT;WT=2;altArt(g,RACK.w,{pull:0});WT=keep;g.restore()}
