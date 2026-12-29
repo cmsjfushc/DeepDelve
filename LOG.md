@@ -9,6 +9,9 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-29 v6.5: leaderboard up to 500 million (live once pushed)
+- The user asked. Server (`submit_score`, `submit_weekly`, migration `leaderboard_cap_500_million`) and game limits raised; every device sends its best once more. Anyone can now fake up to 500M; bad entries can be deleted on request.
+
 ## 2026-12-28 v6.4: Davis Cook's report (live once pushed)
 - Fixed: screen going white on boss deaths, weapons hard to see on the floor, chests now sometimes hold a boon, lore pages after all found, snowman "sellsword" message, swinging blade in the secret boss hall. Per-player suggestion limit removed on the server (user asked).
 - Open: "161 mil" score not on the board (server refuses that size; no gold bug found, ask for a screenshot); key labels follow rebinding in tests (ask which message is stuck); boss hit boxes (ask which boss). Their ideas are not done.

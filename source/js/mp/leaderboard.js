@@ -11,7 +11,7 @@ const lbInt=(v,hi)=>Number.isFinite(v)?clamp(Math.floor(v),0,hi):0;
 const lbNum=n=>n.toLocaleString('en-US');
 /* scores from other players are untrusted: rebuild each one from scratch, or drop it */
 function lbClean(x){if(!x||typeof x!=='object'||typeof x.id!=='string'||!/^u[a-z0-9]{1,14}$/.test(x.id)||!Object.hasOwn(CLS,x.c))return null;
-  const s=lbInt(x.s,99999999);if(!s)return null;
+  const s=lbInt(x.s,500000000);if(!s)return null;
   return{id:x.id,n:String(x.n||'').replace(/[<>]/g,'').trim().slice(0,16)||'Wanderer',s,c:x.c,f:clamp(lbInt(x.f,50),1,50),mr:clamp(lbInt(x.mr,10),1,10),w:!!x.w,k:lbInt(x.k,9999),d:lbInt(x.d,DIFFS.length-1),h:lbInt(x.h,7),m:clamp(lbInt(x.m,4),1,4),at:Math.min(lbInt(x.at,1e14),Date.now()),r:lbInt(x.r,99999),u:Math.min(lbInt(x.u,1e14),Date.now()),b:lbInt(x.b,4)}}
 function lbMerge(list){if(!Array.isArray(list))return false;let ch=false;
   for(const q of list.slice(0,LBMAX+1)){const x=lbClean(q);if(!x||x.id===LB.id)continue;const o=Object.hasOwn(LB.all,x.id)?LB.all[x.id]:null;
@@ -43,7 +43,7 @@ function lbScore(won,t){const st=RS?RS.start:1,di=Math.max(0,DIFFS.findIndex(d=>
 {const _rs=showRunStats;showRunStats=function(){_rs.apply(this,arguments);if(!lbLast)return;const box=$('runstats'),n=box.querySelector('.rs-nums');if(!n)return;
   const l=cEl('p','lb-res');l.append(lbLast.nb?'New best score: ':'Score: ',cEl('b','',lbNum(lbLast.s)),lbLast.nb?'.':'. Your best is '+lbNum(LB.all[LB.id].s)+'.',lbLast.of>1?' Rank '+lbLast.rank+' of '+lbLast.of+'.':'');n.before(l)}}
 /* Daily Runs finished before the leaderboard existed still count, once */
-if(!LB.seeded){LB.seeded=1;for(const d of save.daily.scores)if(d&&d.score>0&&CLS[d.cls])lbAdd({s:lbInt(d.score,99999999),c:d.cls,f:clamp(lbInt(d.floor,5),1,5),w:!!d.won,k:lbInt(d.kills,9999),d:1,h:0,m:1,at:Date.parse(d.date)||Date.now()});lbSave()}
+if(!LB.seeded){LB.seeded=1;for(const d of save.daily.scores)if(d&&d.score>0&&CLS[d.cls])lbAdd({s:lbInt(d.score,500000000),c:d.cls,f:clamp(lbInt(d.floor,5),1,5),w:!!d.won,k:lbInt(d.kills,9999),d:1,h:0,m:1,at:Date.parse(d.date)||Date.now()});lbSave()}
 
 /* ---------- swapping scores with the other players in a room ---------- */
 const lbPack=()=>{const my=LB.all[LB.id];if(my&&my.n!==mpName()){my.n=mpName();my.u=Date.now();lbSave()}const a=lbRanked().slice(0,LBMAX),me=LB.all[LB.id];if(me&&!a.includes(me))a.push(me);return a};

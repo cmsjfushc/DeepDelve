@@ -37,7 +37,7 @@ create or replace function public.submit_score(
 declare
   h text := encode(sha256(convert_to(coalesce(p_secret, ''), 'UTF8')), 'hex');
   n text := coalesce(nullif(left(btrim(regexp_replace(coalesce(p_name, ''), '[<>[:cntrl:]]', '', 'g')), 16), ''), 'Wanderer');
-  mult numeric; cap numeric; old public.scores%rowtype;
+  old public.scores%rowtype;
 begin
   if p_id is null or p_id !~ '^u[a-z0-9]{1,14}$' or length(coalesce(p_secret, '')) not between 16 and 64
      or p_score is null or p_score < 1 or p_won is null
@@ -49,11 +49,8 @@ begin
      or p_heroes is null or p_heroes not between 1 and 4 then
     return 'invalid';
   end if;
-  -- the most a run like this could be worth, with generous room for gold
-  mult := (array[0.75, 1, 1.4, 1.8])[p_diff + 1] * (1 + 0.1 * p_heat);
-  -- the score adds the gold you carry, which grows a lot over a 50-floor run, so the room above floors and kills is wide
-  cap := (p_floor * 1000 + p_kills * 15 + 200000 + case when p_won then 8000 else 0 end + 3000000) * mult;
-  if p_score > cap then return 'invalid'; end if;
+  -- the owner asked for room up to 500 million, so no real run is ever turned away
+  if p_score > 500000000 then return 'invalid'; end if;
 
   select * into old from public.scores where id = p_id for update;
   if not found then

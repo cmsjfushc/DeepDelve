@@ -1,3 +1,7 @@
+# Deepdelve v6.5 patch notes: bigger scores
+
+- The leaderboard now takes scores up to 500 million.
+
 # Deepdelve v6.4 patch notes: fixes from your reports
 
 - The white flash is much softer.

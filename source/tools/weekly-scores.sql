@@ -39,7 +39,7 @@ begin
      or p_kills is null or p_kills not between 0 and 20000 then
     return 'invalid';
   end if;
-  if p_score > (p_floor * 1000 + p_kills * 15 + 200000 + (case when p_won then 8000 else 0 end)) then return 'invalid'; end if;
+  if p_score > 500000000 then return 'invalid'; end if;
   select secret_hash into main_hash from public.scores where id = p_id;
   if main_hash is not null and main_hash <> h then return 'denied'; end if;
 
