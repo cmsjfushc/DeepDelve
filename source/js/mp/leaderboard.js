@@ -30,7 +30,7 @@ function lbAdd(e){// one of my own runs
    scores exactly what the Daily Run always did. Starting at a checkpoint only counts the floors you played. ---------- */
 let lbRun={at:0,heat:0,m:1},lbLast=null;
 function lbScore(won,t){const st=RS?RS.start:1,di=Math.max(0,DIFFS.findIndex(d=>DIF.n.startsWith(d.n)));
-  const raw=(depth-st+1)*1000+pl.kills*15+pl.gold+(won?5000*(st===1?1:.5)+(st===1?Math.max(0,3000-Math.floor(t/60)*5):0):0);
+  const raw=(depth-st+1)*1000+pl.kills*15+pl.gold+(pl.banked||0)/* taken to camp by Save and leave: still counts */+(won?5000*(st===1?1:.5)+(st===1?Math.max(0,3000-Math.floor(t/60)*5):0):0);
   return{s:Math.max(1,Math.round(raw*(LBDIFF[di]||1)*(1+.1*lbRun.heat))),d:di}}
 {const _sr=startRun;startRun=function(){const r=_sr.apply(this,arguments);const cl=MP.kind==='client';
   lbRun={at:performance.now(),heat:cl?(LOBBY&&LOBBY.set&&LOBBY.set.heat|0):RUNHEAT.length,m:Math.max(1,MP.kind&&MP.roster?MP.roster.length:1)};lbLast=null;return r}}

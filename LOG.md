@@ -9,6 +9,10 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-30 v6.6: Davis's second report
+- "Save and leave" now moves the run's gold and shards to camp (the continued run starts with 0; `pl.banked` keeps the score). Necromancer held soul fire is not "ranged", so no boss guard.
+- Open: "no weapons to buy, the villagers are gone" not reproduced (ask Davis what they see). Staff damage equals the Pyromancer's on a dummy, so only the guard was changed. Bosses sharing attacks: not done.
+
 ## 2026-12-29 v6.5: leaderboard up to 500 million (live once pushed)
 - The user asked. Server (`submit_score`, `submit_weekly`, migration `leaderboard_cap_500_million`) and game limits raised; every device sends its best once more. Anyone can now fake up to 500M; bad entries can be deleted on request.
 

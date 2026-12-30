@@ -23,7 +23,7 @@ for(const[k,t]of Object.entries({
 if(typeof MOVES!=='undefined'){
  MOVES.paladin=['Tap attack: 3-hit mace combo. Every hit builds Faith','At full Faith your next swing also sends a Smite along the floor','{B}: parry a white-glow blow just before it lands','{S}: Holy Storm (heals you, leaves Consecrated Ground)'];
  MOVES.huntress=['Tap attack: frost arrow. The first one marks a foe (+35% damage, and a kill recharges Arrow Storm)','Hold attack: full draw, pierces everything','Roll: drops a Snare that stuns and cuts the first foe to step on it','{S}: Arrow Storm'];
- MOVES.necro=['Tap attack: soul bolt (drains life from kills)','Foes that die rise as skeletons for 14 seconds (three at a time)','Hold attack: a stream of soul fire','{S}: Soul Nova (calls two skeletons, heals you for each foe it hits)']}
+ MOVES.necro=['Tap attack: soul bolt (drains life from kills)','Foes that die rise as skeletons for 14 seconds (three at a time)','Hold attack: a stream of soul fire (bosses can\'t guard against it)','{S}: Soul Nova (calls two skeletons, heals you for each foe it hits)']}
 /* ---------- Paladin ---------- */
 const faithNeed=()=>Math.max(3,(pl.st&&pl.st.faithNeed)||8);
 {const _de=damageEnemy;damageEnemy=function(e,d,dir,kb,o={}){const p=pl,r=_de(e,d,dir,kb,o);

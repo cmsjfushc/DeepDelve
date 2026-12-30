@@ -30,7 +30,7 @@
 {const _er=endRun;endRun=function(won){const d=depth,fin=FINAL,r=_er.apply(this,arguments);if(won&&d===RUNLEN&&fin===RUNLEN)setTimeout(()=>{const p=$('ovp');if(p&&!p.querySelector('.abynote'))p.append(cEl('span','abynote',' There is more: thirty floors of the Abyss lie below the Black Sun. Next time, choose to descend.'))},80);return r}}
 
 /* ---------- save a run, and continue it ---------- */
-const RUNKEEP=['hp','gold','pot','potMax','kills','cards','rel','relics','wpns','wi','alt','shards','thunN','bHp','bArmor','rdmg','rspc','rx','reroll','wep','phxUsed','phx','curses','cursed','soul','soulNew','swUsed','scd','bond','amulet','prep','gift','giftF'];
+const RUNKEEP=['hp','gold','pot','potMax','kills','cards','rel','relics','wpns','wi','alt','shards','thunN','bHp','bArmor','rdmg','rspc','rx','reroll','wep','phxUsed','phx','curses','cursed','soul','soulNew','swUsed','scd','bond','amulet','prep','gift','giftF','banked'];
 /* a floor is built from its own seed, so a saved run (or a trip to Santa) can come back to the same floor, with the
    same chests opened, foes dead, walls broken and boss beaten. Daily and weekly floors use the day's or week's seed for
    the whole floor, later additions included, so everyone gets the same. SEC is cleared first: the old floor's secret
@@ -102,10 +102,14 @@ function runContinue(){const R=save.run;if(!R)return;const h=save.heat,d=save.di
   restat();pl.hp=Math.min(pl.max,Math.max(1,R.pl.hp||pl.max));save.run=R;// kept until the next save, in case the game closes now
   hudKey='';toast('Run continued','Floor '+depth+', '+FLOORS[depth-1]+'. '+(R.fl&&R.fl.h===FLH?'Just as you left it.':'You start at the beginning of the floor.'))}
 function runSaveQuit(){if(!runSave()){toast('Can\'t save this run','Daily runs, weekly runs and online games can\'t be saved.');return}
+  /* the gold and shards picked up so far come to camp, to spend now (they used to stay shut inside the saved run) */
+  {const R=save.run,g=Math.max(0,(R.pl.gold||0)-giftBack(R.pl,R.depth)),got=Math.round(g*(R.goldX||1)),n=R.pl.shards||0;
+    if(g||n){save.gold+=got;save.shards=(save.shards||0)+n;R.pl.gold-=g;R.pl.shards=0;R.pl.banked=(R.pl.banked||0)+g;pl.gold=R.pl.gold;pl.shards=0;saveGame();
+      setTimeout(()=>toast('Brought back to camp',[got?nf(got)+' gold':'',n?n+' Ember Shard'+(n>1?'s':''):''].filter(Boolean).join(' and ')),300)}}
   setPaused(false);mode='dead';enemies=[];allies=[];proj=[];dsh=[];/* nothing goes on fighting (and earning xp) behind the camp */$('hud').hidden=true;$('bossbar').hidden=true;$('runstats').hidden=true;
   $('ovt').textContent='Camp';$('ovt').style.color='#c9a24a';$('ovp').textContent='Your run is saved. Continue it from camp whenever you like.';buildHub();$('ov').hidden=false}
 {const _bp=buildPause;buildPause=function(){const r=_bp.apply(this,arguments);try{if(runSaveOk()){const pm=$('pause'),ab=pm.querySelector('.danger');
-  if(ab&&!pm.querySelector('.savequit')){const b=mkBtn('Save and leave','go alt savequit',runSaveQuit);b.title='Back to camp. Continue this run later from camp.';ab.before(b)}}}catch(e){}return r}}
+  if(ab&&!pm.querySelector('.savequit')){const b=mkBtn('Save and leave','go alt savequit',runSaveQuit);b.title='Back to camp with your gold and shards. Continue this run later from camp.';ab.before(b)}}}catch(e){}return r}}
 {const _bh=buildHub;buildHub=function(){const r=_bh.apply(this,arguments);try{const R=save.run,ov=$('ov');if(!R||!ov.classList.contains('camp')||ov.querySelector('.runcont'))return r;
   const foot=ov.querySelector('.cfoot');if(!foot)return r;const d=cEl('div','runcont'),when=new Date(R.at).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
   d.append(cEl('span','',`Saved run: ${CLS[R.cls]?.name||R.cls}, floor ${R.depth}, ${nf(R.pl.gold)} gold, ${(R.pl.cards||[]).length} ${(R.pl.cards||[]).length===1?'boon':'boons'}. Saved ${when}.`));

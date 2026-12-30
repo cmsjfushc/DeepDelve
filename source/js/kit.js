@@ -51,7 +51,7 @@ function flameTick(p){p.vx=appr(p.vx,0,.3);
   for(let i=0;i<3;i++){const s=rf(3,5.5),aa=a+rf(-.18,.18);parts.push({x:ox,y:oy,vx:Math.cos(aa)*s*p.face,vy:Math.sin(aa)*s,g:-.03,life:ri(14,22),max:22,c:pick(p.cls==='necro'?['#e0ffe8','#7dff9a','#2aff6a','#1ac85a']:['#ffe9a0','#ffb04a','#ff7a2a','#ff5a2a']),s:rf(1.2,2.4),glow:1,fric:.93})}
   if(p.t%5===0)sfx('flameTick');
   if(p.t%FEEL.flameTick===0){const R=FEEL.flameReach;for(const e of enemies){if(e.dead||e.hide)continue;const dx=(e.x+e.w/2-ox)*p.face,dy=e.y+e.h/2-oy-Math.tan(a)*Math.max(0,dx);if(dx>-4&&dx<R&&Math.abs(dy)<10+dx*.25&&meleeSees(p,e)){
-      damageEnemy(e,Math.max(1,Math.round(baseDmg()*FEEL.flameDmg)),p.face,.6,{small:1,ranged:1,fire:1,ang:p.face>0?a:Math.PI-a});if(!e.dead&&typeof addStatus==='function')addStatus(e,'burn',1)}}}
+      damageEnemy(e,Math.max(1,Math.round(baseDmg()*FEEL.flameDmg)),p.face,.6,{small:1,ranged:p.cls==='necro'?0:1/* held soul fire counts as a close blow: bosses can't raise their guard to it */,fire:1,ang:p.face>0?a:Math.PI-a});if(!e.dead&&typeof addStatus==='function')addStatus(e,'burn',1)}}}
   if(!held.A||p.t>=FEEL.flameMax){p.state='normal';p.chCd=FEEL.flameCd;sfx('flameOff')}}
 /* close-range answers for the ranged heroes */
 {const _sa=startAttack;startAttack=function(i){const p=pl;

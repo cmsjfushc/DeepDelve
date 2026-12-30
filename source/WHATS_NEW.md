@@ -1,3 +1,8 @@
+# Deepdelve v6.6 patch notes: player report fixes
+
+- Save and leave now brings your gold and Ember Shards to camp.
+- The Necromancer's held soul fire counts as a close blow, so bosses can't guard against it.
+
 # Deepdelve v6.5 patch notes: bigger scores
 
 - The leaderboard now takes scores up to 500 million.

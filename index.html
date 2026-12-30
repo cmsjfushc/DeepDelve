@@ -5042,7 +5042,7 @@ function flameTick(p){p.vx=appr(p.vx,0,.3);
   for(let i=0;i<3;i++){const s=rf(3,5.5),aa=a+rf(-.18,.18);parts.push({x:ox,y:oy,vx:Math.cos(aa)*s*p.face,vy:Math.sin(aa)*s,g:-.03,life:ri(14,22),max:22,c:pick(p.cls==='necro'?['#e0ffe8','#7dff9a','#2aff6a','#1ac85a']:['#ffe9a0','#ffb04a','#ff7a2a','#ff5a2a']),s:rf(1.2,2.4),glow:1,fric:.93})}
   if(p.t%5===0)sfx('flameTick');
   if(p.t%FEEL.flameTick===0){const R=FEEL.flameReach;for(const e of enemies){if(e.dead||e.hide)continue;const dx=(e.x+e.w/2-ox)*p.face,dy=e.y+e.h/2-oy-Math.tan(a)*Math.max(0,dx);if(dx>-4&&dx<R&&Math.abs(dy)<10+dx*.25&&meleeSees(p,e)){
-      damageEnemy(e,Math.max(1,Math.round(baseDmg()*FEEL.flameDmg)),p.face,.6,{small:1,ranged:1,fire:1,ang:p.face>0?a:Math.PI-a});if(!e.dead&&typeof addStatus==='function')addStatus(e,'burn',1)}}}
+      damageEnemy(e,Math.max(1,Math.round(baseDmg()*FEEL.flameDmg)),p.face,.6,{small:1,ranged:p.cls==='necro'?0:1/* held soul fire counts as a close blow: bosses can't raise their guard to it */,fire:1,ang:p.face>0?a:Math.PI-a});if(!e.dead&&typeof addStatus==='function')addStatus(e,'burn',1)}}}
   if(!held.A||p.t>=FEEL.flameMax){p.state='normal';p.chCd=FEEL.flameCd;sfx('flameOff')}}
 /* close-range answers for the ranged heroes */
 {const _sa=startAttack;startAttack=function(i){const p=pl;
@@ -5748,7 +5748,7 @@ function renderIntro(){
   const fo=it.i===STORY.length-1?0:0;X.fillStyle=`rgba(0,0,0,${1-fi+fo})`;X.fillRect(0,0,cv.width,cv.height);
 }
 /* ---------- title menu ---------- */
-const DD_VERSION='6.5';
+const DD_VERSION='6.6';
 {const d=document.createElement('div');d.id='title';d.className='over';$('stage').append(d)}
 function buildTitle(){
   const box=document.createElement('div');box.className='tmenu';const fresh=typeof choosing!=='undefined'&&choosing;
@@ -9158,7 +9158,7 @@ const MPF={
   timeoutMs:8000,     // ms without any message before a peer counts as gone
   correctSnap:48,     // px: own-hero error above this snaps instead of blending
   correctBlend:.25,   // share of a small own-hero error corrected per frame
-  version:'6.5',      // must match between host and client
+  version:'6.6',      // must match between host and client
   /* ---------- couch co-op ---------- */
   maxPlayers:4,
   leash:VW*.78,       // px: heroes further apart than this get pulled back towards the group
@@ -11061,7 +11061,7 @@ function lbAdd(e){// one of my own runs
    scores exactly what the Daily Run always did. Starting at a checkpoint only counts the floors you played. ---------- */
 let lbRun={at:0,heat:0,m:1},lbLast=null;
 function lbScore(won,t){const st=RS?RS.start:1,di=Math.max(0,DIFFS.findIndex(d=>DIF.n.startsWith(d.n)));
-  const raw=(depth-st+1)*1000+pl.kills*15+pl.gold+(won?5000*(st===1?1:.5)+(st===1?Math.max(0,3000-Math.floor(t/60)*5):0):0);
+  const raw=(depth-st+1)*1000+pl.kills*15+pl.gold+(pl.banked||0)/* taken to camp by Save and leave: still counts */+(won?5000*(st===1?1:.5)+(st===1?Math.max(0,3000-Math.floor(t/60)*5):0):0);
   return{s:Math.max(1,Math.round(raw*(LBDIFF[di]||1)*(1+.1*lbRun.heat))),d:di}}
 {const _sr=startRun;startRun=function(){const r=_sr.apply(this,arguments);const cl=MP.kind==='client';
   lbRun={at:performance.now(),heat:cl?(LOBBY&&LOBBY.set&&LOBBY.set.heat|0):RUNHEAT.length,m:Math.max(1,MP.kind&&MP.roster?MP.roster.length:1)};lbLast=null;return r}}
@@ -11665,7 +11665,7 @@ const NEWHEROES={
   // crimson and flame turn deathly green, dark cloth turns black-violet
   pal:palRule('nec',(h,s,l)=>(h>=330||h<=50)?[135,Math.min(.8,s),l*(l>.5?1:.85)]:(h>=250&&h<330)?[275,s*.7,l*.8]:[h,s,l]),
   cape:['#1a2a1e','#08120a',6.5,3],tough:d=>.76-.016*d,
-  moves:['Tap attack: soul bolt (drains life from kills)','Hold attack: a stream of soul fire','Attack a foe right in front of you: soul burst','{S}: Soul Nova (heals you for each foe it hits)'],
+  moves:['Tap attack: soul bolt (drains life from kills)','Hold attack: a stream of soul fire (bosses can\'t guard against it)','Attack a foe right in front of you: soul burst','{S}: Soul Nova (heals you for each foe it hits)'],
   alts:[{id:'nbone',as:'frost',n:'Bone Staff',d:'Shards of bone that chill. Three chills freeze a foe solid.'},
         {id:'nsoul',as:'storm',n:'Soul Staff',d:'Soul lightning that leaps between up to 4 foes.'}]}};
 
@@ -12962,7 +12962,7 @@ function xmasDecor(g,al){const fy=15*TS,blink=i=>((tk>>4)+i)%3!==0;
 {const _er=endRun;endRun=function(won){const d=depth,fin=FINAL,r=_er.apply(this,arguments);if(won&&d===RUNLEN&&fin===RUNLEN)setTimeout(()=>{const p=$('ovp');if(p&&!p.querySelector('.abynote'))p.append(cEl('span','abynote',' There is more: thirty floors of the Abyss lie below the Black Sun. Next time, choose to descend.'))},80);return r}}
 
 /* ---------- save a run, and continue it ---------- */
-const RUNKEEP=['hp','gold','pot','potMax','kills','cards','rel','relics','wpns','wi','alt','shards','thunN','bHp','bArmor','rdmg','rspc','rx','reroll','wep','phxUsed','phx','curses','cursed','soul','soulNew','swUsed','scd','bond','amulet','prep','gift','giftF'];
+const RUNKEEP=['hp','gold','pot','potMax','kills','cards','rel','relics','wpns','wi','alt','shards','thunN','bHp','bArmor','rdmg','rspc','rx','reroll','wep','phxUsed','phx','curses','cursed','soul','soulNew','swUsed','scd','bond','amulet','prep','gift','giftF','banked'];
 /* a floor is built from its own seed, so a saved run (or a trip to Santa) can come back to the same floor, with the
    same chests opened, foes dead, walls broken and boss beaten. Daily and weekly floors use the day's or week's seed for
    the whole floor, later additions included, so everyone gets the same. SEC is cleared first: the old floor's secret
@@ -13034,10 +13034,14 @@ function runContinue(){const R=save.run;if(!R)return;const h=save.heat,d=save.di
   restat();pl.hp=Math.min(pl.max,Math.max(1,R.pl.hp||pl.max));save.run=R;// kept until the next save, in case the game closes now
   hudKey='';toast('Run continued','Floor '+depth+', '+FLOORS[depth-1]+'. '+(R.fl&&R.fl.h===FLH?'Just as you left it.':'You start at the beginning of the floor.'))}
 function runSaveQuit(){if(!runSave()){toast('Can\'t save this run','Daily runs, weekly runs and online games can\'t be saved.');return}
+  /* the gold and shards picked up so far come to camp, to spend now (they used to stay shut inside the saved run) */
+  {const R=save.run,g=Math.max(0,(R.pl.gold||0)-giftBack(R.pl,R.depth)),got=Math.round(g*(R.goldX||1)),n=R.pl.shards||0;
+    if(g||n){save.gold+=got;save.shards=(save.shards||0)+n;R.pl.gold-=g;R.pl.shards=0;R.pl.banked=(R.pl.banked||0)+g;pl.gold=R.pl.gold;pl.shards=0;saveGame();
+      setTimeout(()=>toast('Brought back to camp',[got?nf(got)+' gold':'',n?n+' Ember Shard'+(n>1?'s':''):''].filter(Boolean).join(' and ')),300)}}
   setPaused(false);mode='dead';enemies=[];allies=[];proj=[];dsh=[];/* nothing goes on fighting (and earning xp) behind the camp */$('hud').hidden=true;$('bossbar').hidden=true;$('runstats').hidden=true;
   $('ovt').textContent='Camp';$('ovt').style.color='#c9a24a';$('ovp').textContent='Your run is saved. Continue it from camp whenever you like.';buildHub();$('ov').hidden=false}
 {const _bp=buildPause;buildPause=function(){const r=_bp.apply(this,arguments);try{if(runSaveOk()){const pm=$('pause'),ab=pm.querySelector('.danger');
-  if(ab&&!pm.querySelector('.savequit')){const b=mkBtn('Save and leave','go alt savequit',runSaveQuit);b.title='Back to camp. Continue this run later from camp.';ab.before(b)}}}catch(e){}return r}}
+  if(ab&&!pm.querySelector('.savequit')){const b=mkBtn('Save and leave','go alt savequit',runSaveQuit);b.title='Back to camp with your gold and shards. Continue this run later from camp.';ab.before(b)}}}catch(e){}return r}}
 {const _bh=buildHub;buildHub=function(){const r=_bh.apply(this,arguments);try{const R=save.run,ov=$('ov');if(!R||!ov.classList.contains('camp')||ov.querySelector('.runcont'))return r;
   const foot=ov.querySelector('.cfoot');if(!foot)return r;const d=cEl('div','runcont'),when=new Date(R.at).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
   d.append(cEl('span','',`Saved run: ${CLS[R.cls]?.name||R.cls}, floor ${R.depth}, ${nf(R.pl.gold)} gold, ${(R.pl.cards||[]).length} ${(R.pl.cards||[]).length===1?'boon':'boons'}. Saved ${when}.`));
@@ -14651,7 +14655,7 @@ for(const[k,t]of Object.entries({
 if(typeof MOVES!=='undefined'){
  MOVES.paladin=['Tap attack: 3-hit mace combo. Every hit builds Faith','At full Faith your next swing also sends a Smite along the floor','{B}: parry a white-glow blow just before it lands','{S}: Holy Storm (heals you, leaves Consecrated Ground)'];
  MOVES.huntress=['Tap attack: frost arrow. The first one marks a foe (+35% damage, and a kill recharges Arrow Storm)','Hold attack: full draw, pierces everything','Roll: drops a Snare that stuns and cuts the first foe to step on it','{S}: Arrow Storm'];
- MOVES.necro=['Tap attack: soul bolt (drains life from kills)','Foes that die rise as skeletons for 14 seconds (three at a time)','Hold attack: a stream of soul fire','{S}: Soul Nova (calls two skeletons, heals you for each foe it hits)']}
+ MOVES.necro=['Tap attack: soul bolt (drains life from kills)','Foes that die rise as skeletons for 14 seconds (three at a time)','Hold attack: a stream of soul fire (bosses can\'t guard against it)','{S}: Soul Nova (calls two skeletons, heals you for each foe it hits)']}
 /* ---------- Paladin ---------- */
 const faithNeed=()=>Math.max(3,(pl.st&&pl.st.faithNeed)||8);
 {const _de=damageEnemy;damageEnemy=function(e,d,dir,kb,o={}){const p=pl,r=_de(e,d,dir,kb,o);

@@ -31,7 +31,7 @@ const NEWHEROES={
   // crimson and flame turn deathly green, dark cloth turns black-violet
   pal:palRule('nec',(h,s,l)=>(h>=330||h<=50)?[135,Math.min(.8,s),l*(l>.5?1:.85)]:(h>=250&&h<330)?[275,s*.7,l*.8]:[h,s,l]),
   cape:['#1a2a1e','#08120a',6.5,3],tough:d=>.76-.016*d,
-  moves:['Tap attack: soul bolt (drains life from kills)','Hold attack: a stream of soul fire','Attack a foe right in front of you: soul burst','{S}: Soul Nova (heals you for each foe it hits)'],
+  moves:['Tap attack: soul bolt (drains life from kills)','Hold attack: a stream of soul fire (bosses can\'t guard against it)','Attack a foe right in front of you: soul burst','{S}: Soul Nova (heals you for each foe it hits)'],
   alts:[{id:'nbone',as:'frost',n:'Bone Staff',d:'Shards of bone that chill. Three chills freeze a foe solid.'},
         {id:'nsoul',as:'storm',n:'Soul Staff',d:'Soul lightning that leaps between up to 4 foes.'}]}};
 
