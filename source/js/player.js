@@ -213,7 +213,7 @@ function attackTick(p,dir){
   }
 }
 function explode(x,y,R,d,kb,big,ranged){
-  for(const e of enemies)if(!e.dead){const dx=e.x+e.w/2-x,dy=e.y+e.h/2-y,dist=Math.hypot(dx,dy);if(dist<R+e.w/2){const cr=Math.random()<pl.st.crit;if(damageEnemy(e,Math.round(d*(cr?1.7:1)*(1-.35*dist/(R+e.w))),Math.sign(dx)||1,kb,{crit:cr,big,small:!big,ranged})==='blocked')continue;if(pl.st.burn&&!e.dead)addStatus(e,'burn',1)}}
+  for(const e of enemies)if(!e.dead){const dx=e.x+e.w/2-x,dy=e.y+e.h/2-y,dist=Math.hypot(dx,dy);if(dist<R+e.w/2){/* a blast does not pass through walls (one that starts inside stone still hits) */if(!solid(Math.floor(x/TS),Math.floor(y/TS))&&!clearShot(x,y,e.x+e.w/2,e.y+e.h/2)&&!clearShot(x,y-10,e.x+e.w/2,e.y+3))continue;const cr=Math.random()<pl.st.crit;if(damageEnemy(e,Math.round(d*(cr?1.7:1)*(1-.35*dist/(R+e.w))),Math.sign(dx)||1,kb,{crit:cr,big,small:!big,ranged})==='blocked')continue;if(pl.st.burn&&!e.dead)addStatus(e,'burn',1)}}
   for(const c of chests)if(!c.open&&Math.hypot(c.x+8-x,c.y+5-y)<R)openChest(c);
   burst(x,y,'#ffb04a',big?50:22,{sp:big?4:2.6,glow:1,life:big?34:24,g:-.02});burst(x,y,'#ff5a2a',big?30:12,{sp:big?3:2,glow:1,life:28,g:-.03});burst(x,y,'#3a3036',big?20:8,{sp:1.4,life:40,g:-.04});
   rings.push({x,y,r:R,t:0,c:big?'255,150,60':'255,170,90'});doShake(big?8:4);hitstop(big?FEEL.stopHeavy:FEEL.stopSmall);sfx(big?'boomBig':'boom',x);

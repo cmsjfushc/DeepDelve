@@ -1,3 +1,16 @@
+# Deepdelve v6.7 patch notes: player ideas
+
+- Every boss is now weak to fire, poison or frost, and resists another. It says which under the boss's name.
+- New boons protect against burn, poison, chill and bleed.
+- Cards at camp: five-card draw against the camp folk.
+- Spikes look like the floor they are on.
+- Your blows come in three different stances.
+- The Huntress's Arrow Storm now falls from above. The Necromancer's Soul Nova drags foes in first.
+- Deep bosses use their own signature attack more often.
+- The widest bosses can be hit where you see them.
+- Blasts no longer pass through walls.
+- If a cloud save replaces the save on your device, you can bring the old one back from Save.
+
 # Deepdelve v6.6 patch notes: player report fixes
 
 - Save and leave now brings your gold and Ember Shards to camp.

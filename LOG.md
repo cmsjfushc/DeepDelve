@@ -9,6 +9,11 @@ left open. `CLAUDE.md` holds the standing rules; this file holds the story. Play
   PS5 controller, the game on a real Xbox, and the Abyss (floors 17-46) played through by hand.
 - A player once saw the shop and cursed chests floating; couldn't be reproduced. Ask for a screenshot if it returns.
 
+## 2026-12-30 v6.7: the rest of Davis's list
+- Boss weaknesses, ward boons, wider hit boxes, themed spikes, swing styles, Huntress/Necromancer specials, camp cards, signature attacks every second time, blasts stop at walls, copy of a cloud-replaced save, old King Aldric geyser drawing error.
+- Checked by script; nobody has played it by hand. Watch: balance (weaknesses x1.4/x0.6, more signatures).
+- Open: "no weapons to buy in camp" and a stuck key label not reproduced (ask Davis); bosses have no new bodies or new attacks of their own. No replies or announcement sent.
+
 ## 2026-12-30 v6.6: Davis's second report
 - "Save and leave" now moves the run's gold and shards to camp (the continued run starts with 0; `pl.banked` keeps the score). Necromancer held soul fire is not "ranged", so no boss guard.
 - Open: "no weapons to buy, the villagers are gone" not reproduced (ask Davis what they see). Staff damage equals the Pyromancer's on a dummy, so only the guard was changed. Bosses sharing attacks: not done.

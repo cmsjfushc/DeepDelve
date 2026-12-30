@@ -1,5 +1,5 @@
 /* Deepdelve: one signature attack for each of the 34 bosses on floors 17 to 50, used by no other boss.
-   Every third attack a boss picks becomes its signature (the first comes after one ordinary attack). It winds up in
+   Every second attack a boss picks becomes its signature (the first comes after one ordinary attack). It winds up in
    state 'sigW' and lands in 'sig', like the moves in abyss.js, and its name floats over the boss while it winds up; the
    first time in a fight a line under the name says how to beat it.
    What it leaves behind is plain data in dsh ({k:'sg',n:boss key,...}: numbers and short strings only), so online guests
@@ -296,7 +296,7 @@ const SIG_MV={};
     const E=typeof BIDX!=='undefined'&&BEAST[BIDX[k]];if(E)E[3]+=' Signature attack, '+D.name+': '+D.hint;
     const _ai=AI[k];AI[k]=function(e,dx,dy,adx){const was=e.st;_ai(e,dx,dy,adx);if(e.st!=='sig'&&e.gate)e.gate=0;
       if(was!=='walk'||e.t!==0||!/W$/.test(e.st)||e.st==='sigW')return;e.sigN=(e.sigN||0)+1;
-      if(e.sigN%3!==2||dsh.some(o=>o.k==='sg'))return;
+      if(e.sigN%2!==0||dsh.some(o=>o.k==='sg'))return;
       e.st='sigW';e.last='sig';num(e.x+e.w/2,e.y-12,D.name,'#ffe9b0',1.15);if(!e.sigSeen){e.sigSeen=1;toast(D.name,D.hint)}}}
   if(!BIGATK.includes('sig'))BIGATK.push('sig');
   // the Gatekeeper's gate stops anything that comes at him from the front

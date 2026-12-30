@@ -176,7 +176,7 @@ function updKproj(k){k.life--;
 function drawKproj(g,k){
   if(k.k==='surge'){g.save();g.globalAlpha=.85;const gr=g.createLinearGradient(0,k.y-18,0,k.y);gr.addColorStop(0,'rgba(200,250,240,.9)');gr.addColorStop(1,'rgba(60,150,150,.7)');g.fillStyle=gr;g.beginPath();g.moveTo(k.x-8,k.y);g.quadraticCurveTo(k.x-4,k.y-18,k.x+Math.sign(k.vx)*6,k.y-14);g.quadraticCurveTo(k.x+Math.sign(k.vx)*9,k.y-6,k.x+Math.sign(k.vx)*8,k.y);g.closePath();g.fill();g.restore()}
   if(k.k==='geyser'){if(k.warn>0){const q=1-k.warn/k.max;g.save();g.globalCompositeOperation='lighter';g.strokeStyle=`rgba(150,240,220,${.3+.5*q})`;g.lineWidth=1;g.beginPath();g.ellipse(k.x,k.y-1,9-3*q,2.2,0,0,6.283);g.stroke();g.restore();return}
-    const h=Math.min(60,k.t*8)*(k.t>20?Math.max(0,1-(k.t-20)/10):1);g.save();g.globalAlpha=.8;const gr=g.createLinearGradient(0,k.y-h,0,k.y);gr.addColorStop(0,'rgba(220,255,250,.9)');gr.addColorStop(1,'rgba(60,160,160,.6)');g.fillStyle=gr;g.fillRect(k.x-5,k.y-h,10,h);g.restore()}}
+    const h=Math.min(60,(k.t||0)*8)*(k.t>20?Math.max(0,1-(k.t-20)/10):1)/* k.t is not set on the frame the warning ends */;g.save();g.globalAlpha=.8;const gr=g.createLinearGradient(0,k.y-h,0,k.y);gr.addColorStop(0,'rgba(220,255,250,.9)');gr.addColorStop(1,'rgba(60,160,160,.6)');g.fillStyle=gr;g.fillRect(k.x-5,k.y-h,10,h);g.restore()}}
 AI.dking=function(e,dx,dy,adx){
   const rage=e.hp<e.max*DIF.rage,sp=rage?.75:1,fy=ARN.fy*TS,cx=e.x+e.w/2;
   if(e.st==='walk'){walk(e,Math.sign(dx)||e.face,rage?.75:.55);touch(e,Math.round(e.dmg*.5),50);

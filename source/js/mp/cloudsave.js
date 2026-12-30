@@ -46,7 +46,7 @@ async function csSync(){if(!csOn()||CS.busy||CS.syncing)return;CS.lastSync=Date.
       if(run&&!(RS&&RS.t<3600)){CS.hold=true;toast('A newer save was found','You played on another device. That save loads when this run ends.');continue}// never swap the save under a long run
       // never reload twice for the same copy (if it couldn't be stored, it would go round and round)
       {let last=0;try{last=+sessionStorage.getItem('deepdelve-csreload')||0}catch(e){last=ct}if(n===SLOT&&last===ct)continue}
-      csWrite(n,has?c.data:null,c.best);csAgree(ct);if(n===SLOT)reload=ct}
+      if(typeof keepReplaced==='function')keepReplaced(n);csWrite(n,has?c.data:null,c.best);csAgree(ct);if(n===SLOT)reload=ct}
     else if(l.save&&(lt>ct||both)){if(ct>=lt)l.save.t=ct+1;CS.dirty.add(n)}else if(l.save&&lt===ct)csAgree(ct)}
   if(reload){CS.swap=true;try{sessionStorage.setItem('deepdelve-csreload',reload)}catch(e){}location.reload();return}
   if(CS.dirty.size)csPush();if(typeof openSaves==='function'&&achOpen&&$('achs').querySelector('.cloudbox'))openSaves()}
@@ -100,6 +100,7 @@ async function csJoin(a){
   LB.cloud=1;LB.user=a.user;delete LB.wipe;delete LB.base;CS.synced=true;setMpName(a.user);lbSave();
   // the account's save replaces the one on this device. An account with no save yet takes this device's save instead
   const pick=got.filter(r=>r&&[1,2,3].includes(r.slot)&&r.data&&r.data.cls).sort((x,y)=>(x.slot===1?-1:0)-(y.slot===1?-1:0)||csProg(y.data)-csProg(x.data))[0];
+  if(pick&&typeof keepReplaced==='function')keepReplaced(SLOT);
   if(pick)csWrite(SLOT,{...pick.data,t:pick.slot===1?+pick.at||Date.now():Date.now()},pick.best);
   else if(csStored(SLOT)){const l=csLocal(SLOT);csWrite(SLOT,{...l.save,t:Date.now()},l.best)}
   {try{save=JSON.parse(localStorage.getItem(slotKey(SLOT)))||save;best=+localStorage.getItem(bestKey(SLOT))||0}catch(e){}}  // memory now holds what was written
